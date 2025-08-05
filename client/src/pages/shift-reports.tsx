@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
-import Header from "@/components/layout/header";
-import MobileNav from "@/components/layout/mobile-nav";
+import RoleSpecificDashboard from "@/components/dashboard/role-specific-dashboard";
 import ListViewNavigation from "@/components/dashboard/list-view-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,46 +12,20 @@ import { useI18n } from "@/lib/i18n";
 
 export default function ShiftReports() {
   const { toast } = useToast();
-  const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
   const { t } = useI18n();
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedDistrict, setSelectedDistrict] = useState('all');
 
-  // Redirect to home if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
-
   // Fetch shift data
   const { data: shiftData = [], isLoading: isLoadingShifts } = useQuery<any[]>({
     queryKey: ["/api/shifts", { date: selectedDate, district: selectedDistrict }],
-    enabled: isAuthenticated,
   });
 
   // Fetch districts for filter
   const { data: districts = [] } = useQuery<any[]>({
     queryKey: ["/api/districts"],
-    enabled: isAuthenticated,
   });
-
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
-      </div>
-    );
-  }
 
   // Transform shift data for list view
   const listItems = shiftData.map((shift: any) => ({
@@ -98,10 +70,12 @@ export default function ShiftReports() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
-      
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <RoleSpecificDashboard
+      role="shift-reports"
+      title={t('dailyShiftReports')}
+      subtitle="Monitor and manage daily shift allocations"
+      allowedRoles={['administrator', 'general_manager', 'care_team_member']}
+    >
         {/* Page Header with Controls */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
           <div>
@@ -194,9 +168,6 @@ export default function ShiftReports() {
           showSearch={true}
           columns={['title', 'status', 'priority', 'date', 'assignedTo']}
         />
-      </main>
-
-      <MobileNav />
-    </div>
+    </RoleSpecificDashboard>
   );
 }

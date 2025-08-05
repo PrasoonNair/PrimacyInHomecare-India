@@ -32,7 +32,9 @@ import {
   Settings,
   Eye,
   Calendar,
-  Bell
+  Bell,
+  Building2,
+  Plus
 } from "lucide-react";
 
 interface GeneralManagerStats {
@@ -183,10 +185,7 @@ export default function GeneralManagerDashboard() {
   // Add team member mutation
   const addTeamMemberMutation = useMutation({
     mutationFn: async (data: TeamMemberForm) => {
-      return await apiRequest('/api/admin/team-members', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest('/api/admin/team-members', 'POST', data);
     },
     onSuccess: () => {
       toast({
@@ -209,10 +208,7 @@ export default function GeneralManagerDashboard() {
   // Grant role mutation
   const grantRoleMutation = useMutation({
     mutationFn: async (data: { email: string; role: string }) => {
-      return await apiRequest('/api/admin/grant-role', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest('/api/admin/grant-role', 'POST', data);
     },
     onSuccess: () => {
       toast({
@@ -243,10 +239,7 @@ export default function GeneralManagerDashboard() {
   // Add district mutation
   const addDistrictMutation = useMutation({
     mutationFn: async (data: DistrictForm) => {
-      return await apiRequest('/api/admin/districts', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest('/api/admin/districts', 'POST', data);
     },
     onSuccess: () => {
       toast({
@@ -269,9 +262,7 @@ export default function GeneralManagerDashboard() {
   // Deactivate district mutation
   const deactivateDistrictMutation = useMutation({
     mutationFn: async (districtId: string) => {
-      return await apiRequest(`/api/admin/districts/${districtId}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest(`/api/admin/districts/${districtId}`, 'DELETE');
     },
     onSuccess: () => {
       toast({

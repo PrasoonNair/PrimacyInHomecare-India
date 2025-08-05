@@ -234,7 +234,7 @@ const translations = {
     shiftStatus: "Status",
     location: "Location",
     actualHours: "Actual Hours",
-    notes: "Notes",
+    shiftReportNotes: "Notes",
     noShiftsScheduled: "No shifts scheduled for the selected date and district",
   },
   hi: {

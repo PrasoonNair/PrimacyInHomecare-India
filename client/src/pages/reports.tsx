@@ -1,40 +1,11 @@
-import { useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
-import Header from "@/components/layout/header";
-import MobileNav from "@/components/layout/mobile-nav";
+import RoleSpecificDashboard from "@/components/dashboard/role-specific-dashboard";
 import ListViewNavigation from "@/components/dashboard/list-view-navigation";
 import { useI18n } from "@/lib/i18n";
 
 export default function Reports() {
-  const { toast } = useToast();
-  const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
   const { t } = useI18n();
-
-  // Redirect to home if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
-
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
-      </div>
-    );
-  }
 
   const reportCategories = [
     {
@@ -90,24 +61,23 @@ export default function Reports() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
-      
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <ListViewNavigation
-          title={t('reports')}
-          items={allReports}
-          viewType="reports"
-          onItemClick={handleItemClick}
-          onCreateNew={handleCreateNew}
-          isLoading={false}
-          showFilters={true}
-          showSearch={true}
-          columns={['title', 'status', 'priority', 'date', 'assignedTo']}
-        />
-      </main>
-
-      <MobileNav />
-    </div>
+    <RoleSpecificDashboard
+      role="reports"
+      title={t('reports')}
+      subtitle="Generate and view system reports"
+      allowedRoles={['administrator', 'general_manager']}
+    >
+      <ListViewNavigation
+        title={t('reports')}
+        items={allReports}
+        viewType="reports"
+        onItemClick={handleItemClick}
+        onCreateNew={handleCreateNew}
+        isLoading={false}
+        showFilters={true}
+        showSearch={true}
+        columns={['title', 'status', 'priority', 'date', 'assignedTo']}
+      />
+    </RoleSpecificDashboard>
   );
 }
