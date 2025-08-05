@@ -690,15 +690,10 @@ const translations = {
 
 export function useI18n() {
   const [currentLanguage, setCurrentLanguage] = useState<string>(() => {
+    // Always default to English as per user preference
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('preferred-language');
-      // Validate the saved language exists in available languages
-      if (saved && availableLanguages.some(lang => lang.code === saved)) {
-        return saved;
-      }
-      // Default to English and clear invalid saved language
+      // Clear any existing language preference to ensure English default
       localStorage.setItem('preferred-language', 'en');
-      return 'en';
     }
     return 'en';
   });

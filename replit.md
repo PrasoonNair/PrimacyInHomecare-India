@@ -5,6 +5,7 @@ MyCareTeam is a comprehensive healthcare management system designed for in-home 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Default language: English (always start with English as default, user can change if needed).
 
 # System Architecture
 
