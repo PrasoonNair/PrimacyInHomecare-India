@@ -129,15 +129,15 @@ export default function TaskManagement() {
   const getFilteredTasks = (filter: string) => {
     switch (filter) {
       case "my-tasks":
-        return tasks.filter((task: Task) => task.assignedToId === user?.id);
+        return (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.assignedToId === user?.id);
       case "high-priority":
-        return tasks.filter((task: Task) => 
+        return (Array.isArray(tasks) ? tasks : []).filter((task: Task) => 
           task.priority === "critical" || task.priority === "urgent" || task.priority === "high"
         );
       case "overdue":
-        return tasks.filter((task: Task) => task.status === "overdue");
+        return (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.status === "overdue");
       case "completed":
-        return tasks.filter((task: Task) => task.status === "completed");
+        return (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.status === "completed");
       default:
         return tasks;
     }
@@ -147,14 +147,14 @@ export default function TaskManagement() {
 
   // Calculate statistics
   const stats = {
-    total: tasks.length,
-    myTasks: tasks.filter((task: Task) => task.assignedToId === user?.id).length,
-    highPriority: tasks.filter((task: Task) => 
+    total: Array.isArray(tasks) ? tasks.length : 0,
+    myTasks: (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.assignedToId === user?.id).length,
+    highPriority: (Array.isArray(tasks) ? tasks : []).filter((task: Task) => 
       task.priority === "critical" || task.priority === "urgent" || task.priority === "high"
     ).length,
-    overdue: tasks.filter((task: Task) => task.status === "overdue").length,
-    completed: tasks.filter((task: Task) => task.status === "completed").length,
-    inProgress: tasks.filter((task: Task) => task.status === "in_progress").length,
+    overdue: (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.status === "overdue").length,
+    completed: (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.status === "completed").length,
+    inProgress: (Array.isArray(tasks) ? tasks : []).filter((task: Task) => task.status === "in_progress").length,
   };
 
   const completionRate = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
@@ -296,7 +296,7 @@ export default function TaskManagement() {
 
           <TabsContent value="all">
             <TaskList
-              tasks={filteredTasks}
+              tasks={Array.isArray(filteredTasks) ? filteredTasks : []}
               title="All Tasks"
               onTaskUpdate={handleTaskUpdate}
               onTaskCreate={handleCreateTask}
@@ -307,7 +307,7 @@ export default function TaskManagement() {
 
           <TabsContent value="my-tasks">
             <TaskList
-              tasks={filteredTasks}
+              tasks={Array.isArray(filteredTasks) ? filteredTasks : []}
               title="My Tasks"
               onTaskUpdate={handleTaskUpdate}
               onTaskCreate={handleCreateTask}
@@ -318,7 +318,7 @@ export default function TaskManagement() {
 
           <TabsContent value="high-priority">
             <TaskList
-              tasks={filteredTasks}
+              tasks={Array.isArray(filteredTasks) ? filteredTasks : []}
               title="High Priority Tasks"
               onTaskUpdate={handleTaskUpdate}
               onTaskCreate={handleCreateTask}
@@ -329,7 +329,7 @@ export default function TaskManagement() {
 
           <TabsContent value="overdue">
             <TaskList
-              tasks={filteredTasks}
+              tasks={Array.isArray(filteredTasks) ? filteredTasks : []}
               title="Overdue Tasks"
               onTaskUpdate={handleTaskUpdate}
               onTaskCreate={handleCreateTask}
@@ -340,7 +340,7 @@ export default function TaskManagement() {
 
           <TabsContent value="completed">
             <TaskList
-              tasks={filteredTasks}
+              tasks={Array.isArray(filteredTasks) ? filteredTasks : []}
               title="Completed Tasks"
               onTaskUpdate={handleTaskUpdate}
               onTaskCreate={handleCreateTask}

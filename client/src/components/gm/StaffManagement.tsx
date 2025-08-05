@@ -98,10 +98,10 @@ export default function StaffManagement() {
     createAdminMutation.mutate(data);
   };
 
-  const activeDistricts = districts.filter((d: any) => d.isActive);
-  const filteredStaff = adminStaff.filter((user: any) => 
+  const activeDistricts = Array.isArray(districts) ? districts.filter((d: any) => d.isActive) : [];
+  const filteredStaff = Array.isArray(adminStaff) ? adminStaff.filter((user: any) => 
     ['administrator', 'implementor', 'hr', 'finance'].includes(user.role)
-  );
+  ) : [];
 
   if (isLoading) {
     return (
