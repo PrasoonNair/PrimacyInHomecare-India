@@ -134,6 +134,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Combined endpoint to create referral with client data
+  app.post("/api/referrals/create-with-client", isAuthenticated, async (req, res) => {
+    try {
+      const {
+        clientName, clientAge, clientGender, clientPhone, clientEmail,
+        address, district, state, pincode,
+        primaryCondition, secondaryConditions, medications, allergies, mobilityLevel,
+        careType, frequency, duration, urgency,
+        primaryCaregiverName, primaryCaregiverPhone, primaryCaregiverRelation,
+        insuranceProvider, insuranceNumber, paymentMethod,
+        specialInstructions, preferredLanguage, accessibilityNeeds
+      } = req.body;
+
+      // Create user first
+      const userData = {
+        email: clientEmail || `${clientPhone}@mycarteteam.temp`,
+        firstName: clientName.split(' ')[0],
+        lastName: clientName.split(' ').slice(1).join(' ') || '',
+        role: 'client' as const,
+        status: 'active' as const,
+        phoneNumber: clientPhone,
+        address: `${address}, ${district}, ${state} - ${pincode}`,
+        district: district,
+        language: preferredLanguage === 'english' ? 'en' : preferredLanguage === 'hindi' ? 'hi' : 'ml',
+        replitUserId: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      };
+
+      const user = await storage.upsertUser(userData);
+
+      // Create client
+      const clientData = {
+        userId: user.id,
+        age: clientAge,
+        medicalConditions: `${primaryCondition}${secondaryConditions ? '; ' + secondaryConditions : ''}`,
+        emergencyContact: primaryCaregiverName,
+        emergencyContactPhone: primaryCaregiverPhone,
+        careNeeds: `Care Type: ${careType}, Frequency: ${frequency}, Duration: ${duration}`,
+        riskLevel: urgency === "emergency" ? "critical" : urgency === "urgent" ? "high" : "low" as const
+      };
+
+      const client = await storage.createClient(clientData);
+
+      // Create referral
+      const referralData = {
+        clientId: client.id,
+        referralSource: "form_submission",
+        referralReason: `${primaryCondition}. Care Type: ${careType}. Frequency: ${frequency}. ${specialInstructions || ''}`,
+        priority: urgency === "emergency" ? "critical" : urgency === "urgent" ? "urgent" : "standard" as const,
+        notes: `Client: ${clientName}, Age: ${clientAge}, Gender: ${clientGender}, Phone: ${clientPhone}${clientEmail ? ', Email: ' + clientEmail : ''}. Address: ${address}, ${district}, ${state} - ${pincode}. Mobility: ${mobilityLevel}. Insurance: ${paymentMethod}${insuranceProvider ? ' (' + insuranceProvider + ')' : ''}. Language: ${preferredLanguage}.${medications ? ' Medications: ' + medications : ''}${allergies ? ' Allergies: ' + allergies : ''}${accessibilityNeeds ? ' Accessibility: ' + accessibilityNeeds : ''}`
+      };
+
+      const referral = await storage.createReferral(referralData);
+      
+      res.json({ referral, client, user });
+    } catch (error) {
+      console.error("Error creating referral with client:", error);
+      res.status(500).json({ message: "Failed to create referral with client data" });
+    }
+  });
+
   // Visit routes
   app.get("/api/visits/today", isAuthenticated, async (req, res) => {
     try {

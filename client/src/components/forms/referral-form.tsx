@@ -91,7 +91,38 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
 
   const createReferralMutation = useMutation({
     mutationFn: async (data: ReferralFormData) => {
-      return await apiRequest("/api/referrals", "POST", data);
+      // Create complete referral with client data
+      const referralWithClientData = {
+        clientName: data.clientName,
+        clientAge: data.clientAge,
+        clientGender: data.clientGender,
+        clientPhone: data.clientPhone,
+        clientEmail: data.clientEmail || '',
+        address: data.address,
+        district: data.district,
+        state: data.state,
+        pincode: data.pincode,
+        primaryCondition: data.primaryCondition,
+        secondaryConditions: data.secondaryConditions || '',
+        medications: data.medications || '',
+        allergies: data.allergies || '',
+        mobilityLevel: data.mobilityLevel,
+        careType: data.careType,
+        frequency: data.frequency,
+        duration: data.duration,
+        urgency: data.urgency,
+        primaryCaregiverName: data.primaryCaregiverName,
+        primaryCaregiverPhone: data.primaryCaregiverPhone,
+        primaryCaregiverRelation: data.primaryCaregiverRelation,
+        insuranceProvider: data.insuranceProvider || '',
+        insuranceNumber: data.insuranceNumber || '',
+        paymentMethod: data.paymentMethod,
+        specialInstructions: data.specialInstructions || '',
+        preferredLanguage: data.preferredLanguage,
+        accessibilityNeeds: data.accessibilityNeeds || ''
+      };
+      
+      return await apiRequest("/api/referrals/create-with-client", "POST", referralWithClientData);
     },
     onSuccess: () => {
       toast({
