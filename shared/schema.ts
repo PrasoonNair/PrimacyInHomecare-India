@@ -56,7 +56,7 @@ export const users = pgTable("users", {
   language: varchar("language").default("en"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-  grantedBy: varchar("granted_by").references(() => users.id), // Super Admin who granted the role
+  grantedBy: varchar("granted_by").references(() => users.id), // General Manager (Super Admin) who granted the role
   replitUserId: varchar("replit_user_id").notNull().default(''), // Original Replit user ID
 }, (table) => [
   // Composite unique constraint: same email can have multiple roles, but not duplicate role per email

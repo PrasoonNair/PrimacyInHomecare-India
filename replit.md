@@ -3,16 +3,18 @@
 MyCareTeam is a comprehensive healthcare management system designed for in-home care delivery across India. The application facilitates referral management, care coordination, and compliance tracking through an integrated platform. It serves multiple user roles including general managers, administrators, care team members, clients, and family members, providing role-based access to healthcare operations.
 
 ## Key Features Completed:
+
+**Important Note**: General Manager and Super Admin refer to the same role - the highest level administrator with full system access and user management capabilities.
 - **Multi-Role Authentication System**: Same email can have different roles when granted by General Manager
 - **Role-Based Login Interface**: Interactive role selector with visual cards for each user type matching MyCareTeam specifications
 - **Comprehensive Role-Specific Dashboards**: All six user roles now have dedicated functional dashboards:
-  - **General Manager**: Cross-district performance oversight, SLA compliance tracking, strategic reporting
+  - **General Manager (Super Admin)**: Cross-district performance oversight, SLA compliance tracking, strategic reporting, district management
   - **Administrator**: District-level operations, referral management Kanban, care team allocation, invoice approvals
   - **Implementor (Support Coordinator)**: In-home assessments, care planning workflows, follow-up tracking
   - **Care Team Member**: Mobile app interface, GPS check-in, task completion, real-time incident reporting
   - **Client**: Care schedule tracking, team assignments, service agreements, health progress goals
   - **Family Member**: Care oversight, real-time alerts, financial management, document approvals
-- **Role Management**: General Manager can grant/revoke multiple roles to the same email address
+- **Role Management**: General Manager (Super Admin) can grant/revoke multiple roles to the same email address
 - **Smart Role Routing**: Automatic redirection to appropriate dashboard based on user's role
 - **Interactive Onboarding**: 8-step guided tour system for new administrators
 - **Real-time Performance Tracking**: KPI dashboards for each role with specific target metrics

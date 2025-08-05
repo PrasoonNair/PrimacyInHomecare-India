@@ -524,9 +524,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const currentUser = await storage.getUser(userId);
       
-      // Only Super Admin can grant roles
+      // Only General Manager (Super Admin) can grant roles
       if (!currentUser || currentUser.role !== 'general_manager') {
-        return res.status(403).json({ message: "Only Super Admin can grant roles" });
+        return res.status(403).json({ message: "Only General Manager can grant roles" });
       }
       
       const { email, role } = req.body;
@@ -667,9 +667,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const currentUser = await storage.getUser(userId);
       
-      // Only Super Admin can manage districts
+      // Only General Manager (Super Admin) can manage districts
       if (!currentUser || currentUser.role !== 'general_manager') {
-        return res.status(403).json({ message: "Only Super Admin can manage districts" });
+        return res.status(403).json({ message: "Only General Manager can manage districts" });
       }
       
       const districts = await storage.getDistricts();
@@ -685,9 +685,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const currentUser = await storage.getUser(userId);
       
-      // Only Super Admin can create districts
+      // Only General Manager (Super Admin) can create districts
       if (!currentUser || currentUser.role !== 'general_manager') {
-        return res.status(403).json({ message: "Only Super Admin can create districts" });
+        return res.status(403).json({ message: "Only General Manager can create districts" });
       }
       
       const districtData = {
@@ -715,9 +715,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const currentUser = await storage.getUser(userId);
       
-      // Only Super Admin can update districts
+      // Only General Manager (Super Admin) can update districts
       if (!currentUser || currentUser.role !== 'general_manager') {
-        return res.status(403).json({ message: "Only Super Admin can update districts" });
+        return res.status(403).json({ message: "Only General Manager can update districts" });
       }
       
       const { id } = req.params;
@@ -742,9 +742,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const currentUser = await storage.getUser(userId);
       
-      // Only Super Admin can deactivate districts
+      // Only General Manager (Super Admin) can deactivate districts
       if (!currentUser || currentUser.role !== 'general_manager') {
-        return res.status(403).json({ message: "Only Super Admin can deactivate districts" });
+        return res.status(403).json({ message: "Only General Manager can deactivate districts" });
       }
       
       const { id } = req.params;
