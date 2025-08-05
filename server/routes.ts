@@ -816,13 +816,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
-      const { seedSimpleTestData } = await import("./simpleSeedData");
-      const result = await seedSimpleTestData();
+      const { seedLargeDataSet } = await import("./largeSeedData");
+      const result = await seedLargeDataSet();
       
       res.json({ 
-        message: "Database seeded successfully with test data",
+        message: "Database seeded successfully with comprehensive data (800+ entities)",
         timestamp: new Date().toISOString(),
-        data: result
+        result
       });
     } catch (error) {
       console.error("Error seeding database:", error);
