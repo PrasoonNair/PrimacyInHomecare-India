@@ -102,6 +102,14 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
+    const role = req.query.role as string;
+    const validRoles = ['super_admin', 'administrator', 'implementor', 'client', 'family_member'];
+    
+    // Store the role in session for post-login routing
+    if (role && validRoles.includes(role)) {
+      (req.session as any).requestedRole = role;
+    }
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
@@ -112,7 +120,36 @@ export async function setupAuth(app: Express) {
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
-    })(req, res, next);
+    })(req, res, (err) => {
+      if (err) {
+        return next(err);
+      }
+      
+      // Check if there was a requested role and redirect accordingly
+      const requestedRole = (req.session as any)?.requestedRole;
+      if (requestedRole) {
+        // Clear the requested role from session
+        delete (req.session as any).requestedRole;
+        
+        // Redirect based on role
+        switch (requestedRole) {
+          case 'super_admin':
+          case 'administrator':
+            return res.redirect('/admin');
+          case 'implementor':
+            return res.redirect('/care-teams');
+          case 'client':
+            return res.redirect('/dashboard');
+          case 'family_member':
+            return res.redirect('/dashboard');
+          default:
+            return res.redirect('/');
+        }
+      }
+      
+      // Default redirect
+      res.redirect('/');
+    });
   });
 
   app.get("/api/logout", (req, res) => {

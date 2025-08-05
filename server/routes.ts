@@ -23,8 +23,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: req.user.claims.first_name,
           lastName: req.user.claims.last_name,
           profileImageUrl: req.user.claims.profile_image_url,
-          role: 'administrator', // Default to administrator for new users
-          status: 'active',
+          role: 'administrator' as const, // Default to administrator for new users
+          status: 'active' as const,
           language: 'en'
         };
         user = await storage.upsertUser(userData);
@@ -438,7 +438,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName: teamMemberData.firstName,
         lastName: teamMemberData.lastName,
         role: teamMemberData.role,
-        status: 'active',
+        status: 'active' as const,
         phoneNumber: teamMemberData.phoneNumber,
         address: teamMemberData.address,
         district: teamMemberData.district,
@@ -481,7 +481,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // TODO: Implement getTeamMembers in storage
-      const teamMembers = []; // await storage.getTeamMembers();
+      const teamMembers: any[] = []; // await storage.getTeamMembers();
       res.json(teamMembers);
     } catch (error) {
       console.error("Error fetching team members:", error);
@@ -503,7 +503,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName: req.user.claims.last_name,
         profileImageUrl: req.user.claims.profile_image_url,
         role: role || 'administrator',
-        status: 'active',
+        status: 'active' as const,
         language: 'en'
       };
       

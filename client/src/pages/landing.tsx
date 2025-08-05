@@ -1,8 +1,16 @@
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, Shield, Users } from "lucide-react";
+import { Heart, Shield, Users, UserCheck, ArrowRight } from "lucide-react";
+import RoleLoginSelector from "@/components/auth/role-login-selector";
 
 export default function Landing() {
+  const [showRoleSelector, setShowRoleSelector] = useState(false);
+
+  if (showRoleSelector) {
+    return <RoleLoginSelector />;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-50 to-secondary-50">
       {/* Header */}
@@ -19,13 +27,24 @@ export default function Landing() {
               </div>
             </div>
             
-            <Button 
-              onClick={() => window.location.href = '/api/login'}
-              className="bg-primary-500 hover:bg-primary-600 text-white"
-              data-testid="button-login"
-            >
-              Login
-            </Button>
+            <div className="flex gap-3">
+              <Button 
+                onClick={() => setShowRoleSelector(true)}
+                className="bg-primary-500 hover:bg-primary-600 text-white"
+                data-testid="button-choose-role"
+              >
+                <UserCheck className="w-4 h-4 mr-2" />
+                Choose Role
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => window.location.href = '/api/login'}
+                className="border-primary-500 text-primary-600 hover:bg-primary-50"
+                data-testid="button-quick-login"
+              >
+                Quick Login
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -36,9 +55,26 @@ export default function Landing() {
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
             Comprehensive Healthcare Management
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
             Streamline in-home care delivery across India with our integrated platform 
             for referrals, care coordination, and compliance management.
+          </p>
+          
+          {/* Role-based Access CTA */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <Button 
+              size="lg" 
+              className="bg-primary-500 text-white hover:bg-primary-600 px-8 py-3 text-lg"
+              onClick={() => setShowRoleSelector(true)}
+              data-testid="button-main-choose-role"
+            >
+              <UserCheck className="mr-2 w-5 h-5" />
+              Choose Your Role to Get Started
+            </Button>
+          </div>
+          
+          <p className="text-sm text-gray-500">
+            Different access levels for Super Admin, Administrator, Implementor, Client, and Family Members
           </p>
         </div>
 
