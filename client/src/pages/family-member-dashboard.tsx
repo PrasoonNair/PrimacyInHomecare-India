@@ -1,3 +1,4 @@
+import EnhancedFamilyMemberDashboard from "./enhanced-family-member-dashboard";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import { 
   Users, 
   Calendar, 
@@ -96,6 +98,10 @@ interface FamilyMemberStats {
 }
 
 export default function FamilyMemberDashboard() {
+  return <EnhancedFamilyMemberDashboard />;
+}
+
+function OldFamilyMemberDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();

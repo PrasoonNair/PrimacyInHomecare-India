@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import EnhancedGeneralManagerDashboard from "./enhanced-general-manager-dashboard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -98,6 +98,10 @@ type TeamMemberForm = z.infer<typeof teamMemberSchema>;
 type DistrictForm = z.infer<typeof districtSchema>;
 
 export default function GeneralManagerDashboard() {
+  return <EnhancedGeneralManagerDashboard />;
+}
+
+function OldGeneralManagerDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();

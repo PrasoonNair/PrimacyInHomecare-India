@@ -1,3 +1,4 @@
+import EnhancedAdministratorDashboard from "./enhanced-administrator-dashboard";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -80,6 +81,10 @@ const districtChangeSchema = z.object({
 type DistrictChangeForm = z.infer<typeof districtChangeSchema>;
 
 export default function AdministratorDashboard() {
+  return <EnhancedAdministratorDashboard />;
+}
+
+function OldAdministratorDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();
