@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware

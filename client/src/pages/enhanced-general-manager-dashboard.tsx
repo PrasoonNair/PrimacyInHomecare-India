@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import DistrictManagement from "@/components/gm/DistrictManagement";
+import StaffManagement from "@/components/gm/StaffManagement";
 import { 
   Crown, 
   TrendingUp, 
@@ -321,6 +323,14 @@ export default function EnhancedGeneralManagerDashboard() {
                   />
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          {/* Districts Tab */}
+          <TabsContent value="districts" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <DistrictManagement />
+              <StaffManagement />
             </div>
           </TabsContent>
 
