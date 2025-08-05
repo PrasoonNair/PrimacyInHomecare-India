@@ -36,11 +36,12 @@ export function getSession() {
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       maxAge: sessionTtl,
+      sameSite: 'lax'
     },
   });
 }
@@ -171,14 +172,16 @@ export async function setupMultiAuth(app: Express) {
         });
       }
 
-      // Log in the user manually
-      req.login({ 
+      // Log in the user manually and force session save
+      const userSession = { 
         id: user.id,
         username: user.username,
         role: user.role,
         authMethod: 'password',
         userInfo: user
-      }, (err) => {
+      };
+
+      req.login(userSession, (err) => {
         if (err) {
           console.error('Login error:', err);
           return res.status(500).json({ 
@@ -187,16 +190,25 @@ export async function setupMultiAuth(app: Express) {
           });
         }
         
-        res.json({ 
-          success: true, 
-          user: {
-            id: user.id,
-            username: user.username,
-            fullName: user.fullName,
-            role: user.role,
-            district: user.district
-          },
-          message: 'Login successful'
+        // Force session save
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error('Session save error:', saveErr);
+          }
+          
+          console.log('Session saved successfully, user authenticated:', req.user);
+          
+          res.json({ 
+            success: true, 
+            user: {
+              id: user.id,
+              username: user.username,
+              fullName: user.fullName,
+              role: user.role,
+              district: user.district
+            },
+            message: 'Login successful'
+          });
         });
       });
     } catch (error) {

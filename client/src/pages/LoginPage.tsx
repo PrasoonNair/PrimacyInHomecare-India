@@ -55,6 +55,7 @@ export default function LoginPage() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(data),
       });
       
@@ -70,8 +71,10 @@ export default function LoginPage() {
         title: "Login Successful",
         description: `Welcome back, ${data.user?.fullName || data.user?.username}!`
       });
-      // Refresh the page to reinitialize auth state
-      window.location.href = "/";
+      // Navigate to login success page for proper auth state handling
+      setTimeout(() => {
+        setLocation("/login-success");
+      }, 1000);
     },
     onError: (error: any) => {
       toast({

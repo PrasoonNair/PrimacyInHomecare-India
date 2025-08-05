@@ -32,6 +32,7 @@ import SuperAdminDemo from "@/pages/SuperAdminDemo";
 import RoleTestingPortal from "@/pages/RoleTestingPortal";
 import CredentialsPreFilled from "@/pages/CredentialsPreFilled";
 import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
+import LoginSuccess from "@/pages/LoginSuccess";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -39,6 +40,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={LoginPage} />
+      <Route path="/login-success" component={LoginSuccess} />
       <Route path="/demo-super-admin" component={SuperAdminDemo} />
       <Route path="/test-roles" component={RoleTestingPortal} />
       <Route path="/credentials-filled" component={CredentialsPreFilled} />
