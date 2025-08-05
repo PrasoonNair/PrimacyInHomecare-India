@@ -691,7 +691,14 @@ const translations = {
 export function useI18n() {
   const [currentLanguage, setCurrentLanguage] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('preferred-language') || 'en';
+      const saved = localStorage.getItem('preferred-language');
+      // Validate the saved language exists in available languages
+      if (saved && availableLanguages.some(lang => lang.code === saved)) {
+        return saved;
+      }
+      // Default to English and clear invalid saved language
+      localStorage.setItem('preferred-language', 'en');
+      return 'en';
     }
     return 'en';
   });
@@ -729,6 +736,9 @@ export function useI18n() {
   const setLanguage = (langCode: string) => {
     if (availableLanguages.some(lang => lang.code === langCode)) {
       setCurrentLanguage(langCode);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('preferred-language', langCode);
+      }
     }
   };
 

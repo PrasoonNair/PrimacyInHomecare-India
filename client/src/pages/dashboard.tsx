@@ -32,6 +32,14 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, isLoading, toast, t]);
 
+  // Emergency reset function to clear stuck language
+  const resetLanguage = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('preferred-language');
+      window.location.reload();
+    }
+  };
+
   if (isLoading || !isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -47,6 +55,24 @@ export default function Dashboard() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Quick Stats */}
         <QuickStats />
+
+        {/* Language Reset Banner - Temporary for debugging */}
+        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4 rounded-r-lg">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-blue-700">
+                Language stuck? Click here to reset to English
+              </p>
+            </div>
+            <button 
+              onClick={resetLanguage}
+              className="px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600"
+              data-testid="button-reset-language"
+            >
+              Reset Language
+            </button>
+          </div>
+        </div>
 
         {/* Alert Banner */}
         <div className="bg-warning/10 border-l-4 border-warning p-4 mb-8 rounded-r-lg">
