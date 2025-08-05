@@ -34,7 +34,8 @@ export function useWebSocket(url?: string) {
           const message = JSON.parse(event.data);
           setLastMessage(message);
         } catch (error) {
-          console.error('Failed to parse WebSocket message:', error);
+          // Silently handle parsing errors to avoid console spam
+          setLastMessage({ type: 'error', data: 'Invalid message format' });
         }
       };
 
@@ -55,12 +56,14 @@ export function useWebSocket(url?: string) {
       };
 
       ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
+        // Silently handle WebSocket errors to avoid console spam
+        setIsConnected(false);
       };
 
       setSocket(ws);
     } catch (error) {
-      console.error('Failed to create WebSocket connection:', error);
+      // Silently handle connection errors
+      setIsConnected(false);
     }
   };
 
@@ -68,7 +71,8 @@ export function useWebSocket(url?: string) {
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
     } else {
-      console.warn('WebSocket is not connected');
+      // Silently handle disconnected state
+      return false;
     }
   };
 

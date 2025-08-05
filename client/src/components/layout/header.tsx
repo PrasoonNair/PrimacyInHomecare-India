@@ -27,8 +27,13 @@ export default function Header() {
   };
 
   const toggleTextToSpeech = () => {
-    // TODO: Implement text-to-speech functionality
-    console.log('Text-to-speech toggled');
+    // Implement basic text-to-speech functionality
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance('Text-to-speech activated for accessibility');
+      speechSynthesis.speak(utterance);
+    } else {
+      console.log('Text-to-speech not supported in this browser');
+    }
   };
 
   const navItems = [

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -204,7 +204,7 @@ export default function DemoVideoModal({ role, triggerButton }: DemoVideoProps) 
           <div className="flex items-center justify-between">
             <div>
               <DialogTitle className="text-xl font-bold">{demoData.title}</DialogTitle>
-              <p className="text-sm text-gray-600 mt-1">{demoData.description}</p>
+              <DialogDescription className="text-sm text-gray-600 mt-1">{demoData.description}</DialogDescription>
             </div>
             <Badge variant="secondary" className="gap-1">
               <Clock className="w-3 h-3" />
