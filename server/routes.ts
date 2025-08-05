@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -250,6 +250,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching invoices:", error);
       res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
+  // Shift Management Routes
+  app.get("/api/shifts", isAuthenticated, async (req, res) => {
+    try {
+      const { date, district, caregiverId } = req.query;
+      const shifts = await storage.getShifts({
+        date: date as string,
+        district: district as string,
+        caregiverId: caregiverId as string
+      });
+      res.json(shifts);
+    } catch (error) {
+      console.error("Error fetching shifts:", error);
+      res.status(500).json({ message: "Failed to fetch shifts" });
+    }
+  });
+
+  app.post("/api/shifts", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertShiftSchema.parse(req.body);
+      const shift = await storage.createShift(validatedData);
+      res.json(shift);
+    } catch (error) {
+      console.error("Error creating shift:", error);
+      res.status(500).json({ message: "Failed to create shift" });
+    }
+  });
+
+  app.patch("/api/shifts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const shift = await storage.updateShift(id, updates);
+      if (!shift) {
+        return res.status(404).json({ message: "Shift not found" });
+      }
+      res.json(shift);
+    } catch (error) {
+      console.error("Error updating shift:", error);
+      res.status(500).json({ message: "Failed to update shift" });
+    }
+  });
+
+  // Daily Shift Reports Routes
+  app.get("/api/shift-reports", isAuthenticated, async (req: any, res) => {
+    try {
+      const { date, district } = req.query;
+      const userId = req.user.claims.sub;
+      const userRole = req.user.claims.role;
+
+      // Check if user has permission to view shift reports
+      const allowedRoles = ["general_manager", "administrator", "hr"];
+      if (!allowedRoles.includes(userRole)) {
+        return res.status(403).json({ message: "Insufficient permissions to view shift reports" });
+      }
+
+      const reportData = await storage.getDailyShiftReport({
+        date: date as string || new Date().toISOString().split('T')[0],
+        district: district as string,
+        generatedBy: userId
+      });
+
+      res.json(reportData);
+    } catch (error) {
+      console.error("Error fetching shift report:", error);
+      res.status(500).json({ message: "Failed to fetch shift report" });
+    }
+  });
+
+  app.post("/api/shift-reports/generate", isAuthenticated, async (req: any, res) => {
+    try {
+      const { date, district } = req.body;
+      const userId = req.user.claims.sub;
+      const userRole = req.user.claims.role;
+
+      // Check permissions
+      const allowedRoles = ["general_manager", "administrator", "hr"];
+      if (!allowedRoles.includes(userRole)) {
+        return res.status(403).json({ message: "Insufficient permissions to generate shift reports" });
+      }
+
+      const reportData = await storage.generateDailyShiftReport({
+        date: date || new Date().toISOString().split('T')[0],
+        district: district,
+        generatedBy: userId
+      });
+
+      res.json(reportData);
+    } catch (error) {
+      console.error("Error generating shift report:", error);
+      res.status(500).json({ message: "Failed to generate shift report" });
     }
   });
 

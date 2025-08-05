@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import Referrals from "@/pages/referrals";
 import CareTeams from "@/pages/care-teams";
 import Reports from "@/pages/reports";
+import ShiftReports from "@/pages/shift-reports";
 import CreateReferral from "@/pages/create-referral";
 import CreateAssessment from "@/pages/create-assessment";
 
@@ -29,6 +30,7 @@ function Router() {
           <Route path="/assessments/new/:referralId" component={CreateAssessment} />
           <Route path="/care-teams" component={CareTeams} />
           <Route path="/reports" component={Reports} />
+          <Route path="/shift-reports" component={ShiftReports} />
         </>
       )}
       <Route component={NotFound} />

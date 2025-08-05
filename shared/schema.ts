@@ -261,6 +261,50 @@ export const documents = pgTable("documents", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Shift status enum
+export const shiftStatusEnum = pgEnum("shift_status", ["scheduled", "started", "completed", "missed", "cancelled"]);
+
+// Shifts table for daily shift allocation and tracking
+export const shifts = pgTable("shifts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caregiverId: varchar("caregiver_id").notNull().references(() => users.id),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  carePlanId: varchar("care_plan_id").references(() => carePlans.id),
+  shiftDate: timestamp("shift_date").notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  actualStartTime: timestamp("actual_start_time"),
+  actualEndTime: timestamp("actual_end_time"),
+  status: shiftStatusEnum("status").notNull().default("scheduled"),
+  shiftType: varchar("shift_type").notNull(), // morning, afternoon, evening, night, overnight
+  location: varchar("location"),
+  tasks: jsonb("tasks"), // Assigned tasks for the shift
+  notes: text("notes"),
+  supervisorId: varchar("supervisor_id").references(() => users.id),
+  hourlyRate: decimal("hourly_rate", { precision: 8, scale: 2 }),
+  totalHours: decimal("total_hours", { precision: 4, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Daily shift reports table
+export const dailyShiftReports = pgTable("daily_shift_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reportDate: timestamp("report_date").notNull(),
+  districtId: varchar("district_id"),
+  totalScheduledShifts: integer("total_scheduled_shifts").default(0),
+  completedShifts: integer("completed_shifts").default(0),
+  missedShifts: integer("missed_shifts").default(0),
+  cancelledShifts: integer("cancelled_shifts").default(0),
+  totalCaregivers: integer("total_caregivers").default(0),
+  totalClients: integer("total_clients").default(0),
+  totalHours: decimal("total_hours", { precision: 8, scale: 2 }).default('0'),
+  averageShiftDuration: decimal("average_shift_duration", { precision: 4, scale: 2 }),
+  reportData: jsonb("report_data"), // Detailed breakdown data
+  generatedBy: varchar("generated_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   client: one(clients, { fields: [users.id], references: [clients.userId] }),
@@ -298,6 +342,18 @@ export const carePlansRelations = relations(carePlans, ({ one, many }) => ({
   assignments: many(careTeamAssignments),
   visits: many(visits),
   invoices: many(invoices),
+  shifts: many(shifts),
+}));
+
+export const shiftsRelations = relations(shifts, ({ one }) => ({
+  caregiver: one(users, { fields: [shifts.caregiverId], references: [users.id] }),
+  client: one(clients, { fields: [shifts.clientId], references: [clients.id] }),
+  carePlan: one(carePlans, { fields: [shifts.carePlanId], references: [carePlans.id] }),
+  supervisor: one(users, { fields: [shifts.supervisorId], references: [users.id] }),
+}));
+
+export const dailyShiftReportsRelations = relations(dailyShiftReports, ({ one }) => ({
+  generatedBy: one(users, { fields: [dailyShiftReports.generatedBy], references: [users.id] }),
 }));
 
 // Insert schemas
@@ -342,6 +398,17 @@ export const insertInvoiceSchema = createInsertSchema(invoices).omit({
   updatedAt: true,
 });
 
+export const insertShiftSchema = createInsertSchema(shifts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDailyShiftReportSchema = createInsertSchema(dailyShiftReports).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -353,6 +420,8 @@ export type Alert = typeof alerts.$inferSelect;
 export type Invoice = typeof invoices.$inferSelect;
 export type StaffCertification = typeof staffCertifications.$inferSelect;
 export type Document = typeof documents.$inferSelect;
+export type Shift = typeof shifts.$inferSelect;
+export type DailyShiftReport = typeof dailyShiftReports.$inferSelect;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertClient = z.infer<typeof insertClientSchema>;
@@ -361,3 +430,5 @@ export type InsertCarePlan = z.infer<typeof insertCarePlanSchema>;
 export type InsertVisit = z.infer<typeof insertVisitSchema>;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
+export type InsertShift = z.infer<typeof insertShiftSchema>;
+export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema>;

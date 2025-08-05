@@ -9,6 +9,8 @@ import {
   staffCertifications,
   documents,
   familyMemberAccess,
+  shifts,
+  dailyShiftReports,
   type User,
   type UpsertUser,
   type Client,
@@ -17,12 +19,16 @@ import {
   type Visit,
   type Alert,
   type Invoice,
+  type Shift,
+  type DailyShiftReport,
   type InsertClient,
   type InsertReferral,
   type InsertCarePlan,
   type InsertVisit,
   type InsertAlert,
   type InsertInvoice,
+  type InsertShift,
+  type InsertDailyShiftReport,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, count, gte, lte, like, isNull } from "drizzle-orm";
@@ -77,6 +83,15 @@ export interface IStorage {
   getInvoicesByClient(clientId: string): Promise<Invoice[]>;
   getOverdueInvoices(): Promise<Invoice[]>;
   updateInvoice(id: string, updates: Partial<Invoice>): Promise<Invoice | undefined>;
+
+  // Shift operations
+  getShifts(filters: { date?: string; district?: string; caregiverId?: string }): Promise<Shift[]>;
+  createShift(shift: InsertShift): Promise<Shift>;
+  updateShift(id: string, updates: Partial<Shift>): Promise<Shift | undefined>;
+
+  // Daily shift report operations
+  getDailyShiftReport(params: { date: string; district?: string; generatedBy: string }): Promise<any>;
+  generateDailyShiftReport(params: { date: string; district?: string; generatedBy: string }): Promise<any>;
 
   // Dashboard analytics
   getDashboardStats(): Promise<{
@@ -414,6 +429,206 @@ export class DatabaseStorage implements IStorage {
       ...assessmentData,
       createdAt: new Date().toISOString(),
     };
+  }
+
+  // Invoice operations
+  async createInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
+    const [invoice] = await db.insert(invoices).values(invoiceData).returning();
+    return invoice;
+  }
+
+  async getInvoice(id: string): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
+    return invoice;
+  }
+
+  async getInvoicesByClient(clientId: string): Promise<Invoice[]> {
+    return await db
+      .select()
+      .from(invoices)
+      .where(eq(invoices.clientId, clientId))
+      .orderBy(desc(invoices.createdAt));
+  }
+
+  async getOverdueInvoices(): Promise<Invoice[]> {
+    const today = new Date();
+    return await db
+      .select()
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.status, "sent"),
+          lte(invoices.dueDate, today)
+        )
+      )
+      .orderBy(desc(invoices.dueDate));
+  }
+
+  async updateInvoice(id: string, updates: Partial<Invoice>): Promise<Invoice | undefined> {
+    const [invoice] = await db
+      .update(invoices)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(invoices.id, id))
+      .returning();
+    return invoice;
+  }
+
+  // Shift operations
+  async getShifts(filters: { date?: string; district?: string; caregiverId?: string }): Promise<Shift[]> {
+    let query = db.select().from(shifts);
+    const conditions = [];
+
+    if (filters.date) {
+      const startDate = new Date(filters.date);
+      const endDate = new Date(startDate);
+      endDate.setDate(endDate.getDate() + 1);
+      
+      conditions.push(
+        and(
+          gte(shifts.shiftDate, startDate),
+          lte(shifts.shiftDate, endDate)
+        )
+      );
+    }
+
+    if (filters.caregiverId) {
+      conditions.push(eq(shifts.caregiverId, filters.caregiverId));
+    }
+
+    if (filters.district) {
+      // Join with users table to filter by district
+      query = db
+        .select()
+        .from(shifts)
+        .leftJoin(users, eq(shifts.caregiverId, users.id))
+        .where(eq(users.district, filters.district)) as any;
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
+    }
+
+    return await (query as any).orderBy(desc(shifts.shiftDate));
+  }
+
+  async createShift(shiftData: InsertShift): Promise<Shift> {
+    const [shift] = await db.insert(shifts).values(shiftData).returning();
+    return shift;
+  }
+
+  async updateShift(id: string, updates: Partial<Shift>): Promise<Shift | undefined> {
+    const [shift] = await db
+      .update(shifts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(shifts.id, id))
+      .returning();
+    return shift;
+  }
+
+  // Daily shift report operations
+  async getDailyShiftReport(params: { date: string; district?: string; generatedBy: string }): Promise<any> {
+    const reportDate = new Date(params.date);
+    const startDate = new Date(reportDate);
+    const endDate = new Date(reportDate);
+    endDate.setDate(endDate.getDate() + 1);
+
+    // Get shifts for the specified date
+    let shiftsQuery = db
+      .select({
+        shift: shifts,
+        caregiver: users,
+        client: clients,
+      })
+      .from(shifts)
+      .leftJoin(users, eq(shifts.caregiverId, users.id))
+      .leftJoin(clients, eq(shifts.clientId, clients.id))
+      .where(
+        and(
+          gte(shifts.shiftDate, startDate),
+          lte(shifts.shiftDate, endDate)
+        )
+      );
+
+    if (params.district && params.district !== 'all') {
+      shiftsQuery = shiftsQuery.where(eq(users.district, params.district)) as any;
+    }
+
+    const shiftsData = await shiftsQuery.orderBy(shifts.startTime);
+
+    // Calculate summary statistics
+    const summary = {
+      totalScheduled: shiftsData.length,
+      completed: shiftsData.filter(s => s.shift.status === 'completed').length,
+      missed: shiftsData.filter(s => s.shift.status === 'missed').length,
+      cancelled: shiftsData.filter(s => s.shift.status === 'cancelled').length,
+      inProgress: shiftsData.filter(s => s.shift.status === 'started').length,
+      totalHours: shiftsData.reduce((sum, s) => {
+        if (s.shift.actualStartTime && s.shift.actualEndTime) {
+          const hours = (new Date(s.shift.actualEndTime).getTime() - new Date(s.shift.actualStartTime).getTime()) / (1000 * 60 * 60);
+          return sum + hours;
+        } else if (s.shift.totalHours) {
+          return sum + parseFloat(s.shift.totalHours.toString());
+        }
+        return sum;
+      }, 0),
+      averageDuration: 0,
+    };
+
+    summary.averageDuration = summary.totalScheduled > 0 ? summary.totalHours / summary.totalScheduled : 0;
+
+    // Format shifts for the frontend
+    const shifts = shiftsData.map(item => ({
+      id: item.shift.id,
+      caregiverName: `${item.caregiver?.firstName || ''} ${item.caregiver?.lastName || ''}`.trim() || 'Unknown Caregiver',
+      clientName: item.client ? `${item.client.userId}` : 'Unknown Client', // Using userId as name placeholder
+      shiftType: item.shift.shiftType,
+      startTime: item.shift.startTime.toISOString(),
+      endTime: item.shift.endTime.toISOString(),
+      status: item.shift.status,
+      location: item.shift.location || '',
+      actualHours: item.shift.actualStartTime && item.shift.actualEndTime 
+        ? Math.round(((new Date(item.shift.actualEndTime).getTime() - new Date(item.shift.actualStartTime).getTime()) / (1000 * 60 * 60)) * 100) / 100
+        : undefined,
+      notes: item.shift.notes || '',
+    }));
+
+    return {
+      reportDate: params.date,
+      district: params.district || 'All Districts',
+      summary,
+      shifts,
+      generatedAt: new Date().toISOString(),
+      generatedBy: params.generatedBy,
+    };
+  }
+
+  async generateDailyShiftReport(params: { date: string; district?: string; generatedBy: string }): Promise<any> {
+    // For now, this is the same as getDailyShiftReport
+    // In the future, this could save the report to the dailyShiftReports table
+    const reportData = await this.getDailyShiftReport(params);
+    
+    // Optionally save the report summary
+    try {
+      await db.insert(dailyShiftReports).values({
+        reportDate: new Date(params.date),
+        districtId: params.district || null,
+        totalScheduledShifts: reportData.summary.totalScheduled,
+        completedShifts: reportData.summary.completed,
+        missedShifts: reportData.summary.missed,
+        cancelledShifts: reportData.summary.cancelled,
+        totalCaregivers: new Set(reportData.shifts.map((s: any) => s.caregiverName)).size,
+        totalClients: new Set(reportData.shifts.map((s: any) => s.clientName)).size,
+        totalHours: reportData.summary.totalHours.toString(),
+        averageShiftDuration: reportData.summary.averageDuration.toString(),
+        reportData: reportData,
+        generatedBy: params.generatedBy,
+      });
+    } catch (error) {
+      console.error("Error saving shift report:", error);
+      // Continue even if saving fails
+    }
+
+    return reportData;
   }
 }
 
