@@ -78,8 +78,8 @@ export default function QuickStats() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
+                <div className="text-sm font-medium text-gray-600">{stat.title}</div>
+                <div className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</div>
                 <div className={`text-xs flex items-center mt-2 ${
                   stat.trend === "up" ? "text-success" : 
                   stat.trend === "warning" ? "text-warning" : "text-gray-500"
