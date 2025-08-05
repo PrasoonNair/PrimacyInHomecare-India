@@ -292,7 +292,7 @@ export default function ImplementorAssessmentWorkflow() {
                             <h3 className="font-semibold" data-testid={`text-client-name-${referral.id}`}>
                               {referral.clientName}
                             </h3>
-                            <Badge className={`${(statusColors[referral.status as keyof typeof statusColors] || "bg-gray-100 text-gray-800")} border-0`}>
+                            <Badge className={`${statusColors[referral.status]} border-0`}>
                               Assigned
                             </Badge>
                           </div>
@@ -332,7 +332,7 @@ export default function ImplementorAssessmentWorkflow() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {(Array.isArray(assignedReferrals) ? assignedReferrals : [])
+                {assignedReferrals
                   .filter((referral: any) => referral.status === 'assessment_in_progress')
                   .map((referral: any) => (
                     <div key={referral.id} className="border rounded-lg p-4" data-testid={`referral-in-progress-${referral.id}`}>
@@ -340,7 +340,7 @@ export default function ImplementorAssessmentWorkflow() {
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
                             <h3 className="font-semibold">{referral.clientName}</h3>
-                            <Badge className={`${(statusColors[referral.status as keyof typeof statusColors] || "bg-gray-100 text-gray-800")} border-0`}>
+                            <Badge className={`${statusColors[referral.status]} border-0`}>
                               In Progress
                             </Badge>
                           </div>
@@ -373,7 +373,7 @@ export default function ImplementorAssessmentWorkflow() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {(Array.isArray(assignedReferrals) ? assignedReferrals : [])
+                {assignedReferrals
                   .filter((referral: any) => ['assessment_completed', 'package_selection', 'service_agreement_created'].includes(referral.status))
                   .map((referral: any) => {
                     const nextAction = getNextAction(referral);
@@ -384,7 +384,7 @@ export default function ImplementorAssessmentWorkflow() {
                             <div className="flex items-center gap-2">
                               {getStatusIcon(referral.status)}
                               <h3 className="font-semibold">{referral.clientName}</h3>
-                              <Badge className={`${(statusColors[referral.status as keyof typeof statusColors] || "bg-gray-100 text-gray-800")} border-0`}>
+                              <Badge className={`${statusColors[referral.status]} border-0`}>
                                 {referral.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                               </Badge>
                             </div>
@@ -415,7 +415,7 @@ export default function ImplementorAssessmentWorkflow() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {(Array.isArray(notifications) ? notifications : []).map((notification: any) => (
+                {notifications.map((notification: any) => (
                   <div key={notification.id} className={`border rounded-lg p-4 ${!notification.isRead ? 'bg-blue-50' : ''}`} data-testid={`notification-${notification.id}`}>
                     <div className="flex justify-between items-start">
                       <div className="space-y-2">
@@ -434,7 +434,7 @@ export default function ImplementorAssessmentWorkflow() {
                   </div>
                 ))}
                 
-                {(Array.isArray(notifications) ? notifications : []).length === 0 && (
+                {notifications.length === 0 && (
                   <div className="text-center py-8">
                     <Bell className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                     <p className="text-muted-foreground">No notifications</p>
@@ -591,7 +591,7 @@ export default function ImplementorAssessmentWorkflow() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
-            {(Array.isArray(carePackages) ? carePackages : []).map((pkg: any) => (
+            {carePackages.map((pkg: any) => (
               <Card key={pkg.id} className="cursor-pointer hover:shadow-md transition-shadow" data-testid={`package-${pkg.id}`}>
                 <CardContent className="p-4">
                   <div className="flex justify-between items-start">

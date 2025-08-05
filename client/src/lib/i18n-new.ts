@@ -595,7 +595,7 @@ export function useI18n() {
 
   const t = (key: string): string => {
     const keys = key.split('.');
-    let value: any = translations[currentLanguage as keyof typeof translations];
+    let value: any = translations[currentLanguage];
     
     for (const k of keys) {
       if (value && typeof value === 'object' && k in value) {

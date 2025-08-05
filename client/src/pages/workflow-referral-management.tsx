@@ -98,7 +98,10 @@ export default function WorkflowReferralManagement() {
   // Create referral mutation
   const createReferralMutation = useMutation({
     mutationFn: async (data: CreateReferralForm) => {
-      return await apiRequest("/api/referrals", "POST", data);
+      return await apiRequest("/api/referrals", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
       toast({
@@ -132,7 +135,10 @@ export default function WorkflowReferralManagement() {
   // Assign referral mutation
   const assignReferralMutation = useMutation({
     mutationFn: async (data: AssignReferralForm) => {
-      return await apiRequest("/api/admin/assign-referral", "POST", data);
+      return await apiRequest("/api/admin/assign-referral", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
       toast({
@@ -205,7 +211,7 @@ export default function WorkflowReferralManagement() {
     );
   }
 
-  const statusCounts = (Array.isArray(referrals) ? referrals : []).reduce((acc: any, referral: any) => {
+  const statusCounts = referrals.reduce((acc: any, referral: any) => {
     acc[referral.status] = (acc[referral.status] || 0) + 1;
     return acc;
   }, {});
@@ -381,7 +387,7 @@ export default function WorkflowReferralManagement() {
                 {getStatusIcon(status)}
                 <div>
                   <p className="text-sm text-muted-foreground">{statusLabels[status as keyof typeof statusLabels]}</p>
-                  <p className="text-2xl font-bold" data-testid={`count-${status}`}>{String(count)}</p>
+                  <p className="text-2xl font-bold" data-testid={`count-${status}`}>{count}</p>
                 </div>
               </div>
             </CardContent>
@@ -397,7 +403,7 @@ export default function WorkflowReferralManagement() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {(Array.isArray(referrals) ? referrals : []).map((referral: any) => (
+            {referrals.map((referral: any) => (
               <div key={referral.id} className="border rounded-lg p-4" data-testid={`referral-${referral.id}`}>
                 <div className="flex justify-between items-start">
                   <div className="space-y-2">
@@ -459,7 +465,7 @@ export default function WorkflowReferralManagement() {
                                         </SelectTrigger>
                                       </FormControl>
                                       <SelectContent>
-                                        {(Array.isArray(implementors) ? implementors : []).map((implementor: any) => (
+                                        {implementors.map((implementor: any) => (
                                           <SelectItem key={implementor.id} value={implementor.id}>
                                             {implementor.firstName} {implementor.lastName} - {implementor.district}
                                           </SelectItem>
@@ -500,7 +506,7 @@ export default function WorkflowReferralManagement() {
               </div>
             ))}
             
-            {(Array.isArray(referrals) ? referrals : []).length === 0 && (
+            {referrals.length === 0 && (
               <div className="text-center py-8">
                 <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground">No referrals found</p>

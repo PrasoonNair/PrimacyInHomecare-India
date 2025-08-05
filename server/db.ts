@@ -13,8 +13,3 @@ if (!process.env.DATABASE_URL) {
 
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 export const db = drizzle({ client: pool, schema });
-
-// Helper function for creating direct connections (used in deployment scripts)
-export function createConnection() {
-  return new Pool({ connectionString: process.env.DATABASE_URL });
-}

@@ -224,7 +224,7 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByEmailAndRole(email: string, role: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(
-      and(eq(users.email, email), eq(users.role, role as any))
+      and(eq(users.email, email), eq(users.role, role))
     );
     return user as User | undefined;
   }
