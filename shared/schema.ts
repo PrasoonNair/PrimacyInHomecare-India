@@ -81,8 +81,12 @@ export const clients = pgTable("clients", {
 export const referralStatusEnum = pgEnum("referral_status", [
   "new",
   "assigned", 
-  "in_assessment",
-  "care_plan_ready",
+  "assessment_in_progress",
+  "assessment_completed",
+  "package_selection",
+  "service_agreement_created",
+  "service_agreement_signed",
+  "care_workers_allocated",
   "service_active",
   "completed",
   "cancelled"
@@ -459,3 +463,150 @@ export const insertDistrictSchema = createInsertSchema(districts).omit({
 
 export type District = typeof districts.$inferSelect;
 export type InsertDistrict = z.infer<typeof insertDistrictSchema>;
+
+// Assessment table for implementor assessments
+export const assessments = pgTable("assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referralId: varchar("referral_id").notNull().references(() => referrals.id),
+  implementorId: varchar("implementor_id").notNull().references(() => users.id),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  assessmentData: jsonb("assessment_data"), // Full assessment form data
+  mobilityNeeds: text("mobility_needs"),
+  medicalConditions: text("medical_conditions"),
+  cognitiveAssessment: text("cognitive_assessment"),
+  socialNeeds: text("social_needs"),
+  environmentalFactors: text("environmental_factors"),
+  riskAssessment: text("risk_assessment"),
+  recommendations: text("recommendations"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Care packages table
+export const carePackages = pgTable("care_packages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  baseHoursPerWeek: integer("base_hours_per_week").notNull(),
+  baseCostPerHour: decimal("base_cost_per_hour", { precision: 10, scale: 2 }).notNull(),
+  includedServices: jsonb("included_services"), // Array of included services
+  optionalServices: jsonb("optional_services"), // Array of optional add-ons
+  targetConditions: text("target_conditions"), // Suitable for which conditions
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Service agreements table
+export const serviceAgreements = pgTable("service_agreements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referralId: varchar("referral_id").notNull().references(() => referrals.id),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  packageId: varchar("package_id").notNull().references(() => carePackages.id),
+  selectedOptionalServices: jsonb("selected_optional_services"), // Selected add-ons
+  totalHoursPerWeek: integer("total_hours_per_week").notNull(),
+  totalCostPerWeek: decimal("total_cost_per_week", { precision: 10, scale: 2 }).notNull(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"),
+  agreementTerms: text("agreement_terms"),
+  clientSignature: varchar("client_signature"),
+  clientSignedAt: timestamp("client_signed_at"),
+  guardianSignature: varchar("guardian_signature"),
+  guardianSignedAt: timestamp("guardian_signed_at"),
+  isSigned: boolean("is_signed").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Care worker availability table
+export const careWorkerAvailability = pgTable("care_worker_availability", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  careWorkerId: varchar("care_worker_id").notNull().references(() => users.id),
+  dayOfWeek: integer("day_of_week").notNull(), // 0=Sunday, 1=Monday, etc.
+  startTime: varchar("start_time").notNull(), // HH:MM format
+  endTime: varchar("end_time").notNull(), // HH:MM format
+  location: varchar("location"), // Base location
+  coordinates: varchar("coordinates"), // GPS coordinates
+  maxDistanceKm: integer("max_distance_km").default(10), // Maximum travel distance
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Care worker allocations table
+export const careWorkerAllocations = pgTable("care_worker_allocations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  serviceAgreementId: varchar("service_agreement_id").notNull().references(() => serviceAgreements.id),
+  careWorkerId: varchar("care_worker_id").notNull().references(() => users.id),
+  assignedBy: varchar("assigned_by").notNull().references(() => users.id),
+  isPrimary: boolean("is_primary").default(false), // Primary or backup caregiver
+  allocatedHours: integer("allocated_hours").notNull(), // Hours per week
+  preferredSchedule: jsonb("preferred_schedule"), // Preferred days and times
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Notifications table for workflow alerts
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  type: varchar("type").notNull(), // referral_assigned, assessment_due, etc.
+  relatedEntityType: varchar("related_entity_type"), // referral, assessment, etc.
+  relatedEntityId: varchar("related_entity_id"),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Schema exports for new tables
+export const insertAssessmentSchema = createInsertSchema(assessments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCarePackageSchema = createInsertSchema(carePackages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertServiceAgreementSchema = createInsertSchema(serviceAgreements).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCareWorkerAvailabilitySchema = createInsertSchema(careWorkerAvailability).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCareWorkerAllocationSchema = createInsertSchema(careWorkerAllocations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types for new tables
+export type Assessment = typeof assessments.$inferSelect;
+export type CarePackage = typeof carePackages.$inferSelect;
+export type ServiceAgreement = typeof serviceAgreements.$inferSelect;
+export type CareWorkerAvailability = typeof careWorkerAvailability.$inferSelect;
+export type CareWorkerAllocation = typeof careWorkerAllocations.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
+
+export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
+export type InsertCarePackage = z.infer<typeof insertCarePackageSchema>;
+export type InsertServiceAgreement = z.infer<typeof insertServiceAgreementSchema>;
+export type InsertCareWorkerAvailability = z.infer<typeof insertCareWorkerAvailabilitySchema>;
+export type InsertCareWorkerAllocation = z.infer<typeof insertCareWorkerAllocationSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;

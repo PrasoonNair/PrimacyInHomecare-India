@@ -761,6 +761,279 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ WORKFLOW API ENDPOINTS ============
+
+  // Administrator creates referral and assigns to implementor
+  app.post('/api/admin/assign-referral', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || (currentUser.role !== 'administrator' && currentUser.role !== 'general_manager')) {
+        return res.status(403).json({ message: "Only Administrator or General Manager can assign referrals" });
+      }
+      
+      const { referralId, implementorId } = req.body;
+      
+      // Update referral status and assign implementor  
+      const updatedReferral = await storage.updateReferral(referralId, {
+        implementorId,
+        status: 'assigned'
+      });
+      
+      // Create notification for implementor
+      await storage.createNotification({
+        userId: implementorId,
+        title: "New Referral Assigned",
+        message: `You have been assigned a new referral for assessment`,
+        type: "referral_assigned",
+        relatedEntityType: "referral",
+        relatedEntityId: referralId
+      });
+      
+      res.json({ message: "Referral assigned successfully", referral: updatedReferral });
+    } catch (error) {
+      console.error("Error assigning referral:", error);
+      res.status(500).json({ message: "Failed to assign referral" });
+    }
+  });
+
+  // Implementor gets assigned referrals with pre-populated forms
+  app.get('/api/implementor/assigned-referrals', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'implementor') {
+        return res.status(403).json({ message: "Only Implementors can access this endpoint" });
+      }
+      
+      const assignedReferrals = await storage.getReferralsByImplementor(userId);
+      res.json(assignedReferrals);
+    } catch (error) {
+      console.error("Error fetching assigned referrals:", error);
+      res.status(500).json({ message: "Failed to fetch assigned referrals" });
+    }
+  });
+
+  // Implementor starts assessment
+  app.post('/api/implementor/start-assessment', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'implementor') {
+        return res.status(403).json({ message: "Only Implementors can start assessments" });
+      }
+      
+      const { referralId, clientId } = req.body;
+      
+      // Update referral status
+      await storage.updateReferral(referralId, {
+        status: 'assessment_in_progress'
+      });
+      
+      // Create assessment record
+      const assessment = await storage.createAssessment({
+        referralId,
+        implementorId: userId,
+        clientId,
+        assessmentData: {}
+      });
+      
+      res.json({ message: "Assessment started", assessment });
+    } catch (error) {
+      console.error("Error starting assessment:", error);
+      res.status(500).json({ message: "Failed to start assessment" });
+    }
+  });
+
+  // Implementor completes assessment
+  app.put('/api/implementor/complete-assessment/:assessmentId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'implementor') {
+        return res.status(403).json({ message: "Only Implementors can complete assessments" });
+      }
+      
+      const { assessmentId } = req.params;
+      const assessmentData = req.body;
+      
+      // Update assessment with completed data
+      const updatedAssessment = await storage.updateAssessment(assessmentId, {
+        ...assessmentData,
+        completedAt: new Date()
+      });
+      
+      // Update referral status
+      if (updatedAssessment) {
+        await storage.updateReferral(updatedAssessment.referralId, {
+          status: 'assessment_completed'
+        });
+      }
+      
+      res.json({ message: "Assessment completed successfully", assessment: updatedAssessment });
+    } catch (error) {
+      console.error("Error completing assessment:", error);
+      res.status(500).json({ message: "Failed to complete assessment" });
+    }
+  });
+
+  // Get care packages based on assessment
+  app.get('/api/care-packages', isAuthenticated, async (req: any, res) => {
+    try {
+      const packages = await storage.getActiveCarePackages();
+      res.json(packages);
+    } catch (error) {
+      console.error("Error fetching care packages:", error);
+      res.status(500).json({ message: "Failed to fetch care packages" });
+    }
+  });
+
+  // Create service agreement after package selection
+  app.post('/api/service-agreement', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || (currentUser.role !== 'implementor' && currentUser.role !== 'administrator' && currentUser.role !== 'general_manager')) {
+        return res.status(403).json({ message: "Unauthorized to create service agreements" });
+      }
+      
+      const agreementData = req.body;
+      
+      // Create service agreement
+      const agreement = await storage.createServiceAgreement(agreementData);
+      
+      // Update referral status
+      await storage.updateReferral(agreementData.referralId, {
+        status: 'service_agreement_created'
+      });
+      
+      res.json({ message: "Service agreement created", agreement });
+    } catch (error) {
+      console.error("Error creating service agreement:", error);
+      res.status(500).json({ message: "Failed to create service agreement" });
+    }
+  });
+
+  // Sign service agreement
+  app.post('/api/service-agreement/:id/sign', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { signature, isGuardian } = req.body;
+      
+      const signedAgreement = await storage.signServiceAgreement(id, signature, isGuardian);
+      
+      if (signedAgreement) {
+        // Update referral status
+        await storage.updateReferral(signedAgreement.referralId, {
+          status: 'service_agreement_signed'
+        });
+      }
+      
+      res.json({ message: "Service agreement signed successfully", agreement: signedAgreement });
+    } catch (error) {
+      console.error("Error signing service agreement:", error);
+      res.status(500).json({ message: "Failed to sign service agreement" });
+    }
+  });
+
+  // Get available care workers based on location and schedule
+  app.get('/api/available-care-workers', isAuthenticated, async (req: any, res) => {
+    try {
+      const { location, dayOfWeek, startTime, endTime } = req.query;
+      
+      const availableWorkers = await storage.getAvailableCareWorkers(
+        location as string,
+        parseInt(dayOfWeek as string),
+        startTime as string,
+        endTime as string
+      );
+      
+      res.json(availableWorkers);
+    } catch (error) {
+      console.error("Error fetching available care workers:", error);
+      res.status(500).json({ message: "Failed to fetch available care workers" });
+    }
+  });
+
+  // Allocate care workers to service agreement
+  app.post('/api/allocate-care-workers', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || (currentUser.role !== 'administrator' && currentUser.role !== 'general_manager')) {
+        return res.status(403).json({ message: "Only Administrator or General Manager can allocate care workers" });
+      }
+      
+      const { serviceAgreementId, allocations } = req.body;
+      
+      // Create allocations for each care worker
+      const createdAllocations = [];
+      for (const allocation of allocations) {
+        const newAllocation = await storage.createCareWorkerAllocation({
+          ...allocation,
+          serviceAgreementId,
+          assignedBy: userId
+        });
+        createdAllocations.push(newAllocation);
+      }
+      
+      // Update referral status
+      const agreement = await storage.getServiceAgreement(serviceAgreementId);
+      if (agreement) {
+        await storage.updateReferral(agreement.referralId, {
+          status: 'care_workers_allocated'
+        });
+      }
+      
+      res.json({ message: "Care workers allocated successfully", allocations: createdAllocations });
+    } catch (error) {
+      console.error("Error allocating care workers:", error);
+      res.status(500).json({ message: "Failed to allocate care workers" });
+    }
+  });
+
+  // Get notifications for user
+  app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const notifications = await storage.getNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  // Mark notification as read
+  app.put('/api/notifications/:id/read', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.markNotificationAsRead(id);
+      res.json({ success });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  // Get unread notification count
+  app.get('/api/notifications/unread-count', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const count = await storage.getUnreadNotificationCount(userId);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching unread notification count:", error);
+      res.status(500).json({ message: "Failed to fetch unread notification count" });
+    }
+  });
+
   // Get current user's available roles for role selection
   app.get('/api/auth/user-roles', isAuthenticated, async (req: any, res) => {
     try {

@@ -12,6 +12,12 @@ import {
   shifts,
   dailyShiftReports,
   districts,
+  assessments,
+  carePackages,
+  serviceAgreements,
+  careWorkerAvailability,
+  careWorkerAllocations,
+  notifications,
   type User,
   type UpsertUser,
   type Client,
@@ -23,6 +29,12 @@ import {
   type Shift,
   type DailyShiftReport,
   type District,
+  type Assessment,
+  type CarePackage,
+  type ServiceAgreement,
+  type CareWorkerAvailability,
+  type CareWorkerAllocation,
+  type Notification,
   type InsertClient,
   type InsertReferral,
   type InsertCarePlan,
@@ -32,6 +44,12 @@ import {
   type InsertShift,
   type InsertDailyShiftReport,
   type InsertDistrict,
+  type InsertAssessment,
+  type InsertCarePackage,
+  type InsertServiceAgreement,
+  type InsertCareWorkerAvailability,
+  type InsertCareWorkerAllocation,
+  type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, count, gte, lte, like, isNull, sql } from "drizzle-orm";
@@ -55,6 +73,43 @@ export interface IStorage {
   updateDistrict(id: string, updates: Partial<District>): Promise<District | undefined>;
   deactivateDistrict(id: string): Promise<boolean>;
 
+  // Assessment operations
+  createAssessment(assessment: InsertAssessment): Promise<Assessment>;
+  getAssessment(id: string): Promise<Assessment | undefined>;
+  getAssessmentByReferralId(referralId: string): Promise<Assessment | undefined>;
+  updateAssessment(id: string, updates: Partial<Assessment>): Promise<Assessment | undefined>;
+  getAssessmentsByImplementor(implementorId: string): Promise<Assessment[]>;
+
+  // Care package operations
+  createCarePackage(packageData: InsertCarePackage): Promise<CarePackage>;
+  getCarePackages(): Promise<CarePackage[]>;
+  getActiveCarePackages(): Promise<CarePackage[]>;
+  getCarePackage(id: string): Promise<CarePackage | undefined>;
+  updateCarePackage(id: string, updates: Partial<CarePackage>): Promise<CarePackage | undefined>;
+
+  // Service agreement operations
+  createServiceAgreement(agreement: InsertServiceAgreement): Promise<ServiceAgreement>;
+  getServiceAgreement(id: string): Promise<ServiceAgreement | undefined>;
+  getServiceAgreementByReferralId(referralId: string): Promise<ServiceAgreement | undefined>;
+  updateServiceAgreement(id: string, updates: Partial<ServiceAgreement>): Promise<ServiceAgreement | undefined>;
+  signServiceAgreement(id: string, signature: string, isGuardian?: boolean): Promise<ServiceAgreement | undefined>;
+
+  // Care worker availability operations
+  createCareWorkerAvailability(availability: InsertCareWorkerAvailability): Promise<CareWorkerAvailability>;
+  getCareWorkerAvailability(careWorkerId: string): Promise<CareWorkerAvailability[]>;
+  getAvailableCareWorkers(location: string, dayOfWeek: number, startTime: string, endTime: string): Promise<User[]>;
+
+  // Care worker allocation operations
+  createCareWorkerAllocation(allocation: InsertCareWorkerAllocation): Promise<CareWorkerAllocation>;
+  getCareWorkerAllocations(serviceAgreementId: string): Promise<CareWorkerAllocation[]>;
+  getAllocationsByCareWorker(careWorkerId: string): Promise<CareWorkerAllocation[]>;
+
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(userId: string): Promise<Notification[]>;
+  markNotificationAsRead(id: string): Promise<boolean>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+
   // Client operations
   createClient(client: InsertClient): Promise<Client>;
   getClient(id: string): Promise<Client | undefined>;
@@ -67,6 +122,7 @@ export interface IStorage {
   getReferral(id: string): Promise<Referral | undefined>;
   getReferrals(): Promise<Referral[]>;
   getReferralsByStatus(status: string): Promise<Referral[]>;
+  getReferralsByImplementor(implementorId: string): Promise<Referral[]>;
   updateReferral(id: string, updates: Partial<Referral>): Promise<Referral | undefined>;
 
   // Care plan operations
@@ -235,6 +291,233 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount > 0;
   }
 
+  // Assessment operations
+  async createAssessment(assessmentData: InsertAssessment): Promise<Assessment> {
+    const [assessment] = await db
+      .insert(assessments)
+      .values(assessmentData)
+      .returning();
+    return assessment;
+  }
+
+  async getAssessment(id: string): Promise<Assessment | undefined> {
+    const [assessment] = await db
+      .select()
+      .from(assessments)
+      .where(eq(assessments.id, id));
+    return assessment;
+  }
+
+  async getAssessmentByReferralId(referralId: string): Promise<Assessment | undefined> {
+    const [assessment] = await db
+      .select()
+      .from(assessments)
+      .where(eq(assessments.referralId, referralId));
+    return assessment;
+  }
+
+  async updateAssessment(id: string, updates: Partial<Assessment>): Promise<Assessment | undefined> {
+    const [updatedAssessment] = await db
+      .update(assessments)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(assessments.id, id))
+      .returning();
+    return updatedAssessment;
+  }
+
+  async getAssessmentsByImplementor(implementorId: string): Promise<Assessment[]> {
+    return await db
+      .select()
+      .from(assessments)
+      .where(eq(assessments.implementorId, implementorId))
+      .orderBy(desc(assessments.createdAt));
+  }
+
+  // Care package operations
+  async createCarePackage(packageData: InsertCarePackage): Promise<CarePackage> {
+    const [carePackage] = await db
+      .insert(carePackages)
+      .values(packageData)
+      .returning();
+    return carePackage;
+  }
+
+  async getCarePackages(): Promise<CarePackage[]> {
+    return await db
+      .select()
+      .from(carePackages)
+      .orderBy(carePackages.name);
+  }
+
+  async getActiveCarePackages(): Promise<CarePackage[]> {
+    return await db
+      .select()
+      .from(carePackages)
+      .where(eq(carePackages.isActive, true))
+      .orderBy(carePackages.name);
+  }
+
+  async getCarePackage(id: string): Promise<CarePackage | undefined> {
+    const [carePackage] = await db
+      .select()
+      .from(carePackages)
+      .where(eq(carePackages.id, id));
+    return carePackage;
+  }
+
+  async updateCarePackage(id: string, updates: Partial<CarePackage>): Promise<CarePackage | undefined> {
+    const [updatedPackage] = await db
+      .update(carePackages)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(carePackages.id, id))
+      .returning();
+    return updatedPackage;
+  }
+
+  // Service agreement operations
+  async createServiceAgreement(agreementData: InsertServiceAgreement): Promise<ServiceAgreement> {
+    const [agreement] = await db
+      .insert(serviceAgreements)
+      .values(agreementData)
+      .returning();
+    return agreement;
+  }
+
+  async getServiceAgreement(id: string): Promise<ServiceAgreement | undefined> {
+    const [agreement] = await db
+      .select()
+      .from(serviceAgreements)
+      .where(eq(serviceAgreements.id, id));
+    return agreement;
+  }
+
+  async getServiceAgreementByReferralId(referralId: string): Promise<ServiceAgreement | undefined> {
+    const [agreement] = await db
+      .select()
+      .from(serviceAgreements)
+      .where(eq(serviceAgreements.referralId, referralId));
+    return agreement;
+  }
+
+  async updateServiceAgreement(id: string, updates: Partial<ServiceAgreement>): Promise<ServiceAgreement | undefined> {
+    const [updatedAgreement] = await db
+      .update(serviceAgreements)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(serviceAgreements.id, id))
+      .returning();
+    return updatedAgreement;
+  }
+
+  async signServiceAgreement(id: string, signature: string, isGuardian: boolean = false): Promise<ServiceAgreement | undefined> {
+    const updates = isGuardian 
+      ? { guardianSignature: signature, guardianSignedAt: new Date(), isSigned: true }
+      : { clientSignature: signature, clientSignedAt: new Date(), isSigned: true };
+    
+    const [signedAgreement] = await db
+      .update(serviceAgreements)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(serviceAgreements.id, id))
+      .returning();
+    return signedAgreement;
+  }
+
+  // Care worker availability operations
+  async createCareWorkerAvailability(availabilityData: InsertCareWorkerAvailability): Promise<CareWorkerAvailability> {
+    const [availability] = await db
+      .insert(careWorkerAvailability)
+      .values(availabilityData)
+      .returning();
+    return availability;
+  }
+
+  async getCareWorkerAvailability(careWorkerId: string): Promise<CareWorkerAvailability[]> {
+    return await db
+      .select()
+      .from(careWorkerAvailability)
+      .where(and(eq(careWorkerAvailability.careWorkerId, careWorkerId), eq(careWorkerAvailability.isActive, true)))
+      .orderBy(careWorkerAvailability.dayOfWeek, careWorkerAvailability.startTime);
+  }
+
+  async getAvailableCareWorkers(location: string, dayOfWeek: number, startTime: string, endTime: string): Promise<User[]> {
+    // This is a simplified version - in production, you'd use geospatial queries for distance calculation
+    const availableWorkers = await db
+      .select({
+        user: users,
+        availability: careWorkerAvailability
+      })
+      .from(users)
+      .innerJoin(careWorkerAvailability, eq(users.id, careWorkerAvailability.careWorkerId))
+      .where(and(
+        eq(users.role, 'care_team_member'),
+        eq(users.status, 'active'),
+        eq(careWorkerAvailability.isActive, true),
+        eq(careWorkerAvailability.dayOfWeek, dayOfWeek),
+        lte(careWorkerAvailability.startTime, startTime),
+        gte(careWorkerAvailability.endTime, endTime)
+      ));
+    
+    return availableWorkers.map(row => row.user);
+  }
+
+  // Care worker allocation operations
+  async createCareWorkerAllocation(allocationData: InsertCareWorkerAllocation): Promise<CareWorkerAllocation> {
+    const [allocation] = await db
+      .insert(careWorkerAllocations)
+      .values(allocationData)
+      .returning();
+    return allocation;
+  }
+
+  async getCareWorkerAllocations(serviceAgreementId: string): Promise<CareWorkerAllocation[]> {
+    return await db
+      .select()
+      .from(careWorkerAllocations)
+      .where(eq(careWorkerAllocations.serviceAgreementId, serviceAgreementId))
+      .orderBy(desc(careWorkerAllocations.isPrimary), careWorkerAllocations.createdAt);
+  }
+
+  async getAllocationsByCareWorker(careWorkerId: string): Promise<CareWorkerAllocation[]> {
+    return await db
+      .select()
+      .from(careWorkerAllocations)
+      .where(eq(careWorkerAllocations.careWorkerId, careWorkerId))
+      .orderBy(desc(careWorkerAllocations.createdAt));
+  }
+
+  // Notification operations
+  async createNotification(notificationData: InsertNotification): Promise<Notification> {
+    const [notification] = await db
+      .insert(notifications)
+      .values(notificationData)
+      .returning();
+    return notification;
+  }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(50);
+  }
+
+  async markNotificationAsRead(id: string): Promise<boolean> {
+    const result = await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const [result] = await db
+      .select({ count: count() })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    return result.count;
+  }
+
   // Client operations
   async createClient(clientData: InsertClient): Promise<Client> {
     const [client] = await db.insert(clients).values(clientData).returning();
@@ -281,6 +564,14 @@ export class DatabaseStorage implements IStorage {
 
   async getReferralsByStatus(status: string): Promise<Referral[]> {
     return await db.select().from(referrals).where(eq(referrals.status, status as any));
+  }
+
+  async getReferralsByImplementor(implementorId: string): Promise<Referral[]> {
+    return await db
+      .select()
+      .from(referrals)
+      .where(eq(referrals.implementorId, implementorId))
+      .orderBy(desc(referrals.createdAt));
   }
 
   async updateReferral(id: string, updates: Partial<Referral>): Promise<Referral | undefined> {
