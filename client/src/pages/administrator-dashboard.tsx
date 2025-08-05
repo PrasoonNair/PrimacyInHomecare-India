@@ -140,10 +140,7 @@ function OldAdministratorDashboard() {
   // District change mutation
   const changeDistrictMutation = useMutation({
     mutationFn: async (data: DistrictChangeForm) => {
-      return await apiRequest('/api/admin/change-district', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest('/api/admin/change-district', 'POST', data);
     },
     onSuccess: () => {
       toast({
@@ -425,7 +422,7 @@ function OldAdministratorDashboard() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {districtUsers?.map((user: any) => (
+                                  {Array.isArray(districtUsers) && districtUsers.map((user: any) => (
                                     <SelectItem key={user.id} value={user.id}>
                                       {user.firstName} {user.lastName} ({user.role}) - {user.district}
                                     </SelectItem>

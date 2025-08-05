@@ -494,7 +494,7 @@ export default function AdminDashboard() {
                 actions: ['view', 'manage']
               }
             ]}
-            viewType="admin"
+            viewType="referrals"
             onItemClick={(item) => setLocation(`/admin/${item.id}`)}
             isLoading={statsLoading}
             showFilters={false}

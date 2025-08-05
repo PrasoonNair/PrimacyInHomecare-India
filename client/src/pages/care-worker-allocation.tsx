@@ -86,10 +86,7 @@ export default function CareWorkerAllocation() {
   // Allocate care workers mutation
   const allocateCareWorkersMutation = useMutation({
     mutationFn: async (data: AllocationForm) => {
-      return await apiRequest("/api/allocate-care-workers", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/allocate-care-workers", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -180,7 +177,7 @@ export default function CareWorkerAllocation() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {pendingAgreements.map((agreement: any) => (
+            {Array.isArray(pendingAgreements) && pendingAgreements.map((agreement: any) => (
               <div key={agreement.id} className="border rounded-lg p-4" data-testid={`agreement-${agreement.id}`}>
                 <div className="flex justify-between items-start">
                   <div className="space-y-2">
@@ -232,7 +229,7 @@ export default function CareWorkerAllocation() {
               </div>
             ))}
             
-            {pendingAgreements.length === 0 && (
+            {Array.isArray(pendingAgreements) && pendingAgreements.length === 0 && (
               <div className="text-center py-8">
                 <UserCheck className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground">No service agreements pending allocation</p>
@@ -330,9 +327,9 @@ export default function CareWorkerAllocation() {
 
               {/* Available Care Workers */}
               <div className="space-y-2">
-                <h4 className="font-medium">Available Care Workers ({availableCareWorkers.length})</h4>
+                <h4 className="font-medium">Available Care Workers ({Array.isArray(availableCareWorkers) ? availableCareWorkers.length : 0})</h4>
                 <div className="grid gap-2 max-h-48 overflow-y-auto">
-                  {availableCareWorkers.map((worker: any) => (
+                  {Array.isArray(availableCareWorkers) && availableCareWorkers.map((worker: any) => (
                     <div key={worker.id} className="flex items-center justify-between p-3 border rounded-lg" data-testid={`worker-${worker.id}`}>
                       <div className="flex items-center gap-3">
                         <div>
@@ -400,7 +397,7 @@ export default function CareWorkerAllocation() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {availableCareWorkers.map((worker: any) => (
+                                  {Array.isArray(availableCareWorkers) && availableCareWorkers.map((worker: any) => (
                                     <SelectItem key={worker.id} value={worker.id}>
                                       {worker.firstName} {worker.lastName} - {calculateDistance(searchLocation, worker.location)}km
                                     </SelectItem>

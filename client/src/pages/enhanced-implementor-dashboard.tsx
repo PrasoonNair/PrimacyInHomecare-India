@@ -214,7 +214,7 @@ export default function EnhancedImplementorDashboard() {
                 value={`${mockMetrics.performanceMetrics.carePackageAcceptanceRate}%`}
                 description="Client acceptance rate"
                 icon={<Target className="w-4 h-4" />}
-                color="orange"
+                color="yellow"
                 progress={mockMetrics.performanceMetrics.carePackageAcceptanceRate}
                 target={85}
                 trend={{ value: 3.2, isPositive: true }}

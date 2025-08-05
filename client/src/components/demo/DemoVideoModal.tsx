@@ -194,6 +194,7 @@ const roleDemoData: Record<string, RoleDemo> = {
 export default function DemoVideoModal({ role, triggerButton }: DemoVideoProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
   const demoData = roleDemoData[role];
 
   if (!demoData) {
@@ -245,39 +246,70 @@ export default function DemoVideoModal({ role, triggerButton }: DemoVideoProps) 
           </DialogHeader>
 
           <div className="space-y-6">
-            {/* Video Player Placeholder */}
-            <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
-                <div className="text-center text-white">
-                  <PlayCircle className="w-16 h-16 mx-auto mb-4 opacity-80" />
-                  <h3 className="text-lg font-semibold mb-2">Interactive Demo Video</h3>
-                  <p className="text-sm opacity-80">
-                    Click play to start the {role.replace('_', ' ')} demonstration
+            {/* Enhanced Video Player Interface */}
+            <div className="relative bg-gradient-to-br from-gray-900 to-black rounded-lg overflow-hidden aspect-video shadow-2xl">
+              <div className="absolute inset-0 flex items-center justify-center">
+                {/* Animated Background */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20 animate-pulse"></div>
+                
+                <div className="text-center text-white z-10">
+                  <div className="relative">
+                    <PlayCircle className="w-20 h-20 mx-auto mb-4 text-blue-400 drop-shadow-lg" />
+                    <div className="absolute inset-0 bg-blue-400/30 rounded-full blur-xl"></div>
+                  </div>
+                  
+                  <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    {demoData.title}
+                  </h3>
+                  <p className="text-base opacity-90 mb-4 max-w-md mx-auto">
+                    Experience a comprehensive walkthrough of the {role.replace('_', ' ')} interface and workflows
                   </p>
-                  <Button 
-                    className="mt-4 bg-blue-600 hover:bg-blue-700 text-white" 
-                    onClick={() => {
-                      setCurrentStep(0);
-                      console.log(`Starting demo for ${role} - Step 1`);
-                    }}
-                  >
-                    <PlayCircle className="w-4 h-4 mr-2" />
-                    Start Demo
-                  </Button>
+                  
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                    <Button 
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" 
+                      onClick={() => {
+                        setCurrentStep(0);
+                        setIsPlaying(true);
+                        console.log(`Starting demo for ${role} - Step 1`);
+                      }}
+                    >
+                      <PlayCircle className="w-5 h-5 mr-2" />
+                      {isPlaying ? 'Continue Tour' : 'Start Interactive Demo'}
+                    </Button>
+                    
+                    <Badge variant="secondary" className="bg-black/40 text-white border-gray-600">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {demoData.totalDuration} • {demoData.steps.length} sections
+                    </Badge>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Demo Steps */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-lg">What You'll Learn</h4>
+            {/* Enhanced Demo Steps */}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  Learning Path Overview
+                </h4>
+                <Badge variant="outline" className="font-medium">
+                  {currentStep + 1} of {demoData.steps.length}
+                </Badge>
+              </div>
+              
               <div className="grid gap-4">
                 {demoData.steps.map((step, index) => (
                   <Card 
                     key={index} 
-                    className={`transition-all duration-200 ${
-                      index === currentStep ? 'ring-2 ring-blue-500 shadow-lg' : 'hover:shadow-md'
+                    className={`transition-all duration-300 cursor-pointer transform hover:scale-[1.02] ${
+                      index === currentStep 
+                        ? 'ring-2 ring-blue-500 shadow-lg bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950' 
+                        : index < currentStep 
+                          ? 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-800' 
+                          : 'hover:shadow-md'
                     }`}
+                    onClick={() => setCurrentStep(index)}
                   >
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
@@ -311,36 +343,47 @@ export default function DemoVideoModal({ role, triggerButton }: DemoVideoProps) 
               </div>
             </div>
 
-            {/* Navigation */}
-            <div className="flex justify-between items-center pt-6 border-t bg-gray-50 -mx-6 px-6 py-4 rounded-b-lg mt-6">
+            {/* Enhanced Navigation Controls */}
+            <div className="flex justify-between items-center pt-6 border-t bg-gradient-to-r from-gray-50 to-blue-50 dark:from-gray-900 dark:to-blue-950 -mx-6 px-6 py-4 rounded-b-lg mt-6">
               <Button 
                 variant="outline" 
                 onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
                 disabled={currentStep === 0}
-                className="hover:shadow-md transition-all duration-200 disabled:opacity-50"
+                className="hover:shadow-md transition-all duration-300 disabled:opacity-50 border-gray-300 hover:border-blue-400"
               >
                 Previous Step
               </Button>
               
-              <div className="flex items-center gap-2">
+              {/* Enhanced Progress Indicators */}
+              <div className="flex items-center gap-3">
                 {demoData.steps.map((_, index) => (
                   <div 
                     key={index}
-                    className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer hover:scale-125 ${
-                      index === currentStep ? 'bg-blue-600 shadow-lg scale-125' : 
-                      index < currentStep ? 'bg-green-500' : 'bg-gray-300'
+                    className={`relative transition-all duration-300 cursor-pointer hover:scale-125 ${
+                      index === currentStep ? 'scale-125' : ''
                     }`}
                     onClick={() => setCurrentStep(index)}
-                  />
+                  >
+                    <div className={`w-4 h-4 rounded-full transition-all duration-300 ${
+                      index === currentStep 
+                        ? 'bg-gradient-to-r from-blue-600 to-purple-600 shadow-lg ring-2 ring-blue-300' 
+                        : index < currentStep 
+                          ? 'bg-gradient-to-r from-green-500 to-emerald-500 shadow-md' 
+                          : 'bg-gray-300 hover:bg-gray-400'
+                    }`} />
+                    {index === currentStep && (
+                      <div className="absolute inset-0 bg-blue-400/50 rounded-full animate-ping" />
+                    )}
+                  </div>
                 ))}
               </div>
               
               <Button 
                 onClick={() => setCurrentStep(Math.min(demoData.steps.length - 1, currentStep + 1))}
                 disabled={currentStep === demoData.steps.length - 1}
-                className="bg-blue-600 hover:bg-blue-700 text-white hover:shadow-md transition-all duration-200 disabled:opacity-50"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white hover:shadow-lg transition-all duration-300 disabled:opacity-50 transform hover:scale-105"
               >
-                Next Step
+                {currentStep === demoData.steps.length - 1 ? 'Complete Tour' : 'Next Step'}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
