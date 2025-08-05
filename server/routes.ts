@@ -600,6 +600,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get users in district for district management
+  app.get('/api/admin/district-users', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Allow administrators and general managers
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
+      // Get all users for district management
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching district users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  // Change user district
+  app.post('/api/admin/change-district', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Allow administrators and general managers
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
+      const { userId: targetUserId, newDistrict, reason } = req.body;
+      
+      if (!targetUserId || !newDistrict || !reason) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      // Get the target user
+      const targetUser = await storage.getUser(targetUserId);
+      if (!targetUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Update user district
+      const updatedUser = await storage.updateUserDistrict(targetUserId, newDistrict, reason, userId);
+      
+      res.json({ 
+        message: "District changed successfully", 
+        user: updatedUser,
+        previousDistrict: targetUser.district,
+        newDistrict: newDistrict,
+        changedBy: currentUser.firstName + ' ' + currentUser.lastName
+      });
+    } catch (error) {
+      console.error("Error changing district:", error);
+      res.status(500).json({ message: "Failed to change district" });
+    }
+  });
+
   // Get current user's available roles for role selection
   app.get('/api/auth/user-roles', isAuthenticated, async (req: any, res) => {
     try {

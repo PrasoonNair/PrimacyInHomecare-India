@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   Shield, 
   Users, 
@@ -61,10 +69,21 @@ interface AdministratorStats {
   };
 }
 
+// District change form schema
+const districtChangeSchema = z.object({
+  userId: z.string().min(1, "Please select a user"),
+  newDistrict: z.string().min(2, "District name is required"),
+  reason: z.string().min(5, "Please provide a reason for district change"),
+});
+
+type DistrictChangeForm = z.infer<typeof districtChangeSchema>;
+
 export default function AdministratorDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();
+  const [isDistrictChangeOpen, setIsDistrictChangeOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   // Redirect if not Administrator
   useEffect(() => {
@@ -95,6 +114,53 @@ export default function AdministratorDashboard() {
     queryKey: ["/api/administrator/stats"],
     enabled: isAuthenticated && user?.role === 'administrator',
   });
+
+  // Get users in current district for district change functionality
+  const { data: districtUsers, isLoading: usersLoading } = useQuery({
+    queryKey: ["/api/admin/district-users"],
+    enabled: isAuthenticated && (user?.role === 'administrator' || user?.role === 'general_manager'),
+  });
+
+  // District change form
+  const districtChangeForm = useForm<DistrictChangeForm>({
+    resolver: zodResolver(districtChangeSchema),
+    defaultValues: {
+      userId: "",
+      newDistrict: "",
+      reason: "",
+    },
+  });
+
+  // District change mutation
+  const changeDistrictMutation = useMutation({
+    mutationFn: async (data: DistrictChangeForm) => {
+      return await apiRequest('/api/admin/change-district', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "District changed successfully!",
+      });
+      setIsDistrictChangeOpen(false);
+      districtChangeForm.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/administrator/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/district-users"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to change district",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDistrictChange = (data: DistrictChangeForm) => {
+    changeDistrictMutation.mutate(data);
+  };
 
   if (isLoading || !isAuthenticated) {
     return (
@@ -308,6 +374,105 @@ export default function AdministratorDashboard() {
                   <Users className="w-4 h-4 mr-2" />
                   Manage Teams
                 </Button>
+                
+                {/* District Change Dialog */}
+                <Dialog open={isDistrictChangeOpen} onOpenChange={setIsDistrictChangeOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" data-testid="button-change-district">
+                      <MapPin className="w-4 h-4 mr-2" />
+                      Change District
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-lg">
+                    <DialogHeader>
+                      <DialogTitle>Change User District</DialogTitle>
+                      <DialogDescription>
+                        Transfer users to different districts for operational management
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...districtChangeForm}>
+                      <form onSubmit={districtChangeForm.handleSubmit(handleDistrictChange)} className="space-y-4">
+                        <FormField
+                          control={districtChangeForm.control}
+                          name="userId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Select User</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Choose user to transfer" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {districtUsers?.map((user: any) => (
+                                    <SelectItem key={user.id} value={user.id}>
+                                      {user.firstName} {user.lastName} ({user.role}) - {user.district}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={districtChangeForm.control}
+                          name="newDistrict"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>New District</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select new district" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="Mumbai Central">Mumbai Central</SelectItem>
+                                  <SelectItem value="Mumbai North">Mumbai North</SelectItem>
+                                  <SelectItem value="Mumbai South">Mumbai South</SelectItem>
+                                  <SelectItem value="Pune Central">Pune Central</SelectItem>
+                                  <SelectItem value="Pune North">Pune North</SelectItem>
+                                  <SelectItem value="Delhi Central">Delhi Central</SelectItem>
+                                  <SelectItem value="Delhi North">Delhi North</SelectItem>
+                                  <SelectItem value="Bangalore Central">Bangalore Central</SelectItem>
+                                  <SelectItem value="Bangalore North">Bangalore North</SelectItem>
+                                  <SelectItem value="Chennai Central">Chennai Central</SelectItem>
+                                  <SelectItem value="Hyderabad Central">Hyderabad Central</SelectItem>
+                                  <SelectItem value="Kolkata Central">Kolkata Central</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={districtChangeForm.control}
+                          name="reason"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Reason for Transfer</FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g., Operational restructuring, closer proximity" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="flex justify-end space-x-2 pt-4">
+                          <Button type="button" variant="outline" onClick={() => setIsDistrictChangeOpen(false)}>
+                            Cancel
+                          </Button>
+                          <Button type="submit" disabled={changeDistrictMutation.isPending}>
+                            {changeDistrictMutation.isPending ? "Transferring..." : "Change District"}
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+                
                 <Button variant="outline" onClick={() => setLocation("/care-teams/onboarding")} data-testid="button-bulk-onboarding">
                   <Plus className="w-4 h-4 mr-2" />
                   Bulk Onboarding

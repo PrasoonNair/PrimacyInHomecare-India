@@ -42,6 +42,8 @@ export interface IStorage {
   getUserByEmailAndRole(email: string, role: string): Promise<User | undefined>;
   createUserWithRole(userData: UpsertUser & { grantedBy?: string }): Promise<User>;
   revokeUserRole(email: string, role: string): Promise<boolean>;
+  getAllUsers(): Promise<User[]>;
+  updateUserDistrict(userId: string, newDistrict: string, reason: string, changedBy: string): Promise<User>;
 
   // Client operations
   createClient(client: InsertClient): Promise<Client>;
@@ -169,6 +171,24 @@ export class DatabaseStorage implements IStorage {
       .delete(users)
       .where(and(eq(users.email, email), eq(users.role, role as any)));
     return result.rowCount > 0;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(users.createdAt);
+  }
+
+  async updateUserDistrict(userId: string, newDistrict: string, reason: string, changedBy: string): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ 
+        district: newDistrict,
+        updatedAt: new Date(),
+        // You could add audit fields here if needed
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return updatedUser;
   }
 
   // Client operations
