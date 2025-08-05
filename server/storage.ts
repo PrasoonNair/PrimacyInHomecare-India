@@ -31,13 +31,17 @@ import {
   type InsertDailyShiftReport,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, count, gte, lte, like, isNull } from "drizzle-orm";
+import { eq, desc, and, or, count, gte, lte, like, isNull, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser, userId?: string): Promise<User>;
   getUsersByRole(role: string): Promise<User[]>;
+  getUsersByEmail(email: string): Promise<User[]>;
+  getUserByEmailAndRole(email: string, role: string): Promise<User | undefined>;
+  createUserWithRole(userData: UpsertUser & { grantedBy?: string }): Promise<User>;
+  revokeUserRole(email: string, role: string): Promise<boolean>;
 
   // Client operations
   createClient(client: InsertClient): Promise<Client>;
@@ -135,6 +139,36 @@ export class DatabaseStorage implements IStorage {
 
   async getUsersByRole(role: string): Promise<User[]> {
     return await db.select().from(users).where(eq(users.role, role as any));
+  }
+
+  async getUsersByEmail(email: string): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.email, email));
+  }
+
+  async getUserByEmailAndRole(email: string, role: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.role, role as any)));
+    return user;
+  }
+
+  async createUserWithRole(userData: UpsertUser & { grantedBy?: string }): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        ...userData,
+        id: `${userData.replitUserId}_${userData.role}`, // Composite ID with role
+      })
+      .returning();
+    return user;
+  }
+
+  async revokeUserRole(email: string, role: string): Promise<boolean> {
+    const result = await db
+      .delete(users)
+      .where(and(eq(users.email, email), eq(users.role, role as any)));
+    return result.rowCount > 0;
   }
 
   // Client operations

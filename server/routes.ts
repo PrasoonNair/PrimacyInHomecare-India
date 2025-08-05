@@ -25,7 +25,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           profileImageUrl: req.user.claims.profile_image_url,
           role: 'administrator' as const, // Default to administrator for new users
           status: 'active' as const,
-          language: 'en'
+          language: 'en',
+          replitUserId: userId
         };
         user = await storage.upsertUser(userData);
       }
@@ -442,7 +443,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         phoneNumber: teamMemberData.phoneNumber,
         address: teamMemberData.address,
         district: teamMemberData.district,
-        language: 'en'
+        language: 'en',
+        replitUserId: 'admin_created'
       };
       
       const newUser = await storage.upsertUser(userData);
@@ -504,7 +506,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         profileImageUrl: req.user.claims.profile_image_url,
         role: role || 'administrator',
         status: 'active' as const,
-        language: 'en'
+        language: 'en',
+        replitUserId: userId
       };
       
       const updatedUser = await storage.upsertUser(userData);
@@ -512,6 +515,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error assigning role:", error);
       res.status(500).json({ message: "Failed to assign role" });
+    }
+  });
+
+  // Multi-role management endpoints
+  app.post('/api/admin/grant-role', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can grant roles
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can grant roles" });
+      }
+      
+      const { email, role } = req.body;
+      
+      // Check if user already has this role
+      const existingUser = await storage.getUserByEmailAndRole(email, role);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already has this role" });
+      }
+      
+      // Create new user with role
+      const userData = {
+        email,
+        firstName: '', // Will be updated when user logs in
+        lastName: '',
+        role,
+        status: 'active' as const,
+        language: 'en',
+        replitUserId: email, // Use email as placeholder until real login
+        grantedBy: userId
+      };
+      
+      const newUser = await storage.createUserWithRole(userData);
+      res.json({ message: "Role granted successfully", user: newUser });
+    } catch (error) {
+      console.error("Error granting role:", error);
+      res.status(500).json({ message: "Failed to grant role" });
+    }
+  });
+
+  app.post('/api/admin/revoke-role', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can revoke roles
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can revoke roles" });
+      }
+      
+      const { email, role } = req.body;
+      
+      const success = await storage.revokeUserRole(email, role);
+      if (success) {
+        res.json({ message: "Role revoked successfully" });
+      } else {
+        res.status(404).json({ message: "User role not found" });
+      }
+    } catch (error) {
+      console.error("Error revoking role:", error);
+      res.status(500).json({ message: "Failed to revoke role" });
+    }
+  });
+
+  app.get('/api/admin/user-roles/:email', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can view user roles
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can view user roles" });
+      }
+      
+      const { email } = req.params;
+      const userRoles = await storage.getUsersByEmail(email);
+      res.json(userRoles);
+    } catch (error) {
+      console.error("Error fetching user roles:", error);
+      res.status(500).json({ message: "Failed to fetch user roles" });
+    }
+  });
+
+  // Get current user's available roles for role selection
+  app.get('/api/auth/user-roles', isAuthenticated, async (req: any, res) => {
+    try {
+      const userEmail = req.user.claims.email;
+      const userRoles = await storage.getUsersByEmail(userEmail);
+      res.json(userRoles);
+    } catch (error) {
+      console.error("Error fetching user roles:", error);
+      res.status(500).json({ message: "Failed to fetch user roles" });
+    }
+  });
+
+  // Select a specific role for the session
+  app.post('/api/auth/select-role', isAuthenticated, async (req: any, res) => {
+    try {
+      const userEmail = req.user.claims.email;
+      const { role } = req.body;
+      
+      // Verify user has access to this role
+      const userWithRole = await storage.getUserByEmailAndRole(userEmail, role);
+      if (!userWithRole) {
+        return res.status(403).json({ message: "You don't have access to this role" });
+      }
+      
+      // Update session with selected role context
+      req.user.selectedRole = role;
+      req.user.selectedUserId = userWithRole.id;
+      
+      res.json({ message: "Role selected successfully", user: userWithRole });
+    } catch (error) {
+      console.error("Error selecting role:", error);
+      res.status(500).json({ message: "Failed to select role" });
     }
   });
 

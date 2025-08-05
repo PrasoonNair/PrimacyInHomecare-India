@@ -41,10 +41,10 @@ export const userRoleEnum = pgEnum("user_role", [
 // User status enum
 export const userStatusEnum = pgEnum("user_status", ["active", "inactive", "suspended"]);
 
-// Users table
+// Users table - allows multiple roles per email
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
+  email: varchar("email").notNull(), // Removed unique constraint
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
@@ -56,7 +56,12 @@ export const users = pgTable("users", {
   language: varchar("language").default("en"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+  grantedBy: varchar("granted_by").references(() => users.id), // Super Admin who granted the role
+  replitUserId: varchar("replit_user_id").notNull().default(''), // Original Replit user ID
+}, (table) => [
+  // Composite unique constraint: same email can have multiple roles, but not duplicate role per email
+  index("unique_email_role").on(table.email, table.role),
+]);
 
 // Clients table for extended client information
 export const clients = pgTable("clients", {

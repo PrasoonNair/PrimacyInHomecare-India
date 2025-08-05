@@ -28,6 +28,7 @@ import QuickActions from "@/components/admin/quick-actions";
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import TourTrigger from "@/components/admin/tour-trigger";
 import OnboardingTour from "@/components/admin/onboarding-tour";
+import RoleManagementModal from "@/components/admin/role-management-modal";
 import { useAutoTour } from "@/hooks/use-auto-tour";
 
 interface AdminStats {
@@ -56,6 +57,7 @@ export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { t } = useI18n();
   const { shouldShowTour, completeTour, skipTour } = useAutoTour();
+  const [showRoleManagementModal, setShowRoleManagementModal] = useState(false);
 
   // Check if user has admin access
   useEffect(() => {
@@ -337,15 +339,27 @@ export default function AdminDashboard() {
                 <Users className="w-4 h-4 mr-2" />
                 View All Users
               </Button>
-              <Button 
-                variant="outline" 
-                className="w-full justify-start"
-                onClick={() => setLocation("/admin/roles")}
-                data-testid="button-user-roles"
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Manage User Roles
-              </Button>
+              {user?.role === 'general_manager' ? (
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => setShowRoleManagementModal(true)}
+                  data-testid="button-user-roles"
+                >
+                  <Crown className="w-4 h-4 mr-2" />
+                  Multi-Role Management
+                </Button>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => setLocation("/admin/roles")}
+                  data-testid="button-user-roles"
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Manage User Roles
+                </Button>
+              )}
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
@@ -487,6 +501,14 @@ export default function AdminDashboard() {
         onComplete={completeTour}
         onSkip={skipTour}
       />
+      
+      {/* Role Management Modal - Only for Super Admin */}
+      {user?.role === 'general_manager' && (
+        <RoleManagementModal 
+          isOpen={showRoleManagementModal}
+          onClose={() => setShowRoleManagementModal(false)}
+        />
+      )}
     </div>
   );
 }
