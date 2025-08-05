@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -15,6 +16,7 @@ import { useI18n } from "@/lib/i18n";
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
   const { t } = useI18n();
 
   // Redirect to home if not authenticated
@@ -114,9 +116,11 @@ export default function Dashboard() {
       {/* Floating Action Button */}
       <div className="fixed bottom-6 right-6">
         <Button
+          onClick={() => setLocation("/referrals/new")}
           size="lg"
           className="w-14 h-14 rounded-full shadow-material-3 bg-primary-500 hover:bg-primary-600 text-white"
           data-testid="button-quick-action"
+          title={t("newReferral")}
         >
           <Plus className="w-6 h-6" />
         </Button>

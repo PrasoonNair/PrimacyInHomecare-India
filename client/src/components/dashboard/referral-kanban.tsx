@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ interface Referral {
 export default function ReferralKanban() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
   const [activeFilter, setActiveFilter] = useState("all");
 
   const { data: referrals = [], isLoading } = useQuery<Referral[]>({
@@ -160,6 +162,7 @@ export default function ReferralKanban() {
             Referral Management
           </CardTitle>
           <Button 
+            onClick={() => setLocation("/referrals/new")}
             className="bg-primary-500 text-white hover:bg-primary-600"
             data-testid="button-new-referral"
           >
