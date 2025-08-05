@@ -30,6 +30,7 @@ import AdminTestingPortal from "@/pages/admin-testing-portal";
 import LoginPage from "@/pages/LoginPage";
 import SuperAdminDemo from "@/pages/SuperAdminDemo";
 import RoleTestingPortal from "@/pages/RoleTestingPortal";
+import CredentialsPreFilled from "@/pages/CredentialsPreFilled";
 import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
 
 function Router() {
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/login" component={LoginPage} />
       <Route path="/demo-super-admin" component={SuperAdminDemo} />
       <Route path="/test-roles" component={RoleTestingPortal} />
+      <Route path="/credentials-filled" component={CredentialsPreFilled} />
       <Route path="/credentials" component={CredentialsDisplay} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />

@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import CredentialSelector from "@/components/auth/CredentialSelector";
 
 interface LoginCredentials {
   username: string;
@@ -101,7 +102,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-6xl">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
             <Heart className="h-10 w-10 text-blue-600 mr-3" />
@@ -137,40 +138,54 @@ export default function LoginPage() {
                   </AlertDescription>
                 </Alert>
 
-                <form onSubmit={handlePasswordLogin} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Username</Label>
-                    <Input
-                      id="username"
-                      data-testid="input-username"
-                      type="text"
-                      placeholder="Enter your username"
-                      value={credentials.username}
-                      onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
+                <div className="space-y-6">
+                  <CredentialSelector
+                    onCredentialSelect={(credential) => {
+                      setCredentials({
+                        username: credential.username,
+                        password: credential.password
+                      });
+                    }}
+                    onAutoFill={(username, password) => {
+                      setCredentials({ username, password });
+                    }}
+                  />
+
+                  <form onSubmit={handlePasswordLogin} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="username">Username</Label>
+                      <Input
+                        id="username"
+                        data-testid="input-username"
+                        type="text"
+                        placeholder="Enter your username"
+                        value={credentials.username}
+                        onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
+                        disabled={loginMutation.isPending}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password">Password</Label>
+                      <Input
+                        id="password"
+                        data-testid="input-password"
+                        type="password"
+                        placeholder="Enter your password"
+                        value={credentials.password}
+                        onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
+                        disabled={loginMutation.isPending}
+                      />
+                    </div>
+                    <Button 
+                      type="submit" 
+                      data-testid="button-login"
+                      className="w-full" 
                       disabled={loginMutation.isPending}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
-                    <Input
-                      id="password"
-                      data-testid="input-password"
-                      type="password"
-                      placeholder="Enter your password"
-                      value={credentials.password}
-                      onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
-                      disabled={loginMutation.isPending}
-                    />
-                  </div>
-                  <Button 
-                    type="submit" 
-                    data-testid="button-login"
-                    className="w-full" 
-                    disabled={loginMutation.isPending}
-                  >
-                    {loginMutation.isPending ? "Signing In..." : "Sign In"}
-                  </Button>
-                </form>
+                    >
+                      {loginMutation.isPending ? "Signing In..." : "Sign In"}
+                    </Button>
+                  </form>
+                </div>
 
                 <div className="mt-6">
                   <h3 className="font-semibold mb-3 text-center">Available Roles</h3>
