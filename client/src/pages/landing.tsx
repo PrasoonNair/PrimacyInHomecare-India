@@ -1,0 +1,176 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Heart, Shield, Users } from "lucide-react";
+
+export default function Landing() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-secondary-50">
+      {/* Header */}
+      <header className="bg-white shadow-material-1">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+                <Heart className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-medium text-gray-900">MyCareTeam</h1>
+                <p className="text-xs text-gray-500">Care Management System</p>
+              </div>
+            </div>
+            
+            <Button 
+              onClick={() => window.location.href = '/api/login'}
+              className="bg-primary-500 hover:bg-primary-600 text-white"
+              data-testid="button-login"
+            >
+              Login
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            Comprehensive Healthcare Management
+          </h2>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            Streamline in-home care delivery across India with our integrated platform 
+            for referrals, care coordination, and compliance management.
+          </p>
+        </div>
+
+        {/* Features Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+          <Card className="shadow-material-2 hover:shadow-material-3 transition-shadow">
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-primary-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Role-Based Access
+              </h3>
+              <p className="text-gray-600">
+                Tailored workflows for administrators, implementors, care teams, 
+                clients, and family members with appropriate permissions.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-material-2 hover:shadow-material-3 transition-shadow">
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Shield className="w-8 h-8 text-secondary-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Compliance & Security
+              </h3>
+              <p className="text-gray-600">
+                GST-compliant billing, certification tracking, and comprehensive 
+                audit trails ensure regulatory compliance.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-material-2 hover:shadow-material-3 transition-shadow">
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-accent-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Heart className="w-8 h-8 text-accent-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Quality Care
+              </h3>
+              <p className="text-gray-600">
+                Real-time monitoring, GPS tracking, and automated alerts 
+                ensure high-quality care delivery and client satisfaction.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Key Features */}
+        <div className="bg-white rounded-lg shadow-material-2 p-8">
+          <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+            Platform Features
+          </h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
+                <span className="text-gray-700">Referral management with Kanban workflow</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
+                <span className="text-gray-700">GPS-based attendance tracking</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
+                <span className="text-gray-700">Real-time alerts and escalations</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
+                <span className="text-gray-700">Multi-language support</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-primary-500 rounded-full"></div>
+                <span className="text-gray-700">Mobile-optimized interface</span>
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-secondary-500 rounded-full"></div>
+                <span className="text-gray-700">Automated invoice generation</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-secondary-500 rounded-full"></div>
+                <span className="text-gray-700">Digital consent management</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-secondary-500 rounded-full"></div>
+                <span className="text-gray-700">KPI tracking and reporting</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-secondary-500 rounded-full"></div>
+                <span className="text-gray-700">HR workflow automation</span>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-secondary-500 rounded-full"></div>
+                <span className="text-gray-700">Secure family member access</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Call to Action */}
+        <div className="text-center mt-12">
+          <p className="text-lg text-gray-600 mb-6">
+            Ready to transform your healthcare management?
+          </p>
+          <Button 
+            size="lg"
+            onClick={() => window.location.href = '/api/login'}
+            className="bg-primary-500 hover:bg-primary-600 text-white px-8 py-3"
+            data-testid="button-get-started"
+          >
+            Get Started
+          </Button>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-gray-50 border-t mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <p className="text-gray-500">
+              © 2024 MyCareTeam. Transforming healthcare delivery across India.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
