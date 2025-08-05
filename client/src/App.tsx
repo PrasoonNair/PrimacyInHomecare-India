@@ -29,6 +29,7 @@ import TaskManagement from "@/pages/task-management";
 import AdminTestingPortal from "@/pages/admin-testing-portal";
 import LoginPage from "@/pages/LoginPage";
 import SuperAdminDemo from "@/pages/SuperAdminDemo";
+import RoleTestingPortal from "@/pages/RoleTestingPortal";
 import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
 
 function Router() {
@@ -38,6 +39,7 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/demo-super-admin" component={SuperAdminDemo} />
+      <Route path="/test-roles" component={RoleTestingPortal} />
       <Route path="/credentials" component={CredentialsDisplay} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />

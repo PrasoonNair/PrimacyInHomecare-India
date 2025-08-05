@@ -92,10 +92,10 @@ export default function Landing() {
               size="lg" 
               variant="outline"
               className="border-primary-500 text-primary-600 hover:bg-primary-50 px-8 py-3 text-lg"
-              onClick={() => window.location.href = '/demo-super-admin'}
-              data-testid="button-super-admin-demo"
+              onClick={() => window.location.href = '/test-roles'}
+              data-testid="button-test-roles"
             >
-              Super Admin Demo
+              Test All Roles
             </Button>
           </div>
           
