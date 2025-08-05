@@ -1,9 +1,21 @@
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlayCircle, X, Clock, User, CheckCircle, ArrowRight } from 'lucide-react';
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PlayCircle, Clock, CheckCircle, ArrowRight, User } from "lucide-react";
+
+interface DemoVideoProps {
+  role: string;
+  triggerButton?: React.ReactNode;
+}
 
 interface DemoStep {
   title: string;
@@ -12,156 +24,153 @@ interface DemoStep {
   features: string[];
 }
 
-interface DemoVideoProps {
-  role: 'general_manager' | 'administrator' | 'implementor' | 'care_team_member' | 'client' | 'family_member';
-  triggerButton?: React.ReactNode;
+interface RoleDemo {
+  title: string;
+  description: string;
+  videoUrl: string;
+  totalDuration: string;
+  steps: DemoStep[];
 }
 
-const roleDemoData = {
-  general_manager: {
-    title: "General Manager (Super Admin) Demo",
-    description: "Complete system oversight and multi-district management capabilities",
-    videoUrl: "/demo-videos/general-manager-demo.mp4",
+const roleDemoData: Record<string, RoleDemo> = {
+  "general_manager": {
+    title: "General Manager Dashboard Demo",
+    description: "Cross-district performance monitoring and strategic oversight",
+    videoUrl: "/demo-videos/gm-demo.mp4",
     totalDuration: "8 minutes",
     steps: [
       {
-        title: "Cross-District Performance Dashboard",
-        description: "Monitor performance metrics across all districts with real-time KPI tracking",
-        duration: "2 min",
-        features: ["District comparison charts", "SLA compliance monitoring", "Performance alerts", "Strategic reporting"]
+        title: "District Performance Overview",
+        description: "Real-time monitoring across multiple districts",
+        duration: "3 min",
+        features: ["Multi-district metrics", "SLA compliance tracking", "Performance analytics", "Resource allocation"]
       },
       {
-        title: "Role & User Management",
-        description: "Grant and manage multiple roles for users across the system",
-        duration: "2 min", 
-        features: ["Multi-role assignment", "District transfers", "Permission management", "User oversight"]
+        title: "Strategic Reporting",
+        description: "Generate executive reports and insights",
+        duration: "3 min",
+        features: ["Executive dashboards", "Trend analysis", "Financial reporting", "Operational insights"]
       },
       {
-        title: "System-Wide Reports & Analytics",
-        description: "Access comprehensive reports and analytics across all operations",
+        title: "User Management",
+        description: "Role assignment and access control",
         duration: "2 min",
-        features: ["Financial reports", "Operational metrics", "Quality indicators", "Trend analysis"]
-      },
-      {
-        title: "Strategic Planning Tools",
-        description: "Long-term planning and resource allocation management",
-        duration: "2 min",
-        features: ["Resource planning", "Budget oversight", "Strategic initiatives", "Growth planning"]
+        features: ["Role-based access", "User permissions", "Multi-role assignment", "System administration"]
       }
     ]
   },
-  administrator: {
+  "administrator": {
     title: "Administrator Dashboard Demo",
     description: "District-level operations and workflow management",
-    videoUrl: "/demo-videos/administrator-demo.mp4",
-    totalDuration: "6 minutes",
-    steps: [
-      {
-        title: "Referral Management Kanban",
-        description: "Manage referrals through visual workflow stages",
-        duration: "2 min",
-        features: ["Drag-and-drop interface", "Status tracking", "Assignment management", "Priority handling"]
-      },
-      {
-        title: "Care Team Allocation",
-        description: "Assign and manage care teams for optimal service delivery",
-        duration: "2 min",
-        features: ["Team assignments", "Workload balancing", "Skill matching", "Performance tracking"]
-      },
-      {
-        title: "Shift Calendar Management",
-        description: "Schedule and manage shifts with staff allocation",
-        duration: "2 min",
-        features: ["Monthly calendar view", "Shift scheduling", "Staff assignments", "Conflict resolution"]
-      }
-    ]
-  },
-  implementor: {
-    title: "Implementor Dashboard Demo", 
-    description: "In-home assessments and care coordination",
-    videoUrl: "/demo-videos/implementor-demo.mp4",
+    videoUrl: "/demo-videos/admin-demo.mp4",
     totalDuration: "7 minutes",
     steps: [
       {
-        title: "Assessment Workflow",
-        description: "Complete in-home assessment process from start to finish",
+        title: "Referral Management Kanban",
+        description: "Visual workflow management system",
         duration: "3 min",
-        features: ["Assessment forms", "Photo documentation", "Care plan creation", "Family consultation"]
+        features: ["Drag-and-drop workflow", "Status tracking", "Assignment management", "Priority handling"]
       },
       {
-        title: "Care Plan Development",
-        description: "Create comprehensive care plans based on assessments",
+        title: "Care Team Allocation",
+        description: "Staff scheduling and resource management",
         duration: "2 min",
-        features: ["Care package selection", "Service agreements", "Family approvals", "Implementation timeline"]
+        features: ["Team assignments", "Availability tracking", "Skill matching", "Workload balancing"]
       },
       {
-        title: "Follow-up Management",
-        description: "Track and manage ongoing client follow-ups",
+        title: "Invoice Approvals",
+        description: "Financial approval workflows",
         duration: "2 min",
-        features: ["Schedule follow-ups", "Progress tracking", "Plan adjustments", "Family communication"]
+        features: ["Invoice review", "Approval workflows", "Payment tracking", "GST compliance"]
       }
     ]
   },
-  care_team_member: {
+  "implementor": {
+    title: "Implementor Dashboard Demo",
+    description: "In-home assessment and care planning workflow",
+    videoUrl: "/demo-videos/implementor-demo.mp4",
+    totalDuration: "6 minutes",
+    steps: [
+      {
+        title: "Assessment Workflow",
+        description: "Comprehensive care assessment process",
+        duration: "3 min",
+        features: ["Assessment forms", "Clinical evaluations", "Risk assessments", "Care recommendations"]
+      },
+      {
+        title: "Care Planning",
+        description: "Creating personalized care plans",
+        duration: "2 min",
+        features: ["Care plan creation", "Goal setting", "Task assignments", "Service scheduling"]
+      },
+      {
+        title: "Follow-up Tracking",
+        description: "Monitor care delivery and outcomes",
+        duration: "1 min",
+        features: ["Progress monitoring", "Outcome tracking", "Plan adjustments", "Quality assurance"]
+      }
+    ]
+  },
+  "care_team_member": {
     title: "Care Team Member Mobile Demo",
-    description: "Mobile app for field operations and client care",
-    videoUrl: "/demo-videos/care-team-demo.mp4", 
+    description: "Mobile app for direct care delivery",
+    videoUrl: "/demo-videos/care-team-demo.mp4",
     totalDuration: "5 minutes",
     steps: [
       {
-        title: "GPS Check-in & Navigation",
-        description: "Location-based check-in and navigation to client locations",
-        duration: "1.5 min",
-        features: ["GPS check-in", "Route optimization", "Location verification", "Travel time tracking"]
+        title: "GPS Check-in/Check-out",
+        description: "Location-based attendance tracking",
+        duration: "2 min",
+        features: ["Location verification", "Time tracking", "Route optimization", "Visit confirmation"]
       },
       {
-        title: "Task Management & Completion",
-        description: "View and complete assigned care tasks",
-        duration: "2 min", 
-        features: ["Task lists", "Care instructions", "Progress updates", "Photo documentation"]
+        title: "Task Management",
+        description: "Complete care tasks and checklists",
+        duration: "2 min",
+        features: ["Task checklists", "Progress updates", "Photo documentation", "Client feedback"]
       },
       {
         title: "Incident Reporting",
-        description: "Real-time incident reporting and emergency alerts",
-        duration: "1.5 min",
-        features: ["Incident forms", "Emergency contacts", "Photo evidence", "Immediate escalation"]
+        description: "Real-time incident reporting system",
+        duration: "1 min",
+        features: ["Incident forms", "Photo evidence", "Emergency alerts", "Supervisor notifications"]
       }
     ]
   },
-  client: {
+  "client": {
     title: "Client Portal Demo",
-    description: "Personal care management and family coordination",
+    description: "Care recipient dashboard and family access",
     videoUrl: "/demo-videos/client-demo.mp4",
-    totalDuration: "4 minutes", 
+    totalDuration: "4 minutes",
     steps: [
       {
-        title: "Care Schedule Overview",
-        description: "View upcoming care visits and team assignments",
-        duration: "1.5 min",
-        features: ["Visit calendar", "Caregiver profiles", "Service details", "Schedule changes"]
+        title: "Care Schedule & Team",
+        description: "View your care schedule and team assignments",
+        duration: "2 min",
+        features: ["Visit schedules", "Care team profiles", "Service details", "Appointment management"]
       },
       {
-        title: "Health Progress Tracking",
-        description: "Monitor care goals and health improvements",
-        duration: "1.5 min",
-        features: ["Progress charts", "Goal tracking", "Health metrics", "Achievement milestones"]
-      },
-      {
-        title: "Family Communication",
-        description: "Communicate with care team and family members",
+        title: "Service Agreements",
+        description: "Digital service agreements and approvals",
         duration: "1 min",
-        features: ["Message center", "Care updates", "Family notifications", "Feedback system"]
+        features: ["Agreement viewing", "Digital signatures", "Service modifications", "Plan updates"]
+      },
+      {
+        title: "Feedback & Ratings",
+        description: "Provide feedback on care delivery",
+        duration: "1 min",
+        features: ["Visit ratings", "Care feedback", "Quality surveys", "Improvement suggestions"]
       }
     ]
   },
-  family_member: {
+  "family_member": {
     title: "Family Member Dashboard Demo",
-    description: "Care oversight and financial management",
+    description: "Care oversight and family coordination",
     videoUrl: "/demo-videos/family-demo.mp4",
     totalDuration: "5 minutes",
     steps: [
       {
-        title: "Real-time Care Monitoring", 
+        title: "Real-time Care Monitoring",
         description: "Monitor care delivery and receive live updates",
         duration: "2 min",
         features: ["Live notifications", "Care status updates", "Visit confirmations", "Emergency alerts"]
@@ -187,125 +196,157 @@ export default function DemoVideoModal({ role, triggerButton }: DemoVideoProps) 
   const [currentStep, setCurrentStep] = useState(0);
   const demoData = roleDemoData[role];
 
+  if (!demoData) {
+    console.error(`Demo data not found for role: ${role}`);
+    return null;
+  }
+
+  const handleTriggerClick = () => {
+    setIsOpen(true);
+  };
+
   const defaultTrigger = (
-    <Button variant="outline" size="sm" className="gap-2">
+    <Button 
+      variant="outline" 
+      size="sm" 
+      className="gap-2 hover:shadow-md transition-all duration-200"
+      onClick={handleTriggerClick}
+    >
       <PlayCircle className="w-4 h-4" />
       Demo
     </Button>
   );
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        {triggerButton || defaultTrigger}
-      </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <DialogTitle className="text-xl font-bold">{demoData.title}</DialogTitle>
-              <DialogDescription className="text-sm text-gray-600 mt-1">{demoData.description}</DialogDescription>
+    <>
+      {triggerButton ? (
+        <div onClick={handleTriggerClick} className="cursor-pointer">
+          {triggerButton}
+        </div>
+      ) : (
+        defaultTrigger
+      )}
+      
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="text-xl font-bold">{demoData.title}</DialogTitle>
+                <DialogDescription className="text-sm text-gray-600 mt-1">
+                  {demoData.description}
+                </DialogDescription>
+              </div>
+              <Badge variant="secondary" className="gap-1">
+                <Clock className="w-3 h-3" />
+                {demoData.totalDuration}
+              </Badge>
             </div>
-            <Badge variant="secondary" className="gap-1">
-              <Clock className="w-3 h-3" />
-              {demoData.totalDuration}
-            </Badge>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
 
-        <div className="space-y-6">
-          {/* Video Player Placeholder */}
-          <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
-              <div className="text-center text-white">
-                <PlayCircle className="w-16 h-16 mx-auto mb-4 opacity-80" />
-                <h3 className="text-lg font-semibold mb-2">Interactive Demo Video</h3>
-                <p className="text-sm opacity-80">Click play to start the {role.replace('_', ' ')} demonstration</p>
-                <Button className="mt-4" onClick={() => setCurrentStep(0)}>
-                  <PlayCircle className="w-4 h-4 mr-2" />
-                  Start Demo
-                </Button>
+          <div className="space-y-6">
+            {/* Video Player Placeholder */}
+            <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
+                <div className="text-center text-white">
+                  <PlayCircle className="w-16 h-16 mx-auto mb-4 opacity-80" />
+                  <h3 className="text-lg font-semibold mb-2">Interactive Demo Video</h3>
+                  <p className="text-sm opacity-80">
+                    Click play to start the {role.replace('_', ' ')} demonstration
+                  </p>
+                  <Button 
+                    className="mt-4 bg-blue-600 hover:bg-blue-700 text-white" 
+                    onClick={() => {
+                      setCurrentStep(0);
+                      console.log(`Starting demo for ${role} - Step 1`);
+                    }}
+                  >
+                    <PlayCircle className="w-4 h-4 mr-2" />
+                    Start Demo
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Demo Steps */}
-          <div className="space-y-4">
-            <h4 className="font-semibold text-lg">What You'll Learn</h4>
-            <div className="grid gap-4">
-              {demoData.steps.map((step, index) => (
-                <Card 
-                  key={index} 
-                  className={`cursor-pointer transition-all ${
-                    currentStep === index ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:shadow-md'
-                  }`}
-                  onClick={() => setCurrentStep(index)}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                          currentStep === index ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
-                        }`}>
-                          {index + 1}
-                        </div>
-                        {step.title}
-                      </CardTitle>
-                      <Badge variant="outline" className="text-xs">
-                        {step.duration}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <p className="text-sm text-gray-600 mb-3">{step.description}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {step.features.map((feature, fIndex) => (
-                        <Badge key={fIndex} variant="secondary" className="text-xs">
-                          <CheckCircle className="w-3 h-3 mr-1" />
-                          {feature}
+            {/* Demo Steps */}
+            <div className="space-y-4">
+              <h4 className="font-semibold text-lg">What You'll Learn</h4>
+              <div className="grid gap-4">
+                {demoData.steps.map((step, index) => (
+                  <Card 
+                    key={index} 
+                    className={`transition-all duration-200 ${
+                      index === currentStep ? 'ring-2 ring-blue-500 shadow-lg' : 'hover:shadow-md'
+                    }`}
+                  >
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                            index === currentStep ? 'bg-blue-600 text-white' : 
+                            index < currentStep ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600'
+                          }`}>
+                            {index + 1}
+                          </div>
+                          {step.title}
+                        </CardTitle>
+                        <Badge variant="outline" className="text-xs">
+                          {step.duration}
                         </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <p className="text-sm text-gray-600 mb-3">{step.description}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {step.features.map((feature, fIndex) => (
+                          <Badge key={fIndex} variant="secondary" className="text-xs">
+                            <CheckCircle className="w-3 h-3 mr-1" />
+                            {feature}
+                          </Badge>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Navigation */}
-          <div className="flex justify-between items-center pt-6 border-t bg-gray-50 -mx-6 px-6 py-4 rounded-b-lg mt-6">
-            <Button 
-              variant="outline" 
-              onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-              disabled={currentStep === 0}
-              className="hover:shadow-md transition-all duration-200 disabled:opacity-50"
-            >
-              Previous Step
-            </Button>
-            
-            <div className="flex items-center gap-2">
-              {demoData.steps.map((_, index) => (
-                <div 
-                  key={index}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer hover:scale-125 ${
-                    index === currentStep ? 'bg-blue-600 shadow-lg scale-125' : index < currentStep ? 'bg-green-500' : 'bg-gray-300'
-                  }`}
-                  onClick={() => setCurrentStep(index)}
-                />
-              ))}
+            {/* Navigation */}
+            <div className="flex justify-between items-center pt-6 border-t bg-gray-50 -mx-6 px-6 py-4 rounded-b-lg mt-6">
+              <Button 
+                variant="outline" 
+                onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
+                disabled={currentStep === 0}
+                className="hover:shadow-md transition-all duration-200 disabled:opacity-50"
+              >
+                Previous Step
+              </Button>
+              
+              <div className="flex items-center gap-2">
+                {demoData.steps.map((_, index) => (
+                  <div 
+                    key={index}
+                    className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer hover:scale-125 ${
+                      index === currentStep ? 'bg-blue-600 shadow-lg scale-125' : 
+                      index < currentStep ? 'bg-green-500' : 'bg-gray-300'
+                    }`}
+                    onClick={() => setCurrentStep(index)}
+                  />
+                ))}
+              </div>
+              
+              <Button 
+                onClick={() => setCurrentStep(Math.min(demoData.steps.length - 1, currentStep + 1))}
+                disabled={currentStep === demoData.steps.length - 1}
+                className="bg-blue-600 hover:bg-blue-700 text-white hover:shadow-md transition-all duration-200 disabled:opacity-50"
+              >
+                Next Step
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
             </div>
-            
-            <Button 
-              onClick={() => setCurrentStep(Math.min(demoData.steps.length - 1, currentStep + 1))}
-              disabled={currentStep === demoData.steps.length - 1}
-              className="bg-blue-600 hover:bg-blue-700 text-white hover:shadow-md transition-all duration-200 disabled:opacity-50"
-            >
-              Next Step
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
