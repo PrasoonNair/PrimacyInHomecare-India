@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 
 export function useAuth() {
   // TEMPORARY: Bypass authentication for testing
-  const mockUser = {
+  const mockUser: any = {
     id: "temp-user-id",
     email: "test@mycaresteam.in", 
     username: "temp_user",
-    role: "general_manager" as const,
+    role: "general_manager",
     district: null,
-    authMethod: "temp" as const
+    authMethod: "temp"
   };
 
   // Override role based on URL path for testing different dashboards

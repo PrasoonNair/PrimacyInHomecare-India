@@ -93,13 +93,23 @@ export default function RoleDashboardTester() {
                 </p>
               </CardHeader>
               <CardContent>
-                <Button 
-                  onClick={() => setLocation(roleData.path)}
-                  className="w-full"
-                  data-testid={`button-test-${roleData.role}`}
-                >
-                  Test Dashboard
-                </Button>
+                <div className="space-y-2">
+                  <Button 
+                    onClick={() => setLocation(roleData.path)}
+                    className="w-full"
+                    data-testid={`button-test-${roleData.role}`}
+                  >
+                    Full Dashboard
+                  </Button>
+                  <Button 
+                    onClick={() => setLocation(`${roleData.path}&quick=true`)}
+                    className="w-full"
+                    variant="outline"
+                    data-testid={`button-quick-${roleData.role}`}
+                  >
+                    Quick Access
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
@@ -139,8 +149,9 @@ export default function RoleDashboardTester() {
             <div>
               <h4 className="font-semibold">How to Test:</h4>
               <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Click any role button above to test that specific dashboard</li>
-                <li>Each dashboard will load with mock user data for that role</li>
+                <li><strong>Full Dashboard:</strong> Complete role-specific interface with all features</li>
+                <li><strong>Quick Access:</strong> Streamlined dashboard with priority actions and shortcuts</li>
+                <li>Each dashboard loads with mock user data for that role</li>
                 <li>Navigate through different features and workflows</li>
                 <li>Test mobile responsiveness on different screen sizes</li>
                 <li>Return here anytime to switch to a different role</li>
@@ -177,6 +188,13 @@ export default function RoleDashboardTester() {
                   onClick={() => setLocation("/demo-super-admin")}
                 >
                   Super Admin Demo
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setLocation("/quick-access")}
+                >
+                  Quick Access Dashboard
                 </Button>
               </div>
             </div>

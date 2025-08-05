@@ -37,6 +37,7 @@ import QuickDashboard from "@/pages/QuickDashboard";
 import DirectLogin from "@/pages/DirectLogin";
 import E2ETest from "@/pages/E2ETest";
 import RoleDashboardTester from "@/pages/RoleDashboardTester";
+import QuickAccessDashboard from "@/components/dashboard/QuickAccessDashboard";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -49,6 +50,7 @@ function Router() {
       <Route path="/direct-login" component={DirectLogin} />
       <Route path="/e2e-test" component={E2ETest} />
       <Route path="/role-tester" component={RoleDashboardTester} />
+      <Route path="/quick-access" component={QuickAccessDashboard} />
       <Route path="/demo-super-admin" component={SuperAdminDemo} />
       <Route path="/test-roles" component={RoleTestingPortal} />
       <Route path="/credentials-filled" component={CredentialsPreFilled} />
@@ -64,6 +66,12 @@ function Router() {
             const roleParam = urlParams.get('role');
             const effectiveRole = roleParam || user?.role;
             
+            // Check if quick access is requested
+            const quickAccess = urlParams.get('quick');
+            if (quickAccess === 'true') {
+              return <QuickAccessDashboard />;
+            }
+            
             switch (effectiveRole) {
               case 'general_manager':
                 return <GeneralManagerDashboard />;
@@ -78,7 +86,7 @@ function Router() {
               case 'family_member':
                 return <FamilyMemberDashboard />;
               default:
-                return <AdministratorDashboard />; // Default fallback
+                return <QuickAccessDashboard />; // Default to quick access dashboard
             }
           }} />
           
