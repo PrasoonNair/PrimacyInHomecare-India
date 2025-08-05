@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { AIInsightsDashboard } from '@/components/admin/ai-insights-dashboard';
 import { 
   Shield, 
   Activity, 
@@ -23,7 +24,8 @@ import {
   TrendingUp,
   Database,
   RefreshCw,
-  Settings
+  Settings,
+  FileText
 } from "lucide-react";
 
 interface TestResult {
@@ -31,6 +33,8 @@ interface TestResult {
   status: 'success' | 'error' | 'pending';
   message?: string;
   data?: any;
+  name?: string;
+  timestamp?: string;
 }
 
 export default function AdminTestingPortal() {
@@ -199,7 +203,7 @@ export default function AdminTestingPortal() {
     mutationFn: async () => 
       await apiRequest("/api/admin/seed-data", "POST"),
     onSuccess: (data) => {
-      addTestResult('Seed Database', 'success', `Database seeded with 800+ entities: ${data.result?.breakdown?.adminUsers || 50} admin, ${data.result?.breakdown?.careStaff || 150} care staff, ${data.result?.breakdown?.clients || 300} clients, ${data.result?.breakdown?.familyMembers || 300} family members`, data);
+      addTestResult('Seed Database', 'success', `Database seeded with 800+ entities: ${(data as any).result?.breakdown?.adminUsers || 50} admin, ${(data as any).result?.breakdown?.careStaff || 150} care staff, ${(data as any).result?.breakdown?.clients || 300} clients, ${(data as any).result?.breakdown?.familyMembers || 300} family members`, data);
       // Invalidate all admin queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['/api/admin'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard'] });
@@ -207,7 +211,7 @@ export default function AdminTestingPortal() {
       queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
       toast({
         title: "Comprehensive Data Seeded",
-        description: `Successfully added 800+ entities in ${data.result?.duration || 'N/A'}`,
+        description: `Successfully added 800+ entities in ${(data as any).result?.duration || 'N/A'}`,
       });
     },
     onError: (error: Error) => {
@@ -254,12 +258,13 @@ export default function AdminTestingPortal() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="role-management">Role Management</TabsTrigger>
           <TabsTrigger value="team-management">Team Management</TabsTrigger>
           <TabsTrigger value="bulk-operations">Bulk Operations</TabsTrigger>
           <TabsTrigger value="data-visibility">Data Visibility</TabsTrigger>
+          <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
           <TabsTrigger value="test-results">Test Results</TabsTrigger>
         </TabsList>
 
@@ -752,6 +757,10 @@ export default function AdminTestingPortal() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="ai-insights" className="space-y-6">
+          <AIInsightsDashboard />
         </TabsContent>
       </Tabs>
     </div>

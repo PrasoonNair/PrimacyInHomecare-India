@@ -2162,5 +2162,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // AI Insights endpoints
+  app.get('/api/admin/insights', isAuthenticated, async (req: any, res) => {
+    // Check if user is admin
+    const userId = req.user.claims.sub;
+    const currentUser = await storage.getUser(userId);
+    
+    const adminRoles = ['administrator', 'general_manager'];
+    if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      return res.status(403).json({ message: "Access denied. Admin privileges required." });
+    }
+    try {
+      const { healthcareInsights } = await import('./aiInsightsSimple');
+      const timeframe = (req.query.timeframe as string) || 'week';
+      const focusArea = (req.query.focusArea as string) || 'all';
+      const district = req.query.district as string;
+
+      const insights = await healthcareInsights.generateInsights({
+        timeframe: timeframe as 'day' | 'week' | 'month',
+        focusArea: focusArea as 'operations' | 'clients' | 'staff' | 'all',
+        district
+      });
+
+      res.json({
+        success: true,
+        insights,
+        metadata: {
+          timeframe,
+          focusArea,
+          district,
+          generatedAt: new Date().toISOString(),
+          totalInsights: insights.length
+        }
+      });
+    } catch (error) {
+      console.error('Error generating insights:', error);
+      res.status(500).json({ 
+        message: 'Failed to generate healthcare insights',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get('/api/admin/insights/summary', isAuthenticated, async (req: any, res) => {
+    // Check if user is admin
+    const userId = req.user.claims.sub;
+    const currentUser = await storage.getUser(userId);
+    
+    const adminRoles = ['administrator', 'general_manager'];
+    if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      return res.status(403).json({ message: "Access denied. Admin privileges required." });
+    }
+    try {
+      const { healthcareInsights } = await import('./aiInsightsSimple');
+      const insights = await healthcareInsights.generateInsights({
+        timeframe: 'week',
+        focusArea: 'all'
+      });
+
+      const summary = {
+        totalInsights: insights.length,
+        criticalInsights: insights.filter(i => i.priority === 'critical').length,
+        highPriorityInsights: insights.filter(i => i.priority === 'high').length,
+        recommendations: insights.filter(i => i.type === 'recommendation').length,
+        alerts: insights.filter(i => i.type === 'alert').length,
+        trends: insights.filter(i => i.type === 'trend').length,
+        aiEnabled: !!process.env.OPENAI_API_KEY,
+        lastGenerated: new Date().toISOString()
+      };
+
+      res.json(summary);
+    } catch (error) {
+      console.error('Error generating insights summary:', error);
+      res.status(500).json({ 
+        message: 'Failed to generate insights summary',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   return httpServer;
 }
