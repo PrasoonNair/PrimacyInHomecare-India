@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
@@ -19,9 +20,12 @@ import {
   AlertTriangle,
   TrendingUp,
   UserCheck,
-  Clock
+  Clock,
+  Plus
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import QuickActions from "@/components/admin/quick-actions";
+import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 
 interface AdminStats {
   totalUsers: number;
@@ -46,6 +50,7 @@ interface SystemHealth {
 export default function AdminDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
+  const [, setLocation] = useLocation();
   const { t } = useI18n();
 
   // Check if user has admin access
@@ -247,8 +252,58 @@ export default function AdminDashboard() {
           ))}
         </div>
 
+        {/* Quick Actions Bar */}
+        <div className="mb-8">
+          <div className="flex flex-wrap gap-4">
+            <Button
+              onClick={() => setLocation("/referrals/new")}
+              className="bg-primary-500 text-white hover:bg-primary-600"
+              data-testid="admin-quick-new-referral"
+            >
+              <FileText className="w-4 h-4 mr-2" />
+              New Referral
+            </Button>
+            
+            <AddTeamMemberModal
+              trigger={
+                <Button
+                  variant="outline"
+                  className="border-indigo-500 text-indigo-600 hover:bg-indigo-50"
+                  data-testid="admin-quick-add-member"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Add Team Member
+                </Button>
+              }
+            />
+            
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/reports")}
+              className="border-green-500 text-green-600 hover:bg-green-50"
+              data-testid="admin-quick-reports"
+            >
+              <TrendingUp className="w-4 h-4 mr-2" />
+              Generate Reports
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/shift-reports")}
+              className="border-purple-500 text-purple-600 hover:bg-purple-50"
+              data-testid="admin-quick-shift-reports"
+            >
+              <Clock className="w-4 h-4 mr-2" />
+              Shift Reports
+            </Button>
+          </div>
+        </div>
+
         {/* Admin Actions Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Quick Actions */}
+          <QuickActions />
+
           {/* User Management */}
           <Card className="shadow-material-1">
             <CardHeader>
@@ -261,6 +316,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/users")}
                 data-testid="button-manage-users"
               >
                 <Users className="w-4 h-4 mr-2" />
@@ -269,6 +325,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/roles")}
                 data-testid="button-user-roles"
               >
                 <Shield className="w-4 h-4 mr-2" />
@@ -277,6 +334,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/permissions")}
                 data-testid="button-user-permissions"
               >
                 <Settings className="w-4 h-4 mr-2" />
@@ -297,6 +355,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/settings")}
                 data-testid="button-system-settings"
               >
                 <Settings className="w-4 h-4 mr-2" />
@@ -305,6 +364,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/database")}
                 data-testid="button-database-management"
               >
                 <Database className="w-4 h-4 mr-2" />
@@ -313,6 +373,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/audit-logs")}
                 data-testid="button-audit-logs"
               >
                 <Clock className="w-4 h-4 mr-2" />
@@ -333,6 +394,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/reports")}
                 data-testid="button-system-reports"
               >
                 <FileText className="w-4 h-4 mr-2" />
@@ -341,6 +403,7 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/metrics")}
                 data-testid="button-performance-metrics"
               >
                 <Activity className="w-4 h-4 mr-2" />
@@ -349,9 +412,10 @@ export default function AdminDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-start"
+                onClick={() => setLocation("/admin/export")}
                 data-testid="button-export-data"
               >
-                <IndianRupee className="w-4 h-4 mr-2" />
+                <Database className="w-4 h-4 mr-2" />
                 Export Data
               </Button>
             </CardContent>

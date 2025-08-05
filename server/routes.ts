@@ -385,6 +385,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin team member management
+  app.post('/api/admin/team-members', isAuthenticated, async (req, res) => {
+    try {
+      // TODO: Add proper role-based access control for admin operations
+      const teamMemberData = req.body;
+      
+      // Create user account first
+      const userData = {
+        email: teamMemberData.email,
+        firstName: teamMemberData.firstName,
+        lastName: teamMemberData.lastName,
+        role: teamMemberData.role,
+        status: 'active',
+        phoneNumber: teamMemberData.phoneNumber,
+        address: teamMemberData.address,
+        district: teamMemberData.district,
+        language: 'en'
+      };
+      
+      const user = await storage.upsertUser(userData);
+      
+      // If it's a care team member, create additional profile
+      if (teamMemberData.role === 'care_team_member') {
+        const careTeamMemberData = {
+          userId: user.id,
+          specialization: teamMemberData.specialization,
+          experience: teamMemberData.experience,
+          district: teamMemberData.district,
+          status: 'active'
+        };
+        // TODO: Create care team member profile in storage
+      }
+      
+      res.json({ 
+        message: "Team member added successfully", 
+        user: user 
+      });
+    } catch (error) {
+      console.error("Error adding team member:", error);
+      res.status(500).json({ message: "Failed to add team member" });
+    }
+  });
+
+  app.get('/api/admin/team-members', isAuthenticated, async (req, res) => {
+    try {
+      // TODO: Add proper role-based access control
+      // TODO: Implement getTeamMembers in storage
+      const teamMembers = []; // await storage.getTeamMembers();
+      res.json(teamMembers);
+    } catch (error) {
+      console.error("Error fetching team members:", error);
+      res.status(500).json({ message: "Failed to fetch team members" });
+    }
+  });
+
   // Create HTTP server
   const httpServer = createServer(app);
 
