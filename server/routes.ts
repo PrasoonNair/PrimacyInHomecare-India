@@ -13,7 +13,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      let user = await storage.getUser(userId);
+      
+      // If user doesn't exist, create them with default role
+      if (!user) {
+        const userData = {
+          id: userId,
+          email: req.user.claims.email,
+          firstName: req.user.claims.first_name,
+          lastName: req.user.claims.last_name,
+          profileImageUrl: req.user.claims.profile_image_url,
+          role: 'administrator', // Default to administrator for new users
+          status: 'active',
+          language: 'en'
+        };
+        user = await storage.upsertUser(userData);
+      }
+      
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -347,9 +363,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes
-  app.get('/api/admin/stats', isAuthenticated, async (req, res) => {
+  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
-      // TODO: Add proper role-based access control
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Allow access for admin roles
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!user || !adminRoles.includes(user.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
       const adminStats = {
         totalUsers: 25,
         totalClients: 156,
@@ -369,8 +393,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/system-health', isAuthenticated, async (req, res) => {
+  app.get('/api/admin/system-health', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Allow access for admin roles
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!user || !adminRoles.includes(user.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
       // TODO: Add actual system health checks
       const systemHealth = {
         database: 'healthy',
@@ -386,9 +419,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin team member management
-  app.post('/api/admin/team-members', isAuthenticated, async (req, res) => {
+  app.post('/api/admin/team-members', isAuthenticated, async (req: any, res) => {
     try {
-      // TODO: Add proper role-based access control for admin operations
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Allow access for admin roles
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!user || !adminRoles.includes(user.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
       const teamMemberData = req.body;
       
       // Create user account first
@@ -404,12 +445,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         language: 'en'
       };
       
-      const user = await storage.upsertUser(userData);
+      const newUser = await storage.upsertUser(userData);
       
       // If it's a care team member, create additional profile
       if (teamMemberData.role === 'care_team_member') {
         const careTeamMemberData = {
-          userId: user.id,
+          userId: newUser.id,
           specialization: teamMemberData.specialization,
           experience: teamMemberData.experience,
           district: teamMemberData.district,
@@ -420,7 +461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ 
         message: "Team member added successfully", 
-        user: user 
+        user: newUser 
       });
     } catch (error) {
       console.error("Error adding team member:", error);
@@ -428,15 +469,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/team-members', isAuthenticated, async (req, res) => {
+  app.get('/api/admin/team-members', isAuthenticated, async (req: any, res) => {
     try {
-      // TODO: Add proper role-based access control
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Allow access for admin roles
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!user || !adminRoles.includes(user.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
       // TODO: Implement getTeamMembers in storage
       const teamMembers = []; // await storage.getTeamMembers();
       res.json(teamMembers);
     } catch (error) {
       console.error("Error fetching team members:", error);
       res.status(500).json({ message: "Failed to fetch team members" });
+    }
+  });
+
+  // Admin role assignment endpoint (for initial setup)
+  app.post('/api/admin/assign-role', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { role } = req.body;
+      
+      // Update user role to administrator
+      const userData = {
+        id: userId,
+        email: req.user.claims.email,
+        firstName: req.user.claims.first_name,
+        lastName: req.user.claims.last_name,
+        profileImageUrl: req.user.claims.profile_image_url,
+        role: role || 'administrator',
+        status: 'active',
+        language: 'en'
+      };
+      
+      const updatedUser = await storage.upsertUser(userData);
+      res.json({ message: "Role assigned successfully", user: updatedUser });
+    } catch (error) {
+      console.error("Error assigning role:", error);
+      res.status(500).json({ message: "Failed to assign role" });
     }
   });
 

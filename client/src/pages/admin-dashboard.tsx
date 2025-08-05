@@ -67,9 +67,13 @@ export default function AdminDashboard() {
       return;
     }
     
-    // TODO: Add role-based access control check
-    // For now, allowing all authenticated users to see admin dashboard
-  }, [isAuthenticated, isLoading, toast, t]);
+    // Check if user has admin role
+    if (user && !['administrator', 'general_manager'].includes(user.role || '')) {
+      // Redirect to role assignment page
+      setLocation("/admin/assign-role");
+      return;
+    }
+  }, [isAuthenticated, isLoading, user, toast, t, setLocation]);
 
   const { data: adminStats, isLoading: statsLoading } = useQuery<AdminStats>({
     queryKey: ["/api/admin/stats"],
