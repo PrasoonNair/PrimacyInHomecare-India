@@ -79,9 +79,13 @@ export async function setupMultiAuth(app: Express) {
   
   // Essential CORS for session cookies to work properly
   app.use((req, res, next) => {
-    // Always set CORS headers for credentials
+    // Log session info for debugging
+    console.log(`${req.method} ${req.path} - Session ID: ${req.sessionID}`);
+    console.log(`Cookies: ${req.headers.cookie || 'None'}`);
+    
+    // Set CORS headers for credentials
     res.header('Access-Control-Allow-Credentials', 'true');
-    res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.header('Access-Control-Allow-Origin', req.headers.origin || 'http://localhost:5000');
     res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
     
@@ -216,9 +220,15 @@ export async function setupMultiAuth(app: Express) {
           });
         }
         
-        // Simple session save without forcing
-        console.log('Session saved successfully with ID:', req.sessionID);
-        console.log('User authenticated:', req.user);
+        // Manually save session and ensure cookie is set
+        req.session.save((err) => {
+          if (err) {
+            console.error('Session save error:', err);
+          } else {
+            console.log('Session force-saved successfully with ID:', req.sessionID);
+            console.log('User authenticated:', req.user);
+          }
+        });
         
         res.json({ 
           success: true, 

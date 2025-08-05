@@ -35,6 +35,7 @@ import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
 import LoginSuccess from "@/pages/LoginSuccess";
 import QuickDashboard from "@/pages/QuickDashboard";
 import DirectLogin from "@/pages/DirectLogin";
+import E2ETest from "@/pages/E2ETest";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/login-success" component={LoginSuccess} />
       <Route path="/quick-dashboard" component={QuickDashboard} />
       <Route path="/direct-login" component={DirectLogin} />
+      <Route path="/e2e-test" component={E2ETest} />
       <Route path="/demo-super-admin" component={SuperAdminDemo} />
       <Route path="/test-roles" component={RoleTestingPortal} />
       <Route path="/credentials-filled" component={CredentialsPreFilled} />
