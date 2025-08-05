@@ -20,6 +20,8 @@ import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import DistrictManagement from "@/components/gm/DistrictManagement";
 import StaffManagement from "@/components/gm/StaffManagement";
 import AdvancedRolePermissions from "@/components/gm/AdvancedRolePermissions";
+import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
+import ReferralForm from "@/components/forms/referral-form";
 import { 
   Crown, 
   TrendingUp, 
@@ -38,7 +40,11 @@ import {
   Eye,
   Zap,
   Award,
-  Clock
+  Clock,
+  UserPlus,
+  FileText,
+  UserCog,
+  Database
 } from "lucide-react";
 
 interface SystemMetrics {
@@ -73,6 +79,7 @@ export default function EnhancedGeneralManagerDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [showReferralForm, setShowReferralForm] = useState(false);
 
   // Mock data - replace with real API calls
   const mockMetrics: SystemMetrics = {
@@ -156,6 +163,21 @@ export default function EnhancedGeneralManagerDashboard() {
                     </Button>
                   }
                 />
+                <AddTeamMemberModal 
+                  trigger={
+                    <Button variant="outline" size="sm">
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Add Staff
+                    </Button>
+                  }
+                />
+                <Button 
+                  onClick={() => setShowReferralForm(true)}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  New Referral
+                </Button>
                 <Button className="bg-blue-600 hover:bg-blue-700">
                   <Plus className="w-4 h-4 mr-2" />
                   Add District
@@ -172,10 +194,12 @@ export default function EnhancedGeneralManagerDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-5 w-full">
+          <TabsList className="grid grid-cols-7 w-full">
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="staff">Staff Management</TabsTrigger>
+            <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="districts">Districts</TabsTrigger>
+            <TabsTrigger value="performance">Performance</TabsTrigger>
             <TabsTrigger value="alerts">Alerts</TabsTrigger>
             <TabsTrigger value="system">System</TabsTrigger>
           </TabsList>
@@ -301,19 +325,30 @@ export default function EnhancedGeneralManagerDashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  <AddTeamMemberModal 
+                    trigger={
+                      <ActionButton
+                        icon={<UserPlus className="w-4 h-4" />}
+                        label="Add Staff Member"
+                        description="Recruit new team members"
+                        onClick={() => {}}
+                        variant="primary"
+                      />
+                    }
+                  />
                   <ActionButton
-                    icon={<Users className="w-4 h-4" />}
-                    label="Manage Users"
-                    description="Add or modify user roles"
-                    onClick={() => {}}
-                    variant="secondary"
+                    icon={<FileText className="w-4 h-4" />}
+                    label="New Referral"
+                    description="Create client referral"
+                    onClick={() => setShowReferralForm(true)}
+                    variant="primary"
                   />
                   <ActionButton
                     icon={<BarChart3 className="w-4 h-4" />}
                     label="Generate Report"
                     description="Executive monthly report"
                     onClick={() => {}}
-                    variant="primary"
+                    variant="secondary"
                   />
                   <ActionButton
                     icon={<Settings className="w-4 h-4" />}
@@ -322,6 +357,180 @@ export default function EnhancedGeneralManagerDashboard() {
                     onClick={() => {}}
                     variant="secondary"
                   />
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Staff Management Tab */}
+          <TabsContent value="staff" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl flex items-center">
+                    <UserCog className="w-6 h-6 mr-2" />
+                    Staff Management
+                  </CardTitle>
+                  <CardDescription>
+                    Manage team members across all districts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-lg font-semibold">Quick Actions</h3>
+                      <AddTeamMemberModal 
+                        trigger={
+                          <Button>
+                            <UserPlus className="w-4 h-4 mr-2" />
+                            Add New Staff
+                          </Button>
+                        }
+                      />
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-blue-50 p-4 rounded-lg">
+                        <div className="text-2xl font-bold text-blue-600">156</div>
+                        <div className="text-sm text-blue-800">Total Staff</div>
+                      </div>
+                      <div className="bg-green-50 p-4 rounded-lg">
+                        <div className="text-2xl font-bold text-green-600">89%</div>
+                        <div className="text-sm text-green-800">Active Rate</div>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <h4 className="font-medium">Staff by Role</h4>
+                      <div className="space-y-2">
+                        {[
+                          { role: 'Care Team Members', count: 78, color: 'bg-blue-500' },
+                          { role: 'Implementors', count: 32, color: 'bg-green-500' },
+                          { role: 'Administrators', count: 24, color: 'bg-purple-500' },
+                          { role: 'General Managers', count: 8, color: 'bg-red-500' }
+                        ].map((item, index) => (
+                          <div key={index} className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2">
+                              <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+                              <span className="text-sm">{item.role}</span>
+                            </div>
+                            <span className="text-sm font-medium">{item.count}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <StaffManagement />
+            </div>
+            
+            <AdvancedRolePermissions />
+          </TabsContent>
+
+          {/* Referrals Tab */}
+          <TabsContent value="referrals" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Card className="lg:col-span-2">
+                <CardHeader>
+                  <CardTitle className="text-xl flex items-center">
+                    <FileText className="w-6 h-6 mr-2" />
+                    Referral Management
+                  </CardTitle>
+                  <CardDescription>
+                    Create and manage client referrals across all districts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-lg font-semibold">Recent Referrals</h3>
+                      <Button 
+                        onClick={() => setShowReferralForm(true)}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Referral
+                      </Button>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {[
+                        { id: 'REF-001', client: 'Rajesh Kumar', district: 'Mumbai', status: 'pending', priority: 'high' },
+                        { id: 'REF-002', client: 'Priya Sharma', district: 'Delhi', status: 'assigned', priority: 'medium' },
+                        { id: 'REF-003', client: 'Mohammed Ali', district: 'Bangalore', status: 'in_progress', priority: 'low' },
+                        { id: 'REF-004', client: 'Sunita Devi', district: 'Chennai', status: 'completed', priority: 'medium' }
+                      ].map((referral, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-medium">{referral.id}</span>
+                              <Badge className={
+                                referral.priority === 'high' ? 'bg-red-500' :
+                                referral.priority === 'medium' ? 'bg-orange-500' :
+                                'bg-blue-500'
+                              }>
+                                {referral.priority}
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-gray-600">{referral.client} • {referral.district}</p>
+                          </div>
+                          <Badge variant={
+                            referral.status === 'pending' ? 'secondary' :
+                            referral.status === 'assigned' ? 'default' :
+                            referral.status === 'in_progress' ? 'outline' :
+                            'default'
+                          }>
+                            {referral.status.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Referral Statistics</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="bg-blue-50 p-4 rounded-lg">
+                      <div className="text-2xl font-bold text-blue-600">342</div>
+                      <div className="text-sm text-blue-800">Total Active</div>
+                    </div>
+                    <div className="bg-green-50 p-4 rounded-lg">
+                      <div className="text-2xl font-bold text-green-600">24</div>
+                      <div className="text-sm text-green-800">This Week</div>
+                    </div>
+                    <div className="bg-orange-50 p-4 rounded-lg">
+                      <div className="text-2xl font-bold text-orange-600">8</div>
+                      <div className="text-sm text-orange-800">Pending Assignment</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="font-medium">By Priority</h4>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-sm">
+                        <span>High Priority</span>
+                        <span className="font-medium">12</span>
+                      </div>
+                      <Progress value={12} className="h-2" />
+                      <div className="flex justify-between text-sm">
+                        <span>Medium Priority</span>
+                        <span className="font-medium">68</span>
+                      </div>
+                      <Progress value={68} className="h-2" />
+                      <div className="flex justify-between text-sm">
+                        <span>Low Priority</span>
+                        <span className="font-medium">20</span>
+                      </div>
+                      <Progress value={20} className="h-2" />
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -426,6 +635,36 @@ export default function EnhancedGeneralManagerDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Referral Form Modal */}
+      {showReferralForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b p-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold">Create New Referral</h2>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowReferralForm(false)}
+              >
+                Cancel
+              </Button>
+            </div>
+            <div className="p-6">
+              <ReferralForm
+                onSuccess={() => {
+                  setShowReferralForm(false);
+                  toast({
+                    title: "Success",
+                    description: "Referral created successfully!"
+                  });
+                }}
+                onCancel={() => setShowReferralForm(false)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
