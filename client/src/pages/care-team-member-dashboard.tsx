@@ -27,6 +27,7 @@ import {
   Upload,
   Award
 } from "lucide-react";
+import DemoVideoModal from "@/components/demo/DemoVideoModal";
 
 interface CareTeamMemberStats {
   todaySchedule: {
@@ -183,6 +184,7 @@ export default function CareTeamMemberDashboard() {
                 <Clock className="w-4 h-4 mr-2" />
                 {careStats?.attendanceTracking?.clockedInToday ? 'Clocked In' : 'Not Clocked In'}
               </Badge>
+              <DemoVideoModal role="care_team_member" />
               <Button 
                 variant="outline" 
                 onClick={() => setLocation("/api/logout")}

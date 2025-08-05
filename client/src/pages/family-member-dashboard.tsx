@@ -28,6 +28,7 @@ import {
   Download,
   Upload
 } from "lucide-react";
+import DemoVideoModal from "@/components/demo/DemoVideoModal";
 
 interface FamilyMemberStats {
   clientInfo: {
@@ -186,6 +187,7 @@ export default function FamilyMemberDashboard() {
                 <Shield className="w-4 h-4 mr-2" />
                 {familyStats?.accessManagement?.role || 'Family Member'}
               </Badge>
+              <DemoVideoModal role="family_member" />
               <Button 
                 variant="outline" 
                 onClick={() => setLocation("/api/logout")}

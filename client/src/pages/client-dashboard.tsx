@@ -26,6 +26,7 @@ import {
   Clipboard,
   Upload
 } from "lucide-react";
+import DemoVideoModal from "@/components/demo/DemoVideoModal";
 
 interface ClientStats {
   careSchedule: {
@@ -175,6 +176,7 @@ export default function ClientDashboard() {
                 <Heart className="w-4 h-4 mr-2" />
                 Care Package Active
               </Badge>
+              <DemoVideoModal role="client" />
               <Button 
                 variant="outline" 
                 onClick={() => setLocation("/api/logout")}

@@ -25,6 +25,7 @@ import {
   Target,
   BarChart3
 } from "lucide-react";
+import DemoVideoModal from "@/components/demo/DemoVideoModal";
 
 interface ImplementorStats {
   scheduledAssessments: {
@@ -139,6 +140,7 @@ export default function ImplementorDashboard() {
                 <Target className="w-4 h-4 mr-2" />
                 Active Caseload: {implStats?.clientEngagement?.activeCaseload || 0}
               </Badge>
+              <DemoVideoModal role="implementor" />
               <Button 
                 variant="outline" 
                 onClick={() => setLocation("/api/logout")}

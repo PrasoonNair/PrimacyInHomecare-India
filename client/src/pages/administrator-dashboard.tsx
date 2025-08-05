@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
+import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import { 
   Shield, 
   Users, 
@@ -194,6 +195,7 @@ export default function AdministratorDashboard() {
                 <Building2 className="w-4 h-4 mr-2" />
                 {adminStats?.districtMetrics?.districtName || 'Mumbai Central'}
               </Badge>
+              <DemoVideoModal role="administrator" />
               <Button 
                 variant="outline" 
                 onClick={() => setLocation("/api/logout")}

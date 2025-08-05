@@ -36,6 +36,7 @@ import {
   Building2,
   Plus
 } from "lucide-react";
+import DemoVideoModal from "@/components/demo/DemoVideoModal";
 
 interface GeneralManagerStats {
   crossDistrictMetrics: {
@@ -335,6 +336,7 @@ export default function GeneralManagerDashboard() {
                 <Crown className="w-4 h-4 mr-2" />
                 Super Admin Access
               </Badge>
+              <DemoVideoModal role="general_manager" />
               <Button 
                 variant="outline" 
                 onClick={() => setLocation("/api/logout")}
