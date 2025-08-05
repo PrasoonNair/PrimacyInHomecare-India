@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -903,6 +903,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const success = await storage.deactivateDistrict(id);
       
       if (success) {
+        // Log the deactivation
+        await storage.logDistrictAction(id, userId, 'district_deactivate', {
+          action: 'deactivate',
+          timestamp: new Date().toISOString(),
+          reason: 'Administrative deactivation'
+        });
+        
         res.json({ message: "District deactivated successfully" });
       } else {
         res.status(404).json({ message: "District not found" });
@@ -910,6 +917,193 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deactivating district:", error);
       res.status(500).json({ message: "Failed to deactivate district" });
+    }
+  });
+
+  // Advanced Role Permission Endpoints
+  app.get('/api/admin/district-permissions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only General Manager can view all permissions
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only General Manager can manage district permissions" });
+      }
+      
+      const permissions = await storage.getDistrictPermissions();
+      res.json(permissions);
+    } catch (error) {
+      console.error("Error fetching district permissions:", error);
+      res.status(500).json({ message: "Failed to fetch district permissions" });
+    }
+  });
+
+  app.post('/api/admin/district-permissions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only General Manager can assign permissions
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only General Manager can assign district permissions" });
+      }
+      
+      const permissionData = {
+        ...req.body,
+        grantedBy: userId,
+      };
+      
+      // Validate the permission data
+      const validatedData = insertDistrictAccessPermissionSchema.parse(permissionData);
+      
+      const newPermission = await storage.createDistrictPermission(validatedData);
+      
+      // Log the permission grant
+      await storage.logDistrictAction(validatedData.districtId, userId, 'permission_grant', {
+        targetUserId: validatedData.userId,
+        role: validatedData.role,
+        accessLevel: validatedData.accessLevel,
+        permissions: validatedData
+      });
+      
+      res.json({ 
+        message: "District permission assigned successfully", 
+        permission: newPermission 
+      });
+    } catch (error) {
+      console.error("Error creating district permission:", error);
+      res.status(500).json({ message: "Failed to assign district permission" });
+    }
+  });
+
+  app.put('/api/admin/district-permissions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only General Manager can modify permissions
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only General Manager can modify district permissions" });
+      }
+      
+      const { id } = req.params;
+      const oldPermission = await storage.getDistrictPermissionById(id);
+      
+      if (!oldPermission) {
+        return res.status(404).json({ message: "Permission not found" });
+      }
+      
+      const updatedPermission = await storage.updateDistrictPermission(id, req.body);
+      
+      // Log the permission modification
+      await storage.logDistrictAction(oldPermission.districtId, userId, 'permission_modify', {
+        targetUserId: oldPermission.userId,
+        oldValues: oldPermission,
+        newValues: req.body
+      });
+      
+      res.json({ 
+        message: "District permission updated successfully", 
+        permission: updatedPermission 
+      });
+    } catch (error) {
+      console.error("Error updating district permission:", error);
+      res.status(500).json({ message: "Failed to update district permission" });
+    }
+  });
+
+  app.delete('/api/admin/district-permissions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only General Manager can revoke permissions
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only General Manager can revoke district permissions" });
+      }
+      
+      const { id } = req.params;
+      const permission = await storage.getDistrictPermissionById(id);
+      
+      if (!permission) {
+        return res.status(404).json({ message: "Permission not found" });
+      }
+      
+      const success = await storage.revokeDistrictPermission(id);
+      
+      if (success) {
+        // Log the permission revocation
+        await storage.logDistrictAction(permission.districtId, userId, 'permission_revoke', {
+          targetUserId: permission.userId,
+          revokedPermission: permission
+        });
+        
+        res.json({ message: "District permission revoked successfully" });
+      } else {
+        res.status(404).json({ message: "Permission not found" });
+      }
+    } catch (error) {
+      console.error("Error revoking district permission:", error);
+      res.status(500).json({ message: "Failed to revoke district permission" });
+    }
+  });
+
+  // District audit logs endpoint
+  app.get('/api/admin/district-audit-logs/:districtId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only General Manager and district admins can view audit logs
+      if (!currentUser || (currentUser.role !== 'general_manager' && currentUser.role !== 'administrator')) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const { districtId } = req.params;
+      const { page = 1, limit = 50 } = req.query;
+      
+      const auditLogs = await storage.getDistrictAuditLogs(districtId, {
+        page: parseInt(page as string),
+        limit: parseInt(limit as string)
+      });
+      
+      res.json(auditLogs);
+    } catch (error) {
+      console.error("Error fetching district audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Permission validation middleware for district-specific operations
+  app.use('/api/district/:districtId/*', isAuthenticated, async (req: any, res, next) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { districtId } = req.params;
+      const operation = req.route?.path || req.originalUrl;
+      
+      // Check if user has permission for this district operation
+      const hasPermission = await storage.validateDistrictPermission(userId, districtId, operation, req.method);
+      
+      if (!hasPermission) {
+        // Log unauthorized access attempt
+        await storage.logDistrictAction(districtId, userId, 'unauthorized_access', {
+          operation,
+          method: req.method,
+          ipAddress: req.ip,
+          userAgent: req.get('User-Agent')
+        });
+        
+        return res.status(403).json({ message: "Insufficient permissions for this district operation" });
+      }
+      
+      // Log successful access
+      await storage.updateLastAccessed(userId, districtId);
+      
+      next();
+    } catch (error) {
+      console.error("Error validating district permission:", error);
+      res.status(500).json({ message: "Permission validation failed" });
     }
   });
 

@@ -487,8 +487,75 @@ export const districts = pgTable("districts", {
   region: varchar("region").notNull(),
   isActive: boolean("is_active").default(true),
   createdBy: varchar("created_by").notNull(),
+  maxUsers: integer("max_users").default(50), // Maximum users allowed in district
+  maxClients: integer("max_clients").default(200), // Maximum clients allowed
+  allowedRoles: varchar("allowed_roles").array().default(sql`ARRAY['administrator', 'implementor', 'care_team_member']::varchar[]`), // Roles allowed in this district
+  accessLevel: varchar("access_level").default("standard"), // standard, restricted, premium
+  operatingHours: jsonb("operating_hours"), // District operating schedule
+  emergencyContact: varchar("emergency_contact"),
+  budgetLimit: decimal("budget_limit", { precision: 12, scale: 2 }),
+  complianceLevel: varchar("compliance_level").default("basic"), // basic, hipaa, advanced
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// District access permissions table
+export const districtAccessPermissions = pgTable("district_access_permissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  districtId: varchar("district_id").notNull().references(() => districts.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  role: userRoleEnum("role").notNull(),
+  permissions: jsonb("permissions"), // Detailed permission object
+  accessLevel: varchar("access_level").notNull().default("read"), // read, write, admin, owner
+  canCreateReferrals: boolean("can_create_referrals").default(false),
+  canAssignStaff: boolean("can_assign_staff").default(false),
+  canViewReports: boolean("can_view_reports").default(true),
+  canManageUsers: boolean("can_manage_users").default(false),
+  canAccessFinancials: boolean("can_access_financials").default(false),
+  canModifySettings: boolean("can_modify_settings").default(false),
+  dataAccessScope: varchar("data_access_scope").default("own"), // own, team, district, all
+  temporaryAccess: boolean("temporary_access").default(false),
+  accessStartDate: timestamp("access_start_date").defaultNow(),
+  accessEndDate: timestamp("access_end_date"),
+  grantedBy: varchar("granted_by").notNull().references(() => users.id),
+  isActive: boolean("is_active").default(true),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Role permission templates table
+export const rolePermissionTemplates = pgTable("role_permission_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  roleName: varchar("role_name").notNull().unique(),
+  displayName: varchar("display_name").notNull(),
+  description: text("description"),
+  defaultPermissions: jsonb("default_permissions").notNull(),
+  isSystemRole: boolean("is_system_role").default(false),
+  hierarchyLevel: integer("hierarchy_level").default(0), // 0=highest, 10=lowest
+  canGrantRoles: varchar("can_grant_roles").array(), // Roles this role can grant to others
+  maxSubordinates: integer("max_subordinates").default(10),
+  requiredCertifications: varchar("required_certifications").array(),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// District compliance and audit logs
+export const districtAuditLogs = pgTable("district_audit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  districtId: varchar("district_id").notNull().references(() => districts.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  action: varchar("action").notNull(), // create, update, delete, access_grant, access_revoke
+  entityType: varchar("entity_type").notNull(), // user, permission, setting, data
+  entityId: varchar("entity_id"),
+  oldValues: jsonb("old_values"),
+  newValues: jsonb("new_values"),
+  ipAddress: varchar("ip_address"),
+  userAgent: varchar("user_agent"),
+  complianceFlags: varchar("compliance_flags").array(),
+  riskLevel: varchar("risk_level").default("low"), // low, medium, high, critical
+  timestamp: timestamp("timestamp").defaultNow(),
 });
 
 export const insertDistrictSchema = createInsertSchema(districts).omit({
@@ -497,8 +564,31 @@ export const insertDistrictSchema = createInsertSchema(districts).omit({
   updatedAt: true,
 });
 
+export const insertDistrictAccessPermissionSchema = createInsertSchema(districtAccessPermissions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRolePermissionTemplateSchema = createInsertSchema(rolePermissionTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDistrictAuditLogSchema = createInsertSchema(districtAuditLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
 export type District = typeof districts.$inferSelect;
 export type InsertDistrict = z.infer<typeof insertDistrictSchema>;
+export type DistrictAccessPermission = typeof districtAccessPermissions.$inferSelect;
+export type InsertDistrictAccessPermission = z.infer<typeof insertDistrictAccessPermissionSchema>;
+export type RolePermissionTemplate = typeof rolePermissionTemplates.$inferSelect;
+export type InsertRolePermissionTemplate = z.infer<typeof insertRolePermissionTemplateSchema>;
+export type DistrictAuditLog = typeof districtAuditLogs.$inferSelect;
+export type InsertDistrictAuditLog = z.infer<typeof insertDistrictAuditLogSchema>;
 
 // Assessment table for implementor assessments
 export const assessments = pgTable("assessments", {

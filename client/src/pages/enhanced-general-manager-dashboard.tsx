@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import DistrictManagement from "@/components/gm/DistrictManagement";
 import StaffManagement from "@/components/gm/StaffManagement";
+import AdvancedRolePermissions from "@/components/gm/AdvancedRolePermissions";
 import { 
   Crown, 
   TrendingUp, 
@@ -332,6 +333,7 @@ export default function EnhancedGeneralManagerDashboard() {
               <DistrictManagement />
               <StaffManagement />
             </div>
+            <AdvancedRolePermissions />
           </TabsContent>
 
           {/* System Health Tab */}

@@ -12,6 +12,9 @@ import {
   shifts,
   dailyShiftReports,
   districts,
+  districtAccessPermissions,
+  districtAuditLogs,
+  rolePermissionTemplates,
   assessments,
   carePackages,
   serviceAgreements,
@@ -29,6 +32,9 @@ import {
   type Shift,
   type DailyShiftReport,
   type District,
+  type DistrictAccessPermission,
+  type DistrictAuditLog,
+  type RolePermissionTemplate,
   type Assessment,
   type CarePackage,
   type ServiceAgreement,
@@ -44,6 +50,9 @@ import {
   type InsertShift,
   type InsertDailyShiftReport,
   type InsertDistrict,
+  type InsertDistrictAccessPermission,
+  type InsertDistrictAuditLog,
+  type InsertRolePermissionTemplate,
   type InsertAssessment,
   type InsertCarePackage,
   type InsertServiceAgreement,
@@ -73,6 +82,21 @@ export interface IStorage {
   createDistrict(district: InsertDistrict): Promise<District>;
   getDistricts(): Promise<District[]>;
   getActiveDistricts(): Promise<District[]>;
+  updateDistrict(id: string, updates: Partial<District>): Promise<District | null>;
+  deactivateDistrict(id: string): Promise<boolean>;
+  
+  // Advanced Role Permission operations
+  getDistrictPermissions(): Promise<DistrictAccessPermission[]>;
+  createDistrictPermission(permission: InsertDistrictAccessPermission): Promise<DistrictAccessPermission>;
+  getDistrictPermissionById(id: string): Promise<DistrictAccessPermission | null>;
+  updateDistrictPermission(id: string, updates: Partial<DistrictAccessPermission>): Promise<DistrictAccessPermission | null>;
+  revokeDistrictPermission(id: string): Promise<boolean>;
+  validateDistrictPermission(userId: string, districtId: string, operation: string, method: string): Promise<boolean>;
+  updateLastAccessed(userId: string, districtId: string): Promise<void>;
+  
+  // Audit log operations
+  logDistrictAction(districtId: string, userId: string, action: string, details: any): Promise<void>;
+  getDistrictAuditLogs(districtId: string, options?: { page?: number; limit?: number }): Promise<DistrictAuditLog[]>;
   updateDistrict(id: string, updates: Partial<District>): Promise<District | undefined>;
   deactivateDistrict(id: string): Promise<boolean>;
 
@@ -1070,6 +1094,232 @@ export class DatabaseStorage implements IStorage {
     }
 
     return reportData;
+  }
+  // District management operations
+  async updateDistrict(id: string, updates: Partial<District>): Promise<District | null> {
+    const [updatedDistrict] = await db
+      .update(districts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(districts.id, id))
+      .returning();
+    return updatedDistrict || null;
+  }
+
+  async deactivateDistrict(id: string): Promise<boolean> {
+    const [updatedDistrict] = await db
+      .update(districts)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(districts.id, id))
+      .returning();
+    return !!updatedDistrict;
+  }
+
+  // Advanced Role Permission operations
+  async getDistrictPermissions(): Promise<DistrictAccessPermission[]> {
+    return await db
+      .select({
+        id: districtAccessPermissions.id,
+        districtId: districtAccessPermissions.districtId,
+        userId: districtAccessPermissions.userId,
+        role: districtAccessPermissions.role,
+        permissions: districtAccessPermissions.permissions,
+        accessLevel: districtAccessPermissions.accessLevel,
+        canCreateReferrals: districtAccessPermissions.canCreateReferrals,
+        canAssignStaff: districtAccessPermissions.canAssignStaff,
+        canViewReports: districtAccessPermissions.canViewReports,
+        canManageUsers: districtAccessPermissions.canManageUsers,
+        canAccessFinancials: districtAccessPermissions.canAccessFinancials,
+        canModifySettings: districtAccessPermissions.canModifySettings,
+        dataAccessScope: districtAccessPermissions.dataAccessScope,
+        temporaryAccess: districtAccessPermissions.temporaryAccess,
+        accessStartDate: districtAccessPermissions.accessStartDate,
+        accessEndDate: districtAccessPermissions.accessEndDate,
+        grantedBy: districtAccessPermissions.grantedBy,
+        isActive: districtAccessPermissions.isActive,
+        lastAccessedAt: districtAccessPermissions.lastAccessedAt,
+        createdAt: districtAccessPermissions.createdAt,
+        updatedAt: districtAccessPermissions.updatedAt,
+        user: {
+          id: users.id,
+          email: users.email,
+          firstName: users.firstName,
+          lastName: users.lastName,
+        },
+        district: {
+          id: districts.id,
+          name: districts.name,
+          code: districts.code,
+        }
+      })
+      .from(districtAccessPermissions)
+      .leftJoin(users, eq(districtAccessPermissions.userId, users.id))
+      .leftJoin(districts, eq(districtAccessPermissions.districtId, districts.id))
+      .where(eq(districtAccessPermissions.isActive, true))
+      .orderBy(desc(districtAccessPermissions.createdAt));
+  }
+
+  async createDistrictPermission(permission: InsertDistrictAccessPermission): Promise<DistrictAccessPermission> {
+    const [newPermission] = await db
+      .insert(districtAccessPermissions)
+      .values(permission)
+      .returning();
+    return newPermission;
+  }
+
+  async getDistrictPermissionById(id: string): Promise<DistrictAccessPermission | null> {
+    const [permission] = await db
+      .select()
+      .from(districtAccessPermissions)
+      .where(eq(districtAccessPermissions.id, id));
+    return permission || null;
+  }
+
+  async updateDistrictPermission(id: string, updates: Partial<DistrictAccessPermission>): Promise<DistrictAccessPermission | null> {
+    const [updatedPermission] = await db
+      .update(districtAccessPermissions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(districtAccessPermissions.id, id))
+      .returning();
+    return updatedPermission || null;
+  }
+
+  async revokeDistrictPermission(id: string): Promise<boolean> {
+    const [revokedPermission] = await db
+      .update(districtAccessPermissions)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(districtAccessPermissions.id, id))
+      .returning();
+    return !!revokedPermission;
+  }
+
+  async validateDistrictPermission(userId: string, districtId: string, operation: string, method: string): Promise<boolean> {
+    // Get user's permissions for this district
+    const [permission] = await db
+      .select()
+      .from(districtAccessPermissions)
+      .where(and(
+        eq(districtAccessPermissions.userId, userId),
+        eq(districtAccessPermissions.districtId, districtId),
+        eq(districtAccessPermissions.isActive, true)
+      ));
+
+    if (!permission) {
+      return false;
+    }
+
+    // Check if temporary access has expired
+    if (permission.temporaryAccess && permission.accessEndDate) {
+      if (new Date() > permission.accessEndDate) {
+        return false;
+      }
+    }
+
+    // Basic access level checks
+    if (permission.accessLevel === 'owner') {
+      return true; // Owner can do anything
+    }
+
+    if (method === 'GET' && permission.accessLevel === 'read') {
+      return true; // Read access for GET requests
+    }
+
+    if (['POST', 'PUT', 'PATCH'].includes(method) && ['write', 'admin'].includes(permission.accessLevel)) {
+      return true; // Write access for modification requests
+    }
+
+    if (method === 'DELETE' && permission.accessLevel === 'admin') {
+      return true; // Admin access for delete requests
+    }
+
+    // Operation-specific permission checks
+    if (operation.includes('referral') && permission.canCreateReferrals) {
+      return true;
+    }
+
+    if (operation.includes('staff') && permission.canAssignStaff) {
+      return true;
+    }
+
+    if (operation.includes('report') && permission.canViewReports) {
+      return true;
+    }
+
+    if (operation.includes('user') && permission.canManageUsers) {
+      return true;
+    }
+
+    if (operation.includes('financial') && permission.canAccessFinancials) {
+      return true;
+    }
+
+    if (operation.includes('setting') && permission.canModifySettings) {
+      return true;
+    }
+
+    return false;
+  }
+
+  async updateLastAccessed(userId: string, districtId: string): Promise<void> {
+    await db
+      .update(districtAccessPermissions)
+      .set({ lastAccessedAt: new Date() })
+      .where(and(
+        eq(districtAccessPermissions.userId, userId),
+        eq(districtAccessPermissions.districtId, districtId)
+      ));
+  }
+
+  // Audit log operations
+  async logDistrictAction(districtId: string, userId: string, action: string, details: any): Promise<void> {
+    await db
+      .insert(districtAuditLogs)
+      .values({
+        districtId,
+        userId,
+        action,
+        entityType: details.entityType || 'unknown',
+        entityId: details.entityId,
+        oldValues: details.oldValues,
+        newValues: details.newValues,
+        ipAddress: details.ipAddress,
+        userAgent: details.userAgent,
+        complianceFlags: details.complianceFlags || [],
+        riskLevel: details.riskLevel || 'low',
+      });
+  }
+
+  async getDistrictAuditLogs(districtId: string, options?: { page?: number; limit?: number }): Promise<DistrictAuditLog[]> {
+    const { page = 1, limit = 50 } = options || {};
+    const offset = (page - 1) * limit;
+
+    return await db
+      .select({
+        id: districtAuditLogs.id,
+        districtId: districtAuditLogs.districtId,
+        userId: districtAuditLogs.userId,
+        action: districtAuditLogs.action,
+        entityType: districtAuditLogs.entityType,
+        entityId: districtAuditLogs.entityId,
+        oldValues: districtAuditLogs.oldValues,
+        newValues: districtAuditLogs.newValues,
+        ipAddress: districtAuditLogs.ipAddress,
+        userAgent: districtAuditLogs.userAgent,
+        complianceFlags: districtAuditLogs.complianceFlags,
+        riskLevel: districtAuditLogs.riskLevel,
+        timestamp: districtAuditLogs.timestamp,
+        user: {
+          id: users.id,
+          email: users.email,
+          firstName: users.firstName,
+          lastName: users.lastName,
+        }
+      })
+      .from(districtAuditLogs)
+      .leftJoin(users, eq(districtAuditLogs.userId, users.id))
+      .where(eq(districtAuditLogs.districtId, districtId))
+      .orderBy(desc(districtAuditLogs.timestamp))
+      .limit(limit)
+      .offset(offset);
   }
 }
 
