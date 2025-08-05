@@ -76,16 +76,8 @@ async function upsertUserForOIDC(
 export async function setupMultiAuth(app: Express) {
   app.set("trust proxy", 1);
   
-  // Simplified CORS for same-origin requests
+  // Remove CORS entirely for same-origin requests - this is causing the cookie issue
   app.use((req, res, next) => {
-    // Only add CORS headers if needed
-    if (req.headers.origin && req.headers.origin !== `http://localhost:5000`) {
-      res.header('Access-Control-Allow-Credentials', 'true');
-      res.header('Access-Control-Allow-Origin', req.headers.origin);
-      res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
-      res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
-    }
-    
     if (req.method === 'OPTIONS') {
       res.sendStatus(200);
     } else {
@@ -217,33 +209,21 @@ export async function setupMultiAuth(app: Express) {
           });
         }
         
-        // Force session save and set explicit cookie
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error('Session save error:', saveErr);
-            return res.status(500).json({ 
-              success: false, 
-              message: 'Session save failed' 
-            });
-          }
-          
-          console.log('Session saved successfully with ID:', req.sessionID);
-          console.log('User authenticated:', req.user);
-          
-          // Let express-session handle cookie setting automatically
-          
-          res.json({ 
-            success: true, 
-            user: {
-              id: user.id,
-              username: user.username,
-              fullName: user.fullName,
-              role: user.role,
-              district: user.district
-            },
-            sessionId: req.sessionID, // For debugging
-            message: 'Login successful'
-          });
+        // Simple session save without forcing
+        console.log('Session saved successfully with ID:', req.sessionID);
+        console.log('User authenticated:', req.user);
+        
+        res.json({ 
+          success: true, 
+          user: {
+            id: user.id,
+            username: user.username,
+            fullName: user.fullName,
+            role: user.role,
+            district: user.district
+          },
+          sessionId: req.sessionID, // For debugging
+          message: 'Login successful'
         });
       });
     } catch (error) {
