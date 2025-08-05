@@ -37,7 +37,12 @@ function Router() {
         <>
           {/* Role-based dashboard routing */}
           <Route path="/" component={() => {
-            switch (user?.role) {
+            // Check URL params for role override
+            const urlParams = new URLSearchParams(window.location.search);
+            const roleParam = urlParams.get('role');
+            const effectiveRole = roleParam || user?.role;
+            
+            switch (effectiveRole) {
               case 'general_manager':
                 return <GeneralManagerDashboard />;
               case 'administrator':
@@ -51,7 +56,7 @@ function Router() {
               case 'family_member':
                 return <FamilyMemberDashboard />;
               default:
-                return <Dashboard />;
+                return <AdministratorDashboard />; // Default fallback
             }
           }} />
           

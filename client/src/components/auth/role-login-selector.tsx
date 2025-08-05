@@ -130,7 +130,8 @@ export default function RoleLoginSelector() {
   const handleRoleLogin = (role: UserRole) => {
     setSelectedRole(role.id);
     // Redirect to login with role parameter
-    window.location.href = role.loginPath;
+    const loginUrl = `/api/login?role=${role.id}`;
+    window.location.href = loginUrl;
   };
 
   return (

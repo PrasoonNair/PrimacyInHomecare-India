@@ -185,7 +185,14 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
+    const [user] = await db.select().from(users).where(eq(users.replitUserId, id));
+    return user;
+  }
+
+  async getUserByEmailAndRole(email: string, role: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(
+      and(eq(users.email, email), eq(users.role, role))
+    );
     return user;
   }
 
@@ -213,13 +220,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users).where(eq(users.email, email));
   }
 
-  async getUserByEmailAndRole(email: string, role: string): Promise<User | undefined> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.email, email), eq(users.role, role as any)));
-    return user;
-  }
+
 
   async createUserWithRole(userData: UpsertUser & { grantedBy?: string }): Promise<User> {
     const [user] = await db

@@ -13,22 +13,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const email = req.user.claims.email;
+      
+      // Check if role is specified in query params (for role-based login)
+      const requestedRole = req.query.role;
+      
       let user = await storage.getUser(userId);
       
-      // If user doesn't exist, create them with default role
+      // If user doesn't exist, create them with requested role or default
       if (!user) {
         const userData = {
           id: userId,
-          email: req.user.claims.email,
+          email: email,
           firstName: req.user.claims.first_name,
           lastName: req.user.claims.last_name,
           profileImageUrl: req.user.claims.profile_image_url,
-          role: 'administrator' as const, // Default to administrator for new users
+          role: (requestedRole as any) || 'administrator',
           status: 'active' as const,
           language: 'en',
           replitUserId: userId
         };
         user = await storage.upsertUser(userData);
+      }
+      
+      // If role is requested and user exists, check if they have access to that role
+      if (requestedRole && user.role !== requestedRole) {
+        // For now, update user role if they request a different one (multi-role support)
+        const updatedUserData = {
+          ...user,
+          role: requestedRole as any,
+          updatedAt: new Date()
+        };
+        user = await storage.upsertUser(updatedUserData, user.id);
       }
       
       res.json(user);

@@ -103,7 +103,7 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/login", (req, res, next) => {
     const role = req.query.role as string;
-    const validRoles = ['super_admin', 'administrator', 'implementor', 'client', 'family_member'];
+    const validRoles = ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'family_member'];
     
     // Store the role in session for post-login routing
     if (role && validRoles.includes(role)) {
@@ -133,15 +133,18 @@ export async function setupAuth(app: Express) {
         
         // Redirect based on role
         switch (requestedRole) {
-          case 'super_admin':
+          case 'general_manager':
+            return res.redirect('/?role=general_manager');
           case 'administrator':
-            return res.redirect('/admin');
+            return res.redirect('/?role=administrator');
           case 'implementor':
-            return res.redirect('/care-teams');
+            return res.redirect('/?role=implementor');
+          case 'care_team_member':
+            return res.redirect('/?role=care_team_member');
           case 'client':
-            return res.redirect('/dashboard');
+            return res.redirect('/?role=client');
           case 'family_member':
-            return res.redirect('/dashboard');
+            return res.redirect('/?role=family_member');
           default:
             return res.redirect('/');
         }

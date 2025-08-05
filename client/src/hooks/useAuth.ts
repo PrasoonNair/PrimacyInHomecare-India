@@ -1,9 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import type { User } from "@shared/schema";
 
 export function useAuth() {
-  const { data: user, isLoading } = useQuery<User>({
-    queryKey: ["/api/auth/user"],
+  // Check if there's a role parameter in the URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const roleParam = urlParams.get('role');
+  
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["/api/auth/user", roleParam],
+    queryFn: async () => {
+      const url = roleParam ? `/api/auth/user?role=${roleParam}` : '/api/auth/user';
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    },
     retry: false,
   });
 
