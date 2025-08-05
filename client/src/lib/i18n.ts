@@ -18,6 +18,7 @@ const translations = {
     dashboard: "Dashboard",
     referrals: "Referrals",
     careTeams: "Care Teams",
+    taskManagement: "Task Management",
     reports: "Reports",
     
     // Common actions

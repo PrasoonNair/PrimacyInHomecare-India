@@ -25,6 +25,7 @@ import FamilyMemberDashboard from "@/pages/family-member-dashboard";
 import WorkflowReferralManagement from "@/pages/workflow-referral-management";
 import ImplementorAssessmentWorkflow from "@/pages/implementor-assessment-workflow";
 import CareWorkerAllocation from "@/pages/care-worker-allocation";
+import TaskManagement from "@/pages/task-management";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -71,6 +72,7 @@ function Router() {
           <Route path="/workflow-referrals" component={WorkflowReferralManagement} />
           <Route path="/implementor-workflow" component={ImplementorAssessmentWorkflow} />
           <Route path="/care-worker-allocation" component={CareWorkerAllocation} />
+          <Route path="/task-management" component={TaskManagement} />
           
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />

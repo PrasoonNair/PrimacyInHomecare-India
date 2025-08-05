@@ -50,6 +50,9 @@ import {
   type InsertCareWorkerAvailability,
   type InsertCareWorkerAllocation,
   type InsertNotification,
+  tasks,
+  type Task,
+  type InsertTask,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, count, gte, lte, like, isNull, sql } from "drizzle-orm";
@@ -164,6 +167,14 @@ export interface IStorage {
   // Daily shift report operations
   getDailyShiftReport(params: { date: string; district?: string; generatedBy: string }): Promise<any>;
   generateDailyShiftReport(params: { date: string; district?: string; generatedBy: string }): Promise<any>;
+
+  // Task operations
+  createTask(task: InsertTask): Promise<Task>;
+  getTask(id: string): Promise<Task | undefined>;
+  getTasks(): Promise<Task[]>;
+  getTasksByAssignee(assigneeId: string): Promise<Task[]>;
+  updateTask(id: string, updates: Partial<Task>): Promise<Task | undefined>;
+  deleteTask(id: string): Promise<boolean>;
 
   // Dashboard analytics
   getDashboardStats(): Promise<{
@@ -719,6 +730,46 @@ export class DatabaseStorage implements IStorage {
       .where(eq(invoices.id, id))
       .returning();
     return invoice;
+  }
+
+  // Task operations
+  async createTask(taskData: InsertTask): Promise<Task> {
+    const [task] = await db.insert(tasks).values(taskData).returning();
+    return task;
+  }
+
+  async getTask(id: string): Promise<Task | undefined> {
+    const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
+    return task;
+  }
+
+  async getTasks(): Promise<Task[]> {
+    return await db
+      .select()
+      .from(tasks)
+      .orderBy(desc(tasks.createdAt));
+  }
+
+  async getTasksByAssignee(assigneeId: string): Promise<Task[]> {
+    return await db
+      .select()
+      .from(tasks)
+      .where(eq(tasks.assignedToId, assigneeId))
+      .orderBy(desc(tasks.createdAt));
+  }
+
+  async updateTask(id: string, updates: Partial<Task>): Promise<Task | undefined> {
+    const [task] = await db
+      .update(tasks)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(tasks.id, id))
+      .returning();
+    return task;
+  }
+
+  async deleteTask(id: string): Promise<boolean> {
+    const result = await db.delete(tasks).where(eq(tasks.id, id));
+    return result.rowCount > 0;
   }
 
   // Dashboard analytics

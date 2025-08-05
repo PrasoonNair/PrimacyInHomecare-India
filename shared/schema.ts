@@ -442,6 +442,42 @@ export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type InsertShift = z.infer<typeof insertShiftSchema>;
 export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema>;
 
+// Task priority enum
+export const taskPriorityEnum = pgEnum("task_priority", ["critical", "urgent", "high", "medium", "standard", "low"]);
+
+// Task status enum  
+export const taskStatusEnum = pgEnum("task_status", ["pending", "in_progress", "completed", "overdue", "cancelled"]);
+
+// Tasks table for task management
+export const tasks = pgTable("tasks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  priority: taskPriorityEnum("priority").notNull().default("standard"),
+  status: taskStatusEnum("status").notNull().default("pending"),
+  assignedToId: varchar("assigned_to_id").references(() => users.id),
+  assignedTo: varchar("assigned_to"), // Display name
+  dueDate: timestamp("due_date"),
+  estimatedTime: varchar("estimated_time"),
+  completedAt: timestamp("completed_at"),
+  tags: varchar("tags").array(),
+  category: varchar("category"),
+  referralId: varchar("referral_id").references(() => referrals.id),
+  clientId: varchar("client_id").references(() => clients.id),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertTaskSchema = createInsertSchema(tasks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = z.infer<typeof insertTaskSchema>;
+
 // Districts table for managing organizational districts
 export const districts = pgTable("districts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

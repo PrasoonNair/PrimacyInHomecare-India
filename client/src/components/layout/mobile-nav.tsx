@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FileText, Users, BarChart3, MoreHorizontal } from "lucide-react";
+import { LayoutDashboard, FileText, Users, BarChart3, CheckSquare, MoreHorizontal } from "lucide-react";
 
 export default function MobileNav() {
   const [location] = useLocation();
@@ -24,16 +24,16 @@ export default function MobileNav() {
       isActive: location === "/care-teams",
     },
     {
+      path: "/task-management",
+      label: "Tasks",
+      icon: <CheckSquare className="w-5 h-5" />,
+      isActive: location === "/task-management",
+    },
+    {
       path: "/reports",
       label: "Reports",
       icon: <BarChart3 className="w-5 h-5" />,
       isActive: location === "/reports",
-    },
-    {
-      path: "#",
-      label: "More",
-      icon: <MoreHorizontal className="w-5 h-5" />,
-      isActive: false,
     },
   ];
 
