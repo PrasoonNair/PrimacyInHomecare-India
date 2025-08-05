@@ -21,7 +21,10 @@ import {
   TrendingUp,
   UserCheck,
   Clock,
-  Plus
+  Plus,
+  Crown,
+  List,
+  LayoutGrid
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import QuickActions from "@/components/admin/quick-actions";
@@ -29,6 +32,7 @@ import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import TourTrigger from "@/components/admin/tour-trigger";
 import OnboardingTour from "@/components/admin/onboarding-tour";
 import RoleManagementModal from "@/components/admin/role-management-modal";
+import ListViewNavigation from "@/components/dashboard/list-view-navigation";
 import { useAutoTour } from "@/hooks/use-auto-tour";
 
 interface AdminStats {
@@ -451,46 +455,53 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
-        {/* Recent Activities */}
-        <Card className="mt-8 shadow-material-1">
-          <CardHeader>
-            <CardTitle>Recent System Activities</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <div>
-                    <p className="font-medium">New user registration</p>
-                    <p className="text-sm text-gray-500">Dr. Priya Sharma joined as Care Team Member</p>
-                  </div>
-                </div>
-                <span className="text-sm text-gray-500">2 hours ago</span>
-              </div>
-              <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <div>
-                    <p className="font-medium">System backup completed</p>
-                    <p className="text-sm text-gray-500">Automated daily backup successful</p>
-                  </div>
-                </div>
-                <span className="text-sm text-gray-500">6 hours ago</span>
-              </div>
-              <div className="flex items-center justify-between py-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                  <div>
-                    <p className="font-medium">Security alert resolved</p>
-                    <p className="text-sm text-gray-500">Failed login attempts from IP blocked</p>
-                  </div>
-                </div>
-                <span className="text-sm text-gray-500">1 day ago</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Admin List View Navigation */}
+        <div className="mt-8">
+          <ListViewNavigation
+            title="System Management Overview"
+            items={[
+              {
+                id: "users",
+                title: "User Management",
+                subtitle: `${adminStats?.totalUsers || 0} total users`,
+                status: "active",
+                priority: "high",
+                date: new Date().toISOString(),
+                assignedTo: "Admin",
+                type: "admin",
+                actions: ['view', 'manage']
+              },
+              {
+                id: "referrals",
+                title: "Referral System",
+                subtitle: `${adminStats?.totalReferrals || 0} total referrals`,
+                status: "active",
+                priority: "high",
+                date: new Date().toISOString(),
+                assignedTo: "System",
+                type: "admin",
+                actions: ['view', 'manage']
+              },
+              {
+                id: "careteam",
+                title: "Care Team Management",
+                subtitle: `${adminStats?.totalCareTeamMembers || 0} team members`,
+                status: "active",
+                priority: "medium",
+                date: new Date().toISOString(),
+                assignedTo: "HR",
+                type: "admin",
+                actions: ['view', 'manage']
+              }
+            ]}
+            viewType="admin"
+            onItemClick={(item) => setLocation(`/admin/${item.id}`)}
+            isLoading={statsLoading}
+            showFilters={false}
+            showSearch={true}
+            columns={['title', 'status', 'assignedTo']}
+          />
+        </div>
       </main>
 
       <MobileNav />

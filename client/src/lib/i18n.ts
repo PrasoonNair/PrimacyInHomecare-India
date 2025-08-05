@@ -388,7 +388,7 @@ const translations = {
     phone: "फ़ोन",
     address: "पता",
     date: "दिनांक",
-    notes: "नोट्स",
+    generalNotes: "नोट्स",
     
     // Status values
     active: "सक्रिय",
@@ -459,7 +459,7 @@ const translations = {
     shiftStatus: "स्थिति",
     location: "स्थान",
     actualHours: "वास्तविक घंटे",
-    notes: "टिप्पणियां",
+    shiftNotes: "टिप्पणियां",
     noShiftsScheduled: "चयनित तारीख और जिले के लिए कोई शिफ्ट निर्धारित नहीं",
   },
   ml: {
