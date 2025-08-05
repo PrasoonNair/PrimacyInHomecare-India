@@ -56,7 +56,7 @@ export const users = pgTable("users", {
   language: varchar("language").default("en"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-  grantedBy: varchar("granted_by").references(() => users.id), // General Manager (Super Admin) who granted the role
+  grantedBy: varchar("granted_by"), // Will be set up as foreign key after table creation
   replitUserId: varchar("replit_user_id").notNull().default(''), // Original Replit user ID
 }, (table) => [
   // Composite unique constraint: same email can have multiple roles, but not duplicate role per email
@@ -568,17 +568,11 @@ export const insertDistrictSchema = createInsertSchema(districts).omit({
   updatedAt: true,
 });
 
-export type District = typeof districts.$inferSelect;
-export type InsertDistrict = z.infer<typeof insertDistrictSchema>;
-
 export const insertDistrictAccessPermissionSchema = createInsertSchema(districtAccessPermissions).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
-
-export type DistrictAccessPermission = typeof districtAccessPermissions.$inferSelect;
-export type InsertDistrictAccessPermission = z.infer<typeof insertDistrictAccessPermissionSchema>;
 
 export const insertRolePermissionTemplateSchema = createInsertSchema(rolePermissionTemplates).omit({
   id: true,

@@ -6,6 +6,39 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Health check endpoint for deployment
+  app.get('/api/health', async (req, res) => {
+    try {
+      // Test database connection
+      const { db } = await import("./db");
+      await db.execute("SELECT 1");
+      
+      res.json({ 
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        database: 'connected',
+        environment: process.env.NODE_ENV || 'development'
+      });
+    } catch (error) {
+      console.error("Health check failed:", error);
+      res.status(503).json({ 
+        status: 'unhealthy',
+        timestamp: new Date().toISOString(),
+        database: 'disconnected',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Auth status endpoint
+  app.get('/api/auth/status', (req, res) => {
+    res.json({
+      status: 'ready',
+      timestamp: new Date().toISOString(),
+      authEnabled: true
+    });
+  });
+
   // Auth middleware
   await setupAuth(app);
 
