@@ -56,7 +56,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If user doesn't exist, create them with requested role or default
       if (!user) {
         const userData: UpsertUser = {
-          id: userId,
           email: email,
           firstName: req.user.claims.first_name,
           lastName: req.user.claims.last_name,
@@ -74,8 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // For now, update user role if they request a different one (multi-role support)
         const updatedUserData: UpsertUser = {
           ...user,
-          role: requestedRole as any,
-          updatedAt: new Date()
+          role: requestedRole as any
         };
         user = await storage.upsertUser(updatedUserData, user.id);
       }
@@ -684,7 +682,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update user role to administrator
       const userData: UpsertUser = {
-        id: userId,
         email: req.user.claims.email,
         firstName: req.user.claims.first_name,
         lastName: req.user.claims.last_name,

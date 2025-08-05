@@ -114,19 +114,19 @@ export default function AdvancedRolePermissions() {
   });
 
   // Fetch districts
-  const { data: districts = [] } = useQuery({
+  const { data: districts = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/districts"],
     retry: false,
   });
 
   // Fetch users
-  const { data: users = [] } = useQuery({
+  const { data: users = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/users"],
     retry: false,
   });
 
   // Fetch district permissions
-  const { data: permissions = [], isLoading } = useQuery({
+  const { data: permissions = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/district-permissions"],
     retry: false,
   });

@@ -63,7 +63,7 @@ export default function DistrictManagement() {
   });
 
   // Fetch districts
-  const { data: districts = [], isLoading } = useQuery({
+  const { data: districts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/districts"],
     retry: false,
   });
