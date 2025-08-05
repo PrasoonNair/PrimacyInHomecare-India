@@ -33,6 +33,8 @@ import RoleTestingPortal from "@/pages/RoleTestingPortal";
 import CredentialsPreFilled from "@/pages/CredentialsPreFilled";
 import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
 import LoginSuccess from "@/pages/LoginSuccess";
+import QuickDashboard from "@/pages/QuickDashboard";
+import DirectLogin from "@/pages/DirectLogin";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -41,6 +43,8 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/login-success" component={LoginSuccess} />
+      <Route path="/quick-dashboard" component={QuickDashboard} />
+      <Route path="/direct-login" component={DirectLogin} />
       <Route path="/demo-super-admin" component={SuperAdminDemo} />
       <Route path="/test-roles" component={RoleTestingPortal} />
       <Route path="/credentials-filled" component={CredentialsPreFilled} />

@@ -36,7 +36,7 @@ export function getSession() {
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true,
     name: 'connect.sid',
     cookie: {
       httpOnly: true,
@@ -230,14 +230,7 @@ export async function setupMultiAuth(app: Express) {
           console.log('Session saved successfully with ID:', req.sessionID);
           console.log('User authenticated:', req.user);
           
-          // Explicitly set the session cookie in response
-          res.cookie('connect.sid', req.sessionID, {
-            httpOnly: true,
-            secure: false,
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-            sameSite: 'lax',
-            path: '/'
-          });
+          // Let express-session handle cookie setting automatically
           
           res.json({ 
             success: true, 

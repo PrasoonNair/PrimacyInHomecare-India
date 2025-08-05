@@ -79,13 +79,10 @@ export default function LoginPage() {
         title: "Login Successful",
         description: `Welcome back, ${data.user?.fullName || data.user?.username}!`
       });
-      // Invalidate auth cache and navigate to dashboard directly
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      
-      // Slight delay to ensure session is fully established
+      // Redirect to quick dashboard for immediate testing
       setTimeout(() => {
-        window.location.href = "/";
-      }, 500);
+        window.location.href = "/quick-dashboard";
+      }, 1000);
     },
     onError: (error: any) => {
       toast({
