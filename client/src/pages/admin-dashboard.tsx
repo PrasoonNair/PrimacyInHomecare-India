@@ -26,6 +26,9 @@ import {
 import { useI18n } from "@/lib/i18n";
 import QuickActions from "@/components/admin/quick-actions";
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
+import TourTrigger from "@/components/admin/tour-trigger";
+import OnboardingTour from "@/components/admin/onboarding-tour";
+import { useAutoTour } from "@/hooks/use-auto-tour";
 
 interface AdminStats {
   totalUsers: number;
@@ -52,6 +55,7 @@ export default function AdminDashboard() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();
   const { t } = useI18n();
+  const { shouldShowTour, completeTour, skipTour } = useAutoTour();
 
   // Check if user has admin access
   useEffect(() => {
@@ -176,16 +180,23 @@ export default function AdminDashboard() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900" data-testid="title-admin-dashboard">
-            Super Admin Dashboard
-          </h1>
-          <p className="text-gray-600 mt-2">
-            Comprehensive system overview and management controls
-          </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900" data-testid="title-admin-dashboard">
+                Super Admin Dashboard
+              </h1>
+              <p className="text-gray-600 mt-2">
+                Comprehensive system overview and management controls
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <TourTrigger />
+            </div>
+          </div>
         </div>
 
         {/* System Health Status */}
-        <Card className="mb-8 shadow-material-1">
+        <Card className="mb-8 shadow-material-1" data-testid="system-health-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Activity className="w-5 h-5" />
@@ -469,6 +480,13 @@ export default function AdminDashboard() {
       </main>
 
       <MobileNav />
+      
+      {/* Auto-triggered Onboarding Tour */}
+      <OnboardingTour
+        isVisible={shouldShowTour}
+        onComplete={completeTour}
+        onSkip={skipTour}
+      />
     </div>
   );
 }
