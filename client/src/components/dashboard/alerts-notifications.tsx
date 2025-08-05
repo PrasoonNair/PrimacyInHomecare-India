@@ -123,9 +123,9 @@ export default function AlertsNotifications() {
               Live Alerts
             </CardTitle>
             <div className="flex items-center space-x-2">
-              <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-success' : 'bg-error'}`}></div>
+              <div className="w-2 h-2 rounded-full bg-success"></div>
               <span className="text-xs text-gray-500">
-                {isConnected ? 'Connected' : 'Disconnected'}
+                Live
               </span>
             </div>
           </div>
