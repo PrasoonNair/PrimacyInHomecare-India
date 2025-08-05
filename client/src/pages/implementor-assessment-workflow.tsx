@@ -58,19 +58,19 @@ export default function ImplementorAssessmentWorkflow() {
   const queryClient = useQueryClient();
 
   // Fetch assigned referrals
-  const { data: assignedReferrals = [], isLoading } = useQuery({
+  const { data: assignedReferrals = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/implementor/assigned-referrals"],
     retry: false,
   });
 
   // Fetch care packages
-  const { data: carePackages = [] } = useQuery({
+  const { data: carePackages = [] } = useQuery<any[]>({
     queryKey: ["/api/care-packages"],
     retry: false,
   });
 
   // Fetch notifications
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [] } = useQuery<any[]>({
     queryKey: ["/api/notifications"],
     retry: false,
   });
@@ -292,7 +292,7 @@ export default function ImplementorAssessmentWorkflow() {
                             <h3 className="font-semibold" data-testid={`text-client-name-${referral.id}`}>
                               {referral.clientName}
                             </h3>
-                            <Badge className={`${statusColors[referral.status]} border-0`}>
+                            <Badge className={`${statusColors[referral.status as keyof typeof statusColors]} border-0`}>
                               Assigned
                             </Badge>
                           </div>
@@ -340,7 +340,7 @@ export default function ImplementorAssessmentWorkflow() {
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
                             <h3 className="font-semibold">{referral.clientName}</h3>
-                            <Badge className={`${statusColors[referral.status]} border-0`}>
+                            <Badge className={`${statusColors[referral.status as keyof typeof statusColors]} border-0`}>
                               In Progress
                             </Badge>
                           </div>
@@ -384,7 +384,7 @@ export default function ImplementorAssessmentWorkflow() {
                             <div className="flex items-center gap-2">
                               {getStatusIcon(referral.status)}
                               <h3 className="font-semibold">{referral.clientName}</h3>
-                              <Badge className={`${statusColors[referral.status]} border-0`}>
+                              <Badge className={`${statusColors[referral.status as keyof typeof statusColors]} border-0`}>
                                 {referral.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                               </Badge>
                             </div>

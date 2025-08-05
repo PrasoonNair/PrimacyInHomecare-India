@@ -60,13 +60,13 @@ export default function StaffManagement() {
   });
 
   // Fetch districts for selection
-  const { data: districts = [] } = useQuery({
+  const { data: districts = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/districts"],
     retry: false,
   });
 
   // Fetch all admin staff
-  const { data: adminStaff = [], isLoading } = useQuery({
+  const { data: adminStaff = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/users"],
     retry: false,
   });

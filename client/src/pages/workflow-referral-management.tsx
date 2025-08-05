@@ -71,13 +71,13 @@ export default function WorkflowReferralManagement() {
   const queryClient = useQueryClient();
 
   // Fetch referrals
-  const { data: referrals = [], isLoading } = useQuery({
+  const { data: referrals = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/referrals"],
     retry: false,
   });
 
   // Fetch implementors
-  const { data: implementors = [] } = useQuery({
+  const { data: implementors = [] } = useQuery<any[]>({
     queryKey: ["/api/users/implementors"],
     retry: false,
   });
@@ -98,10 +98,7 @@ export default function WorkflowReferralManagement() {
   // Create referral mutation
   const createReferralMutation = useMutation({
     mutationFn: async (data: CreateReferralForm) => {
-      return await apiRequest("/api/referrals", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/referrals", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -135,10 +132,7 @@ export default function WorkflowReferralManagement() {
   // Assign referral mutation
   const assignReferralMutation = useMutation({
     mutationFn: async (data: AssignReferralForm) => {
-      return await apiRequest("/api/admin/assign-referral", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/admin/assign-referral", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -387,7 +381,7 @@ export default function WorkflowReferralManagement() {
                 {getStatusIcon(status)}
                 <div>
                   <p className="text-sm text-muted-foreground">{statusLabels[status as keyof typeof statusLabels]}</p>
-                  <p className="text-2xl font-bold" data-testid={`count-${status}`}>{count}</p>
+                  <p className="text-2xl font-bold" data-testid={`count-${status}`}>{count as number}</p>
                 </div>
               </div>
             </CardContent>

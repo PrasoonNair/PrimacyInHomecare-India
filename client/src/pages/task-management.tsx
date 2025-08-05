@@ -67,7 +67,7 @@ export default function TaskManagement() {
   }, [isAuthenticated, isLoading, toast]);
 
   // Fetch tasks
-  const { data: tasks = [], isLoading: tasksLoading } = useQuery({
+  const { data: tasks = [], isLoading: tasksLoading } = useQuery<Task[]>({
     queryKey: ["/api/tasks"],
     enabled: isAuthenticated,
     retry: false,

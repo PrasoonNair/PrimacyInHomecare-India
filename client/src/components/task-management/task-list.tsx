@@ -187,7 +187,7 @@ export default function TaskList({
               </div>
               
               <div className="flex gap-2">
-                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                <Select value={priorityFilter} onValueChange={(value: string) => setPriorityFilter(value as "all" | Priority)}>
                   <SelectTrigger className="w-32" data-testid="priority-filter">
                     <SelectValue placeholder="Priority" />
                   </SelectTrigger>
