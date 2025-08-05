@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   Crown, 
   TrendingUp, 
@@ -60,10 +68,30 @@ interface GeneralManagerStats {
   };
 }
 
+// Team member form schema
+const teamMemberSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  role: z.enum(['administrator', 'implementor', 'care_team_member'], {
+    required_error: "Please select a role",
+  }),
+  phoneNumber: z.string().min(10, "Phone number must be at least 10 digits"),
+  district: z.string().min(2, "District is required"),
+  address: z.string().min(5, "Address is required"),
+  specialization: z.string().optional(),
+  experience: z.string().optional(),
+});
+
+type TeamMemberForm = z.infer<typeof teamMemberSchema>;
+
 export default function GeneralManagerDashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [, setLocation] = useLocation();
+  const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+  const [isGrantRoleOpen, setIsGrantRoleOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   // Redirect if not General Manager
   useEffect(() => {
@@ -100,6 +128,89 @@ export default function GeneralManagerDashboard() {
     enabled: isAuthenticated && user?.role === 'general_manager',
     refetchInterval: 30000, // Refresh every 30 seconds
   });
+
+  // Team member form
+  const teamMemberForm = useForm<TeamMemberForm>({
+    resolver: zodResolver(teamMemberSchema),
+    defaultValues: {
+      email: "",
+      firstName: "",
+      lastName: "",
+      phoneNumber: "",
+      district: "",
+      address: "",
+      specialization: "",
+      experience: "",
+    },
+  });
+
+  // Grant role form
+  const grantRoleForm = useForm<{ email: string; role: string }>({
+    defaultValues: {
+      email: "",
+      role: "",
+    },
+  });
+
+  // Add team member mutation
+  const addTeamMemberMutation = useMutation({
+    mutationFn: async (data: TeamMemberForm) => {
+      return await apiRequest('/api/admin/team-members', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Team member added successfully!",
+      });
+      setIsAddMemberOpen(false);
+      teamMemberForm.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/general-manager/stats"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to add team member",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Grant role mutation
+  const grantRoleMutation = useMutation({
+    mutationFn: async (data: { email: string; role: string }) => {
+      return await apiRequest('/api/admin/grant-role', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Role granted successfully!",
+      });
+      setIsGrantRoleOpen(false);
+      grantRoleForm.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/general-manager/stats"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to grant role",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddTeamMember = (data: TeamMemberForm) => {
+    addTeamMemberMutation.mutate(data);
+  };
+
+  const handleGrantRole = (data: { email: string; role: string }) => {
+    grantRoleMutation.mutate(data);
+  };
 
   if (isLoading || !isAuthenticated) {
     return (
@@ -372,14 +483,245 @@ export default function GeneralManagerDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <Button 
-                  className="w-full justify-start bg-purple-600 hover:bg-purple-700 text-white"
-                  onClick={() => setLocation("/general-manager/multi-role-management")}
-                  data-testid="button-multi-role-management"
-                >
-                  <Crown className="w-4 h-4 mr-2" />
-                  Multi-Role User Management
-                </Button>
+                {/* Add Team Member Dialog */}
+                <Dialog open={isAddMemberOpen} onOpenChange={setIsAddMemberOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      className="w-full justify-start bg-purple-600 hover:bg-purple-700 text-white"
+                      data-testid="button-add-team-member"
+                    >
+                      <Users className="w-4 h-4 mr-2" />
+                      Add Team Member
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Add New Team Member</DialogTitle>
+                      <DialogDescription>
+                        Create a new team member account with role assignment
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...teamMemberForm}>
+                      <form onSubmit={teamMemberForm.handleSubmit(handleAddTeamMember)} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={teamMemberForm.control}
+                            name="firstName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>First Name</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="John" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={teamMemberForm.control}
+                            name="lastName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Last Name</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Doe" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <FormField
+                          control={teamMemberForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email Address</FormLabel>
+                              <FormControl>
+                                <Input placeholder="john.doe@example.com" type="email" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={teamMemberForm.control}
+                            name="role"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Role</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select role" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="administrator">Administrator</SelectItem>
+                                    <SelectItem value="implementor">Implementor (Support Coordinator)</SelectItem>
+                                    <SelectItem value="care_team_member">Care Team Member</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={teamMemberForm.control}
+                            name="phoneNumber"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Phone Number</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="+91-9876543210" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={teamMemberForm.control}
+                            name="district"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>District</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Mumbai Central" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={teamMemberForm.control}
+                            name="address"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Address</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Full address" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        {teamMemberForm.watch("role") === "care_team_member" && (
+                          <div className="grid grid-cols-2 gap-4">
+                            <FormField
+                              control={teamMemberForm.control}
+                              name="specialization"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Specialization</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="e.g., Physiotherapy, Nursing" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={teamMemberForm.control}
+                              name="experience"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Experience (Years)</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="e.g., 5" type="number" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        )}
+                        <div className="flex justify-end space-x-2 pt-4">
+                          <Button type="button" variant="outline" onClick={() => setIsAddMemberOpen(false)}>
+                            Cancel
+                          </Button>
+                          <Button type="submit" disabled={addTeamMemberMutation.isPending}>
+                            {addTeamMemberMutation.isPending ? "Adding..." : "Add Team Member"}
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+
+                {/* Grant Role Dialog */}
+                <Dialog open={isGrantRoleOpen} onOpenChange={setIsGrantRoleOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-start"
+                      data-testid="button-grant-role"
+                    >
+                      <Crown className="w-4 h-4 mr-2" />
+                      Grant Role to Existing User
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Grant Role to Existing User</DialogTitle>
+                      <DialogDescription>
+                        Grant additional roles to users who already have access to the system
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...grantRoleForm}>
+                      <form onSubmit={grantRoleForm.handleSubmit(handleGrantRole)} className="space-y-4">
+                        <FormField
+                          control={grantRoleForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>User Email</FormLabel>
+                              <FormControl>
+                                <Input placeholder="user@example.com" type="email" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={grantRoleForm.control}
+                          name="role"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Role to Grant</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select role" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="administrator">Administrator</SelectItem>
+                                  <SelectItem value="implementor">Implementor (Support Coordinator)</SelectItem>
+                                  <SelectItem value="care_team_member">Care Team Member</SelectItem>
+                                  <SelectItem value="client">Client</SelectItem>
+                                  <SelectItem value="family_member">Family Member</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="flex justify-end space-x-2 pt-4">
+                          <Button type="button" variant="outline" onClick={() => setIsGrantRoleOpen(false)}>
+                            Cancel
+                          </Button>
+                          <Button type="submit" disabled={grantRoleMutation.isPending}>
+                            {grantRoleMutation.isPending ? "Granting..." : "Grant Role"}
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
                 <Button 
                   variant="outline" 
                   className="w-full justify-start"
