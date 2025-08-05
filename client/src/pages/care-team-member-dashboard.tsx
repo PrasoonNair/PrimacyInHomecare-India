@@ -187,7 +187,7 @@ export default function CareTeamMemberDashboard() {
               <DemoVideoModal role="care_team_member" />
               <Button 
                 variant="outline" 
-                onClick={() => setLocation("/api/logout")}
+                onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
                 Logout

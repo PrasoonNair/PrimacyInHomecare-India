@@ -198,7 +198,7 @@ export default function AdministratorDashboard() {
               <DemoVideoModal role="administrator" />
               <Button 
                 variant="outline" 
-                onClick={() => setLocation("/api/logout")}
+                onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
                 Logout

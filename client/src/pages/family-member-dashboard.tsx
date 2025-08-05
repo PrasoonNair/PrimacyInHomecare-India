@@ -190,7 +190,7 @@ export default function FamilyMemberDashboard() {
               <DemoVideoModal role="family_member" />
               <Button 
                 variant="outline" 
-                onClick={() => setLocation("/api/logout")}
+                onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
                 Logout

@@ -339,7 +339,7 @@ export default function GeneralManagerDashboard() {
               <DemoVideoModal role="general_manager" />
               <Button 
                 variant="outline" 
-                onClick={() => setLocation("/api/logout")}
+                onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
                 Logout

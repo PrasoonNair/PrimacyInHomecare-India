@@ -179,7 +179,7 @@ export default function ClientDashboard() {
               <DemoVideoModal role="client" />
               <Button 
                 variant="outline" 
-                onClick={() => setLocation("/api/logout")}
+                onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
                 Logout

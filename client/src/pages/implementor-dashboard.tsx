@@ -143,7 +143,7 @@ export default function ImplementorDashboard() {
               <DemoVideoModal role="implementor" />
               <Button 
                 variant="outline" 
-                onClick={() => setLocation("/api/logout")}
+                onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
                 Logout
