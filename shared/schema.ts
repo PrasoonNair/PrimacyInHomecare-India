@@ -485,6 +485,10 @@ export const districts = pgTable("districts", {
   code: varchar("code").notNull().unique(),
   state: varchar("state").notNull(),
   region: varchar("region").notNull(),
+  postcodes: varchar("postcodes").array().default(sql`ARRAY[]::varchar[]`), // Array of postcodes covered by this district
+  primaryPostcode: varchar("primary_postcode"), // Main postcode for the district office
+  coordinates: jsonb("coordinates"), // { lat: number, lng: number } for district center
+  coverageRadius: integer("coverage_radius").default(25), // Coverage radius in kilometers
   isActive: boolean("is_active").default(true),
   createdBy: varchar("created_by").notNull(),
   maxUsers: integer("max_users").default(50), // Maximum users allowed in district
@@ -564,11 +568,17 @@ export const insertDistrictSchema = createInsertSchema(districts).omit({
   updatedAt: true,
 });
 
+export type District = typeof districts.$inferSelect;
+export type InsertDistrict = z.infer<typeof insertDistrictSchema>;
+
 export const insertDistrictAccessPermissionSchema = createInsertSchema(districtAccessPermissions).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
+
+export type DistrictAccessPermission = typeof districtAccessPermissions.$inferSelect;
+export type InsertDistrictAccessPermission = z.infer<typeof insertDistrictAccessPermissionSchema>;
 
 export const insertRolePermissionTemplateSchema = createInsertSchema(rolePermissionTemplates).omit({
   id: true,

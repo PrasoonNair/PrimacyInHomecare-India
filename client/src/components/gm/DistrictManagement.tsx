@@ -14,13 +14,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Building2, Plus, Eye, Edit, MapPin, Users } from "lucide-react";
+import { Building2, Plus, Eye, Edit, MapPin, Users, Navigation, Globe } from "lucide-react";
 
 const createDistrictSchema = z.object({
   name: z.string().min(1, "District name is required"),
   code: z.string().min(2, "District code must be at least 2 characters").max(10, "District code must be at most 10 characters"),
   state: z.string().min(1, "State is required"),
   region: z.string().min(1, "Region is required"),
+  primaryPostcode: z.string().min(6, "Primary postcode must be 6 digits").max(6, "Primary postcode must be 6 digits"),
+  postcodes: z.string().optional(),
+  coverageRadius: z.number().min(5, "Coverage radius must be at least 5 km").max(100, "Coverage radius cannot exceed 100 km").default(25),
+  coordinates: z.object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  }).optional(),
 });
 
 type CreateDistrictForm = z.infer<typeof createDistrictSchema>;
@@ -49,6 +56,9 @@ export default function DistrictManagement() {
       code: "",
       state: "",
       region: "",
+      primaryPostcode: "",
+      postcodes: "",
+      coverageRadius: 25,
     },
   });
 
@@ -61,7 +71,13 @@ export default function DistrictManagement() {
   // Create district mutation
   const createDistrictMutation = useMutation({
     mutationFn: async (data: CreateDistrictForm) => {
-      return apiRequest("/api/admin/districts", "POST", data);
+      // Process postcodes array
+      const processedData = {
+        ...data,
+        postcodes: data.postcodes ? data.postcodes.split(',').map(p => p.trim()).filter(p => p.length === 6) : [],
+        coverageRadius: data.coverageRadius || 25,
+      };
+      return apiRequest("/api/admin/districts", "POST", processedData);
     },
     onSuccess: () => {
       toast({
@@ -118,11 +134,11 @@ export default function DistrictManagement() {
                 Add District
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create New District</DialogTitle>
                 <DialogDescription>
-                  Add a new operational district to expand your service area.
+                  Add a new operational district with postcode coverage to expand your service area.
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
@@ -214,6 +230,85 @@ export default function DistrictManagement() {
                       </FormItem>
                     )}
                   />
+
+                  <FormField
+                    control={form.control}
+                    name="primaryPostcode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center">
+                          <MapPin className="w-4 h-4 mr-2" />
+                          Primary Postcode
+                        </FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="e.g., 400001" 
+                            {...field} 
+                            data-testid="input-primary-postcode"
+                            maxLength={6}
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/\D/g, '');
+                              field.onChange(value);
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="postcodes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center">
+                          <Globe className="w-4 h-4 mr-2" />
+                          Coverage Postcodes
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="e.g., 400001, 400002, 400003 (comma-separated)" 
+                            {...field} 
+                            data-testid="input-coverage-postcodes"
+                            className="min-h-[80px]"
+                          />
+                        </FormControl>
+                        <div className="text-xs text-gray-500">
+                          Enter postcodes separated by commas. Each postcode should be 6 digits.
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="coverageRadius"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center">
+                          <Navigation className="w-4 h-4 mr-2" />
+                          Coverage Radius (km)
+                        </FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="25" 
+                            {...field}
+                            onChange={(e) => field.onChange(Number(e.target.value))}
+                            data-testid="input-coverage-radius"
+                            min={5}
+                            max={100}
+                          />
+                        </FormControl>
+                        <div className="text-xs text-gray-500">
+                          Service coverage radius from district center (5-100 km)
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   
                   <div className="flex justify-end space-x-2 pt-4">
                     <Button 
@@ -271,7 +366,36 @@ export default function DistrictManagement() {
                     <p className="text-sm text-gray-500">
                       {district.region} Region
                     </p>
+                    {district.primaryPostcode && (
+                      <p className="text-sm text-blue-600 flex items-center">
+                        <Globe className="w-3 h-3 mr-1" />
+                        {district.primaryPostcode}
+                      </p>
+                    )}
+                    {district.coverageRadius && (
+                      <p className="text-sm text-orange-600 flex items-center">
+                        <Navigation className="w-3 h-3 mr-1" />
+                        {district.coverageRadius}km radius
+                      </p>
+                    )}
                   </div>
+                  {district.postcodes && district.postcodes.length > 0 && (
+                    <div className="mt-2">
+                      <p className="text-xs text-gray-400">Coverage Postcodes:</p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {district.postcodes.slice(0, 5).map((postcode: string, idx: number) => (
+                          <Badge key={idx} variant="secondary" className="text-xs">
+                            {postcode}
+                          </Badge>
+                        ))}
+                        {district.postcodes.length > 5 && (
+                          <Badge variant="outline" className="text-xs">
+                            +{district.postcodes.length - 5} more
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center space-x-2">
                   <Badge variant={district.isActive ? 'default' : 'secondary'}>
