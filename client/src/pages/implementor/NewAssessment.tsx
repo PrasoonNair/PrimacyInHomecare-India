@@ -1,0 +1,240 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useLocation } from "wouter";
+import { ArrowLeft, Save, User, MapPin, Calendar, FileText } from "lucide-react";
+
+export default function NewAssessment() {
+  const [, setLocation] = useLocation();
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation("/?role=implementor&quick=true")}
+              data-testid="button-back-dashboard"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Dashboard
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">New Client Assessment</h1>
+              <p className="text-gray-600">Conduct comprehensive client evaluation</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Assessment Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Form */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Client Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <User className="h-5 w-5 mr-2" />
+                  Client Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="clientName">Full Name</Label>
+                    <Input id="clientName" placeholder="Enter client name" data-testid="input-client-name" />
+                  </div>
+                  <div>
+                    <Label htmlFor="clientAge">Age</Label>
+                    <Input id="clientAge" type="number" placeholder="Age" data-testid="input-client-age" />
+                  </div>
+                  <div>
+                    <Label htmlFor="gender">Gender</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-gender">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="contact">Contact Number</Label>
+                    <Input id="contact" placeholder="Phone number" data-testid="input-contact" />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="address">Address</Label>
+                  <Textarea id="address" placeholder="Complete address" data-testid="textarea-address" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Medical Assessment */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <FileText className="h-5 w-5 mr-2" />
+                  Medical Assessment
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="medicalHistory">Medical History</Label>
+                  <Textarea id="medicalHistory" placeholder="Existing medical conditions, medications, etc." data-testid="textarea-medical-history" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="mobility">Mobility Level</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-mobility">
+                        <SelectValue placeholder="Select mobility level" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="independent">Independent</SelectItem>
+                        <SelectItem value="assisted">Assisted</SelectItem>
+                        <SelectItem value="wheelchair">Wheelchair</SelectItem>
+                        <SelectItem value="bedridden">Bedridden</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="careLevel">Care Level Required</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-care-level">
+                        <SelectValue placeholder="Select care level" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="basic">Basic Care</SelectItem>
+                        <SelectItem value="intermediate">Intermediate Care</SelectItem>
+                        <SelectItem value="advanced">Advanced Care</SelectItem>
+                        <SelectItem value="specialized">Specialized Care</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="assessmentNotes">Assessment Notes</Label>
+                  <Textarea id="assessmentNotes" placeholder="Detailed assessment observations" data-testid="textarea-assessment-notes" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Care Requirements */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Care Requirements</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="frequency">Visit Frequency</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-frequency">
+                        <SelectValue placeholder="Select frequency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="daily">Daily</SelectItem>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="biweekly">Bi-weekly</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="duration">Session Duration</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-duration">
+                        <SelectValue placeholder="Select duration" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="30">30 minutes</SelectItem>
+                        <SelectItem value="60">1 hour</SelectItem>
+                        <SelectItem value="120">2 hours</SelectItem>
+                        <SelectItem value="240">4 hours</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="specialRequirements">Special Requirements</Label>
+                  <Textarea id="specialRequirements" placeholder="Any special care requirements or considerations" data-testid="textarea-special-requirements" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button className="w-full" data-testid="button-save-draft">
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Draft
+                </Button>
+                <Button className="w-full" variant="outline" data-testid="button-schedule-followup">
+                  <Calendar className="h-4 w-4 mr-2" />
+                  Schedule Follow-up
+                </Button>
+                <Button className="w-full" variant="outline" data-testid="button-location-map">
+                  <MapPin className="h-4 w-4 mr-2" />
+                  View Location
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Assessment Guidelines */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Assessment Guidelines</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 text-sm">
+                  <div>
+                    <h4 className="font-semibold">Required Information:</h4>
+                    <ul className="list-disc list-inside space-y-1 text-gray-600">
+                      <li>Complete medical history</li>
+                      <li>Current medications</li>
+                      <li>Mobility assessment</li>
+                      <li>Home environment evaluation</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">Next Steps:</h4>
+                    <ul className="list-disc list-inside space-y-1 text-gray-600">
+                      <li>Create personalized care plan</li>
+                      <li>Assign care team members</li>
+                      <li>Schedule initial care visit</li>
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex justify-end space-x-4">
+          <Button variant="outline" onClick={() => setLocation("/?role=implementor&quick=true")} data-testid="button-cancel">
+            Cancel
+          </Button>
+          <Button data-testid="button-complete-assessment">
+            Complete Assessment
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

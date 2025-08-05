@@ -38,6 +38,12 @@ import DirectLogin from "@/pages/DirectLogin";
 import E2ETest from "@/pages/E2ETest";
 import RoleDashboardTester from "@/pages/RoleDashboardTester";
 import QuickAccessDashboard from "@/components/dashboard/QuickAccessDashboard";
+import NewAssessment from "@/pages/implementor/NewAssessment";
+import CarePlanCreation from "@/pages/implementor/CarePlanCreation";
+import StaffManagement from "@/pages/general-manager/StaffManagement";
+import TeamManagement from "@/pages/administrator/TeamManagement";
+import TodaySchedule from "@/pages/care-team/TodaySchedule";
+import MyCarePlan from "@/pages/client/MyCarePlan";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -102,6 +108,22 @@ function Router() {
           <Route path="/implementor-workflow" component={ImplementorAssessmentWorkflow} />
           <Route path="/care-worker-allocation" component={CareWorkerAllocation} />
           <Route path="/task-management" component={TaskManagement} />
+          
+          {/* Implementor Routes */}
+          <Route path="/assessments/new" component={NewAssessment} />
+          <Route path="/care-plans/new" component={CarePlanCreation} />
+          
+          {/* General Manager Routes */}
+          <Route path="/staff-management" component={StaffManagement} />
+          
+          {/* Administrator Routes */}
+          <Route path="/team-management" component={TeamManagement} />
+          
+          {/* Care Team Member Routes */}
+          <Route path="/schedule/today" component={TodaySchedule} />
+          
+          {/* Client Routes */}
+          <Route path="/my-care-plan" component={MyCarePlan} />
           
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />
