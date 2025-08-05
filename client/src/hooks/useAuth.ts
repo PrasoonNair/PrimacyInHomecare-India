@@ -1,38 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
 
 export function useAuth() {
-  // Check if there's a role parameter in the URL
-  const urlParams = new URLSearchParams(window.location.search);
-  const roleParam = urlParams.get('role');
-  
-  const { data: user, isLoading } = useQuery({
-    queryKey: ["/api/auth/user", roleParam],
-    queryFn: async () => {
-      const url = roleParam ? `/api/auth/user?role=${roleParam}` : '/api/auth/user';
-      console.log('useAuth: Fetching user data from:', url);
-      
-      const response = await fetch(url, {
-        credentials: 'include'
-      });
-      
-      console.log('useAuth: Response status:', response.status);
-      console.log('useAuth: Response headers:', Object.fromEntries(response.headers.entries()));
-      
-      if (!response.ok) {
-        console.log('useAuth: Auth failed with status:', response.status);
-        throw new Error(`${response.status}: ${response.statusText}`);
-      }
-      
-      const userData = await response.json();
-      console.log('useAuth: User data received:', userData);
-      return userData;
-    },
-    retry: false,
-  });
+  // TEMPORARY: Bypass authentication for testing
+  const mockUser = {
+    id: "temp-user-id",
+    email: "test@mycaresteam.in", 
+    username: "temp_user",
+    role: "general_manager" as const,
+    district: null,
+    authMethod: "temp" as const
+  };
+
+  // Override role based on URL path for testing different dashboards
+  const path = window.location.pathname;
+  if (path.includes('admin')) mockUser.role = 'administrator';
+  else if (path.includes('implementor')) mockUser.role = 'implementor';
+  else if (path.includes('care')) mockUser.role = 'care_team_member';
+  else if (path.includes('client')) mockUser.role = 'client';
+  else if (path.includes('family')) mockUser.role = 'family_member';
+  else if (path.includes('hr')) mockUser.role = 'hr';
+  else if (path.includes('finance')) mockUser.role = 'finance';
 
   return {
-    user,
-    isLoading,
-    isAuthenticated: !!user,
+    user: mockUser,
+    isLoading: false,
+    isAuthenticated: true,
   };
 }
