@@ -23,24 +23,30 @@ export default function DirectLogin() {
 
       if (response.ok) {
         const data = await response.json();
-        setStatus(`Login successful! Session ID: ${data.sessionId}`);
+        setStatus(`✅ Login successful! Session ID: ${data.sessionId}`);
         
-        // Test auth immediately
-        const authResponse = await fetch("/api/auth/user", {
-          credentials: "include"
-        });
-        
-        if (authResponse.ok) {
-          const userData = await authResponse.json();
-          setStatus(`Authentication verified! User: ${userData.fullName}`);
+        // Wait a moment then test auth
+        setTimeout(async () => {
+          const authResponse = await fetch("/api/auth/user", {
+            credentials: "include"
+          });
           
-          // Redirect to dashboard after success
-          setTimeout(() => {
-            window.location.href = "/";
-          }, 2000);
-        } else {
-          setStatus(`Auth check failed: ${authResponse.status}`);
-        }
+          if (authResponse.ok) {
+            const userData = await authResponse.json();
+            setStatus(`✅ Authentication verified! User: ${userData.fullName} (${userData.role})`);
+            
+            // Redirect to dashboard after success
+            setTimeout(() => {
+              window.location.href = "/";
+            }, 2000);
+          } else {
+            setStatus(`❌ Auth check failed: ${authResponse.status} - Cookie not maintained`);
+            
+            // Try manual cookie debugging
+            console.log('Document cookies:', document.cookie);
+            console.log('Auth response headers:', Object.fromEntries(authResponse.headers.entries()));
+          }
+        }, 1000);
       } else {
         setStatus(`Login failed: ${response.status}`);
       }

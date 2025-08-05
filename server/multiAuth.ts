@@ -39,11 +39,12 @@ export function getSession() {
     saveUninitialized: true,
     name: 'connect.sid',
     cookie: {
-      httpOnly: true,
+      httpOnly: false, // Allow JavaScript access for debugging
       secure: false,
       maxAge: sessionTtl,
-      sameSite: 'lax',
-      path: '/'
+      sameSite: 'none', // Most permissive for debugging
+      path: '/',
+      domain: undefined // Let browser decide
     },
   });
 }
@@ -76,8 +77,14 @@ async function upsertUserForOIDC(
 export async function setupMultiAuth(app: Express) {
   app.set("trust proxy", 1);
   
-  // Remove CORS entirely for same-origin requests - this is causing the cookie issue
+  // Essential CORS for session cookies to work properly
   app.use((req, res, next) => {
+    // Always set CORS headers for credentials
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
+    
     if (req.method === 'OPTIONS') {
       res.sendStatus(200);
     } else {
