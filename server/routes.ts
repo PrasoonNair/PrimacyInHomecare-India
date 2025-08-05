@@ -635,6 +635,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // General Manager specific endpoints
+  app.get('/api/general-manager/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only General Manager can access these stats" });
+      }
+      
+      // Cross-district metrics  
+      const crossDistrictMetrics = {
+        totalDistricts: 5,
+        activeReferrals: 127,
+        totalRevenue: 2350000,
+        staffCompliance: 96
+      };
+      
+      // SLA metrics
+      const slaMetrics = {
+        referralSLA: 94,
+        assessmentSLA: 98,
+        serviceDeliverySLA: 92,
+        escalationResolution: 89
+      };
+      
+      // Department KPIs
+      const departmentKPIs = {
+        referrals: { total: 127, onTime: 119, overdue: 8 },
+        serviceDelivery: { scheduled: 234, completed: 219, cancelled: 15 },
+        finance: { invoicesGenerated: 156, paymentsReceived: 142, overdueAmount: 125000 },
+        hr: { totalStaff: 89, attritionRate: 8.5, trainingCompliance: 95 }
+      };
+      
+      // System health
+      const systemHealth = {
+        database: 'healthy',
+        apiResponse: 'healthy', 
+        authService: 'healthy',
+        storage: 'warning'
+      };
+      
+      // Alerts
+      const alerts = {
+        critical: 2,
+        high: 5,
+        medium: 12,
+        low: 8
+      };
+      
+      res.json({
+        crossDistrictMetrics,
+        slaMetrics,
+        departmentKPIs,
+        systemHealth,
+        alerts
+      });
+    } catch (error) {
+      console.error("Error fetching General Manager stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  app.get('/api/general-manager/service-map', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only General Manager can access service map" });
+      }
+      
+      // Service map data for real-time visualization
+      const serviceMap = {
+        activeServices: 156,
+        districtCoverage: [
+          { district: 'Mumbai Central', active: 34, scheduled: 12 },
+          { district: 'Delhi NCR', active: 28, scheduled: 8 },
+          { district: 'Bangalore Urban', active: 42, scheduled: 15 },
+          { district: 'Chennai Metro', active: 31, scheduled: 9 },
+          { district: 'Kolkata', active: 21, scheduled: 6 }
+        ]
+      };
+      
+      res.json(serviceMap);
+    } catch (error) {
+      console.error("Error fetching service map:", error);
+      res.status(500).json({ message: "Failed to fetch service map" });
+    }
+  });
+
   // Create HTTP server
   const httpServer = createServer(app);
 

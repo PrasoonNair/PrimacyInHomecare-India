@@ -15,9 +15,10 @@ import CreateReferral from "@/pages/create-referral";
 import CreateAssessment from "@/pages/create-assessment";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminRoleAssignment from "@/pages/admin-role-assignment";
+import GeneralManagerDashboard from "@/pages/general-manager-dashboard";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   return (
     <Switch>
@@ -25,7 +26,19 @@ function Router() {
         <Route path="/" component={Landing} />
       ) : (
         <>
-          <Route path="/" component={Dashboard} />
+          {/* Role-based dashboard routing */}
+          <Route path="/" component={() => {
+            if (user?.role === 'general_manager') {
+              return <GeneralManagerDashboard />;
+            } else if (['administrator'].includes(user?.role || '')) {
+              return <AdminDashboard />;
+            } else if (user?.role === 'implementor') {
+              return <CareTeams />;
+            } else {
+              return <Dashboard />;
+            }
+          }} />
+          
           <Route path="/referrals" component={Referrals} />
           <Route path="/referrals/new" component={CreateReferral} />
           <Route path="/assessments/new" component={CreateAssessment} />
@@ -33,6 +46,9 @@ function Router() {
           <Route path="/care-teams" component={CareTeams} />
           <Route path="/reports" component={Reports} />
           <Route path="/shift-reports" component={ShiftReports} />
+          
+          {/* Role-specific dashboards */}
+          <Route path="/general-manager" component={GeneralManagerDashboard} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/assign-role" component={AdminRoleAssignment} />
         </>

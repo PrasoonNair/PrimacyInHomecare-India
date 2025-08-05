@@ -27,82 +27,98 @@ interface UserRole {
 
 const userRoles: UserRole[] = [
   {
-    id: "super_admin",
-    title: "Super Admin",
-    description: "Complete system control and management",
+    id: "general_manager",
+    title: "General Manager",
+    description: "Cross-district performance oversight and strategic management",
     icon: <Crown className="w-6 h-6" />,
     color: "text-purple-600",
     bgColor: "bg-purple-50",
     borderColor: "border-purple-200 hover:border-purple-300",
     features: [
-      "Full system access",
-      "User role management",
-      "System configuration",
-      "All administrative functions"
+      "Cross-district KPI monitoring",
+      "SLA compliance tracking",
+      "Strategic reporting & analysis",
+      "Multi-role user management"
     ],
-    loginPath: "/api/login?role=super_admin"
+    loginPath: "/api/login?role=general_manager"
   },
   {
     id: "administrator",
     title: "Administrator",
-    description: "Administrative oversight and user management",
+    description: "District-level operations and end-to-end workflow management",
     icon: <Shield className="w-6 h-6" />,
     color: "text-blue-600",
     bgColor: "bg-blue-50",
     borderColor: "border-blue-200 hover:border-blue-300",
     features: [
-      "User management",
-      "Report generation",
-      "System monitoring",
-      "Team oversight"
+      "Referral management & triage",
+      "Care team allocation",
+      "Invoice approvals",
+      "District compliance monitoring"
     ],
     loginPath: "/api/login?role=administrator"
   },
   {
     id: "implementor",
-    title: "Implementor",
-    description: "Care plan implementation and coordination",
+    title: "Implementor (Support Coordinator)",
+    description: "In-home assessments, care planning, and service coordination",
     icon: <Briefcase className="w-6 h-6" />,
     color: "text-green-600",
     bgColor: "bg-green-50",
     borderColor: "border-green-200 hover:border-green-300",
     features: [
-      "Care plan management",
-      "Team coordination",
-      "Progress tracking",
-      "Client communication"
+      "Comprehensive needs assessments",
+      "Care package recommendations",
+      "Service agreement generation",
+      "Monthly follow-up reviews"
     ],
     loginPath: "/api/login?role=implementor"
   },
   {
+    id: "care_team_member",
+    title: "Care Team Member",
+    description: "Direct in-home care delivery with mobile app access",
+    icon: <User className="w-6 h-6" />,
+    color: "text-indigo-600",
+    bgColor: "bg-indigo-50",
+    borderColor: "border-indigo-200 hover:border-indigo-300",
+    features: [
+      "GPS-based check-in/check-out",
+      "Task checklists from care plans",
+      "Real-time incident reporting",
+      "Secure team communication"
+    ],
+    loginPath: "/api/login?role=care_team_member"
+  },
+  {
     id: "client",
     title: "Client",
-    description: "Access your personal care information and services",
+    description: "Care recipient portal with schedule tracking and feedback",
     icon: <User className="w-6 h-6" />,
     color: "text-orange-600",
     bgColor: "bg-orange-50",
     borderColor: "border-orange-200 hover:border-orange-300",
     features: [
-      "Personal care dashboard",
-      "Appointment scheduling",
-      "Care team communication",
-      "Health records access"
+      "Care schedule & team assignments",
+      "Digital service agreements",
+      "Visit feedback & ratings",
+      "Family member access sharing"
     ],
     loginPath: "/api/login?role=client"
   },
   {
     id: "family_member",
-    title: "Family Member",
-    description: "Stay connected with your loved one's care",
+    title: "Family Member / Responsible Person",
+    description: "Care oversight, approvals, and communication with care teams",
     icon: <Users className="w-6 h-6" />,
     color: "text-teal-600",
     bgColor: "bg-teal-50",
     borderColor: "border-teal-200 hover:border-teal-300",
     features: [
-      "Care updates and notifications",
-      "Communication with care team",
-      "Visit scheduling",
-      "Progress monitoring"
+      "Service agreement approvals",
+      "Real-time visit alerts & updates",
+      "Invoice access & payment",
+      "Emergency communication"
     ],
     loginPath: "/api/login?role=family_member"
   }
