@@ -804,6 +804,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Database seeding endpoint for testing
+  app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Allow access for admin roles only
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!user || !adminRoles.includes(user.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
+      const { seedSimpleTestData } = await import("./simpleSeedData");
+      const result = await seedSimpleTestData();
+      
+      res.json({ 
+        message: "Database seeded successfully with test data",
+        timestamp: new Date().toISOString(),
+        data: result
+      });
+    } catch (error) {
+      console.error("Error seeding database:", error);
+      res.status(500).json({ 
+        message: "Failed to seed database", 
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Add missing multi-role API endpoints for admin functionality
   app.get('/api/admin/user-roles', isAuthenticated, async (req: any, res) => {
     try {

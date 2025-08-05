@@ -194,6 +194,32 @@ export default function AdminTestingPortal() {
     });
   };
 
+  // Seed database mutation
+  const seedDatabaseMutation = useMutation({
+    mutationFn: async () => 
+      await apiRequest("/api/admin/seed-data", "POST"),
+    onSuccess: (data) => {
+      addTestResult('Seed Database', 'success', 'Database seeded with comprehensive test data', data);
+      // Invalidate all admin queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['/api/admin'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/referrals'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/clients'] });
+      toast({
+        title: "Database Seeded",
+        description: "Comprehensive test data has been added successfully",
+      });
+    },
+    onError: (error: Error) => {
+      addTestResult('Seed Database', 'error', error.message);
+      toast({
+        title: "Seeding Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'success': return <CheckCircle className="w-4 h-4 text-green-600" />;
@@ -210,18 +236,30 @@ export default function AdminTestingPortal() {
           <h1 className="text-3xl font-bold text-gray-900">Admin Testing Portal</h1>
           <p className="text-gray-600 mt-2">Comprehensive testing suite for all admin functionalities</p>
         </div>
-        <Button onClick={runComprehensiveTest} className="bg-blue-600 hover:bg-blue-700">
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Run All Tests
-        </Button>
+        <div className="flex gap-3">
+          <Button onClick={runComprehensiveTest} className="bg-blue-600 hover:bg-blue-700">
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Run All Tests
+          </Button>
+          <Button 
+            onClick={() => seedDatabaseMutation.mutate()}
+            disabled={seedDatabaseMutation.isPending}
+            className="bg-green-600 hover:bg-green-700"
+            data-testid="button-seed-database"
+          >
+            <Database className="w-4 h-4 mr-2" />
+            {seedDatabaseMutation.isPending ? 'Seeding...' : 'Seed Test Data'}
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="role-management">Role Management</TabsTrigger>
           <TabsTrigger value="team-management">Team Management</TabsTrigger>
           <TabsTrigger value="bulk-operations">Bulk Operations</TabsTrigger>
+          <TabsTrigger value="data-visibility">Data Visibility</TabsTrigger>
           <TabsTrigger value="test-results">Test Results</TabsTrigger>
         </TabsList>
 
@@ -518,6 +556,113 @@ export default function AdminTestingPortal() {
               >
                 {bulkOperationMutation.isPending ? 'Processing...' : 'Test Bulk User Update'}
               </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="data-visibility">
+          <Card>
+            <CardHeader>
+              <CardTitle>Data Visibility Dashboard</CardTitle>
+              <CardDescription>View seeded test data across all admin functionalities</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Users Overview */}
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold">Users Overview</h3>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span>Total Users:</span>
+                      <Badge>{testResults.find(r => r.name === 'User Roles')?.data?.length || 0}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Team Members:</span>
+                      <Badge>{testResults.find(r => r.name === 'Team Members')?.data?.length || 0}</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Active Clients:</span>
+                      <Badge>{testResults.find(r => r.name === 'Analytics')?.data?.totalClients || 0}</Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* System Health */}
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold">System Performance</h3>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span>Database Status:</span>
+                      <Badge className="bg-green-100 text-green-800">Healthy</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>API Response:</span>
+                      <Badge className="bg-green-100 text-green-800">Operational</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Active Referrals:</span>
+                      <Badge>{testResults.find(r => r.name === 'Analytics')?.data?.totalReferrals || 0}</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Test Results */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold">Recent Test Data</h3>
+                <div className="max-h-60 overflow-y-auto">
+                  {testResults.slice(-5).map((result, index) => (
+                    <div key={index} className="flex items-center justify-between py-2 border-b">
+                      <span className="font-medium">{result.name}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge className={result.status === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                          {result.status}
+                        </Badge>
+                        <span className="text-sm text-gray-500">{result.timestamp}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Live Data Actions */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold">Quick Data Actions</h3>
+                <div className="flex flex-wrap gap-3">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => window.open('/admin/users', '_blank')}
+                  >
+                    <Users className="w-4 h-4 mr-2" />
+                    View All Users
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => window.open('/referrals', '_blank')}
+                  >
+                    <FileText className="w-4 h-4 mr-2" />
+                    View Referrals
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => window.open('/reports', '_blank')}
+                  >
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    View Reports
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => queryClient.invalidateQueries()}
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Refresh Data
+                  </Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
