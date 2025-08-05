@@ -28,6 +28,7 @@ import CareWorkerAllocation from "@/pages/care-worker-allocation";
 import TaskManagement from "@/pages/task-management";
 import AdminTestingPortal from "@/pages/admin-testing-portal";
 import LoginPage from "@/pages/LoginPage";
+import SuperAdminDemo from "@/pages/SuperAdminDemo";
 import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
 
 function Router() {
@@ -36,6 +37,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={LoginPage} />
+      <Route path="/demo-super-admin" component={SuperAdminDemo} />
       <Route path="/credentials" component={CredentialsDisplay} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
