@@ -74,7 +74,7 @@ export default function AddTeamMemberModal({ trigger }: AddTeamMemberModalProps)
 
   const addTeamMemberMutation = useMutation({
     mutationFn: async (data: AddTeamMemberFormData) => {
-      return await apiRequest("POST", "/api/admin/team-members", data);
+      return await apiRequest("/api/admin/team-members", "POST", data);
     },
     onSuccess: () => {
       toast({

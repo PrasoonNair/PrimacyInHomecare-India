@@ -53,10 +53,7 @@ export default function RoleManagementModal({ isOpen, onClose }: RoleManagementM
   // Grant role mutation
   const grantRoleMutation = useMutation({
     mutationFn: async (data: { email: string; role: string }) => {
-      return await apiRequest("/api/admin/grant-role", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/admin/grant-role", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -80,10 +77,7 @@ export default function RoleManagementModal({ isOpen, onClose }: RoleManagementM
   // Revoke role mutation
   const revokeRoleMutation = useMutation({
     mutationFn: async (data: { email: string; role: string }) => {
-      return await apiRequest("/api/admin/revoke-role", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/admin/revoke-role", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -219,7 +213,7 @@ export default function RoleManagementModal({ isOpen, onClose }: RoleManagementM
                 <div className="flex items-center justify-center py-4">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
                 </div>
-              ) : existingRoles && existingRoles.length > 0 ? (
+              ) : existingRoles && Array.isArray(existingRoles) && existingRoles.length > 0 ? (
                 <div className="space-y-2">
                   {existingRoles.map((userRole: any, index: number) => (
                     <div

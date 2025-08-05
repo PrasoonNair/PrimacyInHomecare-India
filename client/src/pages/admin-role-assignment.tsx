@@ -13,7 +13,7 @@ export default function AdminRoleAssignment() {
 
   const assignAdminRoleMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/admin/assign-role", {
+      return await apiRequest("/api/admin/assign-role", "POST", {
         role: "administrator"
       });
     },

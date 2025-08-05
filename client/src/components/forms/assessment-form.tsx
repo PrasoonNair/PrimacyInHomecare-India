@@ -147,7 +147,7 @@ export default function AssessmentForm({ referralId, onSuccess, onCancel }: Asse
 
   const createAssessmentMutation = useMutation({
     mutationFn: async (data: AssessmentFormData) => {
-      return await apiRequest("POST", "/api/assessments", data);
+      return await apiRequest("/api/assessments", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -573,14 +573,14 @@ export default function AssessmentForm({ referralId, onSuccess, onCancel }: Asse
                                 >
                                   <FormControl>
                                     <Checkbox
-                                      checked={field.value?.includes(service.value)}
+                                      checked={field.value?.includes(service.value as any)}
                                       onCheckedChange={(checked) => {
                                         return checked
-                                          ? field.onChange([...field.value, service.value])
+                                          ? field.onChange([...(field.value || []), service.value])
                                           : field.onChange(
                                               field.value?.filter(
-                                                (value: string) => value !== service.value
-                                              )
+                                                (value) => value !== service.value
+                                              ) || []
                                             )
                                       }}
                                       data-testid={`checkbox-service-${service.value}`}

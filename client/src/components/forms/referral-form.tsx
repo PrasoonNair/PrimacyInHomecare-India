@@ -91,7 +91,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
 
   const createReferralMutation = useMutation({
     mutationFn: async (data: ReferralFormData) => {
-      return await apiRequest("POST", "/api/referrals", data);
+      return await apiRequest("/api/referrals", "POST", data);
     },
     onSuccess: () => {
       toast({

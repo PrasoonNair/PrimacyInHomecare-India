@@ -31,7 +31,7 @@ export default function AlertsNotifications() {
 
   const acknowledgeAlertMutation = useMutation({
     mutationFn: async (alertId: string) => {
-      await apiRequest("PATCH", `/api/alerts/${alertId}/acknowledge`, {});
+      await apiRequest(`/api/alerts/${alertId}/acknowledge`, "PATCH", {});
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/alerts"] });

@@ -39,7 +39,7 @@ export default function ReferralKanban() {
 
   const updateReferralMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<Referral> }) => {
-      await apiRequest("PATCH", `/api/referrals/${id}`, updates);
+      await apiRequest(`/api/referrals/${id}`, "PATCH", updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/referrals"] });
