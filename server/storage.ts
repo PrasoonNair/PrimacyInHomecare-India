@@ -82,7 +82,7 @@ export interface IStorage {
   createDistrict(district: InsertDistrict): Promise<District>;
   getDistricts(): Promise<District[]>;
   getActiveDistricts(): Promise<District[]>;
-  updateDistrict(id: string, updates: Partial<District>): Promise<District | null>;
+  updateDistrict(id: string, updates: Partial<District>): Promise<District | undefined>;
   deactivateDistrict(id: string): Promise<boolean>;
   
   // Advanced Role Permission operations
@@ -97,8 +97,6 @@ export interface IStorage {
   // Audit log operations
   logDistrictAction(districtId: string, userId: string, action: string, details: any): Promise<void>;
   getDistrictAuditLogs(districtId: string, options?: { page?: number; limit?: number }): Promise<DistrictAuditLog[]>;
-  updateDistrict(id: string, updates: Partial<District>): Promise<District | undefined>;
-  deactivateDistrict(id: string): Promise<boolean>;
 
   // Assessment operations
   createAssessment(assessment: InsertAssessment): Promise<Assessment>;
@@ -221,19 +219,19 @@ export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.replitUserId, id));
-    return user;
+    return user as User | undefined;
   }
 
   async getUserByEmailAndRole(email: string, role: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(
       and(eq(users.email, email), eq(users.role, role))
     );
-    return user;
+    return user as User | undefined;
   }
 
   async upsertUser(userData: UpsertUser, userId?: string): Promise<User> {
     const userDataWithId = userId ? { ...userData, id: userId } : userData;
-    const [user] = await db
+    const result = await db
       .insert(users)
       .values(userDataWithId)
       .onConflictDoUpdate({
@@ -244,27 +242,29 @@ export class DatabaseStorage implements IStorage {
         },
       })
       .returning();
+    const [user] = result as User[];
     return user;
   }
 
   async getUsersByRole(role: string): Promise<User[]> {
-    return await db.select().from(users).where(eq(users.role, role as any));
+    return await db.select().from(users).where(eq(users.role, role as any)) as User[];
   }
 
   async getUsersByEmail(email: string): Promise<User[]> {
-    return await db.select().from(users).where(eq(users.email, email));
+    return await db.select().from(users).where(eq(users.email, email)) as User[];
   }
 
 
 
   async createUserWithRole(userData: UpsertUser & { grantedBy?: string }): Promise<User> {
-    const [user] = await db
+    const result = await db
       .insert(users)
       .values({
         ...userData,
         id: `${userData.replitUserId}_${userData.role}`, // Composite ID with role
       })
       .returning();
+    const [user] = result as User[];
     return user;
   }
 
@@ -272,11 +272,11 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(users)
       .where(and(eq(users.email, email), eq(users.role, role as any)));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getAllUsers(): Promise<User[]> {
-    return await db.select().from(users).orderBy(users.createdAt);
+    return await db.select().from(users).orderBy(users.createdAt) as User[];
   }
 
   async updateUserDistrict(userId: string, newDistrict: string, reason: string, changedBy: string): Promise<User> {
@@ -290,7 +290,7 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     
-    return updatedUser;
+    return updatedUser as User;
   }
 
   // District operations
@@ -324,7 +324,7 @@ export class DatabaseStorage implements IStorage {
       .update(districts)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(districts.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Assessment operations
@@ -366,6 +366,13 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(assessments)
       .where(eq(assessments.implementorId, implementorId))
+      .orderBy(desc(assessments.createdAt));
+  }
+
+  async getAssessments(): Promise<Assessment[]> {
+    return await db
+      .select()
+      .from(assessments)
       .orderBy(desc(assessments.createdAt));
   }
 
@@ -543,7 +550,7 @@ export class DatabaseStorage implements IStorage {
       .update(notifications)
       .set({ isRead: true })
       .where(eq(notifications.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getUnreadNotificationCount(userId: string): Promise<number> {
@@ -720,41 +727,7 @@ export class DatabaseStorage implements IStorage {
     return alert;
   }
 
-  // Invoice operations
-  async createInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
-    const [invoice] = await db.insert(invoices).values(invoiceData).returning();
-    return invoice;
-  }
 
-  async getInvoice(id: string): Promise<Invoice | undefined> {
-    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
-    return invoice;
-  }
-
-  async getInvoicesByClient(clientId: string): Promise<Invoice[]> {
-    return await db
-      .select()
-      .from(invoices)
-      .where(eq(invoices.clientId, clientId))
-      .orderBy(desc(invoices.createdAt));
-  }
-
-  async getOverdueInvoices(): Promise<Invoice[]> {
-    const today = new Date();
-    return await db
-      .select()
-      .from(invoices)
-      .where(and(eq(invoices.status, "sent"), lte(invoices.dueDate, today)));
-  }
-
-  async updateInvoice(id: string, updates: Partial<Invoice>): Promise<Invoice | undefined> {
-    const [invoice] = await db
-      .update(invoices)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(invoices.id, id))
-      .returning();
-    return invoice;
-  }
 
   // Task operations
   async createTask(taskData: InsertTask): Promise<Task> {
@@ -793,7 +766,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTask(id: string): Promise<boolean> {
     const result = await db.delete(tasks).where(eq(tasks.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Dashboard analytics
@@ -881,20 +854,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  // Assessment operations
-  async getAssessments(): Promise<any[]> {
-    // Mock implementation - return empty array for now
-    return [];
-  }
 
-  async createAssessment(assessmentData: any): Promise<any> {
-    // Mock implementation - return mock assessment
-    return {
-      id: "assessment-" + Date.now(),
-      ...assessmentData,
-      createdAt: new Date().toISOString(),
-    };
-  }
 
   // Invoice operations
   async createInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
@@ -998,7 +958,7 @@ export class DatabaseStorage implements IStorage {
     endDate.setDate(endDate.getDate() + 1);
 
     // Get shifts for the specified date
-    let shiftsQuery = db
+    let shiftsQuery: any = db
       .select({
         shift: shifts,
         caregiver: users,
@@ -1015,19 +975,19 @@ export class DatabaseStorage implements IStorage {
       );
 
     if (params.district && params.district !== 'all') {
-      shiftsQuery = shiftsQuery.where(eq(users.district, params.district)) as any;
+      shiftsQuery = shiftsQuery.where(eq(users.district, params.district));
     }
 
-    const shiftsData = await shiftsQuery.orderBy(shifts.startTime);
+    const shiftsData: any[] = await shiftsQuery.orderBy(shifts.startTime);
 
     // Calculate summary statistics
     const summary = {
       totalScheduled: shiftsData.length,
-      completed: shiftsData.filter(s => s.shift.status === 'completed').length,
-      missed: shiftsData.filter(s => s.shift.status === 'missed').length,
-      cancelled: shiftsData.filter(s => s.shift.status === 'cancelled').length,
-      inProgress: shiftsData.filter(s => s.shift.status === 'started').length,
-      totalHours: shiftsData.reduce((sum, s) => {
+      completed: shiftsData.filter((s: any) => s.shift.status === 'completed').length,
+      missed: shiftsData.filter((s: any) => s.shift.status === 'missed').length,
+      cancelled: shiftsData.filter((s: any) => s.shift.status === 'cancelled').length,
+      inProgress: shiftsData.filter((s: any) => s.shift.status === 'started').length,
+      totalHours: shiftsData.reduce((sum: number, s: any) => {
         if (s.shift.actualStartTime && s.shift.actualEndTime) {
           const hours = (new Date(s.shift.actualEndTime).getTime() - new Date(s.shift.actualStartTime).getTime()) / (1000 * 60 * 60);
           return sum + hours;
@@ -1042,7 +1002,7 @@ export class DatabaseStorage implements IStorage {
     summary.averageDuration = summary.totalScheduled > 0 ? summary.totalHours / summary.totalScheduled : 0;
 
     // Format shifts for the frontend
-    const shifts = shiftsData.map(item => ({
+    const shiftsFormatted: any[] = shiftsData.map((item: any) => ({
       id: item.shift.id,
       caregiverName: `${item.caregiver?.firstName || ''} ${item.caregiver?.lastName || ''}`.trim() || 'Unknown Caregiver',
       clientName: item.client ? `${item.client.userId}` : 'Unknown Client', // Using userId as name placeholder
@@ -1061,7 +1021,7 @@ export class DatabaseStorage implements IStorage {
       reportDate: params.date,
       district: params.district || 'All Districts',
       summary,
-      shifts,
+      shifts: shiftsFormatted,
       generatedAt: new Date().toISOString(),
       generatedBy: params.generatedBy,
     };
@@ -1094,24 +1054,6 @@ export class DatabaseStorage implements IStorage {
     }
 
     return reportData;
-  }
-  // District management operations
-  async updateDistrict(id: string, updates: Partial<District>): Promise<District | null> {
-    const [updatedDistrict] = await db
-      .update(districts)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(districts.id, id))
-      .returning();
-    return updatedDistrict || null;
-  }
-
-  async deactivateDistrict(id: string): Promise<boolean> {
-    const [updatedDistrict] = await db
-      .update(districts)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(districts.id, id))
-      .returning();
-    return !!updatedDistrict;
   }
 
   // Advanced Role Permission operations

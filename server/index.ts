@@ -80,14 +80,40 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  const server = await registerRoutes(app);
+  let server;
+  
+  try {
+    // Test database connection first
+    const { db } = await import("./db");
+    await db.execute("SELECT 1");
+    log("Database connection established successfully");
+    
+    server = await registerRoutes(app);
+  } catch (error) {
+    console.error("Failed to initialize application:", error);
+    
+    if (error instanceof Error && error.message.includes("DATABASE_URL")) {
+      console.error("Database configuration error. Please check your DATABASE_URL environment variable.");
+      process.exit(1);
+    }
+    
+    if (error instanceof Error && (error.message.includes("connection") || error.message.includes("ECONNREFUSED"))) {
+      console.error("Database connection failed. Please verify your database is running and accessible.");
+      process.exit(1);
+    }
+    
+    console.error("Unexpected error during startup:", error);
+    process.exit(1);
+  }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
+    
+    // Log error for debugging
+    console.error("Express error handler:", err);
 
     res.status(status).json({ message });
-    throw err;
   });
 
   // importantly only setup vite in development and after
@@ -104,12 +130,18 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-    log(`Security: Helmet headers, Rate limiting (100 req/15min), Payload limits enabled`);
-  });
+  
+  try {
+    server.listen({
+      port,
+      host: "0.0.0.0",
+      reusePort: true,
+    }, () => {
+      log(`serving on port ${port}`);
+      log(`Security: Helmet headers, Rate limiting (100 req/15min), Payload limits enabled`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
 })();
