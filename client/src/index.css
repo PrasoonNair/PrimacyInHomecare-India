@@ -51,6 +51,62 @@
   --shadow-material-3: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
 }
 
+/* Custom utility classes */
+.shadow-material-1 {
+  box-shadow: var(--shadow-material-1);
+}
+
+.shadow-material-2 {
+  box-shadow: var(--shadow-material-2);
+}
+
+.shadow-material-3 {
+  box-shadow: var(--shadow-material-3);
+}
+
+/* High contrast mode */
+.high-contrast {
+  --primary: hsl(0, 0%, 0%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(0, 0%, 0%);
+  --muted: hsl(0, 0%, 95%);
+  --muted-foreground: hsl(0, 0%, 20%);
+}
+
+.high-contrast * {
+  border-color: hsl(0, 0%, 50%) !important;
+}
+
+/* Smooth transitions */
+* {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Enhanced focus styles */
+*:focus {
+  outline: 2px solid hsl(207, 90%, 54%);
+  outline-offset: 2px;
+}
+
+/* Loading animations */
+@keyframes pulse-gentle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 2s infinite;
+}
+
+/* Gradient text utilities */
+.gradient-text {
+  background: linear-gradient(135deg, hsl(207, 90%, 54%), hsl(262, 83%, 58%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 .dark {
   --background: hsl(240, 10%, 3.9%);
   --foreground: hsl(0, 0%, 98%);

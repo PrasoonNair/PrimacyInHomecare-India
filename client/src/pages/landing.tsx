@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Users, UserCheck, ArrowRight } from "lucide-react";
 import RoleLoginSelector from "@/components/auth/role-login-selector";
 
@@ -52,13 +53,29 @@ export default function Landing() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-6 leading-tight">
             Comprehensive Healthcare Management
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
             Streamline in-home care delivery across India with our integrated platform 
             for referrals, care coordination, and compliance management.
           </p>
+          
+          {/* Key Benefits */}
+          <div className="flex flex-wrap justify-center gap-4 mb-8">
+            <Badge variant="outline" className="px-4 py-2 text-sm bg-blue-50 border-blue-200 text-blue-700">
+              <Shield className="w-4 h-4 mr-2" />
+              HIPAA Compliant
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm bg-green-50 border-green-200 text-green-700">
+              <Users className="w-4 h-4 mr-2" />
+              Multi-Role Access
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm bg-purple-50 border-purple-200 text-purple-700">
+              <Heart className="w-4 h-4 mr-2" />
+              24/7 Support
+            </Badge>
+          </div>
           
           {/* Role-based Access CTA */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">

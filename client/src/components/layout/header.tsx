@@ -51,12 +51,12 @@ export default function Header() {
           {/* Logo and Navigation */}
           <div className="flex items-center space-x-8">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
                 <Heart className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-medium text-gray-900">MyCareTeam</h1>
-                <p className="text-xs text-gray-500">Care Management System</p>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">MyCareTeam</h1>
+                <p className="text-xs text-gray-500 font-medium">Care Management System</p>
               </div>
             </div>
             
@@ -89,8 +89,9 @@ export default function Header() {
               variant="ghost"
               size="sm"
               onClick={toggleHighContrast}
-              className={`p-2 rounded-lg ${highContrast ? 'bg-gray-200' : 'hover:bg-gray-100'}`}
+              className={`p-2 rounded-lg transition-all duration-200 ${highContrast ? 'bg-gray-200 shadow-inner' : 'hover:bg-gray-100 hover:shadow-md'}`}
               data-testid="button-toggle-contrast"
+              title="Toggle High Contrast"
             >
               <Contrast className="w-5 h-5" />
             </Button>
@@ -99,8 +100,9 @@ export default function Header() {
               variant="ghost"
               size="sm"
               onClick={toggleTextToSpeech}
-              className="p-2 rounded-lg hover:bg-gray-100"
+              className="p-2 rounded-lg hover:bg-gray-100 hover:shadow-md transition-all duration-200"
               data-testid="button-toggle-speech"
+              title="Text-to-Speech"
             >
               <Mic className="w-5 h-5" />
             </Button>

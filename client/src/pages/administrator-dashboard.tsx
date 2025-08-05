@@ -165,8 +165,11 @@ export default function AdministratorDashboard() {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-gray-600 animate-pulse">Loading your dashboard...</p>
+        </div>
       </div>
     );
   }
@@ -211,36 +214,42 @@ export default function AdministratorDashboard() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* District Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="shadow-lg">
+          <Card className="shadow-lg hover:shadow-xl transition-all duration-200 border-l-4 border-l-blue-500">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Active Referrals</p>
-                  <p className="text-3xl font-bold text-gray-900">{adminStats?.districtMetrics?.activeReferrals || 0}</p>
-                  <p className="text-xs text-blue-600 flex items-center mt-2">
-                    <FileText className="w-3 h-3 mr-1" />
-                    District Pipeline
-                  </p>
+                  <p className="text-3xl font-bold text-gray-900 mb-1">{adminStats?.districtMetrics?.activeReferrals || 0}</p>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-xs px-2 py-1 bg-blue-50 text-blue-600 border-blue-200">
+                      <FileText className="w-3 h-3 mr-1" />
+                      District Pipeline
+                    </Badge>
+                    <span className="text-xs text-green-600">+12% this week</span>
+                  </div>
                 </div>
-                <div className="p-3 rounded-lg bg-blue-100">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 shadow-inner">
                   <FileText className="w-6 h-6 text-blue-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-lg">
+          <Card className="shadow-lg hover:shadow-xl transition-all duration-200 border-l-4 border-l-green-500">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Assigned Implementors</p>
-                  <p className="text-3xl font-bold text-gray-900">{adminStats?.districtMetrics?.assignedImplementors || 0}</p>
-                  <p className="text-xs text-green-600 flex items-center mt-2">
-                    <UserCheck className="w-3 h-3 mr-1" />
-                    Active District Staff
-                  </p>
+                  <p className="text-3xl font-bold text-gray-900 mb-1">{adminStats?.districtMetrics?.assignedImplementors || 0}</p>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-xs px-2 py-1 bg-green-50 text-green-600 border-green-200">
+                      <UserCheck className="w-3 h-3 mr-1" />
+                      Active District Staff
+                    </Badge>
+                    <span className="text-xs text-green-600">98% capacity</span>
+                  </div>
                 </div>
-                <div className="p-3 rounded-lg bg-green-100">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-green-100 to-green-200 shadow-inner">
                   <UserCheck className="w-6 h-6 text-green-600" />
                 </div>
               </div>

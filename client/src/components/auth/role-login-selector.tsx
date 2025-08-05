@@ -154,20 +154,20 @@ export default function RoleLoginSelector() {
           {userRoles.map((role) => (
             <Card
               key={role.id}
-              className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${role.borderColor} ${
-                selectedRole === role.id ? 'ring-2 ring-primary-500 shadow-lg' : ''
-              }`}
+              className={`cursor-pointer transition-all duration-300 hover:shadow-xl hover:scale-105 ${role.borderColor} ${
+                selectedRole === role.id ? 'ring-2 ring-primary-500 shadow-xl scale-105' : ''
+              } group`}
               onClick={() => handleRoleLogin(role)}
               data-testid={`role-card-${role.id}`}
             >
               <CardHeader className="text-center pb-4">
-                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-lg mb-4 ${role.bgColor} ${role.color}`}>
+                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-lg mb-4 ${role.bgColor} ${role.color} transition-all duration-300 group-hover:scale-110 shadow-lg`}>
                   {role.icon}
                 </div>
-                <CardTitle className="text-xl font-semibold text-gray-900">
+                <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
                   {role.title}
                 </CardTitle>
-                <p className="text-sm text-gray-600 mt-2">
+                <p className="text-sm text-gray-600 mt-2 leading-relaxed">
                   {role.description}
                 </p>
               </CardHeader>

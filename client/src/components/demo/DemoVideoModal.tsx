@@ -273,23 +273,32 @@ export default function DemoVideoModal({ role, triggerButton }: DemoVideoProps) 
           </div>
 
           {/* Navigation */}
-          <div className="flex justify-between items-center pt-4 border-t">
+          <div className="flex justify-between items-center pt-6 border-t bg-gray-50 -mx-6 px-6 py-4 rounded-b-lg mt-6">
             <Button 
               variant="outline" 
               onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
               disabled={currentStep === 0}
+              className="hover:shadow-md transition-all duration-200 disabled:opacity-50"
             >
               Previous Step
             </Button>
+            
             <div className="flex items-center gap-2">
-              <User className="w-4 h-4 text-gray-500" />
-              <span className="text-sm text-gray-600">
-                Step {currentStep + 1} of {demoData.steps.length}
-              </span>
+              {demoData.steps.map((_, index) => (
+                <div 
+                  key={index}
+                  className={`w-3 h-3 rounded-full transition-all duration-300 cursor-pointer hover:scale-125 ${
+                    index === currentStep ? 'bg-blue-600 shadow-lg scale-125' : index < currentStep ? 'bg-green-500' : 'bg-gray-300'
+                  }`}
+                  onClick={() => setCurrentStep(index)}
+                />
+              ))}
             </div>
+            
             <Button 
               onClick={() => setCurrentStep(Math.min(demoData.steps.length - 1, currentStep + 1))}
               disabled={currentStep === demoData.steps.length - 1}
+              className="bg-blue-600 hover:bg-blue-700 text-white hover:shadow-md transition-all duration-200 disabled:opacity-50"
             >
               Next Step
               <ArrowRight className="w-4 h-4 ml-2" />
