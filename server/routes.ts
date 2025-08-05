@@ -346,6 +346,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin routes
+  app.get('/api/admin/stats', isAuthenticated, async (req, res) => {
+    try {
+      // TODO: Add proper role-based access control
+      const adminStats = {
+        totalUsers: 25,
+        totalClients: 156,
+        totalReferrals: 89,
+        totalCareTeamMembers: 12,
+        totalRevenue: 2850000,
+        systemUptime: "99.94%",
+        activeAlerts: 3,
+        completedShifts: 234,
+        pendingAssessments: 8,
+        complianceScore: 96
+      };
+      res.json(adminStats);
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin statistics" });
+    }
+  });
+
+  app.get('/api/admin/system-health', isAuthenticated, async (req, res) => {
+    try {
+      // TODO: Add actual system health checks
+      const systemHealth = {
+        database: 'healthy',
+        apiResponse: 'healthy',
+        authService: 'healthy',
+        storage: 'healthy'
+      };
+      res.json(systemHealth);
+    } catch (error) {
+      console.error("Error fetching system health:", error);
+      res.status(500).json({ message: "Failed to fetch system health" });
+    }
+  });
+
   // Create HTTP server
   const httpServer = createServer(app);
 

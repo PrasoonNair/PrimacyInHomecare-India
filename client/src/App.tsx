@@ -13,6 +13,7 @@ import Reports from "@/pages/reports";
 import ShiftReports from "@/pages/shift-reports";
 import CreateReferral from "@/pages/create-referral";
 import CreateAssessment from "@/pages/create-assessment";
+import AdminDashboard from "@/pages/admin-dashboard";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -31,6 +32,7 @@ function Router() {
           <Route path="/care-teams" component={CareTeams} />
           <Route path="/reports" component={Reports} />
           <Route path="/shift-reports" component={ShiftReports} />
+          <Route path="/admin" component={AdminDashboard} />
         </>
       )}
       <Route component={NotFound} />
