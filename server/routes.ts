@@ -2,7 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupMultiAuth, isAuthenticated, requireRole } from "./multiAuth";
+import { authService } from "./authService";
+import { initializeAuthentication } from "./initializeAuth";
+import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
 import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -40,48 +43,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Auth middleware
-  await setupAuth(app);
+  await setupMultiAuth(app);
+  
+  // Initialize authentication system (seed credentials)
+  try {
+    await initializeAuthentication();
+  } catch (error) {
+    console.error("Warning: Failed to initialize authentication system:", error);
+  }
+
+  // Authentication API routes
+  app.post('/api/auth/password-reset-request', async (req, res) => {
+    try {
+      const validatedData = passwordResetRequestSchema.parse(req.body);
+      const token = await authService.createPasswordResetToken(validatedData.email);
+      
+      // In a real implementation, you would send this token via email
+      console.log(`Password reset token for ${validatedData.email}: ${token}`);
+      
+      res.json({ 
+        success: true, 
+        message: 'Password reset token generated (check server logs in development)' 
+      });
+    } catch (error) {
+      console.error('Password reset request error:', error);
+      res.status(400).json({ 
+        success: false, 
+        message: 'Failed to process password reset request' 
+      });
+    }
+  });
+
+  app.post('/api/auth/password-reset', async (req, res) => {
+    try {
+      const validatedData = passwordResetSchema.parse(req.body);
+      const success = await authService.resetPassword(validatedData.token, validatedData.newPassword);
+      
+      if (success) {
+        res.json({ success: true, message: 'Password reset successfully' });
+      } else {
+        res.status(400).json({ success: false, message: 'Invalid or expired reset token' });
+      }
+    } catch (error) {
+      console.error('Password reset error:', error);
+      res.status(400).json({ success: false, message: 'Failed to reset password' });
+    }
+  });
+
+  app.get('/api/auth/credentials', requireRole(['general_manager', 'administrator']), async (req, res) => {
+    try {
+      const credentials = await authService.getAllCredentials();
+      res.json(credentials);
+    } catch (error) {
+      console.error('Get credentials error:', error);
+      res.status(500).json({ success: false, message: 'Failed to retrieve credentials' });
+    }
+  });
+
+  app.post('/api/auth/create-credential', requireRole(['general_manager']), async (req, res) => {
+    try {
+      const { username, password, role, fullName, district, email } = req.body;
+      
+      const credential = await authService.createRoleCredential(
+        username, password, role, fullName, district, email
+      );
+      
+      res.json({ success: true, credential: { ...credential, passwordHash: undefined } });
+    } catch (error) {
+      console.error('Create credential error:', error);
+      res.status(400).json({ success: false, message: 'Failed to create credential' });
+    }
+  });
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const email = req.user.claims.email;
-      
-      // Check if role is specified in query params (for role-based login)
-      const requestedRole = req.query.role;
-      
-      let user = await storage.getUser(userId);
-      
-      // If user doesn't exist, create them with requested role or default
-      if (!user) {
-        const userData: UpsertUser = {
-          email: email,
-          firstName: req.user.claims.first_name,
-          lastName: req.user.claims.last_name,
-          profileImageUrl: req.user.claims.profile_image_url,
-          role: (requestedRole as any) || 'administrator',
-          status: 'active' as const,
-          language: 'en',
-          replitUserId: userId
-        };
-        user = await storage.upsertUser(userData);
+      // Handle different authentication methods
+      if (req.user.authMethod === 'password') {
+        // Password-based authentication
+        const user = req.user.userInfo;
+        res.json({
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          role: user.role,
+          status: user.status,
+          district: user.district,
+          language: user.language,
+          authMethod: 'password'
+        });
+      } else {
+        // Replit OIDC authentication
+        const userId = req.user.claims?.sub || req.user.id;
+        const email = req.user.claims?.email;
+        
+        // Check if role is specified in query params (for role-based login)
+        const requestedRole = req.query.role;
+        
+        let user = await storage.getUser(userId);
+        
+        // If user doesn't exist, create them with requested role or default
+        if (!user) {
+          const userData: UpsertUser = {
+            email: email,
+            firstName: req.user.claims?.first_name,
+            lastName: req.user.claims?.last_name,
+            profileImageUrl: req.user.claims?.profile_image_url,
+            role: (requestedRole as any) || 'administrator',
+            status: 'active' as const,
+            language: 'en',
+            authMethod: 'replit',
+            replitUserId: userId,
+            lastLogin: new Date()
+          };
+          user = await storage.upsertUser(userData);
+        }
+        
+        // If role is requested and user exists, check if they have access to that role
+        if (requestedRole && user.role !== requestedRole) {
+          // For now, update user role if they request a different one (multi-role support)
+          const updatedUserData: UpsertUser = {
+            ...user,
+            role: requestedRole as any
+          };
+          user = await storage.upsertUser(updatedUserData, userId);
+        }
+        
+        res.json({
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          role: user.role,
+          status: user.status,
+          district: user.district,
+          language: user.language,
+          authMethod: 'replit'
+        });
       }
-      
-      // If role is requested and user exists, check if they have access to that role
-      if (requestedRole && user.role !== requestedRole) {
-        // For now, update user role if they request a different one (multi-role support)
-        const updatedUserData: UpsertUser = {
-          ...user,
-          role: requestedRole as any
-        };
-        user = await storage.upsertUser(updatedUserData, user.id);
-      }
-      
-      res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
+      res.status(500).json({ message: "Failed to fetch user information" });
     }
   });
 

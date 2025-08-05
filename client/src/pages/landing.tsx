@@ -82,11 +82,20 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="bg-primary-500 text-white hover:bg-primary-600 px-8 py-3 text-lg"
-              onClick={() => setShowRoleSelector(true)}
-              data-testid="button-main-choose-role"
+              onClick={() => window.location.href = '/login'}
+              data-testid="button-main-login"
             >
               <UserCheck className="mr-2 w-5 h-5" />
-              Choose Your Role to Get Started
+              Multi-Authentication Login
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline"
+              className="border-primary-500 text-primary-600 hover:bg-primary-50 px-8 py-3 text-lg"
+              onClick={() => window.location.href = '/credentials'}
+              data-testid="button-view-credentials"
+            >
+              View Test Credentials
             </Button>
           </div>
           

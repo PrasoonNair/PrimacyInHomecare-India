@@ -1,0 +1,257 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { AlertCircle, Shield, Users, Building2, Heart, User, DollarSign, Briefcase } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface LoginCredentials {
+  username: string;
+  password: string;
+}
+
+const roleIcons = {
+  general_manager: Building2,
+  administrator: Shield,
+  implementor: Users,
+  care_team_member: Heart,
+  client: User,
+  family_member: User,
+  hr: Briefcase,
+  finance: DollarSign
+};
+
+const roleDescriptions = {
+  general_manager: "Oversees all operations and strategic decisions",
+  administrator: "Manages district-level operations and user coordination",
+  implementor: "Implements care plans and coordinates services",
+  care_team_member: "Provides direct care and support services",
+  client: "Receives care services and manages personal health",
+  family_member: "Supports family members and manages care coordination",
+  hr: "Manages human resources and staff operations",
+  finance: "Handles financial operations and billing"
+};
+
+export default function LoginPage() {
+  const [location, setLocation] = useLocation();
+  const [credentials, setCredentials] = useState<LoginCredentials>({ username: "", password: "" });
+  const [selectedRole, setSelectedRole] = useState<string>("");
+  const [authMethod, setAuthMethod] = useState<"password" | "replit">("password");
+  const { toast } = useToast();
+
+  const loginMutation = useMutation({
+    mutationFn: async (data: LoginCredentials) => {
+      const response = await fetch("/api/auth/password-login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Login failed");
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Login Successful",
+        description: `Welcome back, ${data.user?.fullName || data.user?.username}!`
+      });
+      // Refresh the page to reinitialize auth state
+      window.location.href = "/";
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Login Failed",
+        description: error.message || "Invalid credentials. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handlePasswordLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!credentials.username || !credentials.password) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter both username and password.",
+        variant: "destructive"
+      });
+      return;
+    }
+    loginMutation.mutate(credentials);
+  };
+
+  const handleReplitLogin = () => {
+    const roleParam = selectedRole ? `?role=${selectedRole}` : "";
+    window.location.href = `/api/login${roleParam}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+      <div className="w-full max-w-4xl">
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-4">
+            <Heart className="h-10 w-10 text-blue-600 mr-3" />
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">MyCareTeam</h1>
+          </div>
+          <p className="text-lg text-gray-600 dark:text-gray-300">
+            Comprehensive Healthcare CMS Platform
+          </p>
+          <Badge variant="secondary" className="mt-2">
+            Multi-Role Authentication System
+          </Badge>
+        </div>
+
+        <Card className="shadow-xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Welcome Back</CardTitle>
+            <CardDescription>
+              Choose your authentication method to access the MyCareTeam platform
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs value={authMethod} onValueChange={(value) => setAuthMethod(value as "password" | "replit")} className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="password">Role-Based Login</TabsTrigger>
+                <TabsTrigger value="replit">Replit OIDC</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="password" className="space-y-6">
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    Use your assigned role credentials to access the system with appropriate permissions.
+                  </AlertDescription>
+                </Alert>
+
+                <form onSubmit={handlePasswordLogin} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input
+                      id="username"
+                      data-testid="input-username"
+                      type="text"
+                      placeholder="Enter your username"
+                      value={credentials.username}
+                      onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
+                      disabled={loginMutation.isPending}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password</Label>
+                    <Input
+                      id="password"
+                      data-testid="input-password"
+                      type="password"
+                      placeholder="Enter your password"
+                      value={credentials.password}
+                      onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
+                      disabled={loginMutation.isPending}
+                    />
+                  </div>
+                  <Button 
+                    type="submit" 
+                    data-testid="button-login"
+                    className="w-full" 
+                    disabled={loginMutation.isPending}
+                  >
+                    {loginMutation.isPending ? "Signing In..." : "Sign In"}
+                  </Button>
+                </form>
+
+                <div className="mt-6">
+                  <h3 className="font-semibold mb-3 text-center">Available Roles</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {Object.entries(roleIcons).map(([role, Icon]) => (
+                      <div 
+                        key={role} 
+                        className="flex flex-col items-center p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      >
+                        <Icon className="h-6 w-6 text-blue-600 mb-2" />
+                        <span className="text-xs font-medium capitalize">
+                          {role.replace('_', ' ')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="replit" className="space-y-6">
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    Login with your Replit account. You can optionally select a role to be assigned automatically.
+                  </AlertDescription>
+                </Alert>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="role-select">Select Role (Optional)</Label>
+                    <Select value={selectedRole} onValueChange={setSelectedRole}>
+                      <SelectTrigger data-testid="select-role">
+                        <SelectValue placeholder="Choose a role or leave default" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(roleDescriptions).map(([role, description]) => {
+                          const Icon = roleIcons[role as keyof typeof roleIcons];
+                          return (
+                            <SelectItem key={role} value={role}>
+                              <div className="flex items-center">
+                                <Icon className="h-4 w-4 mr-2" />
+                                <div>
+                                  <div className="font-medium capitalize">
+                                    {role.replace('_', ' ')}
+                                  </div>
+                                  <div className="text-xs text-gray-500">{description}</div>
+                                </div>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <Button 
+                    onClick={handleReplitLogin}
+                    data-testid="button-replit-login"
+                    className="w-full"
+                    variant="outline"
+                  >
+                    Continue with Replit
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            <div className="mt-6 text-center">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Need help? Contact your system administrator
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="mt-6 text-center">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            MyCareTeam CMS v1.1 - Secure Healthcare Management Platform
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

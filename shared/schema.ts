@@ -45,6 +45,8 @@ export const userStatusEnum = pgEnum("user_status", ["active", "inactive", "susp
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").notNull(), // Removed unique constraint
+  username: varchar("username").unique(), // New: unique username for role-based login
+  passwordHash: varchar("password_hash"), // New: hashed password
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
@@ -54,13 +56,17 @@ export const users = pgTable("users", {
   address: text("address"),
   district: varchar("district"),
   language: varchar("language").default("en"),
+  authMethod: varchar("auth_method").notNull().default("replit"), // "replit" or "password"
+  lastLogin: timestamp("last_login"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   grantedBy: varchar("granted_by"), // Will be set up as foreign key after table creation
-  replitUserId: varchar("replit_user_id").notNull().default(''), // Original Replit user ID
+  replitUserId: varchar("replit_user_id").default(''), // Original Replit user ID (nullable for password auth)
 }, (table) => [
   // Composite unique constraint: same email can have multiple roles, but not duplicate role per email
   index("unique_email_role").on(table.email, table.role),
+  // Username should be unique when provided
+  index("unique_username").on(table.username),
 ]);
 
 // Clients table for extended client information
@@ -740,3 +746,88 @@ export type InsertServiceAgreement = z.infer<typeof insertServiceAgreementSchema
 export type InsertCareWorkerAvailability = z.infer<typeof insertCareWorkerAvailabilitySchema>;
 export type InsertCareWorkerAllocation = z.infer<typeof insertCareWorkerAllocationSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+// Role-based login credentials table
+export const roleCredentials = pgTable("role_credentials", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: varchar("username").notNull().unique(),
+  passwordHash: varchar("password_hash").notNull(),
+  role: userRoleEnum("role").notNull(),
+  district: varchar("district"),
+  fullName: varchar("full_name").notNull(),
+  email: varchar("email"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_username_role").on(table.username, table.role),
+]);
+
+// Password reset tokens table
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").notNull(),
+  token: varchar("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Login audit log
+export const loginAuditLog = pgTable("login_audit_log", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: varchar("username"),
+  role: userRoleEnum("role"),
+  ipAddress: varchar("ip_address"),
+  userAgent: varchar("user_agent"),
+  loginMethod: varchar("login_method").notNull(), // "password", "replit"
+  success: boolean("success").notNull(),
+  errorMessage: text("error_message"),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Schema exports for authentication tables
+export const insertRoleCredentialSchema = createInsertSchema(roleCredentials).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPasswordResetTokenSchema = createInsertSchema(passwordResetTokens).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLoginAuditLogSchema = createInsertSchema(loginAuditLog).omit({
+  id: true,
+  timestamp: true,
+});
+
+// Login request schemas
+export const loginSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.enum(["general_manager", "administrator", "implementor", "care_team_member", "client", "family_member", "hr", "finance"]),
+});
+
+export const passwordResetRequestSchema = z.object({
+  email: z.string().email("Invalid email address"),
+});
+
+export const passwordResetSchema = z.object({
+  token: z.string().min(1, "Reset token is required"),
+  newPassword: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+// Types for authentication tables
+export type RoleCredential = typeof roleCredentials.$inferSelect;
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type LoginAuditLog = typeof loginAuditLog.$inferSelect;
+
+export type InsertRoleCredential = z.infer<typeof insertRoleCredentialSchema>;
+export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
+export type InsertLoginAuditLog = z.infer<typeof insertLoginAuditLogSchema>;
+
+export type LoginRequest = z.infer<typeof loginSchema>;
+export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
+export type PasswordReset = z.infer<typeof passwordResetSchema>;

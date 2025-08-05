@@ -78,6 +78,10 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   updateUserDistrict(userId: string, newDistrict: string, reason: string, changedBy: string): Promise<User>;
   
+  // Authentication operations
+  getUserByUsername(username: string, role: string): Promise<User | undefined>;
+  authenticateUser(username: string, password: string, role: string): Promise<User | null>;
+  
   // District operations
   createDistrict(district: InsertDistrict): Promise<District>;
   getDistricts(): Promise<District[]>;
@@ -254,7 +258,18 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users).where(eq(users.email, email)) as User[];
   }
 
+  async getUserByUsername(username: string, role: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(
+      and(eq(users.username, username), eq(users.role, role as any))
+    );
+    return user as User | undefined;
+  }
 
+  async authenticateUser(username: string, password: string, role: string): Promise<User | null> {
+    // This method is now handled by the AuthService
+    // Kept for interface compatibility
+    return null;
+  }
 
   async createUserWithRole(userData: UpsertUser & { grantedBy?: string }): Promise<User> {
     const result = await db

@@ -27,12 +27,16 @@ import ImplementorAssessmentWorkflow from "@/pages/implementor-assessment-workfl
 import CareWorkerAllocation from "@/pages/care-worker-allocation";
 import TaskManagement from "@/pages/task-management";
 import AdminTestingPortal from "@/pages/admin-testing-portal";
+import LoginPage from "@/pages/LoginPage";
+import CredentialsDisplay from "@/components/auth/CredentialsDisplay";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
   return (
     <Switch>
+      <Route path="/login" component={LoginPage} />
+      <Route path="/credentials" component={CredentialsDisplay} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
