@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -22,7 +22,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If user doesn't exist, create them with requested role or default
       if (!user) {
-        const userData = {
+        const userData: UpsertUser = {
           id: userId,
           email: email,
           firstName: req.user.claims.first_name,
@@ -39,7 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If role is requested and user exists, check if they have access to that role
       if (requestedRole && user.role !== requestedRole) {
         // For now, update user role if they request a different one (multi-role support)
-        const updatedUserData = {
+        const updatedUserData: UpsertUser = {
           ...user,
           role: requestedRole as any,
           updatedAt: new Date()
@@ -148,7 +148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } = req.body;
 
       // Create user first
-      const userData = {
+      const userData: UpsertUser = {
         email: clientEmail || `${clientPhone}@mycarteteam.temp`,
         firstName: clientName.split(' ')[0],
         lastName: clientName.split(' ').slice(1).join(' ') || '',
@@ -181,7 +181,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clientId: client.id,
         referralSource: "form_submission",
         referralReason: `${primaryCondition}. Care Type: ${careType}. Frequency: ${frequency}. ${specialInstructions || ''}`,
-        priority: urgency === "emergency" ? "critical" : urgency === "urgent" ? "urgent" : "standard" as const,
+        priority: (urgency === "emergency" ? "critical" : urgency === "urgent" ? "urgent" : "standard") as "low" | "standard" | "urgent" | "critical",
         notes: `Client: ${clientName}, Age: ${clientAge}, Gender: ${clientGender}, Phone: ${clientPhone}${clientEmail ? ', Email: ' + clientEmail : ''}. Address: ${address}, ${district}, ${state} - ${pincode}. Mobility: ${mobilityLevel}. Insurance: ${paymentMethod}${insuranceProvider ? ' (' + insuranceProvider + ')' : ''}. Language: ${preferredLanguage}.${medications ? ' Medications: ' + medications : ''}${allergies ? ' Allergies: ' + allergies : ''}${accessibilityNeeds ? ' Accessibility: ' + accessibilityNeeds : ''}`
       };
 
@@ -586,7 +586,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const teamMemberData = req.body;
       
       // Create user account first
-      const userData = {
+      const userData: UpsertUser = {
         email: teamMemberData.email,
         firstName: teamMemberData.firstName,
         lastName: teamMemberData.lastName,
@@ -650,7 +650,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { role } = req.body;
       
       // Update user role to administrator
-      const userData = {
+      const userData: UpsertUser = {
         id: userId,
         email: req.user.claims.email,
         firstName: req.user.claims.first_name,
@@ -690,7 +690,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Create new user with role
-      const userData = {
+      const userData: UpsertUser & { grantedBy?: string } = {
         email,
         firstName: '', // Will be updated when user logs in
         lastName: '',
@@ -852,9 +852,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "District created successfully", 
         district: newDistrict 
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating district:", error);
-      if (error.code === '23505') { // Unique constraint violation
+      if (error?.code === '23505') { // Unique constraint violation
         res.status(400).json({ message: "District name or code already exists" });
       } else {
         res.status(500).json({ message: "Failed to create district" });

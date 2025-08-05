@@ -7,6 +7,11 @@ interface RoleBadgeProps {
 }
 
 const roleConfig = {
+  general_manager: {
+    label: "Super Administrator",
+    icon: Crown,
+    color: "bg-purple-100 text-purple-800 hover:bg-purple-200",
+  },
   super_admin: {
     label: "Super Admin",
     icon: Crown,
@@ -22,6 +27,11 @@ const roleConfig = {
     icon: Briefcase, 
     color: "bg-green-100 text-green-800 hover:bg-green-200",
   },
+  care_team_member: {
+    label: "Care Team Member",
+    icon: Briefcase,
+    color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200",
+  },
   client: {
     label: "Client",
     icon: User,
@@ -31,6 +41,16 @@ const roleConfig = {
     label: "Family Member",
     icon: Users,
     color: "bg-teal-100 text-teal-800 hover:bg-teal-200",
+  },
+  hr: {
+    label: "HR Manager",
+    icon: Users,
+    color: "bg-pink-100 text-pink-800 hover:bg-pink-200",
+  },
+  finance: {
+    label: "Finance Manager",
+    icon: Briefcase,
+    color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200",
   },
 };
 
