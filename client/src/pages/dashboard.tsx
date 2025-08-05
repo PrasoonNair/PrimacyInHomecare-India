@@ -10,16 +10,18 @@ import AlertsNotifications from "@/components/dashboard/alerts-notifications";
 import KPITracker from "@/components/dashboard/kpi-tracker";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
+  const { t } = useI18n();
 
   // Redirect to home if not authenticated
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       toast({
-        title: "Unauthorized",
+        title: t("unauthorized"),
         description: "You are logged out. Logging in again...",
         variant: "destructive",
       });
@@ -28,7 +30,7 @@ export default function Dashboard() {
       }, 500);
       return;
     }
-  }, [isAuthenticated, isLoading, toast]);
+  }, [isAuthenticated, isLoading, toast, t]);
 
   if (isLoading || !isAuthenticated) {
     return (

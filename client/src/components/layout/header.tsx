@@ -10,12 +10,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import LanguageSelector from "@/components/common/language-selector";
+import { LanguageSelector } from "@/components/common/language-selector";
 import { Heart, Bell, Contrast, Mic, Settings, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useI18n } from "@/lib/i18n";
 
 export default function Header() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [location] = useLocation();
   const [highContrast, setHighContrast] = useState(false);
 
@@ -30,10 +32,10 @@ export default function Header() {
   };
 
   const navItems = [
-    { path: "/", label: "Dashboard", isActive: location === "/" },
-    { path: "/referrals", label: "Referrals", isActive: location === "/referrals" },
-    { path: "/care-teams", label: "Care Teams", isActive: location === "/care-teams" },
-    { path: "/reports", label: "Reports", isActive: location === "/reports" },
+    { path: "/", label: t("dashboard"), isActive: location === "/" },
+    { path: "/referrals", label: t("referrals"), isActive: location === "/referrals" },
+    { path: "/care-teams", label: t("careTeams"), isActive: location === "/care-teams" },
+    { path: "/reports", label: t("reports"), isActive: location === "/reports" },
   ];
 
   return (
@@ -180,7 +182,7 @@ export default function Header() {
                   data-testid="menu-logout"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
-                  Logout
+                  {t("logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

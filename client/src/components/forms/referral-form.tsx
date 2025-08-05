@@ -17,6 +17,7 @@ import { CalendarIcon, Plus, Minus } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { useI18n } from "@/lib/i18n";
 
 // Referral form schema
 const referralFormSchema = z.object({
@@ -71,6 +72,7 @@ interface ReferralFormProps {
 
 export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps) {
   const { toast } = useToast();
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -93,8 +95,8 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
     },
     onSuccess: () => {
       toast({
-        title: "Success",
-        description: "Referral created successfully",
+        title: t("success"),
+        description: t("createReferralSuccess"),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/referrals"] });
       form.reset();
@@ -103,7 +105,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
     onError: (error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Unauthorized",
+          title: t("unauthorized"),
           description: "You are logged out. Logging in again...",
           variant: "destructive",
         });
@@ -113,7 +115,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
         return;
       }
       toast({
-        title: "Error",
+        title: t("error"),
         description: "Failed to create referral. Please try again.",
         variant: "destructive",
       });
@@ -134,7 +136,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
       <Card className="shadow-material-1">
         <CardHeader className="border-b border-gray-200">
           <CardTitle className="text-xl font-semibold text-gray-900">
-            New Client Referral
+            {t("clientReferral")}
           </CardTitle>
           <p className="text-sm text-gray-600">
             Complete this form to create a new referral for in-home care services
@@ -146,14 +148,14 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
               
               {/* Client Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900">Client Information</h3>
+                <h3 className="text-lg font-medium text-gray-900">{t("clientInformation")}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="clientName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name *</FormLabel>
+                        <FormLabel>{t("fullName")} *</FormLabel>
                         <FormControl>
                           <Input placeholder="Enter client's full name" {...field} data-testid="input-client-name" />
                         </FormControl>
@@ -166,7 +168,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
                     name="clientAge"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Age *</FormLabel>
+                        <FormLabel>{t("age")} *</FormLabel>
                         <FormControl>
                           <Input 
                             type="number" 
@@ -185,17 +187,17 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
                     name="clientGender"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Gender *</FormLabel>
+                        <FormLabel>{t("gender")} *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger data-testid="select-gender">
-                              <SelectValue placeholder="Select gender" />
+                              <SelectValue placeholder={t("selectGender")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="male">Male</SelectItem>
-                            <SelectItem value="female">Female</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            <SelectItem value="male">{t("male")}</SelectItem>
+                            <SelectItem value="female">{t("female")}</SelectItem>
+                            <SelectItem value="other">{t("other")}</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -207,9 +209,9 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
                     name="clientPhone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number *</FormLabel>
+                        <FormLabel>{t("phoneNumber")} *</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter phone number" {...field} data-testid="input-client-phone" />
+                          <Input placeholder={t("enterPhoneNumber")} {...field} data-testid="input-client-phone" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -220,9 +222,9 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
                     name="clientEmail"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email (Optional)</FormLabel>
+                        <FormLabel>{t("email")} ({t("optional")})</FormLabel>
                         <FormControl>
-                          <Input type="email" placeholder="Enter email address" {...field} data-testid="input-client-email" />
+                          <Input type="email" placeholder={t("enterEmail")} {...field} data-testid="input-client-email" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -235,7 +237,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
 
               {/* Address Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900">Address Information</h3>
+                <h3 className="text-lg font-medium text-gray-900">{t("addressInformation")}</h3>
                 <div className="grid grid-cols-1 gap-4">
                   <FormField
                     control={form.control}
@@ -674,7 +676,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
                   className="bg-primary-500 hover:bg-primary-600 text-white flex-1"
                   data-testid="button-submit-referral"
                 >
-                  {isSubmitting ? "Creating Referral..." : "Create Referral"}
+                  {isSubmitting ? t("creating") : t("createReferral")}
                 </Button>
                 {onCancel && (
                   <Button
@@ -685,7 +687,7 @@ export default function ReferralForm({ onSuccess, onCancel }: ReferralFormProps)
                     className="flex-1"
                     data-testid="button-cancel-referral"
                   >
-                    Cancel
+                    {t("cancel")}
                   </Button>
                 )}
               </div>

@@ -7,17 +7,19 @@ import MobileNav from "@/components/layout/mobile-nav";
 import ReferralForm from "@/components/forms/referral-form";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export default function CreateReferral() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const { toast } = useToast();
+  const { t } = useI18n();
   const [, setLocation] = useLocation();
 
   // Redirect to home if not authenticated
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       toast({
-        title: "Unauthorized",
+        title: t("unauthorized"),
         description: "You are logged out. Logging in again...",
         variant: "destructive",
       });
@@ -45,7 +47,7 @@ export default function CreateReferral() {
         <Header />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="text-center py-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">{t("accessDenied")}</h2>
             <p className="text-gray-600 mb-6">
               You don't have permission to create referrals. This function is available to Implementors, Administrators, and General Managers.
             </p>
@@ -53,7 +55,7 @@ export default function CreateReferral() {
               onClick={() => setLocation("/")}
               className="bg-primary-500 hover:bg-primary-600 text-white"
             >
-              Return to Dashboard
+              {t("returnToDashboard")}
             </Button>
           </div>
         </div>
@@ -63,8 +65,8 @@ export default function CreateReferral() {
 
   const handleSuccess = () => {
     toast({
-      title: "Success",
-      description: "Referral created successfully. Redirecting to referrals page...",
+      title: t("success"),
+      description: t("createReferralSuccess"),
     });
     setTimeout(() => {
       setLocation("/referrals");
@@ -91,10 +93,10 @@ export default function CreateReferral() {
               data-testid="button-back"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Referrals
+              {t("back")} to {t("referrals")}
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Create New Referral</h1>
+              <h1 className="text-2xl font-bold text-gray-900">{t("createNewReferral")}</h1>
               <p className="text-gray-600 mt-1">Add a new client referral to the system</p>
             </div>
           </div>
