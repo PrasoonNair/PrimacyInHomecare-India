@@ -36,7 +36,7 @@ export default function MultiRoleSelector({ userEmail, onRoleSelect }: MultiRole
     );
   }
 
-  if (!userRoles || userRoles.length === 0) {
+  if (!userRoles || !Array.isArray(userRoles) || userRoles.length === 0) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center">
         <Card className="w-full max-w-md">
@@ -56,7 +56,7 @@ export default function MultiRoleSelector({ userEmail, onRoleSelect }: MultiRole
     );
   }
 
-  if (userRoles.length === 1) {
+  if (Array.isArray(userRoles) && userRoles.length === 1) {
     // Auto-select if only one role
     const role = userRoles[0].role;
     handleRoleSelect(role);
@@ -79,7 +79,7 @@ export default function MultiRoleSelector({ userEmail, onRoleSelect }: MultiRole
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {userRoles.map((userRole: any) => (
+          {(Array.isArray(userRoles) ? userRoles : []).map((userRole: any) => (
             <Card
               key={userRole.id}
               className={`cursor-pointer transition-all duration-200 hover:shadow-lg border-2 ${

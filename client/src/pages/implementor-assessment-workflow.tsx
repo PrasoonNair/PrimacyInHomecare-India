@@ -86,10 +86,7 @@ export default function ImplementorAssessmentWorkflow() {
   // Start assessment mutation
   const startAssessmentMutation = useMutation({
     mutationFn: async (referralData: { referralId: string; clientId: string }) => {
-      return await apiRequest("/api/implementor/start-assessment", {
-        method: "POST",
-        body: JSON.stringify(referralData),
-      });
+      return await apiRequest("/api/implementor/start-assessment", "POST", referralData);
     },
     onSuccess: () => {
       toast({
@@ -121,10 +118,7 @@ export default function ImplementorAssessmentWorkflow() {
   // Complete assessment mutation
   const completeAssessmentMutation = useMutation({
     mutationFn: async ({ assessmentId, data }: { assessmentId: string; data: AssessmentForm }) => {
-      return await apiRequest(`/api/implementor/complete-assessment/${assessmentId}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest(`/api/implementor/complete-assessment/${assessmentId}`, "PUT", data);
     },
     onSuccess: () => {
       toast({
@@ -158,10 +152,7 @@ export default function ImplementorAssessmentWorkflow() {
   // Create service agreement mutation
   const createAgreementMutation = useMutation({
     mutationFn: async (data: ServiceAgreementForm & { referralId: string; clientId: string }) => {
-      return await apiRequest("/api/service-agreement", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/service-agreement", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -270,16 +261,16 @@ export default function ImplementorAssessmentWorkflow() {
       <Tabs defaultValue="assigned" className="space-y-4">
         <TabsList>
           <TabsTrigger value="assigned" data-testid="tab-assigned">
-            Assigned Referrals ({assignedReferrals.filter((r: any) => r.status === 'assigned').length})
+            Assigned Referrals ({Array.isArray(assignedReferrals) ? assignedReferrals.filter((r: any) => r.status === 'assigned').length : 0})
           </TabsTrigger>
           <TabsTrigger value="in-progress" data-testid="tab-in-progress">
-            In Progress ({assignedReferrals.filter((r: any) => r.status === 'assessment_in_progress').length})
+            In Progress ({Array.isArray(assignedReferrals) ? assignedReferrals.filter((r: any) => r.status === 'assessment_in_progress').length : 0})
           </TabsTrigger>
           <TabsTrigger value="completed" data-testid="tab-completed">
-            Completed ({assignedReferrals.filter((r: any) => ['assessment_completed', 'package_selection', 'service_agreement_created'].includes(r.status)).length})
+            Completed ({Array.isArray(assignedReferrals) ? assignedReferrals.filter((r: any) => ['assessment_completed', 'package_selection', 'service_agreement_created'].includes(r.status)).length : 0})
           </TabsTrigger>
           <TabsTrigger value="notifications" data-testid="tab-notifications">
-            Notifications ({notifications.filter((n: any) => !n.isRead).length})
+            Notifications ({Array.isArray(notifications) ? notifications.filter((n: any) => !n.isRead).length : 0})
           </TabsTrigger>
         </TabsList>
 
@@ -291,7 +282,7 @@ export default function ImplementorAssessmentWorkflow() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {assignedReferrals
+                {(Array.isArray(assignedReferrals) ? assignedReferrals : [])
                   .filter((referral: any) => referral.status === 'assigned')
                   .map((referral: any) => (
                     <div key={referral.id} className="border rounded-lg p-4" data-testid={`referral-assigned-${referral.id}`}>

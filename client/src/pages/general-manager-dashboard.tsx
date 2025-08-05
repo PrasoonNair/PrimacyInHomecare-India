@@ -957,7 +957,7 @@ function OldGeneralManagerDashboard() {
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto">
-                          {districts?.map((district: any) => (
+                          {(Array.isArray(districts) ? districts : []).map((district: any) => (
                             <Card key={district.id} className={`${district.isActive ? 'border-green-200' : 'border-gray-200 opacity-60'}`}>
                               <CardContent className="p-4">
                                 <div className="flex justify-between items-start mb-2">
