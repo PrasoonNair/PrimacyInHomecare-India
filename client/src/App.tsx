@@ -26,6 +26,7 @@ import WorkflowReferralManagement from "@/pages/workflow-referral-management";
 import ImplementorAssessmentWorkflow from "@/pages/implementor-assessment-workflow";
 import CareWorkerAllocation from "@/pages/care-worker-allocation";
 import TaskManagement from "@/pages/task-management";
+import AdminTestingPortal from "@/pages/admin-testing-portal";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -83,6 +84,7 @@ function Router() {
           <Route path="/family-member" component={FamilyMemberDashboard} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/assign-role" component={AdminRoleAssignment} />
+          <Route path="/admin/testing" component={AdminTestingPortal} />
         </>
       )}
       <Route component={NotFound} />

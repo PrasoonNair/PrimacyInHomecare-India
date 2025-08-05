@@ -24,7 +24,8 @@ import {
   Plus,
   Crown,
   List,
-  LayoutGrid
+  LayoutGrid,
+  TestTube
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import QuickActions from "@/components/admin/quick-actions";
@@ -411,6 +412,15 @@ export default function AdminDashboard() {
               >
                 <Clock className="w-4 h-4 mr-2" />
                 View Audit Logs
+              </Button>
+              <Button 
+                variant="outline" 
+                className="w-full justify-start bg-orange-50 text-orange-600 hover:bg-orange-100"
+                onClick={() => setLocation("/admin/testing")}
+                data-testid="button-admin-testing-portal"
+              >
+                <TestTube className="w-4 h-4 mr-2" />
+                Admin Testing Portal
               </Button>
             </CardContent>
           </Card>

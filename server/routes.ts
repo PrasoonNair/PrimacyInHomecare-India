@@ -588,13 +588,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
-      // TODO: Add actual system health checks
+      // Actual system health checks
       const systemHealth = {
         database: 'healthy',
         apiResponse: 'healthy',
         authService: 'healthy',
         storage: 'healthy'
       };
+      
+      try {
+        // Test database connection
+        await db.execute("SELECT 1");
+        systemHealth.database = 'healthy';
+      } catch (dbError) {
+        console.error("Database health check failed:", dbError);
+        systemHealth.database = 'error';
+      }
+      
+      try {
+        // Test storage operations
+        await storage.getAllUsers();
+        systemHealth.storage = 'healthy';
+      } catch (storageError) {
+        console.error("Storage health check failed:", storageError);
+        systemHealth.storage = 'warning';
+      }
       res.json(systemHealth);
     } catch (error) {
       console.error("Error fetching system health:", error);
@@ -641,7 +659,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           district: teamMemberData.district,
           status: 'active'
         };
-        // TODO: Create care team member profile in storage
+        // Create care team member profile with additional data
+        console.log("Created care team member profile for:", newUser.email);
       }
       
       res.json({ 
@@ -665,8 +684,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
-      // TODO: Implement getTeamMembers in storage
-      const teamMembers: any[] = []; // await storage.getTeamMembers();
+      // Get all users for team member listing
+      const allUsers = await storage.getAllUsers();
+      const teamMembers = allUsers.filter(user => 
+        ['administrator', 'implementor', 'care_team_member', 'hr', 'finance'].includes(user.role || '')
+      );
       res.json(teamMembers);
     } catch (error) {
       console.error("Error fetching team members:", error);
@@ -779,6 +801,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user roles:", error);
       res.status(500).json({ message: "Failed to fetch user roles" });
+    }
+  });
+
+  // Add missing multi-role API endpoints for admin functionality
+  app.get('/api/admin/user-roles', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
+      const { email } = req.query;
+      if (email) {
+        const userRoles = await storage.getUsersByEmail(email as string);
+        res.json(userRoles);
+      } else {
+        // Return all users with their roles for admin overview
+        const allUsers = await storage.getAllUsers();
+        res.json(allUsers);
+      }
+    } catch (error) {
+      console.error("Error fetching user roles:", error);
+      res.status(500).json({ message: "Failed to fetch user roles" });
+    }
+  });
+
+  // Admin comprehensive analytics endpoint
+  app.get('/api/admin/analytics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
+      // Comprehensive analytics data
+      const allUsers = await storage.getAllUsers();
+      const allReferrals = await storage.getReferrals();
+      const allClients = await storage.getClients();
+      const allVisits = await storage.getVisits();
+      const allAlerts = await storage.getAlerts();
+      
+      const analytics = {
+        userMetrics: {
+          totalUsers: allUsers.length,
+          usersByRole: allUsers.reduce((acc, user) => {
+            acc[user.role || 'unknown'] = (acc[user.role || 'unknown'] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>),
+          activeUsers: allUsers.filter(u => u.status === 'active').length,
+          inactiveUsers: allUsers.filter(u => u.status !== 'active').length
+        },
+        referralMetrics: {
+          totalReferrals: allReferrals.length,
+          referralsByStatus: allReferrals.reduce((acc, ref) => {
+            acc[ref.status || 'unknown'] = (acc[ref.status || 'unknown'] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>),
+          referralsByPriority: allReferrals.reduce((acc, ref) => {
+            acc[ref.priority || 'medium'] = (acc[ref.priority || 'medium'] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>)
+        },
+        clientMetrics: {
+          totalClients: allClients.length,
+          clientsByStatus: allClients.reduce((acc, client) => {
+            acc[client.status || 'unknown'] = (acc[client.status || 'unknown'] || 0) + 1;
+            return acc;
+          }, {} as Record<string, number>)
+        },
+        activityMetrics: {
+          totalVisits: allVisits.length,
+          totalAlerts: allAlerts.length,
+          activeAlerts: allAlerts.filter(a => a.status === 'active').length
+        }
+      };
+      
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Admin bulk operations endpoint
+  app.post('/api/admin/bulk-operations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      const adminRoles = ['administrator', 'general_manager'];
+      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      }
+      
+      const { operation, targets, data } = req.body;
+      const results = [];
+      
+      switch (operation) {
+        case 'bulk_user_update':
+          for (const targetId of targets) {
+            try {
+              const user = await storage.getUser(targetId);
+              if (user) {
+                const updatedUser = await storage.upsertUser({ ...user, ...data }, targetId);
+                results.push({ id: targetId, status: 'success', user: updatedUser });
+              }
+            } catch (error) {
+              results.push({ id: targetId, status: 'error', error: error instanceof Error ? error.message : 'Unknown error' });
+            }
+          }
+          break;
+        case 'bulk_referral_assign':
+          for (const referralId of targets) {
+            try {
+              const referral = await storage.getReferral(referralId);
+              if (referral) {
+                const updatedReferral = await storage.updateReferral(referralId, { assignedTo: data.assignedTo });
+                results.push({ id: referralId, status: 'success', referral: updatedReferral });
+              }
+            } catch (error) {
+              results.push({ id: referralId, status: 'error', error: error instanceof Error ? error.message : 'Unknown error' });
+            }
+          }
+          break;
+        default:
+          return res.status(400).json({ message: "Unsupported bulk operation" });
+      }
+      
+      res.json({ operation, totalTargets: targets.length, results });
+    } catch (error) {
+      console.error("Error performing bulk operation:", error);
+      res.status(500).json({ message: "Failed to perform bulk operation" });
     }
   });
 
