@@ -11,6 +11,7 @@ import {
   familyMemberAccess,
   shifts,
   dailyShiftReports,
+  districts,
   type User,
   type UpsertUser,
   type Client,
@@ -21,6 +22,7 @@ import {
   type Invoice,
   type Shift,
   type DailyShiftReport,
+  type District,
   type InsertClient,
   type InsertReferral,
   type InsertCarePlan,
@@ -29,6 +31,7 @@ import {
   type InsertInvoice,
   type InsertShift,
   type InsertDailyShiftReport,
+  type InsertDistrict,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, count, gte, lte, like, isNull, sql } from "drizzle-orm";
@@ -44,6 +47,13 @@ export interface IStorage {
   revokeUserRole(email: string, role: string): Promise<boolean>;
   getAllUsers(): Promise<User[]>;
   updateUserDistrict(userId: string, newDistrict: string, reason: string, changedBy: string): Promise<User>;
+  
+  // District operations
+  createDistrict(district: InsertDistrict): Promise<District>;
+  getDistricts(): Promise<District[]>;
+  getActiveDistricts(): Promise<District[]>;
+  updateDistrict(id: string, updates: Partial<District>): Promise<District | undefined>;
+  deactivateDistrict(id: string): Promise<boolean>;
 
   // Client operations
   createClient(client: InsertClient): Promise<Client>;
@@ -189,6 +199,40 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return updatedUser;
+  }
+
+  // District operations
+  async createDistrict(districtData: InsertDistrict): Promise<District> {
+    const [district] = await db
+      .insert(districts)
+      .values(districtData)
+      .returning();
+    return district;
+  }
+
+  async getDistricts(): Promise<District[]> {
+    return await db.select().from(districts).orderBy(districts.name);
+  }
+
+  async getActiveDistricts(): Promise<District[]> {
+    return await db.select().from(districts).where(eq(districts.isActive, true)).orderBy(districts.name);
+  }
+
+  async updateDistrict(id: string, updates: Partial<District>): Promise<District | undefined> {
+    const [updatedDistrict] = await db
+      .update(districts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(districts.id, id))
+      .returning();
+    return updatedDistrict;
+  }
+
+  async deactivateDistrict(id: string): Promise<boolean> {
+    const result = await db
+      .update(districts)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(districts.id, id));
+    return result.rowCount > 0;
   }
 
   // Client operations

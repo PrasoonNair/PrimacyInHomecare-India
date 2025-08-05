@@ -437,3 +437,25 @@ export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type InsertShift = z.infer<typeof insertShiftSchema>;
 export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema>;
+
+// Districts table for managing organizational districts
+export const districts = pgTable("districts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull().unique(),
+  code: varchar("code").notNull().unique(),
+  state: varchar("state").notNull(),
+  region: varchar("region").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDistrictSchema = createInsertSchema(districts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type District = typeof districts.$inferSelect;
+export type InsertDistrict = z.infer<typeof insertDistrictSchema>;

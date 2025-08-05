@@ -83,7 +83,16 @@ const teamMemberSchema = z.object({
   experience: z.string().optional(),
 });
 
+// District form schema
+const districtSchema = z.object({
+  name: z.string().min(2, "District name must be at least 2 characters"),
+  code: z.string().min(2, "District code must be at least 2 characters").max(10, "District code must be at most 10 characters"),
+  state: z.string().min(2, "State is required"),
+  region: z.string().min(2, "Region is required"),
+});
+
 type TeamMemberForm = z.infer<typeof teamMemberSchema>;
+type DistrictForm = z.infer<typeof districtSchema>;
 
 export default function GeneralManagerDashboard() {
   const { toast } = useToast();
@@ -91,6 +100,8 @@ export default function GeneralManagerDashboard() {
   const [, setLocation] = useLocation();
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
   const [isGrantRoleOpen, setIsGrantRoleOpen] = useState(false);
+  const [isDistrictManagementOpen, setIsDistrictManagementOpen] = useState(false);
+  const [isAddDistrictOpen, setIsAddDistrictOpen] = useState(false);
   const queryClient = useQueryClient();
 
   // Redirect if not General Manager
@@ -152,6 +163,23 @@ export default function GeneralManagerDashboard() {
     },
   });
 
+  // District form
+  const districtForm = useForm<DistrictForm>({
+    resolver: zodResolver(districtSchema),
+    defaultValues: {
+      name: "",
+      code: "",
+      state: "",
+      region: "",
+    },
+  });
+
+  // Get districts query
+  const { data: districts, isLoading: districtsLoading } = useQuery({
+    queryKey: ["/api/admin/districts"],
+    enabled: isAuthenticated && user?.role === 'general_manager',
+  });
+
   // Add team member mutation
   const addTeamMemberMutation = useMutation({
     mutationFn: async (data: TeamMemberForm) => {
@@ -210,6 +238,65 @@ export default function GeneralManagerDashboard() {
 
   const handleGrantRole = (data: { email: string; role: string }) => {
     grantRoleMutation.mutate(data);
+  };
+
+  // Add district mutation
+  const addDistrictMutation = useMutation({
+    mutationFn: async (data: DistrictForm) => {
+      return await apiRequest('/api/admin/districts', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "District created successfully!",
+      });
+      setIsAddDistrictOpen(false);
+      districtForm.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/districts"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create district",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Deactivate district mutation
+  const deactivateDistrictMutation = useMutation({
+    mutationFn: async (districtId: string) => {
+      return await apiRequest(`/api/admin/districts/${districtId}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "District deactivated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/districts"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to deactivate district",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddDistrict = (data: DistrictForm) => {
+    addDistrictMutation.mutate(data);
+  };
+
+  const handleDeactivateDistrict = (districtId: string) => {
+    if (confirm("Are you sure you want to deactivate this district?")) {
+      deactivateDistrictMutation.mutate(districtId);
+    }
   };
 
   if (isLoading || !isAuthenticated) {
@@ -731,6 +818,182 @@ export default function GeneralManagerDashboard() {
                   <BarChart3 className="w-4 h-4 mr-2" />
                   Cross-District Performance Reports
                 </Button>
+
+                {/* District Management Dialog */}
+                <Dialog open={isDistrictManagementOpen} onOpenChange={setIsDistrictManagementOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-start"
+                      data-testid="button-district-management"
+                    >
+                      <Building2 className="w-4 h-4 mr-2" />
+                      Manage Districts
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl">
+                    <DialogHeader>
+                      <DialogTitle>District Management</DialogTitle>
+                      <DialogDescription>
+                        Create and manage organizational districts across regions
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-center">
+                        <h3 className="text-lg font-semibold">Current Districts</h3>
+                        <Dialog open={isAddDistrictOpen} onOpenChange={setIsAddDistrictOpen}>
+                          <DialogTrigger asChild>
+                            <Button data-testid="button-add-district">
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add District
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Add New District</DialogTitle>
+                              <DialogDescription>
+                                Create a new district for organizational management
+                              </DialogDescription>
+                            </DialogHeader>
+                            <Form {...districtForm}>
+                              <form onSubmit={districtForm.handleSubmit(handleAddDistrict)} className="space-y-4">
+                                <FormField
+                                  control={districtForm.control}
+                                  name="name"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>District Name</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="e.g., Mumbai Central" {...field} />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={districtForm.control}
+                                  name="code"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>District Code</FormLabel>
+                                      <FormControl>
+                                        <Input placeholder="e.g., MUM-C" {...field} />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <div className="grid grid-cols-2 gap-4">
+                                  <FormField
+                                    control={districtForm.control}
+                                    name="state"
+                                    render={({ field }) => (
+                                      <FormItem>
+                                        <FormLabel>State</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                          <FormControl>
+                                            <SelectTrigger>
+                                              <SelectValue placeholder="Select state" />
+                                            </SelectTrigger>
+                                          </FormControl>
+                                          <SelectContent>
+                                            <SelectItem value="Maharashtra">Maharashtra</SelectItem>
+                                            <SelectItem value="Delhi">Delhi</SelectItem>
+                                            <SelectItem value="Karnataka">Karnataka</SelectItem>
+                                            <SelectItem value="Tamil Nadu">Tamil Nadu</SelectItem>
+                                            <SelectItem value="Telangana">Telangana</SelectItem>
+                                            <SelectItem value="West Bengal">West Bengal</SelectItem>
+                                            <SelectItem value="Gujarat">Gujarat</SelectItem>
+                                            <SelectItem value="Rajasthan">Rajasthan</SelectItem>
+                                            <SelectItem value="Punjab">Punjab</SelectItem>
+                                            <SelectItem value="Kerala">Kerala</SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
+                                  <FormField
+                                    control={districtForm.control}
+                                    name="region"
+                                    render={({ field }) => (
+                                      <FormItem>
+                                        <FormLabel>Region</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                          <FormControl>
+                                            <SelectTrigger>
+                                              <SelectValue placeholder="Select region" />
+                                            </SelectTrigger>
+                                          </FormControl>
+                                          <SelectContent>
+                                            <SelectItem value="North">North</SelectItem>
+                                            <SelectItem value="South">South</SelectItem>
+                                            <SelectItem value="East">East</SelectItem>
+                                            <SelectItem value="West">West</SelectItem>
+                                            <SelectItem value="Central">Central</SelectItem>
+                                            <SelectItem value="Northeast">Northeast</SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
+                                </div>
+                                <div className="flex justify-end space-x-2 pt-4">
+                                  <Button type="button" variant="outline" onClick={() => setIsAddDistrictOpen(false)}>
+                                    Cancel
+                                  </Button>
+                                  <Button type="submit" disabled={addDistrictMutation.isPending}>
+                                    {addDistrictMutation.isPending ? "Creating..." : "Create District"}
+                                  </Button>
+                                </div>
+                              </form>
+                            </Form>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                      
+                      {districtsLoading ? (
+                        <div className="flex justify-center py-8">
+                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto">
+                          {districts?.map((district: any) => (
+                            <Card key={district.id} className={`${district.isActive ? 'border-green-200' : 'border-gray-200 opacity-60'}`}>
+                              <CardContent className="p-4">
+                                <div className="flex justify-between items-start mb-2">
+                                  <div>
+                                    <h4 className="font-semibold">{district.name}</h4>
+                                    <p className="text-sm text-gray-600">{district.code}</p>
+                                  </div>
+                                  <Badge variant={district.isActive ? "default" : "secondary"}>
+                                    {district.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                </div>
+                                <div className="text-sm text-gray-600 mb-3">
+                                  <p>{district.state} • {district.region}</p>
+                                  <p className="text-xs">Created: {new Date(district.createdAt).toLocaleDateString()}</p>
+                                </div>
+                                {district.isActive && (
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="w-full text-red-600 hover:text-red-700"
+                                    onClick={() => handleDeactivateDistrict(district.id)}
+                                    disabled={deactivateDistrictMutation.isPending}
+                                  >
+                                    Deactivate
+                                  </Button>
+                                )}
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </DialogContent>
+                </Dialog>
                 <Button 
                   variant="outline" 
                   className="w-full justify-start"

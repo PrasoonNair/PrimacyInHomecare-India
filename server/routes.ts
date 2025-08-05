@@ -661,6 +661,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // District management endpoints (Super Admin only)
+  app.get('/api/admin/districts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can manage districts
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can manage districts" });
+      }
+      
+      const districts = await storage.getDistricts();
+      res.json(districts);
+    } catch (error) {
+      console.error("Error fetching districts:", error);
+      res.status(500).json({ message: "Failed to fetch districts" });
+    }
+  });
+
+  app.post('/api/admin/districts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can create districts
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can create districts" });
+      }
+      
+      const districtData = {
+        ...req.body,
+        createdBy: userId,
+      };
+      
+      const newDistrict = await storage.createDistrict(districtData);
+      res.json({ 
+        message: "District created successfully", 
+        district: newDistrict 
+      });
+    } catch (error) {
+      console.error("Error creating district:", error);
+      if (error.code === '23505') { // Unique constraint violation
+        res.status(400).json({ message: "District name or code already exists" });
+      } else {
+        res.status(500).json({ message: "Failed to create district" });
+      }
+    }
+  });
+
+  app.put('/api/admin/districts/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can update districts
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can update districts" });
+      }
+      
+      const { id } = req.params;
+      const updatedDistrict = await storage.updateDistrict(id, req.body);
+      
+      if (!updatedDistrict) {
+        return res.status(404).json({ message: "District not found" });
+      }
+      
+      res.json({ 
+        message: "District updated successfully", 
+        district: updatedDistrict 
+      });
+    } catch (error) {
+      console.error("Error updating district:", error);
+      res.status(500).json({ message: "Failed to update district" });
+    }
+  });
+
+  app.delete('/api/admin/districts/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      // Only Super Admin can deactivate districts
+      if (!currentUser || currentUser.role !== 'general_manager') {
+        return res.status(403).json({ message: "Only Super Admin can deactivate districts" });
+      }
+      
+      const { id } = req.params;
+      const success = await storage.deactivateDistrict(id);
+      
+      if (success) {
+        res.json({ message: "District deactivated successfully" });
+      } else {
+        res.status(404).json({ message: "District not found" });
+      }
+    } catch (error) {
+      console.error("Error deactivating district:", error);
+      res.status(500).json({ message: "Failed to deactivate district" });
+    }
+  });
+
   // Get current user's available roles for role selection
   app.get('/api/auth/user-roles', isAuthenticated, async (req: any, res) => {
     try {
