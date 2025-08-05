@@ -50,6 +50,8 @@ export default function LoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginCredentials) => {
+      console.log('Attempting login with:', data.username);
+      
       const response = await fetch("/api/auth/password-login", {
         method: "POST",
         headers: {
@@ -59,12 +61,17 @@ export default function LoginPage() {
         body: JSON.stringify(data),
       });
       
+      console.log('Login response status:', response.status);
+      console.log('Login response headers:', Object.fromEntries(response.headers.entries()));
+      
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || "Login failed");
       }
       
-      return response.json();
+      const result = await response.json();
+      console.log('Login successful, result:', result);
+      return result;
     },
     onSuccess: (data) => {
       toast({

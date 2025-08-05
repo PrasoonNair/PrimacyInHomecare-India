@@ -9,16 +9,24 @@ export default function LoginSuccess() {
   const queryClient = useQueryClient();
 
   // Force refresh of auth state
-  const { data: user, isLoading } = useQuery({
+  const { data: user, isLoading, error } = useQuery({
     queryKey: ["/api/auth/user"],
     queryFn: async () => {
+      console.log('LoginSuccess: Checking authentication...');
       const response = await fetch('/api/auth/user', {
         credentials: 'include'
       });
+      
+      console.log('LoginSuccess: Auth check response:', response.status);
+      
       if (!response.ok) {
+        console.log('LoginSuccess: Authentication failed');
         throw new Error('Not authenticated');
       }
-      return response.json();
+      
+      const userData = await response.json();
+      console.log('LoginSuccess: User authenticated successfully:', userData);
+      return userData;
     },
     retry: 3,
     retryDelay: 1000,

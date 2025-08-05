@@ -39,10 +39,11 @@ export function getSession() {
     saveUninitialized: false,
     name: 'connect.sid',
     cookie: {
-      httpOnly: true,
+      httpOnly: false, // Allow JavaScript access for debugging
       secure: false, // Always false for development
       maxAge: sessionTtl,
-      sameSite: 'lax'
+      sameSite: 'none', // More permissive for cross-origin
+      domain: undefined // Let browser determine
     },
   });
 }
@@ -74,6 +75,21 @@ async function upsertUserForOIDC(
 
 export async function setupMultiAuth(app: Express) {
   app.set("trust proxy", 1);
+  
+  // Add CORS headers for session cookies
+  app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Access-Control-Allow-Origin', req.headers.origin);
+    res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
+    
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(200);
+    } else {
+      next();
+    }
+  });
+  
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
