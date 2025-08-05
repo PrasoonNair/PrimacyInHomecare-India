@@ -218,6 +218,10 @@ export default function ImplementorDashboard() {
                 <Home className="w-4 h-4 mr-2" />
                 Mobile Assessment Tools
               </Button>
+              <Button variant="outline" onClick={() => setLocation("/shift-calendar")} data-testid="button-shift-calendar">
+                <Calendar className="w-4 h-4 mr-2" />
+                Shift Calendar
+              </Button>
             </div>
           </CardContent>
         </Card>

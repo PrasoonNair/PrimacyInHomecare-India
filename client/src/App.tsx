@@ -11,6 +11,7 @@ import Referrals from "@/pages/referrals";
 import CareTeams from "@/pages/care-teams";
 import Reports from "@/pages/reports";
 import ShiftReports from "@/pages/shift-reports";
+import ShiftCalendar from "@/pages/shift-calendar";
 import CreateReferral from "@/pages/create-referral";
 import CreateAssessment from "@/pages/create-assessment";
 import AdminDashboard from "@/pages/admin-dashboard";
@@ -61,6 +62,7 @@ function Router() {
           <Route path="/care-teams" component={CareTeams} />
           <Route path="/reports" component={Reports} />
           <Route path="/shift-reports" component={ShiftReports} />
+          <Route path="/shift-calendar" component={ShiftCalendar} />
           <Route path="/workflow-referrals" component={WorkflowReferralManagement} />
           <Route path="/implementor-workflow" component={ImplementorAssessmentWorkflow} />
           <Route path="/care-worker-allocation" component={CareWorkerAllocation} />

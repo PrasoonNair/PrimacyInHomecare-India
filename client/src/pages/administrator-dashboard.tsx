@@ -374,6 +374,10 @@ export default function AdministratorDashboard() {
                   <Users className="w-4 h-4 mr-2" />
                   Manage Teams
                 </Button>
+                <Button variant="outline" onClick={() => setLocation("/shift-calendar")} data-testid="button-shift-calendar">
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Shift Calendar
+                </Button>
                 
                 {/* District Change Dialog */}
                 <Dialog open={isDistrictChangeOpen} onOpenChange={setIsDistrictChangeOpen}>
