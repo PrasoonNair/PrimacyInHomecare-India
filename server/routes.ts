@@ -116,8 +116,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
+      console.log('Auth check - Session ID:', req.sessionID);
+      console.log('Auth check - User object:', req.user);
+      console.log('Auth check - Is authenticated:', req.isAuthenticated?.());
+      
+      if (!req.isAuthenticated || !req.isAuthenticated()) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
       // Handle different authentication methods
       if (req.user.authMethod === 'password') {
         // Password-based authentication

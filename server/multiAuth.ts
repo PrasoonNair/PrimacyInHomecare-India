@@ -138,8 +138,15 @@ export async function setupMultiAuth(app: Express) {
     }
   }));
 
-  passport.serializeUser((user: any, cb) => cb(null, user));
-  passport.deserializeUser((user: any, cb) => cb(null, user));
+  passport.serializeUser((user: any, cb) => {
+    console.log('Serializing user:', user);
+    cb(null, user);
+  });
+  
+  passport.deserializeUser((user: any, cb) => {
+    console.log('Deserializing user:', user);
+    cb(null, user);
+  });
 
   // Authentication routes
   app.post('/api/auth/login', passport.authenticate('local'), (req, res) => {
