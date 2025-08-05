@@ -39,11 +39,11 @@ export function getSession() {
     saveUninitialized: false,
     name: 'connect.sid',
     cookie: {
-      httpOnly: false, // Allow JavaScript access for debugging
-      secure: false, // Always false for development
+      httpOnly: true,
+      secure: false,
       maxAge: sessionTtl,
-      sameSite: 'none', // More permissive for cross-origin
-      domain: undefined // Let browser determine
+      sameSite: 'lax',
+      path: '/'
     },
   });
 }
@@ -76,12 +76,15 @@ async function upsertUserForOIDC(
 export async function setupMultiAuth(app: Express) {
   app.set("trust proxy", 1);
   
-  // Add CORS headers for session cookies
+  // Simplified CORS for same-origin requests
   app.use((req, res, next) => {
-    res.header('Access-Control-Allow-Credentials', 'true');
-    res.header('Access-Control-Allow-Origin', req.headers.origin);
-    res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
-    res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
+    // Only add CORS headers if needed
+    if (req.headers.origin && req.headers.origin !== `http://localhost:5000`) {
+      res.header('Access-Control-Allow-Credentials', 'true');
+      res.header('Access-Control-Allow-Origin', req.headers.origin);
+      res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+      res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
+    }
     
     if (req.method === 'OPTIONS') {
       res.sendStatus(200);
@@ -214,13 +217,27 @@ export async function setupMultiAuth(app: Express) {
           });
         }
         
-        // Force session save
+        // Force session save and set explicit cookie
         req.session.save((saveErr) => {
           if (saveErr) {
             console.error('Session save error:', saveErr);
+            return res.status(500).json({ 
+              success: false, 
+              message: 'Session save failed' 
+            });
           }
           
-          console.log('Session saved successfully, user authenticated:', req.user);
+          console.log('Session saved successfully with ID:', req.sessionID);
+          console.log('User authenticated:', req.user);
+          
+          // Explicitly set the session cookie in response
+          res.cookie('connect.sid', req.sessionID, {
+            httpOnly: true,
+            secure: false,
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            sameSite: 'lax',
+            path: '/'
+          });
           
           res.json({ 
             success: true, 
@@ -231,6 +248,7 @@ export async function setupMultiAuth(app: Express) {
               role: user.role,
               district: user.district
             },
+            sessionId: req.sessionID, // For debugging
             message: 'Login successful'
           });
         });

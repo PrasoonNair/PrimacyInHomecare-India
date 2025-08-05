@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, Shield, Users, Building2, Heart, User, DollarSign, Briefcase } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import CredentialSelector from "@/components/auth/CredentialSelector";
@@ -47,6 +47,7 @@ export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<string>("");
   const [authMethod, setAuthMethod] = useState<"password" | "replit">("password");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginCredentials) => {
@@ -78,10 +79,13 @@ export default function LoginPage() {
         title: "Login Successful",
         description: `Welcome back, ${data.user?.fullName || data.user?.username}!`
       });
-      // Navigate to login success page for proper auth state handling
+      // Invalidate auth cache and navigate to dashboard directly
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      
+      // Slight delay to ensure session is fully established
       setTimeout(() => {
-        setLocation("/login-success");
-      }, 1000);
+        window.location.href = "/";
+      }, 500);
     },
     onError: (error: any) => {
       toast({
