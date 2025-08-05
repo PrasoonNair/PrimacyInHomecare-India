@@ -10,6 +10,8 @@ import Dashboard from "@/pages/dashboard";
 import Referrals from "@/pages/referrals";
 import CareTeams from "@/pages/care-teams";
 import Reports from "@/pages/reports";
+import CreateReferral from "@/pages/create-referral";
+import CreateAssessment from "@/pages/create-assessment";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -22,6 +24,9 @@ function Router() {
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/referrals" component={Referrals} />
+          <Route path="/referrals/new" component={CreateReferral} />
+          <Route path="/assessments/new" component={CreateAssessment} />
+          <Route path="/assessments/new/:referralId" component={CreateAssessment} />
           <Route path="/care-teams" component={CareTeams} />
           <Route path="/reports" component={Reports} />
         </>

@@ -67,6 +67,10 @@ export interface IStorage {
   getAlertsByUser(userId: string): Promise<Alert[]>;
   updateAlert(id: string, updates: Partial<Alert>): Promise<Alert | undefined>;
 
+  // Assessment operations
+  getAssessments(): Promise<any[]>;
+  createAssessment(assessmentData: any): Promise<any>;
+
   // Invoice operations
   createInvoice(invoice: InsertInvoice): Promise<Invoice>;
   getInvoice(id: string): Promise<Invoice | undefined>;
@@ -394,6 +398,21 @@ export class DatabaseStorage implements IStorage {
       clientSatisfaction,
       staffCompliance,
       paymentCollection,
+    };
+  }
+
+  // Assessment operations
+  async getAssessments(): Promise<any[]> {
+    // Mock implementation - return empty array for now
+    return [];
+  }
+
+  async createAssessment(assessmentData: any): Promise<any> {
+    // Mock implementation - return mock assessment
+    return {
+      id: "assessment-" + Date.now(),
+      ...assessmentData,
+      createdAt: new Date().toISOString(),
     };
   }
 }

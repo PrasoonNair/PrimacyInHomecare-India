@@ -163,6 +163,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Assessment routes
+  app.get("/api/assessments", isAuthenticated, async (req, res) => {
+    try {
+      const assessments = await storage.getAssessments();
+      res.json(assessments);
+    } catch (error) {
+      console.error("Error fetching assessments:", error);
+      res.status(500).json({ message: "Failed to fetch assessments" });
+    }
+  });
+
+  app.post("/api/assessments", isAuthenticated, async (req, res) => {
+    try {
+      const assessment = await storage.createAssessment(req.body);
+      res.json(assessment);
+    } catch (error) {
+      console.error("Error creating assessment:", error);
+      res.status(500).json({ message: "Failed to create assessment" });
+    }
+  });
+
   // Alert routes
   app.get("/api/alerts", isAuthenticated, async (req: any, res) => {
     try {

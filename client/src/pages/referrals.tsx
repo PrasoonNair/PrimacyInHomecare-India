@@ -79,6 +79,7 @@ export default function Referrals() {
             <p className="text-gray-600 mt-1">Manage and track all client referrals</p>
           </div>
           <Button 
+            onClick={() => window.location.href = "/referrals/new"}
             className="bg-primary-500 hover:bg-primary-600 text-white mt-4 sm:mt-0"
             data-testid="button-new-referral"
           >
