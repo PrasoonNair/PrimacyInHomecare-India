@@ -54,13 +54,13 @@ export default function Dashboard() {
             <div className="material-icons text-warning mr-3">warning</div>
             <div>
               <p className="text-sm font-medium text-warning">
-                3 care team members have expiring certifications within 7 days
+                {t("certificationAlert")}
               </p>
               <button 
                 className="text-xs text-warning underline hover:no-underline mt-1"
                 data-testid="link-certification-management"
               >
-                Review and update certifications →
+                {t("reviewCertifications")} →
               </button>
             </div>
           </div>

@@ -44,12 +44,19 @@ const translations = {
     // Dashboard
     welcomeMessage: "Welcome to MyCareTeam",
     totalClients: "Total Clients",
+    activeClients: "Active Clients",
     activeReferrals: "Active Referrals",
+    pendingReferrals: "Pending Referrals",
     teamMembers: "Team Members",
+    revenue: "Revenue (₹)",
     liveAlerts: "Live Alerts",
     todaysSchedule: "Today's Schedule",
     quickStats: "Quick Stats",
     kpiMetrics: "KPI Metrics",
+    fromLastMonth: "from last month",
+    overdueItems: "overdue items",
+    certificationAlert: "3 care team members have expiring certifications within 7 days",
+    reviewCertifications: "Review and update certifications",
     
     // Referrals
     newReferral: "New Referral",
@@ -262,12 +269,19 @@ const translations = {
     // Dashboard
     welcomeMessage: "माईकेयरटीम में आपका स्वागत है",
     totalClients: "कुल ग्राहक",
+    activeClients: "सक्रिय ग्राहक",
     activeReferrals: "सक्रिय रेफ़रल",
+    pendingReferrals: "लंबित रेफ़रल",
     teamMembers: "टीम सदस्य",
+    revenue: "राजस्व (₹)",
     liveAlerts: "लाइव अलर्ट",
     todaysSchedule: "आज का कार्यक्रम",
     quickStats: "त्वरित आंकड़े",
     kpiMetrics: "KPI मेट्रिक्स",
+    fromLastMonth: "पिछले महीने से",
+    overdueItems: "अतिदेय आइटम",
+    certificationAlert: "3 देखभाल टीम सदस्यों के प्रमाणपत्र 7 दिनों में समाप्त हो रहे हैं",
+    reviewCertifications: "प्रमाणपत्रों की समीक्षा और अपडेट करें",
     
     // Referrals
     newReferral: "नया रेफ़रल",
@@ -480,12 +494,19 @@ const translations = {
     // Dashboard
     welcomeMessage: "മൈകെയർടീമിലേക്ക് സ്വാഗതം",
     totalClients: "മൊത്തം ക്ലയന്റുകൾ",
+    activeClients: "സജീവ ക്ലയന്റുകൾ",
     activeReferrals: "സജീവ റഫറലുകൾ",
+    pendingReferrals: "തീർപ്പുകൽപ്പിക്കാത്ത റഫറലുകൾ",
     teamMembers: "ടീം അംഗങ്ങൾ",
+    revenue: "വരുമാനം (₹)",
     liveAlerts: "ലൈവ് അലർട്ടുകൾ",
     todaysSchedule: "ഇന്നത്തെ ഷെഡ്യൂൾ",
     quickStats: "പെട്ടെന്നുള്ള സ്ഥിതിവിവരക്കണക്കുകൾ",
     kpiMetrics: "KPI മെട്രിക്സ്",
+    fromLastMonth: "കഴിഞ്ഞ മാസത്തിൽ നിന്ന്",
+    overdueItems: "കാലാവധി കഴിഞ്ഞ ഇനങ്ങൾ",
+    certificationAlert: "3 കെയർ ടീം അംഗങ്ങളുടെ സർട്ടിഫിക്കേഷൻ 7 ദിവസത്തിനുള്ളിൽ കാലഹരണപ്പെടുന്നു",
+    reviewCertifications: "സർട്ടിഫിക്കേഷനുകൾ അവലോകനം ചെയ്യുകയും അപ്ഡേറ്റ് ചെയ്യുകയും ചെയ്യുക",
     
     // Referrals
     newReferral: "പുതിയ റഫറൽ",
@@ -592,7 +613,6 @@ const translations = {
     phone: "ഫോൺ",
     address: "വിലാസം",
     date: "തീയതി",
-    notes: "കുറിപ്പുകൾ",
     
     // Status values
     active: "സജീവം",

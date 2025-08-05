@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { TrendingUp, Users, FileText, IndianRupee } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 interface DashboardStats {
   activeClients: number;
@@ -10,6 +11,7 @@ interface DashboardStats {
 }
 
 export default function QuickStats() {
+  const { t } = useI18n();
   const { data: stats, isLoading } = useQuery<DashboardStats>({
     queryKey: ["/api/dashboard/stats"],
   });
@@ -32,36 +34,36 @@ export default function QuickStats() {
 
   const statCards = [
     {
-      title: "Active Clients",
+      title: t("activeClients"),
       value: stats?.activeClients || 0,
-      change: "+12% from last month",
+      change: `+12% ${t("fromLastMonth")}`,
       trend: "up",
       icon: <Users className="w-5 h-5 text-primary-500" />,
       bgColor: "bg-primary-50",
       testId: "stat-active-clients"
     },
     {
-      title: "Care Team Members",
+      title: t("teamMembers"),
       value: stats?.careTeamMembers || 0,
-      change: "+8% from last month",
+      change: `+8% ${t("fromLastMonth")}`,
       trend: "up",
       icon: <Users className="w-5 h-5 text-secondary-500" />,
       bgColor: "bg-secondary-50",
       testId: "stat-care-team-members"
     },
     {
-      title: "Pending Referrals",
+      title: t("pendingReferrals"),
       value: stats?.pendingReferrals || 0,
-      change: "3 overdue >24hrs",
+      change: `3 ${t("overdueItems")} >24hrs`,
       trend: "warning",
       icon: <FileText className="w-5 h-5 text-warning" />,
       bgColor: "bg-warning/10",
       testId: "stat-pending-referrals"
     },
     {
-      title: "Revenue (₹)",
+      title: t("revenue"),
       value: stats?.totalRevenue ? `₹${stats.totalRevenue.toLocaleString('en-IN')}` : "₹0",
-      change: "+15% from last month",
+      change: `+15% ${t("fromLastMonth")}`,
       trend: "up",
       icon: <IndianRupee className="w-5 h-5 text-success" />,
       bgColor: "bg-success/10",
