@@ -144,6 +144,35 @@ export class AuthService {
     }
   }
 
+  async authenticateWithoutRole(username: string, password: string): Promise<RoleCredential | null> {
+    try {
+      // Find any active credential with this username
+      const [credential] = await db.select()
+        .from(roleCredentials)
+        .where(and(
+          eq(roleCredentials.username, username),
+          eq(roleCredentials.isActive, true)
+        ));
+
+      if (!credential) {
+        console.log(`Authentication failed: No credential found for ${username}`);
+        return null;
+      }
+
+      const isValidPassword = await this.verifyPassword(password, credential.passwordHash);
+      if (!isValidPassword) {
+        console.log(`Authentication failed: Invalid password for ${username}`);
+        return null;
+      }
+
+      console.log(`Authentication successful for ${username} (${credential.role})`);
+      return credential;
+    } catch (error) {
+      console.error("Authentication error:", error);
+      return null;
+    }
+  }
+
   async createPasswordResetToken(email: string): Promise<string> {
     const token = randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour

@@ -149,6 +149,65 @@ export async function setupMultiAuth(app: Express) {
     });
   });
 
+  // Password-based login route (without role requirement)
+  app.post('/api/auth/password-login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Username and password are required' 
+        });
+      }
+
+      // Find credential and authenticate
+      const user = await (authService as any).authenticateWithoutRole(username, password);
+      
+      if (!user) {
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Invalid credentials' 
+        });
+      }
+
+      // Log in the user manually
+      req.login({ 
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        authMethod: 'password',
+        userInfo: user
+      }, (err) => {
+        if (err) {
+          console.error('Login error:', err);
+          return res.status(500).json({ 
+            success: false, 
+            message: 'Login failed' 
+          });
+        }
+        
+        res.json({ 
+          success: true, 
+          user: {
+            id: user.id,
+            username: user.username,
+            fullName: user.fullName,
+            role: user.role,
+            district: user.district
+          },
+          message: 'Login successful'
+        });
+      });
+    } catch (error) {
+      console.error('Password login error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Internal server error' 
+      });
+    }
+  });
+
   app.get('/api/login', (req, res, next) => {
     const domain = req.get("host");
     const strategy = `replitauth:${domain}`;
