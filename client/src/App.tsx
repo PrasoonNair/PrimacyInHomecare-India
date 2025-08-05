@@ -16,6 +16,11 @@ import CreateAssessment from "@/pages/create-assessment";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminRoleAssignment from "@/pages/admin-role-assignment";
 import GeneralManagerDashboard from "@/pages/general-manager-dashboard";
+import AdministratorDashboard from "@/pages/administrator-dashboard";
+import ImplementorDashboard from "@/pages/implementor-dashboard";
+import CareTeamMemberDashboard from "@/pages/care-team-member-dashboard";
+import ClientDashboard from "@/pages/client-dashboard";
+import FamilyMemberDashboard from "@/pages/family-member-dashboard";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -28,14 +33,21 @@ function Router() {
         <>
           {/* Role-based dashboard routing */}
           <Route path="/" component={() => {
-            if (user?.role === 'general_manager') {
-              return <GeneralManagerDashboard />;
-            } else if (['administrator'].includes(user?.role || '')) {
-              return <AdminDashboard />;
-            } else if (user?.role === 'implementor') {
-              return <CareTeams />;
-            } else {
-              return <Dashboard />;
+            switch (user?.role) {
+              case 'general_manager':
+                return <GeneralManagerDashboard />;
+              case 'administrator':
+                return <AdministratorDashboard />;
+              case 'implementor':
+                return <ImplementorDashboard />;
+              case 'care_team_member':
+                return <CareTeamMemberDashboard />;
+              case 'client':
+                return <ClientDashboard />;
+              case 'family_member':
+                return <FamilyMemberDashboard />;
+              default:
+                return <Dashboard />;
             }
           }} />
           
@@ -49,6 +61,11 @@ function Router() {
           
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />
+          <Route path="/administrator" component={AdministratorDashboard} />
+          <Route path="/implementor" component={ImplementorDashboard} />
+          <Route path="/care-team-member" component={CareTeamMemberDashboard} />
+          <Route path="/client" component={ClientDashboard} />
+          <Route path="/family-member" component={FamilyMemberDashboard} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/assign-role" component={AdminRoleAssignment} />
         </>

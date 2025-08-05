@@ -726,6 +726,421 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Administrator specific endpoints
+  app.get('/api/administrator/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'administrator') {
+        return res.status(403).json({ message: "Only Administrators can access these stats" });
+      }
+      
+      const adminStats = {
+        districtMetrics: {
+          districtName: 'Mumbai Central',
+          activeReferrals: 43,
+          assignedImplementors: 12,
+          pendingApprovals: 8,
+          monthlyRevenue: 850000
+        },
+        referralManagement: {
+          newReferrals: 15,
+          assignedToday: 12,
+          unassignedOver24h: 2,
+          averageAssignmentTime: 18
+        },
+        careTeamOverview: {
+          totalCareStaff: 34,
+          activeToday: 28,
+          pendingOnboarding: 3,
+          complianceRate: 94
+        },
+        invoiceTracking: {
+          pendingApprovals: 18,
+          approvedThisMonth: 67,
+          accuracyRate: 96,
+          totalValue: 1250000
+        },
+        kpiTargets: {
+          referralAllocation24h: 92,
+          careTeamOnboarding5days: 98,
+          invoiceAccuracy: 96,
+          clientSatisfaction: 87,
+          implementorAssignment: 94,
+          complaintResolution48h: 89
+        }
+      };
+      
+      res.json(adminStats);
+    } catch (error) {
+      console.error("Error fetching Administrator stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Implementor specific endpoints
+  app.get('/api/implementor/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'implementor') {
+        return res.status(403).json({ message: "Only Implementors can access these stats" });
+      }
+      
+      const implStats = {
+        scheduledAssessments: {
+          today: 4,
+          thisWeek: 18,
+          overdue: 1,
+          nextUpcoming: [
+            {
+              clientName: 'Mrs. Sharma',
+              time: '2:30 PM',
+              location: 'Bandra West, Mumbai',
+              type: 'Initial Assessment'
+            },
+            {
+              clientName: 'Mr. Patel',
+              time: '4:00 PM',
+              location: 'Andheri East, Mumbai',
+              type: 'Follow-up Review'
+            }
+          ]
+        },
+        assessmentQuality: {
+          averageScore: 4.3,
+          completenessRate: 97,
+          accuracyRate: 94,
+          totalCompleted: 89
+        },
+        carePlanGeneration: {
+          pendingPlans: 6,
+          generatedThisMonth: 23,
+          averageTimeToCreate: 4.2,
+          approvalRate: 96
+        },
+        followUpTracking: {
+          dueToday: 3,
+          overdue: 2,
+          scheduledThisWeek: 12,
+          completionRate: 92
+        },
+        clientEngagement: {
+          activeCaseload: 34,
+          satisfactionScore: 91,
+          familyEngagementRate: 87,
+          escalatedIssues: 2
+        },
+        kpiMetrics: {
+          assessmentCompletion48h: 94,
+          carePlanCreation1day: 96,
+          assessmentAccuracy: 94,
+          clientSatisfaction: 91,
+          followUpOnSchedule: 92,
+          escalationResolution2days: 89
+        }
+      };
+      
+      res.json(implStats);
+    } catch (error) {
+      console.error("Error fetching Implementor stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Care Team Member specific endpoints
+  app.get('/api/care-team-member/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'care_team_member') {
+        return res.status(403).json({ message: "Only Care Team Members can access these stats" });
+      }
+      
+      const careStats = {
+        todaySchedule: {
+          assignedClients: 6,
+          scheduledVisits: 8,
+          completedVisits: 5,
+          currentLocation: 'Mumbai Central',
+          nextVisit: {
+            clientName: 'Mrs. Gupta',
+            address: '15, Rose Villa, Bandra West',
+            time: '3:30 PM',
+            tasks: ['Medication Assistance', 'Mobility Support', 'Meal Preparation']
+          }
+        },
+        taskCompletion: {
+          totalTasks: 32,
+          completedTasks: 29,
+          accuracyRate: 97,
+          flaggedIncidents: 0
+        },
+        attendanceTracking: {
+          clockedInToday: true,
+          totalHoursToday: 6.5,
+          clockInTime: '8:30 AM',
+          locationAccuracy: 98
+        },
+        trainingCompliance: {
+          certificationsValid: 4,
+          expiringWithin30Days: 1,
+          trainingHoursThisMonth: 8,
+          complianceRate: 96
+        },
+        clientFeedback: {
+          averageRating: 4.6,
+          totalFeedback: 23,
+          positiveRatingPercentage: 92,
+          recentComments: [
+            'Very caring and professional',
+            'Always on time and helpful',
+            'Great communication with family'
+          ]
+        },
+        kpiMetrics: {
+          onTimeClockIn: 96,
+          taskCompletionAccuracy: 97,
+          incidentReporting30min: 100,
+          certificationCompliance: 96,
+          shiftCoverage: 98,
+          documentationAccuracy: 94,
+          clientFeedbackScore: 92
+        }
+      };
+      
+      res.json(careStats);
+    } catch (error) {
+      console.error("Error fetching Care Team Member stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Client specific endpoints
+  app.get('/api/client/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'client') {
+        return res.status(403).json({ message: "Only Clients can access these stats" });
+      }
+      
+      const clientStats = {
+        careSchedule: {
+          upcomingVisits: [
+            {
+              date: 'Today',
+              time: '3:30 PM',
+              caregiverName: 'Sarah Johnson',
+              serviceType: 'Personal Care',
+              duration: '2 hours'
+            },
+            {
+              date: 'Tomorrow',
+              time: '10:00 AM',
+              caregiverName: 'Rajesh Kumar',
+              serviceType: 'Physiotherapy',
+              duration: '1 hour'
+            }
+          ],
+          lastVisit: {
+            date: 'Yesterday',
+            caregiver: 'Sarah Johnson',
+            rating: 5,
+            notes: 'Excellent care provided'
+          },
+          thisWeekVisits: 12,
+          missedVisits: 0
+        },
+        careTeam: {
+          primaryCaregiver: {
+            name: 'Sarah Johnson',
+            role: 'Senior Care Assistant',
+            contact: '+91-9876543210',
+            rating: 4.8
+          },
+          supportStaff: [
+            {
+              name: 'Rajesh Kumar',
+              role: 'Physiotherapist',
+              contact: '+91-9876543211'
+            },
+            {
+              name: 'Dr. Priya Patel',
+              role: 'Medical Consultant',
+              contact: '+91-9876543212'
+            }
+          ],
+          implementor: {
+            name: 'Amit Verma',
+            contact: '+91-9876543213',
+            nextReview: '15th September'
+          }
+        },
+        serviceAgreements: {
+          active: [
+            {
+              packageName: 'Comprehensive Care Package',
+              startDate: '1st August 2025',
+              nextReview: '1st November 2025',
+              status: 'Active'
+            }
+          ],
+          pendingApproval: 1,
+          documentsToSign: 2
+        },
+        healthProgress: {
+          careGoals: [
+            {
+              goal: 'Improve mobility and independence',
+              progress: 75,
+              status: 'on-track'
+            },
+            {
+              goal: 'Medication management',
+              progress: 95,
+              status: 'achieved'
+            }
+          ],
+          milestones: [
+            {
+              title: 'First week of care completed',
+              achieved: true,
+              date: '8th August 2025'
+            },
+            {
+              title: 'Monthly health assessment',
+              achieved: false,
+              date: '1st September 2025'
+            }
+          ]
+        },
+        familyAccess: {
+          sharedMembers: 3,
+          lastActivity: '2 hours ago',
+          pendingInvites: 1
+        },
+        engagement: {
+          weeklyLogins: 5,
+          feedbackSubmitted: 8,
+          documentsApproved: 12,
+          utilizedCareHours: 48,
+          allocatedCareHours: 60
+        }
+      };
+      
+      res.json(clientStats);
+    } catch (error) {
+      console.error("Error fetching Client stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Family Member specific endpoints
+  app.get('/api/family-member/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const currentUser = await storage.getUser(userId);
+      
+      if (!currentUser || currentUser.role !== 'family_member') {
+        return res.status(403).json({ message: "Only Family Members can access these stats" });
+      }
+      
+      const familyStats = {
+        clientInfo: {
+          name: 'Mrs. Kamala Sharma',
+          relationship: 'Mother',
+          lastVisit: 'Yesterday, 3:30 PM',
+          nextVisit: 'Today, 3:30 PM',
+          currentStatus: 'stable'
+        },
+        careOverview: {
+          upcomingVisits: [
+            {
+              date: 'Today',
+              time: '3:30 PM',
+              serviceType: 'Personal Care',
+              caregiver: 'Sarah Johnson'
+            },
+            {
+              date: 'Tomorrow',
+              time: '10:00 AM',
+              serviceType: 'Physiotherapy',
+              caregiver: 'Rajesh Kumar'
+            }
+          ],
+          missedVisits: 0,
+          careHoursThisMonth: 48,
+          satisfactionRating: 4.8
+        },
+        alerts: {
+          critical: [],
+          routine: [
+            {
+              message: 'Care visit completed successfully',
+              timestamp: '2 hours ago',
+              type: 'visit-complete'
+            },
+            {
+              message: 'Monthly invoice is ready for review',
+              timestamp: '3 hours ago',
+              type: 'document-ready'
+            }
+          ]
+        },
+        financialManagement: {
+          pendingInvoices: [
+            {
+              invoiceNumber: 'INV-2025-0824',
+              amount: 12500,
+              dueDate: '5th September',
+              description: 'August Care Services'
+            }
+          ],
+          paidThisMonth: 12500,
+          upcomingPayments: 12500,
+          paymentMethod: 'Bank Transfer'
+        },
+        communications: {
+          unreadMessages: 2,
+          lastCommunication: '2 hours ago',
+          emergencyContactActive: true,
+          recentActivities: [
+            'Care team sent daily update',
+            'Invoice INV-2025-0824 generated',
+            'Care visit completed successfully'
+          ]
+        },
+        documentApprovals: {
+          pendingApprovals: [
+            {
+              documentType: 'Care Plan Update',
+              submittedDate: '23rd August',
+              urgency: 'medium'
+            }
+          ],
+          approvedThisMonth: 3,
+          expiringDocuments: 0
+        },
+        accessManagement: {
+          role: 'decision-maker',
+          permissions: ['view-care-details', 'approve-documents', 'manage-payments'],
+          lastLogin: '2 hours ago',
+          otherFamilyMembers: 2
+        }
+      };
+      
+      res.json(familyStats);
+    } catch (error) {
+      console.error("Error fetching Family Member stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
   // Create HTTP server
   const httpServer = createServer(app);
 

@@ -3,12 +3,19 @@
 MyCareTeam is a comprehensive healthcare management system designed for in-home care delivery across India. The application facilitates referral management, care coordination, and compliance tracking through an integrated platform. It serves multiple user roles including general managers, administrators, care team members, clients, and family members, providing role-based access to healthcare operations.
 
 ## Key Features Completed:
-- **Multi-Role Authentication System**: Same email can have different roles when granted by Super Admin
-- **Role-Based Login Interface**: Interactive role selector with visual cards for each user type
-- **Super Admin Dashboard**: Complete system management with health monitoring and user management
-- **Role Management**: Super Admin can grant/revoke multiple roles to the same email address
-- **Smart Role Routing**: Automatic redirection based on selected role after authentication
+- **Multi-Role Authentication System**: Same email can have different roles when granted by General Manager
+- **Role-Based Login Interface**: Interactive role selector with visual cards for each user type matching MyCareTeam specifications
+- **Comprehensive Role-Specific Dashboards**: All six user roles now have dedicated functional dashboards:
+  - **General Manager**: Cross-district performance oversight, SLA compliance tracking, strategic reporting
+  - **Administrator**: District-level operations, referral management Kanban, care team allocation, invoice approvals
+  - **Implementor (Support Coordinator)**: In-home assessments, care planning workflows, follow-up tracking
+  - **Care Team Member**: Mobile app interface, GPS check-in, task completion, real-time incident reporting
+  - **Client**: Care schedule tracking, team assignments, service agreements, health progress goals
+  - **Family Member**: Care oversight, real-time alerts, financial management, document approvals
+- **Role Management**: General Manager can grant/revoke multiple roles to the same email address
+- **Smart Role Routing**: Automatic redirection to appropriate dashboard based on user's role
 - **Interactive Onboarding**: 8-step guided tour system for new administrators
+- **Real-time Performance Tracking**: KPI dashboards for each role with specific target metrics
 
 # User Preferences
 
@@ -22,7 +29,14 @@ The frontend is built using React with TypeScript, implementing a modern compone
 
 State management is handled through TanStack Query (React Query) for server state management and API caching. The application supports internationalization with translations for English, Hindi, and Malayalam languages. Real-time features are implemented using WebSocket connections for live notifications and alerts.
 
-The styling system uses Tailwind CSS with CSS custom properties for theming, supporting both light and dark modes. The design system includes Material Design-inspired shadows and healthcare-specific color schemes.
+**Role-Specific Dashboard Architecture:**
+- Each role has a dedicated dashboard component with specific functional areas
+- Smart routing automatically directs users to their appropriate dashboard
+- Real-time data fetching with role-based API endpoints
+- Mobile-optimized interfaces for Care Team Members with GPS integration capabilities
+- Interactive KPI tracking with color-coded performance indicators
+
+The styling system uses Tailwind CSS with CSS custom properties for theming, supporting both light and dark modes. The design system includes Material Design-inspired shadows and healthcare-specific color schemes tailored for each role's interface.
 
 ## Backend Architecture
 The backend follows a RESTful API architecture built with Express.js and TypeScript. The server implements session-based authentication using Replit's OpenID Connect (OIDC) integration with Passport.js strategies. Session data is stored in PostgreSQL using connect-pg-simple.

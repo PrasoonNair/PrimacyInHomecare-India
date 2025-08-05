@@ -1,0 +1,449 @@
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { 
+  Shield, 
+  Users, 
+  FileText, 
+  Clock, 
+  AlertTriangle, 
+  CheckCircle,
+  XCircle,
+  TrendingUp,
+  MapPin,
+  Calendar,
+  IndianRupee,
+  UserCheck,
+  Building2,
+  Settings,
+  Plus,
+  Eye
+} from "lucide-react";
+
+interface AdministratorStats {
+  districtMetrics: {
+    districtName: string;
+    activeReferrals: number;
+    assignedImplementors: number;
+    pendingApprovals: number;
+    monthlyRevenue: number;
+  };
+  referralManagement: {
+    newReferrals: number;
+    assignedToday: number;
+    unassignedOver24h: number;
+    averageAssignmentTime: number;
+  };
+  careTeamOverview: {
+    totalCareStaff: number;
+    activeToday: number;
+    pendingOnboarding: number;
+    complianceRate: number;
+  };
+  invoiceTracking: {
+    pendingApprovals: number;
+    approvedThisMonth: number;
+    accuracyRate: number;
+    totalValue: number;
+  };
+  kpiTargets: {
+    referralAllocation24h: number; // Target: 100%
+    careTeamOnboarding5days: number; // Target: 100%
+    invoiceAccuracy: number; // Target: ≥98%
+    clientSatisfaction: number; // Target: ≥90%
+    implementorAssignment: number; // Target: ≥95%
+    complaintResolution48h: number; // Target: ≥90%
+  };
+}
+
+export default function AdministratorDashboard() {
+  const { toast } = useToast();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // Redirect if not Administrator
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+    
+    if (user && user.role !== 'administrator') {
+      toast({
+        title: "Access Denied",
+        description: "Only Administrators can access this dashboard.",
+        variant: "destructive",
+      });
+      setLocation("/");
+      return;
+    }
+  }, [isAuthenticated, isLoading, user, toast, setLocation]);
+
+  const { data: adminStats, isLoading: statsLoading } = useQuery<AdministratorStats>({
+    queryKey: ["/api/administrator/stats"],
+    enabled: isAuthenticated && user?.role === 'administrator',
+  });
+
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  const getKPIColor = (value: number, target: number) => {
+    if (value >= target) return 'text-green-600 bg-green-100';
+    if (value >= target * 0.8) return 'text-yellow-600 bg-yellow-100';
+    return 'text-red-600 bg-red-100';
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center gap-3">
+              <Shield className="w-8 h-8 text-blue-600" />
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Administrator Dashboard</h1>
+                <p className="text-gray-600">District-Level Operations & Workflow Management</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Badge variant="outline" className="px-3 py-1">
+                <Building2 className="w-4 h-4 mr-2" />
+                {adminStats?.districtMetrics?.districtName || 'Mumbai Central'}
+              </Badge>
+              <Button 
+                variant="outline" 
+                onClick={() => setLocation("/api/logout")}
+                data-testid="button-logout"
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* District Overview Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="shadow-lg">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Active Referrals</p>
+                  <p className="text-3xl font-bold text-gray-900">{adminStats?.districtMetrics?.activeReferrals || 0}</p>
+                  <p className="text-xs text-blue-600 flex items-center mt-2">
+                    <FileText className="w-3 h-3 mr-1" />
+                    District Pipeline
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-blue-100">
+                  <FileText className="w-6 h-6 text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-lg">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Assigned Implementors</p>
+                  <p className="text-3xl font-bold text-gray-900">{adminStats?.districtMetrics?.assignedImplementors || 0}</p>
+                  <p className="text-xs text-green-600 flex items-center mt-2">
+                    <UserCheck className="w-3 h-3 mr-1" />
+                    Active District Staff
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-green-100">
+                  <UserCheck className="w-6 h-6 text-green-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-lg">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Pending Approvals</p>
+                  <p className="text-3xl font-bold text-gray-900">{adminStats?.districtMetrics?.pendingApprovals || 0}</p>
+                  <p className="text-xs text-orange-600 flex items-center mt-2">
+                    <Clock className="w-3 h-3 mr-1" />
+                    Require Action
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-orange-100">
+                  <Clock className="w-6 h-6 text-orange-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-lg">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
+                  <p className="text-3xl font-bold text-gray-900">₹{(adminStats?.districtMetrics?.monthlyRevenue || 0).toLocaleString()}</p>
+                  <p className="text-xs text-green-600 flex items-center mt-2">
+                    <TrendingUp className="w-3 h-3 mr-1" />
+                    District Target: 95%
+                  </p>
+                </div>
+                <div className="p-3 rounded-lg bg-purple-100">
+                  <IndianRupee className="w-6 h-6 text-purple-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Referral Management Dashboard */}
+        <Card className="mb-8 shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5 text-blue-600" />
+              Referral Management Dashboard
+            </CardTitle>
+            <CardDescription>Kanban-style referral dashboard with auto-triage and geo-optimized allocation</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="text-center p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
+                <p className="text-sm font-medium text-gray-600">New Referrals</p>
+                <p className="text-2xl font-bold text-blue-600">{adminStats?.referralManagement?.newReferrals || 0}</p>
+                <p className="text-xs text-gray-500">Awaiting Triage</p>
+              </div>
+              <div className="text-center p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Assigned Today</p>
+                <p className="text-2xl font-bold text-green-600">{adminStats?.referralManagement?.assignedToday || 0}</p>
+                <p className="text-xs text-gray-500">To Implementors</p>
+              </div>
+              <div className={`text-center p-4 rounded-lg ${(adminStats?.referralManagement?.unassignedOver24h || 0) > 0 ? 'bg-gradient-to-r from-red-50 to-red-100' : 'bg-gradient-to-r from-gray-50 to-gray-100'}`}>
+                <p className="text-sm font-medium text-gray-600">Unassigned &gt;24hrs</p>
+                <p className={`text-2xl font-bold ${(adminStats?.referralManagement?.unassignedOver24h || 0) > 0 ? 'text-red-600' : 'text-gray-600'}`}>
+                  {adminStats?.referralManagement?.unassignedOver24h || 0}
+                </p>
+                <p className="text-xs text-gray-500">SLA Breach Alert</p>
+              </div>
+              <div className="text-center p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Avg Assignment Time</p>
+                <p className="text-2xl font-bold text-purple-600">{adminStats?.referralManagement?.averageAssignmentTime || 0}h</p>
+                <p className="text-xs text-gray-500">Target: &lt;24h</p>
+              </div>
+            </div>
+            <div className="flex gap-4 mt-6">
+              <Button className="flex-1" onClick={() => setLocation("/referrals")} data-testid="button-manage-referrals">
+                <FileText className="w-4 h-4 mr-2" />
+                Manage Referrals
+              </Button>
+              <Button variant="outline" onClick={() => setLocation("/referrals/auto-assign")} data-testid="button-auto-assign">
+                <Settings className="w-4 h-4 mr-2" />
+                Auto-Assignment Rules
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Care Team & Workflow Oversight */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-green-600" />
+                Care Team & Workflow Oversight
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <UserCheck className="w-5 h-5 text-green-600" />
+                    <span className="text-sm font-medium">Total Care Staff</span>
+                  </div>
+                  <span className="text-lg font-bold text-green-600">{adminStats?.careTeamOverview?.totalCareStaff || 0}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle className="w-5 h-5 text-blue-600" />
+                    <span className="text-sm font-medium">Active Today</span>
+                  </div>
+                  <span className="text-lg font-bold text-blue-600">{adminStats?.careTeamOverview?.activeToday || 0}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Clock className="w-5 h-5 text-orange-600" />
+                    <span className="text-sm font-medium">Pending Onboarding</span>
+                  </div>
+                  <span className="text-lg font-bold text-orange-600">{adminStats?.careTeamOverview?.pendingOnboarding || 0}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Shield className="w-5 h-5 text-purple-600" />
+                    <span className="text-sm font-medium">Compliance Rate</span>
+                  </div>
+                  <span className="text-lg font-bold text-purple-600">{adminStats?.careTeamOverview?.complianceRate || 0}%</span>
+                </div>
+              </div>
+              <div className="flex gap-3 mt-6">
+                <Button variant="outline" className="flex-1" onClick={() => setLocation("/care-teams")} data-testid="button-manage-care-teams">
+                  <Users className="w-4 h-4 mr-2" />
+                  Manage Teams
+                </Button>
+                <Button variant="outline" onClick={() => setLocation("/care-teams/onboarding")} data-testid="button-bulk-onboarding">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Bulk Onboarding
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Invoice & Financial Management */}
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <IndianRupee className="w-5 h-5 text-purple-600" />
+                Invoice & Financial Management
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Clock className="w-5 h-5 text-orange-600" />
+                    <span className="text-sm font-medium">Pending Approvals</span>
+                  </div>
+                  <span className="text-lg font-bold text-orange-600">{adminStats?.invoiceTracking?.pendingApprovals || 0}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm font-medium">Approved This Month</span>
+                  </div>
+                  <span className="text-lg font-bold text-green-600">{adminStats?.invoiceTracking?.approvedThisMonth || 0}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <TrendingUp className="w-5 h-5 text-blue-600" />
+                    <span className="text-sm font-medium">Accuracy Rate</span>
+                  </div>
+                  <span className="text-lg font-bold text-blue-600">{adminStats?.invoiceTracking?.accuracyRate || 0}%</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <IndianRupee className="w-5 h-5 text-purple-600" />
+                    <span className="text-sm font-medium">Total Value</span>
+                  </div>
+                  <span className="text-lg font-bold text-purple-600">₹{(adminStats?.invoiceTracking?.totalValue || 0).toLocaleString()}</span>
+                </div>
+              </div>
+              <div className="flex gap-3 mt-6">
+                <Button variant="outline" className="flex-1" onClick={() => setLocation("/invoices")} data-testid="button-manage-invoices">
+                  <IndianRupee className="w-4 h-4 mr-2" />
+                  Review Invoices
+                </Button>
+                <Button variant="outline" onClick={() => setLocation("/reports/financial")} data-testid="button-financial-reports">
+                  <Eye className="w-4 h-4 mr-2" />
+                  Financial Reports
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* District KPI Performance Dashboard */}
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-green-600" />
+              District KPI Performance Dashboard
+            </CardTitle>
+            <CardDescription>Real-time tracking against target metrics for district operations</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="text-center p-4 border rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Referral Allocation (24h)</p>
+                <p className={`text-2xl font-bold ${getKPIColor(adminStats?.kpiTargets?.referralAllocation24h || 0, 100).split(' ')[0]}`}>
+                  {adminStats?.kpiTargets?.referralAllocation24h || 0}%
+                </p>
+                <Badge className={`mt-2 ${getKPIColor(adminStats?.kpiTargets?.referralAllocation24h || 0, 100)}`}>
+                  Target: 100%
+                </Badge>
+              </div>
+              <div className="text-center p-4 border rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Care Team Onboarding (5 days)</p>
+                <p className={`text-2xl font-bold ${getKPIColor(adminStats?.kpiTargets?.careTeamOnboarding5days || 0, 100).split(' ')[0]}`}>
+                  {adminStats?.kpiTargets?.careTeamOnboarding5days || 0}%
+                </p>
+                <Badge className={`mt-2 ${getKPIColor(adminStats?.kpiTargets?.careTeamOnboarding5days || 0, 100)}`}>
+                  Target: 100%
+                </Badge>
+              </div>
+              <div className="text-center p-4 border rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Invoice Accuracy</p>
+                <p className={`text-2xl font-bold ${getKPIColor(adminStats?.kpiTargets?.invoiceAccuracy || 0, 98).split(' ')[0]}`}>
+                  {adminStats?.kpiTargets?.invoiceAccuracy || 0}%
+                </p>
+                <Badge className={`mt-2 ${getKPIColor(adminStats?.kpiTargets?.invoiceAccuracy || 0, 98)}`}>
+                  Target: ≥98%
+                </Badge>
+              </div>
+              <div className="text-center p-4 border rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Client Satisfaction</p>
+                <p className={`text-2xl font-bold ${getKPIColor(adminStats?.kpiTargets?.clientSatisfaction || 0, 90).split(' ')[0]}`}>
+                  {adminStats?.kpiTargets?.clientSatisfaction || 0}%
+                </p>
+                <Badge className={`mt-2 ${getKPIColor(adminStats?.kpiTargets?.clientSatisfaction || 0, 90)}`}>
+                  Target: ≥90%
+                </Badge>
+              </div>
+              <div className="text-center p-4 border rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Implementor Assignment</p>
+                <p className={`text-2xl font-bold ${getKPIColor(adminStats?.kpiTargets?.implementorAssignment || 0, 95).split(' ')[0]}`}>
+                  {adminStats?.kpiTargets?.implementorAssignment || 0}%
+                </p>
+                <Badge className={`mt-2 ${getKPIColor(adminStats?.kpiTargets?.implementorAssignment || 0, 95)}`}>
+                  Target: ≥95%
+                </Badge>
+              </div>
+              <div className="text-center p-4 border rounded-lg">
+                <p className="text-sm font-medium text-gray-600">Complaint Resolution (48h)</p>
+                <p className={`text-2xl font-bold ${getKPIColor(adminStats?.kpiTargets?.complaintResolution48h || 0, 90).split(' ')[0]}`}>
+                  {adminStats?.kpiTargets?.complaintResolution48h || 0}%
+                </p>
+                <Badge className={`mt-2 ${getKPIColor(adminStats?.kpiTargets?.complaintResolution48h || 0, 90)}`}>
+                  Target: ≥90%
+                </Badge>
+              </div>
+            </div>
+            <div className="flex justify-center mt-6">
+              <Button onClick={() => setLocation("/reports/district-kpi")} data-testid="button-detailed-kpi-report">
+                <Eye className="w-4 h-4 mr-2" />
+                View Detailed KPI Report
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
