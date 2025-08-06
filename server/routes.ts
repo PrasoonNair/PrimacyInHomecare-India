@@ -710,6 +710,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         // Test database connection
+        const { db } = await import("./db");
         await db.execute("SELECT 1");
         systemHealth.database = 'healthy';
       } catch (dbError) {
@@ -986,8 +987,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allUsers = await storage.getAllUsers();
       const allReferrals = await storage.getReferrals();
       const allClients = await storage.getClients();
-      const allVisits = await storage.getVisits();
-      const allAlerts = await storage.getAlerts();
+      const allActiveAlerts = await storage.getActiveAlerts();
       
       const analytics = {
         userMetrics: {
@@ -1012,15 +1012,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         clientMetrics: {
           totalClients: allClients.length,
-          clientsByStatus: allClients.reduce((acc, client) => {
-            acc[client.status || 'unknown'] = (acc[client.status || 'unknown'] || 0) + 1;
+          clientsByRiskLevel: allClients.reduce((acc, client) => {
+            acc[client.riskLevel || 'unknown'] = (acc[client.riskLevel || 'unknown'] || 0) + 1;
             return acc;
           }, {} as Record<string, number>)
         },
         activityMetrics: {
-          totalVisits: allVisits.length,
-          totalAlerts: allAlerts.length,
-          activeAlerts: allAlerts.filter(a => a.status === 'active').length
+          totalAlerts: allActiveAlerts.length,
+          activeAlerts: allActiveAlerts.filter((a: any) => a.status === 'active').length
         }
       };
       
@@ -1064,7 +1063,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             try {
               const referral = await storage.getReferral(referralId);
               if (referral) {
-                const updatedReferral = await storage.updateReferral(referralId, { assignedTo: data.assignedTo });
+                const updatedReferral = await storage.updateReferral(referralId, { assignedDate: new Date() });
                 results.push({ id: referralId, status: 'success', referral: updatedReferral });
               }
             } catch (error) {

@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, forwardRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -246,14 +246,14 @@ interface ActionButtonProps {
   disabled?: boolean;
 }
 
-export function ActionButton({ 
+export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(({ 
   icon, 
   label, 
   description, 
   onClick, 
   variant = 'primary',
   disabled = false 
-}: ActionButtonProps) {
+}, ref) => {
   const variantClasses = {
     primary: 'bg-blue-500 hover:bg-blue-600 text-white',
     secondary: 'bg-gray-100 hover:bg-gray-200 text-gray-700',
@@ -262,6 +262,7 @@ export function ActionButton({
 
   return (
     <Button 
+      ref={ref}
       onClick={onClick}
       disabled={disabled}
       className={`flex items-center space-x-3 p-4 h-auto justify-start ${variantClasses[variant]} transition-all duration-200 hover:shadow-md`}
@@ -275,7 +276,9 @@ export function ActionButton({
       </div>
     </Button>
   );
-}
+});
+
+ActionButton.displayName = "ActionButton";
 
 interface QuickStatsProps {
   stats: Array<{
