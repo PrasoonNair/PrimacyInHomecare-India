@@ -19,7 +19,9 @@ import {
   Calendar,
   Star,
   CheckCircle,
-  XCircle
+  XCircle,
+  Zap,
+  Eye
 } from "lucide-react";
 
 interface StaffUtilization {
@@ -186,25 +188,180 @@ export default function HRDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="recommendations" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+        <Tabs defaultValue="quick-view" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="quick-view" data-testid="tab-quick-view">
+              <Zap className="w-4 h-4 mr-2" />
+              Quick View
+            </TabsTrigger>
             <TabsTrigger value="recommendations" data-testid="tab-recommendations">
               <AlertTriangle className="w-4 h-4 mr-2" />
-              Hiring Recommendations
+              Hiring
             </TabsTrigger>
             <TabsTrigger value="utilization" data-testid="tab-utilization">
               <TrendingUp className="w-4 h-4 mr-2" />
-              Staff Utilization
+              Utilization
             </TabsTrigger>
             <TabsTrigger value="demand" data-testid="tab-demand">
               <Target className="w-4 h-4 mr-2" />
-              Referral Demand
+              Demand
             </TabsTrigger>
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <BarChart3 className="w-4 h-4 mr-2" />
-              HR Analytics
+              Analytics
             </TabsTrigger>
           </TabsList>
+
+          {/* Quick View Tab - Metrics Matrix */}
+          <TabsContent value="quick-view" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left Column - Critical Metrics */}
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Eye className="w-5 h-5" />
+                      Critical Metrics Matrix
+                    </CardTitle>
+                    <CardDescription>
+                      Real-time overview of staff vs referral demand
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {/* Staff vs Referral Hours Summary */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-blue-50 dark:bg-blue-950/20 p-4 rounded-lg">
+                          <div className="text-sm text-blue-600 dark:text-blue-400 font-medium">Total Available Hours</div>
+                          <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                            {staffUtilization?.totalAvailableHours || 0}
+                          </div>
+                          <div className="text-xs text-blue-500">This week</div>
+                        </div>
+                        <div className="bg-orange-50 dark:bg-orange-950/20 p-4 rounded-lg">
+                          <div className="text-sm text-orange-600 dark:text-orange-400 font-medium">Required Hours</div>
+                          <div className="text-2xl font-bold text-orange-700 dark:text-orange-300">
+                            {referralDemand.reduce((sum, demand) => sum + demand.hoursRequired, 0)}
+                          </div>
+                          <div className="text-xs text-orange-500">From referrals</div>
+                        </div>
+                      </div>
+
+                      {/* District-wise Quick Matrix */}
+                      <div className="space-y-2">
+                        <h4 className="font-medium text-sm">District Status</h4>
+                        {referralDemand.length > 0 ? referralDemand.map((demand) => {
+                          const utilizationNum = parseInt(demand.utilizationRate.replace('%', ''));
+                          const isOverCapacity = utilizationNum > 100;
+                          return (
+                            <div key={demand.district} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="w-4 h-4 text-gray-500" />
+                                <span className="font-medium">{demand.district}</span>
+                                <Badge variant={isOverCapacity ? "destructive" : utilizationNum > 80 ? "secondary" : "default"}>
+                                  {demand.utilizationRate}
+                                </Badge>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm font-medium">
+                                  {demand.hoursRequired}h req / {demand.hoursAvailable}h avail
+                                </div>
+                                {demand.urgentReferrals > 0 && (
+                                  <div className="text-xs text-red-600 dark:text-red-400">
+                                    {demand.urgentReferrals} urgent
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        }) : (
+                          <div className="text-center py-4 text-gray-500">No demand data available</div>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Right Column - Immediate Actions */}
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <AlertTriangle className="w-5 h-5" />
+                      Immediate Actions Required
+                    </CardTitle>
+                    <CardDescription>
+                      Priority hiring and resource allocation
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {/* Urgent Hiring Alerts */}
+                      {hiringRecommendations.filter(rec => rec.urgencyLevel >= 4).length > 0 ? (
+                        hiringRecommendations
+                          .filter(rec => rec.urgencyLevel >= 4)
+                          .slice(0, 3)
+                          .map((rec) => (
+                            <div key={rec.id} className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 p-4 rounded-lg">
+                              <div className="flex items-start justify-between">
+                                <div>
+                                  <div className="font-medium text-red-800 dark:text-red-200">
+                                    {rec.district} - {rec.role}
+                                  </div>
+                                  <div className="text-sm text-red-600 dark:text-red-400 mt-1">
+                                    {rec.estimatedHoursGap}h gap, {rec.recommendedHires} hires needed
+                                  </div>
+                                  <div className="text-xs text-red-500 mt-2 line-clamp-2">
+                                    {rec.justification}
+                                  </div>
+                                </div>
+                                <Badge variant="destructive">
+                                  Urgent
+                                </Badge>
+                              </div>
+                              <Button 
+                                size="sm" 
+                                className="mt-3 w-full"
+                                data-testid={`start-hiring-${rec.district}`}
+                              >
+                                Start Hiring Process
+                              </Button>
+                            </div>
+                          ))
+                      ) : (
+                        <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 text-green-800 dark:text-green-200">
+                            <CheckCircle className="w-5 h-5" />
+                            <span className="font-medium">No urgent hiring needed</span>
+                          </div>
+                          <div className="text-sm text-green-600 dark:text-green-400 mt-1">
+                            All districts are within capacity limits
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Quick Stats */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-purple-50 dark:bg-purple-950/20 p-3 rounded-lg text-center">
+                          <div className="text-lg font-bold text-purple-700 dark:text-purple-300">
+                            {hiringRecommendations.filter(r => ['urgent', 'approved'].includes(r.status)).length}
+                          </div>
+                          <div className="text-xs text-purple-600 dark:text-purple-400">Active Hirings</div>
+                        </div>
+                        <div className="bg-indigo-50 dark:bg-indigo-950/20 p-3 rounded-lg text-center">
+                          <div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">
+                            {Math.round((staffUtilization?.totalBookedHours || 0) / (staffUtilization?.totalAvailableHours || 1) * 100)}%
+                          </div>
+                          <div className="text-xs text-indigo-600 dark:text-indigo-400">Overall Utilization</div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
 
           {/* Hiring Recommendations Tab */}
           <TabsContent value="recommendations" className="space-y-6">
