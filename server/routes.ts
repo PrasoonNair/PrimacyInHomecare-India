@@ -1143,15 +1143,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // District management endpoints (Super Admin only)
+  // District management endpoints (General Manager and HR access)
   app.get('/api/admin/districts', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      // Get user role directly from session (more reliable)
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
-      // Only General Manager (Super Admin) can manage districts
-      if (!currentUser || currentUser.role !== 'general_manager') {
-        return res.status(403).json({ message: "Only General Manager can manage districts" });
+      // Allow General Manager and HR to view districts  
+      if (!userRole || !['general_manager', 'hr', 'administrator'].includes(userRole)) {
+        return res.status(403).json({ message: "Access denied - insufficient permissions" });
       }
       
       const districts = await storage.getDistricts();

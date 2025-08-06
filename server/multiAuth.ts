@@ -290,11 +290,20 @@ export async function setupMultiAuth(app: Express) {
 }
 
 export function isAuthenticated(req: any, res: any, next: any) {
-  if (req.isAuthenticated && req.isAuthenticated()) {
-    next();
-  } else {
-    res.status(401).json({ message: "Unauthorized" });
+  console.log('Auth check - Session ID:', req.sessionID);
+  console.log('Auth check - User object:', req.user);
+  console.log('Auth check - Is authenticated:', req.isAuthenticated());
+  
+  if (!req.isAuthenticated() || !req.user) {
+    return res.status(401).json({ message: "Unauthorized" });
   }
+  
+  // Ensure user ID is accessible for both auth methods
+  if (!req.user.id && req.user.userInfo?.id) {
+    req.user.id = req.user.userInfo.id;
+  }
+  
+  next();
 }
 
 export function requireRole(allowedRoles: string[]) {
