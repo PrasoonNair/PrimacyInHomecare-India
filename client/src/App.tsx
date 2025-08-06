@@ -44,6 +44,7 @@ import StaffManagement from "@/pages/general-manager/StaffManagement";
 import TeamManagement from "@/pages/administrator/TeamManagement";
 import TodaySchedule from "@/pages/care-team/TodaySchedule";
 import MyCarePlan from "@/pages/client/MyCarePlan";
+import HRDashboard from "@/components/hr/hr-dashboard";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -136,6 +137,9 @@ function Router() {
           
           {/* Client Routes */}
           <Route path="/my-care-plan" component={MyCarePlan} />
+          
+          {/* HR Routes */}
+          <Route path="/hr-dashboard" component={HRDashboard} />
           
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />

@@ -21,6 +21,11 @@ import {
   careWorkerAvailability,
   careWorkerAllocations,
   notifications,
+  staffCapacity,
+  referralDemand,
+  hiringRecommendations,
+  hrMetrics,
+  staffPerformance,
   type User,
   type UpsertUser,
   type Client,
@@ -41,6 +46,11 @@ import {
   type CareWorkerAvailability,
   type CareWorkerAllocation,
   type Notification,
+  type StaffCapacity,
+  type ReferralDemand,
+  type HiringRecommendation,
+  type HrMetric,
+  type StaffPerformance,
   type InsertClient,
   type InsertReferral,
   type InsertCarePlan,
@@ -59,6 +69,11 @@ import {
   type InsertCareWorkerAvailability,
   type InsertCareWorkerAllocation,
   type InsertNotification,
+  type InsertStaffCapacity,
+  type InsertReferralDemand,
+  type InsertHiringRecommendation,
+  type InsertHrMetric,
+  type InsertStaffPerformance,
   tasks,
   type Task,
   type InsertTask,
@@ -217,6 +232,31 @@ export interface IStorage {
     staffCompliance: number;
     paymentCollection: number;
   }>;
+
+  // HR Operations
+  createStaffCapacity(capacityData: InsertStaffCapacity): Promise<StaffCapacity>;
+  getStaffCapacity(userId: string): Promise<StaffCapacity | undefined>;
+  getStaffCapacityByDistrict(district: string): Promise<StaffCapacity[]>;
+  updateStaffCapacity(userId: string, updates: Partial<StaffCapacity>): Promise<StaffCapacity | undefined>;
+  createReferralDemand(demandData: InsertReferralDemand): Promise<ReferralDemand>;
+  getReferralDemandByDistrict(district: string, period?: string): Promise<ReferralDemand[]>;
+  updateReferralDemand(id: string, updates: Partial<ReferralDemand>): Promise<ReferralDemand | undefined>;
+  createHiringRecommendation(recommendationData: InsertHiringRecommendation): Promise<HiringRecommendation>;
+  getHiringRecommendations(district?: string): Promise<HiringRecommendation[]>;
+  updateHiringRecommendation(id: string, updates: Partial<HiringRecommendation>): Promise<HiringRecommendation | undefined>;
+  createHrMetric(metricData: InsertHrMetric): Promise<HrMetric>;
+  getHrMetrics(district?: string, metricType?: string): Promise<HrMetric[]>;
+  createStaffPerformance(performanceData: InsertStaffPerformance): Promise<StaffPerformance>;
+  getStaffPerformance(userId: string, period?: string): Promise<StaffPerformance[]>;
+  updateStaffPerformance(id: string, updates: Partial<StaffPerformance>): Promise<StaffPerformance | undefined>;
+  getStaffUtilizationByDistrict(district: string): Promise<{
+    totalStaff: number;
+    activeStaff: number;
+    totalAvailableHours: number;
+    totalBookedHours: number;
+    utilizationRate: number;
+  }>;
+  generateHiringRecommendations(district: string): Promise<HiringRecommendation[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1277,6 +1317,182 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(districtAuditLogs.timestamp))
       .limit(limit)
       .offset(offset);
+  }
+
+  // HR Operations Implementation
+  
+  // Staff capacity operations
+  async createStaffCapacity(capacityData: InsertStaffCapacity): Promise<StaffCapacity> {
+    const [capacity] = await db.insert(staffCapacity).values(capacityData).returning();
+    return capacity;
+  }
+
+  async getStaffCapacity(userId: string): Promise<StaffCapacity | undefined> {
+    const [capacity] = await db.select().from(staffCapacity).where(eq(staffCapacity.userId, userId));
+    return capacity;
+  }
+
+  async getStaffCapacityByDistrict(district: string): Promise<StaffCapacity[]> {
+    return await db.select().from(staffCapacity).where(eq(staffCapacity.district, district));
+  }
+
+  async updateStaffCapacity(userId: string, updates: Partial<StaffCapacity>): Promise<StaffCapacity | undefined> {
+    const [capacity] = await db
+      .update(staffCapacity)
+      .set({ ...updates, lastUpdated: new Date() })
+      .where(eq(staffCapacity.userId, userId))
+      .returning();
+    return capacity;
+  }
+
+  // Referral demand operations
+  async createReferralDemand(demandData: InsertReferralDemand): Promise<ReferralDemand> {
+    const [demand] = await db.insert(referralDemand).values(demandData).returning();
+    return demand;
+  }
+
+  async getReferralDemandByDistrict(district: string, period?: string): Promise<ReferralDemand[]> {
+    let query = db.select().from(referralDemand).where(eq(referralDemand.district, district));
+    if (period) {
+      query = query.where(eq(referralDemand.period, period));
+    }
+    return await query.orderBy(desc(referralDemand.period));
+  }
+
+  async updateReferralDemand(id: string, updates: Partial<ReferralDemand>): Promise<ReferralDemand | undefined> {
+    const [demand] = await db
+      .update(referralDemand)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(referralDemand.id, id))
+      .returning();
+    return demand;
+  }
+
+  // Hiring recommendation operations
+  async createHiringRecommendation(recommendationData: InsertHiringRecommendation): Promise<HiringRecommendation> {
+    const [recommendation] = await db.insert(hiringRecommendations).values(recommendationData).returning();
+    return recommendation;
+  }
+
+  async getHiringRecommendations(district?: string): Promise<HiringRecommendation[]> {
+    let query = db.select().from(hiringRecommendations);
+    if (district) {
+      query = query.where(eq(hiringRecommendations.district, district));
+    }
+    return await query.orderBy(desc(hiringRecommendations.urgencyLevel), desc(hiringRecommendations.createdAt));
+  }
+
+  async updateHiringRecommendation(id: string, updates: Partial<HiringRecommendation>): Promise<HiringRecommendation | undefined> {
+    const [recommendation] = await db
+      .update(hiringRecommendations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(hiringRecommendations.id, id))
+      .returning();
+    return recommendation;
+  }
+
+  // HR metrics operations
+  async createHrMetric(metricData: InsertHrMetric): Promise<HrMetric> {
+    const [metric] = await db.insert(hrMetrics).values(metricData).returning();
+    return metric;
+  }
+
+  async getHrMetrics(district?: string, metricType?: string): Promise<HrMetric[]> {
+    let query = db.select().from(hrMetrics);
+    const conditions = [];
+    if (district) conditions.push(eq(hrMetrics.district, district));
+    if (metricType) conditions.push(eq(hrMetrics.metricType, metricType));
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    return await query.orderBy(desc(hrMetrics.period));
+  }
+
+  // Staff performance operations
+  async createStaffPerformance(performanceData: InsertStaffPerformance): Promise<StaffPerformance> {
+    const [performance] = await db.insert(staffPerformance).values(performanceData).returning();
+    return performance;
+  }
+
+  async getStaffPerformance(userId: string, period?: string): Promise<StaffPerformance[]> {
+    let query = db.select().from(staffPerformance).where(eq(staffPerformance.userId, userId));
+    if (period) {
+      query = query.where(eq(staffPerformance.period, period));
+    }
+    return await query.orderBy(desc(staffPerformance.period));
+  }
+
+  async updateStaffPerformance(id: string, updates: Partial<StaffPerformance>): Promise<StaffPerformance | undefined> {
+    const [performance] = await db
+      .update(staffPerformance)
+      .set(updates)
+      .where(eq(staffPerformance.id, id))
+      .returning();
+    return performance;
+  }
+
+  // HR analytics and reporting
+  async getStaffUtilizationByDistrict(district: string): Promise<{
+    totalStaff: number;
+    activeStaff: number;
+    totalAvailableHours: number;
+    totalBookedHours: number;
+    utilizationRate: number;
+  }> {
+    const capacities = await this.getStaffCapacityByDistrict(district);
+    const totalStaff = capacities.length;
+    const activeStaff = capacities.filter(c => c.employmentStatus === 'active').length;
+    const totalAvailableHours = capacities.reduce((sum, c) => sum + (c.availableHours || 0), 0);
+    const totalBookedHours = capacities.reduce((sum, c) => sum + (c.bookedHours || 0), 0);
+    const utilizationRate = totalAvailableHours > 0 ? (totalBookedHours / totalAvailableHours) * 100 : 0;
+
+    return {
+      totalStaff,
+      activeStaff,
+      totalAvailableHours,
+      totalBookedHours,
+      utilizationRate
+    };
+  }
+
+  async generateHiringRecommendations(district: string): Promise<HiringRecommendation[]> {
+    // Get latest referral demand
+    const demand = await this.getReferralDemandByDistrict(district);
+    const utilization = await this.getStaffUtilizationByDistrict(district);
+    
+    const recommendations: InsertHiringRecommendation[] = [];
+    
+    if (demand.length > 0) {
+      const latestDemand = demand[0];
+      const hoursGap = (latestDemand.hoursRequired || 0) - utilization.totalAvailableHours;
+      
+      if (hoursGap > 0) {
+        const avgHoursPerStaff = 35; // Average hours per care team member
+        const recommendedHires = Math.ceil(hoursGap / avgHoursPerStaff);
+        
+        recommendations.push({
+          district,
+          role: 'care_team_member',
+          requiredSkills: ['patient_care', 'medication_management'],
+          urgencyLevel: hoursGap > 100 ? 5 : hoursGap > 50 ? 3 : 1,
+          estimatedHoursGap: hoursGap,
+          recommendedHires,
+          justification: `Current demand exceeds capacity by ${hoursGap} hours. Recommend hiring ${recommendedHires} care team members.`,
+          locationPreference: district,
+          salaryRange: { min: 25000, max: 35000 },
+          status: 'planning'
+        });
+      }
+    }
+    
+    // Create recommendations in database
+    const createdRecommendations: HiringRecommendation[] = [];
+    for (const rec of recommendations) {
+      const created = await this.createHiringRecommendation(rec);
+      createdRecommendations.push(created);
+    }
+    
+    return createdRecommendations;
   }
 }
 

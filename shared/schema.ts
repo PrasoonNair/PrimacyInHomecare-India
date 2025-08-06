@@ -824,6 +824,137 @@ export type RoleCredential = typeof roleCredentials.$inferSelect;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 export type LoginAuditLog = typeof loginAuditLog.$inferSelect;
 
+// HR-specific enums
+export const employmentStatusEnum = pgEnum("employment_status", [
+  "active", "inactive", "on_leave", "terminated", "probation"
+]);
+
+export const hiringStatusEnum = pgEnum("hiring_status", [
+  "planning", "open", "interviewing", "offer_made", "hired", "cancelled"
+]);
+
+export const skillLevelEnum = pgEnum("skill_level", [
+  "beginner", "intermediate", "advanced", "expert"
+]);
+
+// Staff availability and capacity tracking
+export const staffCapacity = pgTable("staff_capacity", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  district: varchar("district").notNull(),
+  weeklyHours: integer("weekly_hours").notNull().default(40), // Total weekly working hours
+  availableHours: integer("available_hours").notNull().default(40), // Current available hours
+  bookedHours: integer("booked_hours").notNull().default(0), // Hours currently booked
+  skills: text("skills").array().default([]), // Array of skill IDs/names
+  certifications: text("certifications").array().default([]),
+  employmentStatus: employmentStatusEnum("employment_status").notNull().default("active"),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Referral demand tracking
+export const referralDemand = pgTable("referral_demand", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  district: varchar("district").notNull(),
+  period: varchar("period").notNull(), // "YYYY-MM-DD" for daily, "YYYY-MM" for monthly
+  totalReferrals: integer("total_referrals").notNull().default(0),
+  hoursRequired: integer("hours_required").notNull().default(0), // Total hours needed
+  hoursAvailable: integer("hours_available").notNull().default(0), // Staff hours available
+  utilizationRate: decimal("utilization_rate", { precision: 5, scale: 2 }).default("0.00"), // Percentage
+  skillsRequired: jsonb("skills_required").default({}), // { "skill_name": hours_needed }
+  urgentReferrals: integer("urgent_referrals").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Hiring recommendations
+export const hiringRecommendations = pgTable("hiring_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  district: varchar("district").notNull(),
+  role: userRoleEnum("role").notNull(),
+  requiredSkills: text("required_skills").array().default([]),
+  urgencyLevel: integer("urgency_level").notNull().default(1), // 1-5 scale
+  estimatedHoursGap: integer("estimated_hours_gap").notNull(), // Hours shortage
+  recommendedHires: integer("recommended_hires").notNull().default(1),
+  justification: text("justification"), // AI-generated reasoning
+  locationPreference: varchar("location_preference"), // Specific area within district
+  salaryRange: jsonb("salary_range").default({}), // { min: number, max: number }
+  status: hiringStatusEnum("status").notNull().default("planning"),
+  createdBy: varchar("created_by").references(() => users.id),
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// HR metrics and analytics
+export const hrMetrics = pgTable("hr_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  district: varchar("district"),
+  metricType: varchar("metric_type").notNull(), // "staff_utilization", "hiring_efficiency", etc.
+  period: varchar("period").notNull(), // "YYYY-MM-DD" format
+  value: decimal("value", { precision: 10, scale: 2 }).notNull(),
+  target: decimal("target", { precision: 10, scale: 2 }),
+  metadata: jsonb("metadata").default({}), // Additional context
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Staff performance tracking
+export const staffPerformance = pgTable("staff_performance", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  period: varchar("period").notNull(), // "YYYY-MM" for monthly reviews
+  hoursWorked: integer("hours_worked").notNull().default(0),
+  referralsHandled: integer("referrals_handled").notNull().default(0),
+  clientSatisfaction: decimal("client_satisfaction", { precision: 3, scale: 2 }), // 0.00-5.00
+  efficiencyScore: decimal("efficiency_score", { precision: 5, scale: 2 }), // Calculated score
+  notes: text("notes"),
+  reviewedBy: varchar("reviewed_by").references(() => users.id),
+  reviewDate: timestamp("review_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// HR schema exports
+export const insertStaffCapacitySchema = createInsertSchema(staffCapacity).omit({
+  id: true,
+  lastUpdated: true,
+  createdAt: true,
+});
+
+export const insertReferralDemandSchema = createInsertSchema(referralDemand).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertHiringRecommendationSchema = createInsertSchema(hiringRecommendations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertHrMetricSchema = createInsertSchema(hrMetrics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertStaffPerformanceSchema = createInsertSchema(staffPerformance).omit({
+  id: true,
+  createdAt: true,
+});
+
+// HR types
+export type StaffCapacity = typeof staffCapacity.$inferSelect;
+export type InsertStaffCapacity = z.infer<typeof insertStaffCapacitySchema>;
+export type ReferralDemand = typeof referralDemand.$inferSelect;
+export type InsertReferralDemand = z.infer<typeof insertReferralDemandSchema>;
+export type HiringRecommendation = typeof hiringRecommendations.$inferSelect;
+export type InsertHiringRecommendation = z.infer<typeof insertHiringRecommendationSchema>;
+export type HrMetric = typeof hrMetrics.$inferSelect;
+export type InsertHrMetric = z.infer<typeof insertHrMetricSchema>;
+export type StaffPerformance = typeof staffPerformance.$inferSelect;
+export type InsertStaffPerformance = z.infer<typeof insertStaffPerformanceSchema>;
+
 export type InsertRoleCredential = z.infer<typeof insertRoleCredentialSchema>;
 export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
 export type InsertLoginAuditLog = z.infer<typeof insertLoginAuditLogSchema>;

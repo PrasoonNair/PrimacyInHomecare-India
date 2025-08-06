@@ -2352,5 +2352,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // HR API Routes
+  app.get('/api/hr/staff-utilization/:district', isAuthenticated, async (req, res) => {
+    try {
+      const { district } = req.params;
+      const utilization = await storage.getStaffUtilizationByDistrict(district);
+      res.json(utilization);
+    } catch (error) {
+      console.error('Error fetching staff utilization:', error);
+      res.status(500).json({ message: 'Failed to fetch staff utilization' });
+    }
+  });
+
+  app.get('/api/hr/hiring-recommendations', isAuthenticated, async (req, res) => {
+    try {
+      const { district } = req.query;
+      const recommendations = await storage.getHiringRecommendations(district as string);
+      res.json(recommendations);
+    } catch (error) {
+      console.error('Error fetching hiring recommendations:', error);
+      res.status(500).json({ message: 'Failed to fetch hiring recommendations' });
+    }
+  });
+
+  app.post('/api/hr/hiring-recommendations', isAuthenticated, async (req, res) => {
+    try {
+      const recommendationData = req.body;
+      const recommendation = await storage.createHiringRecommendation(recommendationData);
+      res.json(recommendation);
+    } catch (error) {
+      console.error('Error creating hiring recommendation:', error);
+      res.status(500).json({ message: 'Failed to create hiring recommendation' });
+    }
+  });
+
+  app.get('/api/hr/referral-demand/:district', isAuthenticated, async (req, res) => {
+    try {
+      const { district } = req.params;
+      const { period } = req.query;
+      const demand = await storage.getReferralDemandByDistrict(district, period as string);
+      res.json(demand);
+    } catch (error) {
+      console.error('Error fetching referral demand:', error);
+      res.status(500).json({ message: 'Failed to fetch referral demand' });
+    }
+  });
+
+  app.get('/api/hr/metrics', isAuthenticated, async (req, res) => {
+    try {
+      const { district, metricType } = req.query;
+      const metrics = await storage.getHrMetrics(district as string, metricType as string);
+      res.json(metrics);
+    } catch (error) {
+      console.error('Error fetching HR metrics:', error);
+      res.status(500).json({ message: 'Failed to fetch HR metrics' });
+    }
+  });
+
+  app.post('/api/hr/staff-capacity', isAuthenticated, async (req, res) => {
+    try {
+      const capacityData = req.body;
+      const capacity = await storage.createStaffCapacity(capacityData);
+      res.json(capacity);
+    } catch (error) {
+      console.error('Error creating staff capacity:', error);
+      res.status(500).json({ message: 'Failed to create staff capacity' });
+    }
+  });
+
+  app.put('/api/hr/staff-capacity/:userId', isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const updates = req.body;
+      const capacity = await storage.updateStaffCapacity(userId, updates);
+      
+      if (!capacity) {
+        return res.status(404).json({ message: 'Staff capacity not found' });
+      }
+      
+      res.json(capacity);
+    } catch (error) {
+      console.error('Error updating staff capacity:', error);
+      res.status(500).json({ message: 'Failed to update staff capacity' });
+    }
+  });
+
+  app.post('/api/hr/generate-recommendations/:district', isAuthenticated, async (req, res) => {
+    try {
+      const { district } = req.params;
+      const recommendations = await storage.generateHiringRecommendations(district);
+      res.json(recommendations);
+    } catch (error) {
+      console.error('Error generating hiring recommendations:', error);
+      res.status(500).json({ message: 'Failed to generate hiring recommendations' });
+    }
+  });
+
+  app.get('/api/hr/staff-performance/:userId', isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { period } = req.query;
+      const performance = await storage.getStaffPerformance(userId, period as string);
+      res.json(performance);
+    } catch (error) {
+      console.error('Error fetching staff performance:', error);
+      res.status(500).json({ message: 'Failed to fetch staff performance' });
+    }
+  });
+
+  app.post('/api/hr/referral-demand', isAuthenticated, async (req, res) => {
+    try {
+      const demandData = req.body;
+      const demand = await storage.createReferralDemand(demandData);
+      res.json(demand);
+    } catch (error) {
+      console.error('Error creating referral demand:', error);
+      res.status(500).json({ message: 'Failed to create referral demand' });
+    }
+  });
+
+  app.post('/api/hr/metrics', isAuthenticated, async (req, res) => {
+    try {
+      const metricData = req.body;
+      const metric = await storage.createHrMetric(metricData);
+      res.json(metric);
+    } catch (error) {
+      console.error('Error creating HR metric:', error);
+      res.status(500).json({ message: 'Failed to create HR metric' });
+    }
+  });
+
   return httpServer;
 }

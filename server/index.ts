@@ -5,6 +5,7 @@ import slowDown from "express-slow-down";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { db } from "./db";
+import { seedHRData } from "./seedHRData";
 
 const app = express();
 
@@ -142,6 +143,15 @@ app.use((req, res, next) => {
       reusePort: true,
     }, () => {
       log(`serving on port ${port}`);
+      
+      // Seed HR data after server starts
+      setTimeout(async () => {
+        try {
+          await seedHRData();
+        } catch (error) {
+          console.log("HR data seeding skipped (likely already exists)");
+        }
+      }, 3000);
       log(`Security: Helmet headers, Rate limiting (100 req/15min), Payload limits enabled`);
     });
   } catch (error) {
