@@ -189,8 +189,12 @@ export default function HRDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="quick-view" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+        <Tabs defaultValue="matrix-test" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-6">
+            <TabsTrigger value="matrix-test" data-testid="tab-matrix-test">
+              <Eye className="w-4 h-4 mr-2" />
+              Matrix Test
+            </TabsTrigger>
             <TabsTrigger value="quick-view" data-testid="tab-quick-view">
               <Zap className="w-4 h-4 mr-2" />
               Quick View
@@ -212,6 +216,11 @@ export default function HRDashboard() {
               Analytics
             </TabsTrigger>
           </TabsList>
+
+          {/* Matrix Test Tab - Shows working matrix without API dependency */}
+          <TabsContent value="matrix-test">
+            <HRMatrixTest />
+          </TabsContent>
 
           {/* Quick View Tab - Metrics Matrix */}
           <TabsContent value="quick-view" className="space-y-6">
