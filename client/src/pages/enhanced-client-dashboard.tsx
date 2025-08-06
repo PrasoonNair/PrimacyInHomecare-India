@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/lib/i18n";
+import LanguageSelector from "@/components/common/language-selector";
 import { 
   DashboardHeader, 
   MetricCard, 
@@ -33,6 +35,7 @@ import {
 
 export default function EnhancedClientDashboard() {
   const { user } = useAuth();
+  const { t } = useI18n();
 
   const mockMetrics = {
     careOverview: {
@@ -56,47 +59,47 @@ export default function EnhancedClientDashboard() {
   };
 
   const quickStats = [
-    { label: 'Care Hours', value: `${mockMetrics.careOverview.totalCareHours}h`, icon: <Clock className="w-4 h-4" />, color: 'bg-blue-100 text-blue-600' },
-    { label: 'Care Team Size', value: mockMetrics.careOverview.activeCareWorkers, icon: <Users className="w-4 h-4" />, color: 'bg-green-100 text-green-600' },
-    { label: 'Wellness Score', value: `${mockMetrics.healthProgress.overallWellnessScore}%`, icon: <Heart className="w-4 h-4" />, color: 'bg-red-100 text-red-600' },
-    { label: 'Next Visit', value: 'Today 2PM', icon: <Calendar className="w-4 h-4" />, color: 'bg-purple-100 text-purple-600' }
+    { label: t('careHours'), value: `${mockMetrics.careOverview.totalCareHours}h`, icon: <Clock className="w-4 h-4" />, color: 'bg-blue-100 text-blue-600' },
+    { label: t('careTeamSize'), value: mockMetrics.careOverview.activeCareWorkers, icon: <Users className="w-4 h-4" />, color: 'bg-green-100 text-green-600' },
+    { label: t('wellnessScore'), value: `${mockMetrics.healthProgress.overallWellnessScore}%`, icon: <Heart className="w-4 h-4" />, color: 'bg-red-100 text-red-600' },
+    { label: t('nextVisit'), value: `${t('today')} 2PM`, icon: <Calendar className="w-4 h-4" />, color: 'bg-purple-100 text-purple-600' }
   ];
 
   const upcomingAppointments = [
     {
       id: '1',
-      type: 'Personal Care',
+      type: t('personalCare'),
       careWorker: 'Sarah Johnson',
       date: '2025-08-05',
       time: '2:00 PM',
       duration: '60 min',
-      status: 'confirmed',
-      services: ['Medication Management', 'Mobility Assistance', 'Companionship']
+      status: t('confirmed'),
+      services: [t('medicationManagement'), t('mobilityAssistance'), t('companionship')]
     },
     {
       id: '2',
-      type: 'Health Check',
+      type: t('healthCheck'),
       careWorker: 'Dr. Priya Patel',
       date: '2025-08-06',
       time: '10:00 AM',
       duration: '45 min',
-      status: 'confirmed',
-      services: ['Vital Signs', 'Health Assessment', 'Care Plan Review']
+      status: t('confirmed'),
+      services: [t('vitalSigns'), t('healthAssessment'), t('carePlanReview')]
     }
   ];
 
   const healthGoals = [
-    { id: '1', title: 'Daily Medication Adherence', target: 100, current: 95, unit: '%' },
-    { id: '2', title: 'Weekly Exercise Sessions', target: 5, current: 4, unit: 'sessions' },
-    { id: '3', title: 'Blood Pressure Management', target: 120, current: 118, unit: 'mmHg' },
-    { id: '4', title: 'Weight Maintenance', target: 70, current: 69.5, unit: 'kg' }
+    { id: '1', title: t('dailyMedicationAdherence'), target: 100, current: 95, unit: '%' },
+    { id: '2', title: t('weeklyExerciseSessions'), target: 5, current: 4, unit: t('sessions') },
+    { id: '3', title: t('bloodPressureManagement'), target: 120, current: 118, unit: t('mmHg') },
+    { id: '4', title: t('weightMaintenance'), target: 70, current: 69.5, unit: t('kg') }
   ];
 
   return (
     <div className="min-h-screen bg-gray-50">
       <DashboardHeader
-        title="My Care Portal"
-        subtitle="Personal Health & Care Management"
+        title={t('myCarePortal')}
+        subtitle={t('personalHealthCareManagement')}
         roleIcon={<User className="w-5 h-5" />}
         user={{
           name: user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.email,
@@ -104,7 +107,9 @@ export default function EnhancedClientDashboard() {
           profileImage: user?.profileImageUrl
         }}
         notifications={mockMetrics.careOverview.upcomingAppointments}
-      />
+      >
+        <LanguageSelector />
+      </DashboardHeader>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Welcome Section */}
@@ -113,10 +118,10 @@ export default function EnhancedClientDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  Welcome, {user?.firstName || 'Dear Client'}
+                  {t('welcomeClient')}, {user?.firstName || t('dearClient')}
                 </h2>
                 <p className="text-gray-600">
-                  Your next care visit is today at 2:00 PM with Sarah Johnson. Your wellness score is {mockMetrics.healthProgress.overallWellnessScore}% - great progress!
+                  {t('yourNextCareVisit')} {t('today')} {t('at')} 2:00 PM {t('with')} Sarah Johnson. {t('yourWellnessScoreIs')} {mockMetrics.healthProgress.overallWellnessScore}% - {t('greatProgress')}!
                 </p>
               </div>
               <div className="flex space-x-3">
@@ -125,13 +130,13 @@ export default function EnhancedClientDashboard() {
                   triggerButton={
                     <Button variant="outline" size="sm">
                       <Eye className="w-4 h-4 mr-2" />
-                      Watch Demo
+                      {t('viewDemoVideo')}
                     </Button>
                   }
                 />
                 <Button className="bg-red-500 hover:bg-red-600" size="sm">
                   <Phone className="w-4 h-4 mr-2" />
-                  Emergency
+                  {t('emergencyContact')}
                 </Button>
               </div>
             </div>
@@ -145,11 +150,11 @@ export default function EnhancedClientDashboard() {
 
         <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="grid grid-cols-5 w-full">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="appointments">Appointments</TabsTrigger>
-            <TabsTrigger value="health">Health Goals</TabsTrigger>
-            <TabsTrigger value="team">Care Team</TabsTrigger>
-            <TabsTrigger value="documents">Documents</TabsTrigger>
+            <TabsTrigger value="overview">{t('careOverview')}</TabsTrigger>
+            <TabsTrigger value="appointments">{t('upcomingAppointments')}</TabsTrigger>
+            <TabsTrigger value="health">{t('healthGoals')}</TabsTrigger>
+            <TabsTrigger value="team">{t('myCareTeam')}</TabsTrigger>
+            <TabsTrigger value="documents">{t('serviceAgreements')}</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
