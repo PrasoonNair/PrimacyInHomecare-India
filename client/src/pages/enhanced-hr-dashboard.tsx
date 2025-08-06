@@ -110,7 +110,7 @@ interface ReferralDemand {
 }
 
 export default function EnhancedHRDashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location, setLocation] = useLocation();
@@ -118,8 +118,8 @@ export default function EnhancedHRDashboard() {
 
   const handleLogout = async () => {
     try {
-      await logout();
-      setLocation('/login');
+      // Redirect to logout endpoint which handles the full logout process
+      window.location.href = '/api/logout';
     } catch (error) {
       toast({
         title: "Error",
@@ -242,41 +242,47 @@ export default function EnhancedHRDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="p-6 space-y-6">
-        {/* Header Section - matching GM dashboard style */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl shadow-lg">
-          <div className="p-6 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+      <div className="p-8 space-y-8">
+        {/* Modern Header Section */}
+        <div className="relative overflow-hidden bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200/50 dark:border-slate-700/50">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 via-purple-600/5 to-teal-600/5"></div>
+          <div className="relative p-8">
             <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-white mb-2">
-                  Welcome back, {user?.firstName || 'HR Manager'}
-                </h2>
-                <p className="text-emerald-50">
-                  Manage staffing, hiring, and workforce optimization across all districts. All metrics are updated in real-time.
-                </p>
+              <div className="space-y-3">
+                <div className="flex items-center space-x-3">
+                  <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                      Welcome back, {user?.firstName || 'HR Manager'}
+                    </h1>
+                    <p className="text-slate-600 dark:text-slate-400 text-lg">
+                      Strategic workforce management & talent optimization
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div className="flex space-x-3">
+              <div className="flex items-center space-x-3">
                 <DemoVideoModal 
                   role="hr"
                   triggerButton={
-                    <Button variant="outline" size="sm" className="bg-white/10 border-white/20 text-white hover:bg-white/20">
+                    <Button variant="outline" size="sm" className="border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">
                       <Eye className="w-4 h-4 mr-2" />
-                      Watch Demo
+                      Demo
                     </Button>
                   }
                 />
                 <AddTeamMemberModal 
                   trigger={
-                    <Button variant="outline" size="sm" className="bg-white/10 border-white/20 text-white hover:bg-white/20">
+                    <Button variant="outline" size="sm" className="border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-950">
                       <UserPlus className="w-4 h-4 mr-2" />
                       Add Staff
                     </Button>
                   }
                 />
-                <Button 
-                  className="bg-white text-emerald-600 hover:bg-emerald-50"
-                >
+                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg">
                   <Plus className="w-4 h-4 mr-2" />
                   Start Hiring
                 </Button>
@@ -284,7 +290,7 @@ export default function EnhancedHRDashboard() {
                   onClick={handleLogout}
                   variant="outline" 
                   size="sm" 
-                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                  className="border-red-200 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
                   Logout
@@ -294,108 +300,170 @@ export default function EnhancedHRDashboard() {
           </div>
         </div>
 
-        {/* Quick Stats - matching GM dashboard style */}
-        <div className="mb-8">
-          <QuickStats stats={quickStats} />
+        {/* Modern Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+          {quickStats.map((stat, index) => (
+            <div key={index} className="group relative overflow-hidden bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-200/50 dark:border-slate-700/50">
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-purple-50/50 dark:from-blue-950/20 dark:to-purple-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="relative flex items-center justify-between">
+                <div className="space-y-2">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${stat.color} group-hover:scale-110 transition-transform duration-300`}>
+                    {stat.icon}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                      {stat.label}
+                    </p>
+                    <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                      {stat.value}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Main Content Tabs - matching GM dashboard structure */}
-        <Tabs defaultValue="quick-view" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="quick-view">Quick View</TabsTrigger>
-            <TabsTrigger value="staffing">Staffing Overview</TabsTrigger>
-            <TabsTrigger value="hiring">Hiring Pipeline</TabsTrigger>
-            <TabsTrigger value="performance">Performance Metrics</TabsTrigger>
-          </TabsList>
+        {/* Modern Content Tabs */}
+        <Tabs defaultValue="quick-view" className="space-y-8">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-2 shadow-lg border border-slate-200/50 dark:border-slate-700/50">
+            <TabsList className="grid w-full grid-cols-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
+              <TabsTrigger value="quick-view" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-600 data-[state=active]:shadow-md">
+                <Activity className="w-4 h-4 mr-2" />
+                Quick View
+              </TabsTrigger>
+              <TabsTrigger value="staffing" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-600 data-[state=active]:shadow-md">
+                <Users className="w-4 h-4 mr-2" />
+                Staffing
+              </TabsTrigger>
+              <TabsTrigger value="hiring" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-600 data-[state=active]:shadow-md">
+                <UserPlus className="w-4 h-4 mr-2" />
+                Hiring
+              </TabsTrigger>
+              <TabsTrigger value="performance" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-600 data-[state=active]:shadow-md">
+                <Award className="w-4 h-4 mr-2" />
+                Performance
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-          <TabsContent value="quick-view" className="space-y-6">
-            {/* Priority Matrix */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="w-5 h-5 text-red-500" />
-                    Critical Alerts
-                  </CardTitle>
-                  <CardDescription>
-                    Immediate action required
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {mockMetrics.recentAlerts.map((alert) => (
-                    <div key={alert.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant={alert.type === 'critical' ? 'destructive' : 'default'}>
-                            {alert.type.toUpperCase()}
-                          </Badge>
-                          <span className="text-sm text-gray-500">{alert.district}</span>
-                        </div>
-                        <p className="text-sm font-medium">{alert.message}</p>
-                      </div>
-                      <Button size="sm" variant="outline">
-                        Action
-                      </Button>
+          <TabsContent value="quick-view" className="space-y-8">
+            {/* Modern Priority Matrix */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                <div className="bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-950/30 dark:to-orange-950/30 p-6 border-b border-slate-200/50 dark:border-slate-700/50">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-xl flex items-center justify-center">
+                      <Target className="w-5 h-5 text-white" />
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-blue-500" />
-                    HR Matrix
-                  </CardTitle>
-                  <CardDescription>
-                    Staff availability vs demand overview
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <HRMatrixTest />
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Hiring Recommendations */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UserPlus className="w-5 h-5 text-green-500" />
-                  Immediate Hiring Recommendations
-                </CardTitle>
-                <CardDescription>
-                  Priority positions based on demand analysis
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4">
-                  {[
-                    { district: 'Mumbai', role: 'Care Team Member', gap: '64h', urgency: 5, status: 'urgent' },
-                    { district: 'Delhi', role: 'Implementor', gap: '32h', urgency: 4, status: 'high' },
-                    { district: 'Bangalore', role: 'Care Team Member', gap: '24h', urgency: 3, status: 'medium' }
-                  ].map((rec, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
-                      <div className="flex items-center gap-4">
-                        <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                        <div>
-                          <p className="font-medium">{rec.role} - {rec.district}</p>
-                          <p className="text-sm text-gray-600">Capacity gap: {rec.gap}</p>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-900 dark:text-white">Critical Alerts</h3>
+                      <p className="text-slate-600 dark:text-slate-400">Immediate action required</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-6 space-y-4">
+                  {mockMetrics.recentAlerts.map((alert) => (
+                    <div key={alert.id} className="group bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-700/50 dark:to-slate-600/50 rounded-2xl p-4 border border-slate-200/50 dark:border-slate-600/50 hover:shadow-lg transition-all duration-300">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <Badge 
+                              variant={alert.type === 'critical' ? 'destructive' : 'default'}
+                              className="rounded-full"
+                            >
+                              {alert.type.toUpperCase()}
+                            </Badge>
+                            <span className="text-sm font-medium text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 px-3 py-1 rounded-full">
+                              {alert.district}
+                            </span>
+                          </div>
+                          <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{alert.message}</p>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={getStatusColor(rec.status)}>
-                          {rec.status.toUpperCase()}
-                        </Badge>
-                        <Button size="sm">
-                          Start Hiring
+                        <Button size="sm" className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white">
+                          Take Action
                         </Button>
                       </div>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+
+              <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 p-6 border-b border-slate-200/50 dark:border-slate-700/50">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center">
+                      <BarChart3 className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-900 dark:text-white">HR Matrix</h3>
+                      <p className="text-slate-600 dark:text-slate-400">Staff availability vs demand overview</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <HRMatrixTest />
+                </div>
+              </div>
+            </div>
+
+            {/* Modern Hiring Recommendations */}
+            <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+              <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30 p-6 border-b border-slate-200/50 dark:border-slate-700/50">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
+                    <UserPlus className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">Immediate Hiring Recommendations</h3>
+                    <p className="text-slate-600 dark:text-slate-400">Priority positions based on demand analysis</p>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 space-y-4">
+                {[
+                  { district: 'Mumbai', role: 'Care Team Member', gap: '64h', urgency: 5, status: 'urgent' },
+                  { district: 'Delhi', role: 'Implementor', gap: '32h', urgency: 4, status: 'high' },
+                  { district: 'Bangalore', role: 'Care Team Member', gap: '24h', urgency: 3, status: 'medium' }
+                ].map((rec, index) => (
+                  <div key={index} className="group bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-700/50 dark:to-slate-600/50 rounded-2xl p-5 border border-slate-200/50 dark:border-slate-600/50 hover:shadow-lg transition-all duration-300">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-4 h-4 rounded-full ${
+                          rec.status === 'urgent' ? 'bg-red-500' : 
+                          rec.status === 'high' ? 'bg-orange-500' : 'bg-yellow-500'
+                        } animate-pulse`}></div>
+                        <div>
+                          <p className="font-semibold text-slate-900 dark:text-white text-lg">{rec.role}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="text-sm text-slate-600 dark:text-slate-400 bg-slate-200 dark:bg-slate-700 px-3 py-1 rounded-full">
+                              {rec.district}
+                            </span>
+                            <span className="text-sm text-slate-600 dark:text-slate-400">
+                              Gap: {rec.gap}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge 
+                          variant={getStatusColor(rec.status)}
+                          className="rounded-full"
+                        >
+                          {rec.status.toUpperCase()}
+                        </Badge>
+                        <Button 
+                          size="sm" 
+                          className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white"
+                        >
+                          Start Hiring
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="staffing" className="space-y-6">
