@@ -30,6 +30,7 @@ interface DashboardHeaderProps {
   };
   notifications?: number;
   onLogout?: () => void;
+  children?: ReactNode;
 }
 
 export function DashboardHeader({ 
@@ -38,7 +39,8 @@ export function DashboardHeader({
   roleIcon, 
   user, 
   notifications = 0,
-  onLogout 
+  onLogout,
+  children 
 }: DashboardHeaderProps) {
   const handleLogout = () => {
     if (onLogout) {
@@ -65,6 +67,9 @@ export function DashboardHeader({
           </div>
           
           <div className="flex items-center space-x-4">
+            {/* Language Selector (children) */}
+            {children}
+            
             {/* Notifications */}
             <Button variant="ghost" size="sm" className="relative">
               <Bell className="w-4 h-4" />

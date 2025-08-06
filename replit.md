@@ -6,6 +6,8 @@ PRIMACY IN-HOME CARE is a comprehensive healthcare management system for in-home
 - **Productivity Monitoring**: Real-time tracking of staff productivity with KPI targets (Implementors: 4-6 assessments/day, Care Team: >95% visit completion)
 - **SLA Tracker**: Automated SLA monitoring and escalation system with visual indicators for on-track, warning, and breached items
 - **Role-Based Visibility**: Workflow components with appropriate access controls for GM, Administrator, and Implementor roles
+- **Emotion Tracking System**: Complete client mental wellness monitoring with daily mood logging, intensity tracking, and trend analytics
+- **Multi-Language Support**: Client-accessible language toggle for English, Hindi, and Malayalam with full i18n integration
 
 # User Preferences
 Preferred communication style: Simple, everyday language.
