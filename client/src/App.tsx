@@ -48,17 +48,29 @@ import MyCarePlan from "@/pages/client/MyCarePlan";
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
+  console.log('Router state:', { isAuthenticated, isLoading, userRole: user?.role });
+
   return (
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/login-success" component={LoginSuccess} />
       <Route path="/quick-access" component={QuickAccessDashboard} />
-      {isLoading || !isAuthenticated ? (
+      
+      {/* Show loading state while authentication is being checked */}
+      {isLoading ? (
+        <Route path="/" component={() => (
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+          </div>
+        )} />
+      ) : !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
         <>
           {/* Role-based dashboard routing */}
           <Route path="/" component={() => {
+            console.log('Rendering dashboard for user role:', user?.role);
+            
             // Check if quick access is requested
             const urlParams = new URLSearchParams(window.location.search);
             const quickAccess = urlParams.get('quick');
@@ -66,7 +78,13 @@ function Router() {
               return <QuickAccessDashboard />;
             }
             
-            switch (user?.role) {
+            // Ensure user and role exist before routing
+            if (!user || !user.role) {
+              console.log('No user or role found, redirecting to QuickAccessDashboard');
+              return <QuickAccessDashboard />;
+            }
+            
+            switch (user.role) {
               case 'general_manager':
                 return <GeneralManagerDashboard />;
               case 'administrator':
@@ -84,6 +102,7 @@ function Router() {
               case 'finance':
                 return <AdministratorDashboard />; // Finance uses admin dashboard
               default:
+                console.log('Unknown role:', user.role, 'falling back to QuickAccessDashboard');
                 return <QuickAccessDashboard />;
             }
           }} />
