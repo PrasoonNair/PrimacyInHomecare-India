@@ -253,7 +253,7 @@ export default function RoleTestingPortal() {
             </h1>
           </div>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            Comprehensive testing suite for all MyCareTeam user roles and dashboard functionalities
+            Comprehensive testing suite for all PRIMACY IN-HOME CARE user roles and dashboard functionalities
           </p>
           <Badge variant="secondary" className="mt-2">
             <Shield className="h-4 w-4 mr-1" />

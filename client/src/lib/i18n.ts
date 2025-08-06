@@ -43,7 +43,7 @@ const translations = {
     info: "Information",
     
     // Dashboard
-    welcomeMessage: "Welcome to MyCareTeam",
+    welcomeMessage: "Welcome to PRIMACY IN-HOME CARE",
     totalClients: "Total Clients",
     activeClients: "Active Clients",
     activeReferrals: "Active Referrals",

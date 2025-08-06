@@ -28,29 +28,29 @@ const roleIcons = {
 
 const testCredentials: CredentialInfo[] = [
   // General Manager
-  { username: "gm_admin", password: "MCT_GM_2025!", role: "general_manager", fullName: "Priya Sharma" },
-  { username: "gm_mumbai", password: "MCT_GM_Mumbai_2025!", role: "general_manager", fullName: "Rajesh Kumar", district: "Mumbai" },
+  { username: "gm_admin", password: "PIC_GM_2025!", role: "general_manager", fullName: "Priya Sharma" },
+  { username: "gm_mumbai", password: "PIC_GM_Mumbai_2025!", role: "general_manager", fullName: "Rajesh Kumar", district: "Mumbai" },
   
   // Administrator
-  { username: "admin_mumbai", password: "MCT_Admin_Mumbai_2025!", role: "administrator", fullName: "Anita Desai", district: "Mumbai" },
-  { username: "admin_delhi", password: "MCT_Admin_Delhi_2025!", role: "administrator", fullName: "Vikram Singh", district: "Delhi" },
-  { username: "admin_bangalore", password: "MCT_Admin_Bangalore_2025!", role: "administrator", fullName: "Kavya Nair", district: "Bangalore" },
+  { username: "admin_mumbai", password: "PIC_Admin_Mumbai_2025!", role: "administrator", fullName: "Anita Desai", district: "Mumbai" },
+  { username: "admin_delhi", password: "PIC_Admin_Delhi_2025!", role: "administrator", fullName: "Vikram Singh", district: "Delhi" },
+  { username: "admin_bangalore", password: "PIC_Admin_Bangalore_2025!", role: "administrator", fullName: "Kavya Nair", district: "Bangalore" },
   
   // Implementor
-  { username: "impl_mumbai_01", password: "MCT_Impl_Mumbai_01_2025!", role: "implementor", fullName: "Sneha Joshi", district: "Mumbai" },
-  { username: "impl_delhi_01", password: "MCT_Impl_Delhi_01_2025!", role: "implementor", fullName: "Neha Gupta", district: "Delhi" },
+  { username: "impl_mumbai_01", password: "PIC_Impl_Mumbai_01_2025!", role: "implementor", fullName: "Sneha Joshi", district: "Mumbai" },
+  { username: "impl_delhi_01", password: "PIC_Impl_Delhi_01_2025!", role: "implementor", fullName: "Neha Gupta", district: "Delhi" },
   
   // Care Team Member
-  { username: "care_mumbai_01", password: "MCT_Care_Mumbai_01_2025!", role: "care_team_member", fullName: "Sunita Yadav", district: "Mumbai" },
-  { username: "care_bangalore_01", password: "MCT_Care_Bangalore_01_2025!", role: "care_team_member", fullName: "Suresh Reddy", district: "Bangalore" },
+  { username: "care_mumbai_01", password: "PIC_Care_Mumbai_01_2025!", role: "care_team_member", fullName: "Sunita Yadav", district: "Mumbai" },
+  { username: "care_bangalore_01", password: "PIC_Care_Bangalore_01_2025!", role: "care_team_member", fullName: "Suresh Reddy", district: "Bangalore" },
   
   // HR & Finance
-  { username: "hr_central", password: "MCT_HR_Central_2025!", role: "hr", fullName: "Lakshmi Iyer" },
-  { username: "finance_central", password: "MCT_Finance_Central_2025!", role: "finance", fullName: "Deepak Agarwal" },
+  { username: "hr_central", password: "PIC_HR_Central_2025!", role: "hr", fullName: "Lakshmi Iyer" },
+  { username: "finance_central", password: "PIC_Finance_Central_2025!", role: "finance", fullName: "Deepak Agarwal" },
   
   // Client & Family
-  { username: "client_demo_01", password: "MCT_Client_Demo_01_2025!", role: "client", fullName: "Ramesh Patel", district: "Mumbai" },
-  { username: "family_demo_01", password: "MCT_Family_Demo_01_2025!", role: "family_member", fullName: "Aditi Patel", district: "Mumbai" }
+  { username: "client_demo_01", password: "PIC_Client_Demo_01_2025!", role: "client", fullName: "Ramesh Patel", district: "Mumbai" },
+  { username: "family_demo_01", password: "PIC_Family_Demo_01_2025!", role: "family_member", fullName: "Aditi Patel", district: "Mumbai" }
 ];
 
 interface CredentialCardProps {

@@ -23,8 +23,8 @@ export default function Landing() {
                 <Heart className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-medium text-gray-900">MyCareTeam</h1>
-                <p className="text-xs text-gray-500">Care Management System</p>
+                <h1 className="text-xl font-medium text-gray-900">PRIMACY IN-HOME CARE</h1>
+                <p className="text-xs text-gray-500">Management System</p>
               </div>
             </div>
             

@@ -70,7 +70,7 @@ export default function RoleDashboardTester() {
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="text-2xl text-center">
-              🚀 MyCareTeam Role Dashboard Tester
+              🚀 PRIMACY IN-HOME CARE Role Dashboard Tester
             </CardTitle>
             <p className="text-center text-gray-600">
               Authentication temporarily bypassed - Test all role-specific dashboards directly

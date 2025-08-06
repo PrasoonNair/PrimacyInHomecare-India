@@ -30,7 +30,7 @@ const tourSteps: TourStep[] = [
   {
     id: "welcome",
     title: "Welcome to Super Admin Dashboard",
-    description: "You now have full administrative control over the MyCareTeam system. Let's take a quick tour of the key features.",
+    description: "You now have full administrative control over the PRIMACY IN-HOME CARE system. Let's take a quick tour of the key features.",
     icon: <Shield className="w-5 h-5" />,
     targetSelector: "body",
     position: "bottom"

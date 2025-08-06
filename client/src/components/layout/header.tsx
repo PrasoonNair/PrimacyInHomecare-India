@@ -68,8 +68,8 @@ export default function Header() {
                 <Heart className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">MyCareTeam</h1>
-                <p className="text-xs text-gray-500 font-medium">Care Management System</p>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">PRIMACY IN-HOME CARE</h1>
+                <p className="text-xs text-gray-500 font-medium">Management System</p>
               </div>
             </div>
             

@@ -14,168 +14,168 @@ export const defaultRoleCredentials: RoleCredentialSeed[] = [
   // General Manager (Super Admin)
   {
     username: "gm_admin",
-    password: "MCT_GM_2025!",
+    password: "PIC_GM_2025!",
     role: "general_manager",
     fullName: "Priya Sharma",
-    email: "gm@mycaresteam.in"
+    email: "gm@primacyinhomecare.in"
   },
   {
     username: "gm_mumbai",
-    password: "MCT_GM_Mumbai_2025!",
+    password: "PIC_GM_Mumbai_2025!",
     role: "general_manager",
     fullName: "Rajesh Kumar",
     district: "Mumbai",
-    email: "gm.mumbai@mycaresteam.in"
+    email: "gm.mumbai@primacyinhomecare.in"
   },
 
   // Administrators by District
   {
     username: "admin_mumbai",
-    password: "MCT_Admin_Mumbai_2025!",
+    password: "PIC_Admin_Mumbai_2025!",
     role: "administrator",
     fullName: "Anita Desai",
     district: "Mumbai",
-    email: "admin.mumbai@mycaresteam.in"
+    email: "admin.mumbai@primacyinhomecare.in"
   },
   {
     username: "admin_delhi",
-    password: "MCT_Admin_Delhi_2025!",
+    password: "PIC_Admin_Delhi_2025!",
     role: "administrator",
     fullName: "Vikram Singh",
     district: "Delhi",
-    email: "admin.delhi@mycaresteam.in"
+    email: "admin.delhi@primacyinhomecare.in"
   },
   {
     username: "admin_bangalore",
-    password: "MCT_Admin_Bangalore_2025!",
+    password: "PIC_Admin_Bangalore_2025!",
     role: "administrator",
     fullName: "Kavya Nair",
     district: "Bangalore",
-    email: "admin.bangalore@mycaresteam.in"
+    email: "admin.bangalore@primacyinhomecare.in"
   },
   {
     username: "admin_pune",
-    password: "MCT_Admin_Pune_2025!",
+    password: "PIC_Admin_Pune_2025!",
     role: "administrator",
     fullName: "Suresh Patil",
     district: "Pune",
-    email: "admin.pune@mycaresteam.in"
+    email: "admin.pune@primacyinhomecare.in"
   },
   {
     username: "admin_chennai",
-    password: "MCT_Admin_Chennai_2025!",
+    password: "PIC_Admin_Chennai_2025!",
     role: "administrator",
     fullName: "Meera Krishnan",
     district: "Chennai",
-    email: "admin.chennai@mycaresteam.in"
+    email: "admin.chennai@primacyinhomecare.in"
   },
 
   // Implementors/Support Coordinators
   {
     username: "impl_mumbai_01",
-    password: "MCT_Impl_Mumbai_01_2025!",
+    password: "PIC_Impl_Mumbai_01_2025!",
     role: "implementor",
     fullName: "Sneha Joshi",
     district: "Mumbai",
-    email: "impl.mumbai.01@mycaresteam.in"
+    email: "impl.mumbai.01@primacyinhomecare.in"
   },
   {
     username: "impl_mumbai_02",
-    password: "MCT_Impl_Mumbai_02_2025!",
+    password: "PIC_Impl_Mumbai_02_2025!",
     role: "implementor",
     fullName: "Rohit Mehta",
     district: "Mumbai",
-    email: "impl.mumbai.02@mycaresteam.in"
+    email: "impl.mumbai.02@primacyinhomecare.in"
   },
   {
     username: "impl_delhi_01",
-    password: "MCT_Impl_Delhi_01_2025!",
+    password: "PIC_Impl_Delhi_01_2025!",
     role: "implementor",
     fullName: "Neha Gupta",
     district: "Delhi",
-    email: "impl.delhi.01@mycaresteam.in"
+    email: "impl.delhi.01@primacyinhomecare.in"
   },
   {
     username: "impl_bangalore_01",
-    password: "MCT_Impl_Bangalore_01_2025!",
+    password: "PIC_Impl_Bangalore_01_2025!",
     role: "implementor",
     fullName: "Arun Kumar",
     district: "Bangalore",
-    email: "impl.bangalore.01@mycaresteam.in"
+    email: "impl.bangalore.01@primacyinhomecare.in"
   },
 
   // Care Team Members
   {
     username: "care_mumbai_01",
-    password: "MCT_Care_Mumbai_01_2025!",
+    password: "PIC_Care_Mumbai_01_2025!",
     role: "care_team_member",
     fullName: "Sunita Yadav",
     district: "Mumbai",
-    email: "care.mumbai.01@mycaresteam.in"
+    email: "care.mumbai.01@primacyinhomecare.in"
   },
   {
     username: "care_mumbai_02",
-    password: "MCT_Care_Mumbai_02_2025!",
+    password: "PIC_Care_Mumbai_02_2025!",
     role: "care_team_member",
     fullName: "Ravi Sharma",
     district: "Mumbai",
-    email: "care.mumbai.02@mycaresteam.in"
+    email: "care.mumbai.02@primacyinhomecare.in"
   },
   {
     username: "care_delhi_01",
-    password: "MCT_Care_Delhi_01_2025!",
+    password: "PIC_Care_Delhi_01_2025!",
     role: "care_team_member",
     fullName: "Pooja Agarwal",
     district: "Delhi",
-    email: "care.delhi.01@mycaresteam.in"
+    email: "care.delhi.01@primacyinhomecare.in"
   },
   {
     username: "care_bangalore_01",
-    password: "MCT_Care_Bangalore_01_2025!",
+    password: "PIC_Care_Bangalore_01_2025!",
     role: "care_team_member",
     fullName: "Suresh Reddy",
     district: "Bangalore",
-    email: "care.bangalore.01@mycaresteam.in"
+    email: "care.bangalore.01@primacyinhomecare.in"
   },
 
   // HR Staff
   {
     username: "hr_central",
-    password: "MCT_HR_Central_2025!",
+    password: "PIC_HR_Central_2025!",
     role: "hr",
     fullName: "Lakshmi Iyer",
-    email: "hr@mycaresteam.in"
+    email: "hr@primacyinhomecare.in"
   },
   {
     username: "hr_mumbai",
-    password: "MCT_HR_Mumbai_2025!",
+    password: "PIC_HR_Mumbai_2025!",
     role: "hr",
     fullName: "Amit Jain",
     district: "Mumbai",
-    email: "hr.mumbai@mycaresteam.in"
+    email: "hr.mumbai@primacyinhomecare.in"
   },
 
   // Finance Staff
   {
     username: "finance_central",
-    password: "MCT_Finance_Central_2025!",
+    password: "PIC_Finance_Central_2025!",
     role: "finance",
     fullName: "Deepak Agarwal",
-    email: "finance@mycaresteam.in"
+    email: "finance@primacyinhomecare.in"
   },
   {
     username: "finance_mumbai",
-    password: "MCT_Finance_Mumbai_2025!",
+    password: "PIC_Finance_Mumbai_2025!",
     role: "finance",
     fullName: "Rashni Shah",
     district: "Mumbai",
-    email: "finance.mumbai@mycaresteam.in"
+    email: "finance.mumbai@primacyinhomecare.in"
   },
 
   // Client Demo Accounts
   {
     username: "client_demo_01",
-    password: "MCT_Client_Demo_01_2025!",
+    password: "PIC_Client_Demo_01_2025!",
     role: "client",
     fullName: "Ramesh Patel",
     district: "Mumbai",
@@ -183,7 +183,7 @@ export const defaultRoleCredentials: RoleCredentialSeed[] = [
   },
   {
     username: "client_demo_02",
-    password: "MCT_Client_Demo_02_2025!",
+    password: "PIC_Client_Demo_02_2025!",
     role: "client",
     fullName: "Sushma Krishnan",
     district: "Bangalore",
@@ -193,7 +193,7 @@ export const defaultRoleCredentials: RoleCredentialSeed[] = [
   // Family Member Demo Accounts
   {
     username: "family_demo_01",
-    password: "MCT_Family_Demo_01_2025!",
+    password: "PIC_Family_Demo_01_2025!",
     role: "family_member",
     fullName: "Aditi Patel",
     district: "Mumbai",
@@ -201,7 +201,7 @@ export const defaultRoleCredentials: RoleCredentialSeed[] = [
   },
   {
     username: "family_demo_02",
-    password: "MCT_Family_Demo_02_2025!",
+    password: "PIC_Family_Demo_02_2025!",
     role: "family_member",
     fullName: "Kiran Krishnan",
     district: "Bangalore",
