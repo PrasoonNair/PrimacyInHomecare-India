@@ -144,7 +144,7 @@ export class AuthService {
     }
   }
 
-  async authenticateWithoutRole(username: string, password: string): Promise<RoleCredential | null> {
+  async authenticateWithoutRole(username: string, password: string, ipAddress?: string, userAgent?: string): Promise<any | null> {
     try {
       // Find any active credential with this username
       const [credential] = await db.select()
@@ -166,9 +166,42 @@ export class AuthService {
       }
 
       console.log(`Authentication successful for ${username} (${credential.role})`);
-      return credential;
+
+      // Check if user exists in users table
+      let [user] = await db.select()
+        .from(users)
+        .where(eq(users.username, credential.username))
+        .limit(1);
+
+      if (!user) {
+        // Create user record from credential
+        const userData: UpsertUser = {
+          email: credential.email || credential.username,
+          username: credential.username,
+          firstName: credential.fullName.split(' ')[0],
+          lastName: credential.fullName.split(' ').slice(1).join(' ') || '',
+          role: credential.role as any,
+          status: 'active' as const,
+          district: credential.district,
+          authMethod: 'password',
+          language: 'en',
+          lastLogin: new Date(),
+        };
+
+        [user] = await db.insert(users).values(userData).returning();
+      } else {
+        // Update last login
+        [user] = await db.update(users)
+          .set({ lastLogin: new Date() })
+          .where(eq(users.id, user.id))
+          .returning();
+      }
+
+      await this.logLoginAttempt(credential.username, credential.role, true, null, ipAddress, userAgent);
+      return user;
     } catch (error) {
       console.error("Authentication error:", error);
+      await this.logLoginAttempt(username, 'unknown', false, error instanceof Error ? error.message : "Unknown error", ipAddress, userAgent);
       return null;
     }
   }
