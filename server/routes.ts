@@ -6,7 +6,7 @@ import { setupMultiAuth, isAuthenticated, requireRole } from "./multiAuth";
 import { authService } from "./authService";
 import { initializeAuthentication } from "./initializeAuth";
 import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, type UpsertUser } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Test login page for debugging
@@ -1171,6 +1171,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error changing district:", error);
       res.status(500).json({ message: "Failed to change district" });
+    }
+  });
+
+  // Emotion tracking endpoints
+  app.post("/api/emotion-logs", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const validatedData = insertEmotionEntrySchema.parse({
+        ...req.body,
+        clientId: userId // Ensure client can only create their own logs
+      });
+      
+      const emotionLog = await storage.createEmotionLog(validatedData);
+      res.json(emotionLog);
+    } catch (error) {
+      console.error("Error creating emotion log:", error);
+      res.status(500).json({ message: "Failed to create emotion log" });
+    }
+  });
+
+  app.get("/api/emotion-logs/:clientId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { clientId } = req.params;
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      
+      // Clients can only access their own logs, care team can access client logs
+      if (userRole === 'client' && clientId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const emotionLogs = await storage.getEmotionLogsByClient(clientId);
+      res.json(emotionLogs);
+    } catch (error) {
+      console.error("Error fetching emotion logs:", error);
+      res.status(500).json({ message: "Failed to fetch emotion logs" });
     }
   });
 

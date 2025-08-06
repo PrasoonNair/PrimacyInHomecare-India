@@ -291,6 +291,71 @@ const translations = {
     actualHours: "Actual Hours",
     shiftReportNotes: "Notes",
     noShiftsScheduled: "No shifts scheduled for the selected date and district",
+    
+    // Emotion and Sentiment Tracking
+    emotionCheckIn: "Daily Emotion Check-in",
+    howAreYouFeeling: "How are you feeling today?",
+    emotionIntensity: "Intensity Level",
+    whatTriggeredThis: "What might have triggered this feeling?",
+    additionalNotes: "Additional Notes (Optional)",
+    shareMoreAboutFeelings: "Share more about what you're feeling or any specific concerns...",
+    recordEmotion: "Record Emotion",
+    recording: "Recording...",
+    mild: "Mild",
+    intense: "Intense",
+    
+    // Emotions
+    very_happy: "Very Happy",
+    happy: "Happy",
+    neutral: "Neutral", 
+    sad: "Sad",
+    very_sad: "Very Sad",
+    anxious: "Anxious",
+    stressed: "Stressed",
+    calm: "Calm", 
+    energetic: "Energetic",
+    tired: "Tired",
+    
+    // Triggers
+    physical_pain: "Physical Pain",
+    medication_side_effects: "Medication Side Effects",
+    family_concerns: "Family Concerns",
+    health_worry: "Health Worry", 
+    care_visit: "Care Visit",
+    financial_stress: "Financial Stress",
+    social_isolation: "Social Isolation",
+    weather: "Weather",
+    sleep_issues: "Sleep Issues",
+    daily_routine: "Daily Routine",
+    
+    // Emotion Trends
+    averageIntensity: "Average Intensity",
+    positiveVibes: "Positive Vibes",
+    mostCommonEmotion: "Most Common",
+    trend: "Trend",
+    improving: "Improving",
+    declining: "Declining", 
+    stable: "Stable",
+    weeklyEmotionIntensity: "Weekly Emotion Intensity",
+    emotionDistribution: "Emotion Distribution",
+    sentimentOverview: "Sentiment Overview",
+    emotionalInsights: "Emotional Insights",
+    patternAnalysis: "Pattern Analysis",
+    positiveProgress: "Positive Progress",
+    needsAttention: "Needs Attention",
+    recommendation: "Recommendation",
+    emotionPatternInsight: "Your most common emotion is {{emotion}} with {{percentage}}% positive sentiment",
+    improvingTrendMessage: "Your emotional wellbeing shows positive improvement over recent days",
+    decliningTrendMessage: "Consider speaking with your care team about recent emotional changes",
+    emotionTrackingRecommendation: "Regular emotion tracking helps your care team provide better support",
+    
+    // Sentiments
+    positive: "Positive",
+    negative: "Negative",
+    
+    // Emotion tracking tab
+    emotionTracking: "Emotion Tracking",
+    emotionTrends: "Emotion Trends",
   },
   hi: {
     // Navigation

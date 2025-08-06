@@ -41,6 +41,23 @@ export const userRoleEnum = pgEnum("user_role", [
 // User status enum
 export const userStatusEnum = pgEnum("user_status", ["active", "inactive", "suspended"]);
 
+// Emotion enum for emotion tracking
+export const emotionEnum = pgEnum("emotion", [
+  "very_happy",
+  "happy", 
+  "neutral",
+  "sad",
+  "very_sad",
+  "anxious",
+  "stressed",
+  "calm",
+  "energetic",
+  "tired"
+]);
+
+// Sentiment enum for overall sentiment analysis
+export const sentimentEnum = pgEnum("sentiment", ["positive", "neutral", "negative"]);
+
 // Users table - allows multiple roles per email
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -447,6 +464,28 @@ export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type InsertShift = z.infer<typeof insertShiftSchema>;
 export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema>;
+
+// Emotion tracking table for sentiment analysis
+export const emotionEntries = pgTable("emotion_entries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  emotion: emotionEnum("emotion").notNull(),
+  sentiment: sentimentEnum("sentiment").notNull(),
+  intensity: integer("intensity").notNull().default(5), // 1-10 scale
+  notes: text("notes"),
+  triggers: text("triggers").array(), // Array of trigger factors
+  context: varchar("context"), // daily_checkin, post_visit, self_report, family_report
+  recordedBy: varchar("recorded_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertEmotionEntrySchema = createInsertSchema(emotionEntries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type EmotionEntry = typeof emotionEntries.$inferSelect;
+export type InsertEmotionEntry = z.infer<typeof insertEmotionEntrySchema>;
 
 // Task priority enum
 export const taskPriorityEnum = pgEnum("task_priority", ["critical", "urgent", "high", "medium", "standard", "low"]);

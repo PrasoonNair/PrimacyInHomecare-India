@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import EmotionTracking from "@/components/client/emotion-tracking";
+import EmotionTrends from "@/components/client/emotion-trends";
 import { 
   User, 
   Heart, 
@@ -149,10 +151,11 @@ export default function EnhancedClientDashboard() {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-5 w-full">
+          <TabsList className="grid grid-cols-6 w-full">
             <TabsTrigger value="overview">{t('careOverview')}</TabsTrigger>
             <TabsTrigger value="appointments">{t('upcomingAppointments')}</TabsTrigger>
             <TabsTrigger value="health">{t('healthGoals')}</TabsTrigger>
+            <TabsTrigger value="emotions">{t('emotionTracking')}</TabsTrigger>
             <TabsTrigger value="team">{t('myCareTeam')}</TabsTrigger>
             <TabsTrigger value="documents">{t('serviceAgreements')}</TabsTrigger>
           </TabsList>
@@ -334,6 +337,27 @@ export default function EnhancedClientDashboard() {
                 ))}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Emotion Tracking Tab */}
+          <TabsContent value="emotions" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <EmotionTracking
+                clientId={user?.id || ""}
+                onEmotionSubmit={(emotion) => {
+                  console.log("Emotion submitted:", emotion);
+                  // Here you would typically save to your backend
+                }}
+              />
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('emotionTrends')}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <EmotionTrends clientId={user?.id || ""} />
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Care Team Tab */}

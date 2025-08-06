@@ -26,6 +26,7 @@ import {
   hiringRecommendations,
   hrMetrics,
   staffPerformance,
+  emotionEntries,
   type User,
   type UpsertUser,
   type Client,
@@ -51,6 +52,8 @@ import {
   type HiringRecommendation,
   type HrMetric,
   type StaffPerformance,
+  type EmotionEntry,
+  type InsertEmotionEntry,
   type InsertClient,
   type InsertReferral,
   type InsertCarePlan,
@@ -1502,6 +1505,30 @@ export class DatabaseStorage implements IStorage {
     }
     
     return createdRecommendations;
+  }
+
+  // Emotion tracking methods
+  async createEmotionLog(emotionData: InsertEmotionEntry): Promise<EmotionEntry> {
+    const [emotionLog] = await db.insert(emotionEntries).values(emotionData).returning();
+    return emotionLog;
+  }
+
+  async getEmotionLogsByClient(clientId: string): Promise<EmotionEntry[]> {
+    return await db.select().from(emotionEntries)
+      .where(eq(emotionEntries.clientId, clientId))
+      .orderBy(desc(emotionEntries.createdAt));
+  }
+
+  async getEmotionLogsByDateRange(clientId: string, startDate: Date, endDate: Date): Promise<EmotionEntry[]> {
+    return await db.select().from(emotionEntries)
+      .where(
+        and(
+          eq(emotionEntries.clientId, clientId),
+          gte(emotionEntries.createdAt, startDate),
+          lte(emotionEntries.createdAt, endDate)
+        )
+      )
+      .orderBy(desc(emotionEntries.createdAt));
   }
 }
 
