@@ -42,7 +42,7 @@ export function getSession() {
       httpOnly: false, // Allow JavaScript access for debugging
       secure: false,
       maxAge: sessionTtl,
-      sameSite: 'none', // Most permissive for debugging
+      sameSite: 'lax', // Changed from 'none' to 'lax' for better compatibility
       path: '/',
       domain: undefined // Let browser decide
     },
