@@ -79,10 +79,15 @@ export default function LoginPage() {
         title: "Login Successful",
         description: `Welcome back, ${data.user?.fullName || data.user?.username}!`
       });
-      // Redirect to quick dashboard for immediate testing
+      
+      // Force refresh authentication state
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      
+      // Redirect to main dashboard immediately (role-based routing will handle the rest)
       setTimeout(() => {
-        window.location.href = "/quick-dashboard";
-      }, 1000);
+        // Force page refresh to ensure authentication state is properly loaded
+        window.location.href = "/";
+      }, 500);
     },
     onError: (error: any) => {
       toast({

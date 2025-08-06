@@ -54,6 +54,7 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/login-success" component={LoginSuccess} />
+      <Route path="/quick-dashboard" component={QuickDashboard} />
       <Route path="/quick-access" component={QuickAccessDashboard} />
       
       {/* Show loading state while authentication is being checked */}

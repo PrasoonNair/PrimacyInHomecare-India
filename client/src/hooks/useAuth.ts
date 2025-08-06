@@ -9,12 +9,14 @@ export function useAuth() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  console.log('useAuth debug:', { user, isLoading, error, isAuthenticated: !!user });
+  const isAuthenticated = !!user && !error;
+  
+  console.log('useAuth debug:', { user, isLoading, error, isAuthenticated });
 
   return {
     user,
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated,
     error,
   };
 }
