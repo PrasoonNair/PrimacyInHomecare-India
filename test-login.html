@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 400px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>PRIMACY IN-HOME CARE - Login Test</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username:</label>
+                <input type="text" id="username" value="gm_admin" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="password" value="PIC_GM_2025!" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        
+        <div id="result"></div>
+        
+        <h3>Quick Credentials</h3>
+        <button onclick="fillCredentials('gm_admin', 'PIC_GM_2025!')">General Manager</button>
+        <button onclick="fillCredentials('hr_central', 'PIC_HR_Central_2025!')">HR Manager</button>
+        <button onclick="fillCredentials('admin_mumbai', 'PIC_Admin_Mumbai_2025!')">Administrator</button>
+    </div>
+
+    <script>
+        function fillCredentials(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                // Login request
+                const loginResponse = await fetch('/api/auth/password-login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const loginData = await loginResponse.json();
+                
+                if (loginResponse.ok) {
+                    // Check authentication status
+                    const authResponse = await fetch('/api/auth/user', {
+                        credentials: 'include'
+                    });
+                    
+                    if (authResponse.ok) {
+                        const userData = await authResponse.json();
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `
+                            <h4>✅ Login Successful!</h4>
+                            <p><strong>User:</strong> ${userData.firstName} ${userData.lastName} (${userData.username})</p>
+                            <p><strong>Role:</strong> ${userData.role}</p>
+                            <p><strong>Email:</strong> ${userData.email}</p>
+                            <p><strong>Session Working:</strong> Yes</p>
+                            <button onclick="window.location.href='/'">Go to Dashboard</button>
+                        `;
+                    } else {
+                        resultDiv.className = 'result error';
+                        resultDiv.innerHTML = `
+                            <h4>⚠️ Login successful but session not working</h4>
+                            <p>Login worked but authentication state not persisted</p>
+                        `;
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h4>❌ Login Failed</h4>
+                        <p>${loginData.message || 'Unknown error'}</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h4>❌ Error</h4>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

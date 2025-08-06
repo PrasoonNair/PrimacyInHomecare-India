@@ -9,6 +9,11 @@ import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@s
 import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Test login page for debugging
+  app.get('/test-login', (req, res) => {
+    res.sendFile('test-login.html', { root: '.' });
+  });
+
   // Health check endpoint for deployment
   app.get('/api/health', async (req, res) => {
     try {

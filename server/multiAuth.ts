@@ -40,9 +40,9 @@ export function getSession() {
     name: 'connect.sid',
     cookie: {
       httpOnly: false, // Allow JavaScript access for debugging
-      secure: false,
+      secure: false, // Set to false for non-HTTPS environments
       maxAge: sessionTtl,
-      sameSite: 'lax', // Changed from 'none' to 'lax' for better compatibility
+      sameSite: 'lax', // Use 'lax' for better compatibility in single-origin setup
       path: '/',
       domain: undefined // Let browser decide
     },
@@ -83,9 +83,23 @@ export async function setupMultiAuth(app: Express) {
     console.log(`${req.method} ${req.path} - Session ID: ${req.sessionID}`);
     console.log(`Cookies: ${req.headers.cookie || 'None'}`);
     
-    // Set CORS headers for credentials
+    // Set CORS headers for credentials - be more specific about origin
+    const origin = req.headers.origin;
+    const allowedOrigins = [
+      'http://localhost:5000',
+      'https://localhost:5000',
+      process.env.REPLIT_DEV_DOMAIN,
+      // Add any additional allowed origins from environment
+      ...(process.env.REPLIT_DOMAINS ? process.env.REPLIT_DOMAINS.split(',').map(d => `https://${d}`) : [])
+    ].filter(Boolean);
+    
+    if (origin && allowedOrigins.includes(origin)) {
+      res.header('Access-Control-Allow-Origin', origin);
+    } else {
+      res.header('Access-Control-Allow-Origin', 'http://localhost:5000');
+    }
+    
     res.header('Access-Control-Allow-Credentials', 'true');
-    res.header('Access-Control-Allow-Origin', req.headers.origin || 'http://localhost:5000');
     res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma');
     
