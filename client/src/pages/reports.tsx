@@ -65,7 +65,7 @@ export default function Reports() {
       role="reports"
       title={t('reports')}
       subtitle="Generate and view system reports"
-      allowedRoles={['administrator', 'general_manager']}
+      allowedRoles={['administrator', 'general_manager', 'hr']}
     >
       <ListViewNavigation
         title={t('reports')}

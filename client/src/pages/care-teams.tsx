@@ -39,7 +39,7 @@ export default function CareTeams() {
       role="care-teams"
       title={t('careTeamManagement')}
       subtitle="Manage care team members and assignments"
-      allowedRoles={['administrator', 'general_manager']}
+      allowedRoles={['administrator', 'general_manager', 'hr']}
     >
       <ListViewNavigation
         title={t('careTeamManagement')}

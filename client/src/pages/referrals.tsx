@@ -38,7 +38,7 @@ export default function Referrals() {
       role="referrals"
       title={t('referralManagement')}
       subtitle="Manage and track all referrals in the system"
-      allowedRoles={['administrator', 'general_manager', 'implementor']}
+      allowedRoles={['administrator', 'general_manager', 'implementor', 'hr']}
     >
       <ListViewNavigation
         title={t('referralManagement')}
