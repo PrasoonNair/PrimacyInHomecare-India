@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import DashboardLayout from "@/components/layout/dashboard-layout";
 import { StatCard } from "@/components/dashboard/dashboard-stats";
+import HRMatrixTest from "./hr-matrix-test";
 import {
   Users,
   Clock,
@@ -647,6 +648,11 @@ export default function HRDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Matrix Test Tab - Shows working matrix without API dependency */}
+          <TabsContent value="matrix-test">
+            <HRMatrixTest />
           </TabsContent>
         </Tabs>
       </div>

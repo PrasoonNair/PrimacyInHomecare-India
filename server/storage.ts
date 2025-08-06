@@ -79,8 +79,7 @@ import {
   type InsertTask,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, or, ne, isNull, count, sum, isNotNull, sql, gte, lte } from "drizzle-orm";
-import { eq, desc, and, or, count, gte, lte, like, isNull, sql } from "drizzle-orm";
+import { eq, and, desc, or, ne, isNull, count, sum, isNotNull, sql, gte, lte, like } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -1353,14 +1352,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllReferralDemand(district?: string, period?: string): Promise<ReferralDemand[]> {
-    let query = db.select().from(referralDemand);
     const conditions = [];
     if (district && district !== 'all') conditions.push(eq(referralDemand.district, district));
     if (period) conditions.push(eq(referralDemand.period, period));
+    
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(referralDemand).where(and(...conditions)).orderBy(desc(referralDemand.period));
     }
-    return await query.orderBy(desc(referralDemand.period));
+    return await db.select().from(referralDemand).orderBy(desc(referralDemand.period));
   }
 
   async getReferralDemandByDistrict(district: string, period?: string): Promise<ReferralDemand[]> {
@@ -1387,11 +1386,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getHiringRecommendations(district?: string): Promise<HiringRecommendation[]> {
-    let query = db.select().from(hiringRecommendations);
-    if (district) {
-      query = query.where(eq(hiringRecommendations.district, district));
+    if (district && district !== 'all') {
+      return await db.select().from(hiringRecommendations).where(eq(hiringRecommendations.district, district)).orderBy(desc(hiringRecommendations.urgencyLevel), desc(hiringRecommendations.createdAt));
     }
-    return await query.orderBy(desc(hiringRecommendations.urgencyLevel), desc(hiringRecommendations.createdAt));
+    return await db.select().from(hiringRecommendations).orderBy(desc(hiringRecommendations.urgencyLevel), desc(hiringRecommendations.createdAt));
   }
 
   async updateHiringRecommendation(id: string, updates: Partial<HiringRecommendation>): Promise<HiringRecommendation | undefined> {
@@ -1410,14 +1408,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getHrMetrics(district?: string, metricType?: string): Promise<HrMetric[]> {
-    let query = db.select().from(hrMetrics);
     const conditions = [];
     if (district) conditions.push(eq(hrMetrics.district, district));
     if (metricType) conditions.push(eq(hrMetrics.metricType, metricType));
+    
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(hrMetrics).where(and(...conditions)).orderBy(desc(hrMetrics.period));
     }
-    return await query.orderBy(desc(hrMetrics.period));
+    return await db.select().from(hrMetrics).orderBy(desc(hrMetrics.period));
   }
 
   // Staff performance operations
@@ -1427,11 +1425,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getStaffPerformance(userId: string, period?: string): Promise<StaffPerformance[]> {
-    let query = db.select().from(staffPerformance).where(eq(staffPerformance.userId, userId));
     if (period) {
-      query = query.where(eq(staffPerformance.period, period));
+      return await db.select().from(staffPerformance).where(and(eq(staffPerformance.userId, userId), eq(staffPerformance.period, period))).orderBy(desc(staffPerformance.period));
     }
-    return await query.orderBy(desc(staffPerformance.period));
+    return await db.select().from(staffPerformance).where(eq(staffPerformance.userId, userId)).orderBy(desc(staffPerformance.period));
   }
 
   async updateStaffPerformance(id: string, updates: Partial<StaffPerformance>): Promise<StaffPerformance | undefined> {

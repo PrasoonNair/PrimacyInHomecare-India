@@ -2353,6 +2353,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // HR API Routes
+  app.get('/api/hr/staff-utilization/all', isAuthenticated, async (req, res) => {
+    try {
+      const districts = await storage.getActiveDistricts();
+      const allUtilization = [];
+      
+      for (const district of districts) {
+        const utilization = await storage.getStaffUtilizationByDistrict(district.code);
+        allUtilization.push({
+          district: district.code,
+          name: district.name,
+          ...utilization
+        });
+      }
+      
+      res.json(allUtilization);
+    } catch (error) {
+      console.error('Error fetching all staff utilization:', error);
+      res.status(500).json({ message: 'Failed to fetch staff utilization' });
+    }
+  });
+
   app.get('/api/hr/staff-utilization/:district', isAuthenticated, async (req, res) => {
     try {
       const { district } = req.params;
