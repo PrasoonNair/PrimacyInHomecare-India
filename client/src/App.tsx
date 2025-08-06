@@ -52,33 +52,21 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/login-success" component={LoginSuccess} />
-      <Route path="/quick-dashboard" component={QuickDashboard} />
-      <Route path="/direct-login" component={DirectLogin} />
-      <Route path="/e2e-test" component={E2ETest} />
-      <Route path="/role-tester" component={RoleDashboardTester} />
       <Route path="/quick-access" component={QuickAccessDashboard} />
-      <Route path="/demo-super-admin" component={SuperAdminDemo} />
-      <Route path="/test-roles" component={RoleTestingPortal} />
-      <Route path="/credentials-filled" component={CredentialsPreFilled} />
-      <Route path="/credentials" component={CredentialsDisplay} />
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
         <>
           {/* Role-based dashboard routing */}
           <Route path="/" component={() => {
-            // Check URL params for role override
-            const urlParams = new URLSearchParams(window.location.search);
-            const roleParam = urlParams.get('role');
-            const effectiveRole = roleParam || user?.role;
-            
             // Check if quick access is requested
+            const urlParams = new URLSearchParams(window.location.search);
             const quickAccess = urlParams.get('quick');
             if (quickAccess === 'true') {
               return <QuickAccessDashboard />;
             }
             
-            switch (effectiveRole) {
+            switch (user?.role) {
               case 'general_manager':
                 return <GeneralManagerDashboard />;
               case 'administrator':
@@ -91,8 +79,12 @@ function Router() {
                 return <ClientDashboard />;
               case 'family_member':
                 return <FamilyMemberDashboard />;
+              case 'hr':
+                return <AdministratorDashboard />; // HR uses admin dashboard
+              case 'finance':
+                return <AdministratorDashboard />; // Finance uses admin dashboard
               default:
-                return <QuickAccessDashboard />; // Default to quick access dashboard
+                return <QuickAccessDashboard />;
             }
           }} />
           

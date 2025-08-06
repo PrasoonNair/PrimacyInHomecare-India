@@ -95,11 +95,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "Mumbai District - 23 new referrals",
-      "Staff allocation updated for Delhi",
-      "Monthly performance report generated"
+      "System initialized successfully",
+      "Ready for healthcare operations",
+      "All districts operational"
     ],
-    notifications: 12
+    notifications: 0
   },
   administrator: {
     title: "Administrator Dashboard",
@@ -156,11 +156,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "15 new referrals pending assignment",
-      "Care team schedule updated",
-      "Quality metrics report available"
+      "District operations ready",
+      "Team management system active",
+      "Ready for referral processing"
     ],
-    notifications: 8
+    notifications: 0
   },
   implementor: {
     title: "Implementor Dashboard",
@@ -217,11 +217,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "3 assessments scheduled for today",
-      "Care plan approved for Client #247",
-      "Follow-up visit completed"
+      "Assessment system ready",
+      "Care plan templates available",
+      "Implementation workflow active"
     ],
-    notifications: 5
+    notifications: 0
   },
   care_team_member: {
     title: "Care Team Dashboard",
@@ -278,11 +278,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "Morning medication administered",
-      "Physical therapy session completed",
-      "Family consultation scheduled"
+      "Mobile interface ready",
+      "Schedule management active",
+      "Emergency contacts available"
     ],
-    notifications: 3
+    notifications: 0
   },
   client: {
     title: "Client Dashboard",
@@ -339,11 +339,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "Care visit scheduled for tomorrow",
-      "Medication reminder set",
-      "Family member access granted"
+      "Personal portal ready",
+      "Care plan access available",
+      "Family sharing enabled"
     ],
-    notifications: 2
+    notifications: 0
   },
   family_member: {
     title: "Family Member Dashboard",
@@ -400,11 +400,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "Care visit completed successfully",
-      "Medication schedule updated",
-      "Progress report available"
+      "Family portal ready",
+      "Care updates available",
+      "Communication system active"
     ],
-    notifications: 1
+    notifications: 0
   },
   hr: {
     title: "HR Manager Dashboard",
@@ -461,11 +461,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "5 new applications received",
-      "Training session scheduled",
-      "Compliance audit completed"
+      "HR system initialized",
+      "Recruitment tools ready",
+      "Training modules available"
     ],
-    notifications: 7
+    notifications: 0
   },
   finance: {
     title: "Finance Manager Dashboard",
@@ -522,11 +522,11 @@ const roleConfigs: Record<string, RoleConfig> = {
       }
     ],
     recentItems: [
-      "Monthly revenue report generated",
-      "Outstanding invoices: ₹2,45,000",
-      "Budget variance analysis completed"
+      "Financial system ready",
+      "Invoice management active",
+      "Payment processing available"
     ],
-    notifications: 4
+    notifications: 0
   }
 };
 
@@ -640,27 +640,19 @@ export default function QuickAccessDashboard() {
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">
-                    {config.notifications}
-                  </div>
+                  <div className="text-2xl font-bold text-blue-600">0</div>
                   <div className="text-sm text-gray-600">Pending</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">
-                    {Math.floor(Math.random() * 50) + 10}
-                  </div>
+                  <div className="text-2xl font-bold text-green-600">0</div>
                   <div className="text-sm text-gray-600">Completed</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-orange-600">
-                    {Math.floor(Math.random() * 20) + 5}
-                  </div>
+                  <div className="text-2xl font-bold text-orange-600">0</div>
                   <div className="text-sm text-gray-600">In Progress</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">
-                    {Math.floor(Math.random() * 10) + 1}
-                  </div>
+                  <div className="text-2xl font-bold text-purple-600">0</div>
                   <div className="text-sm text-gray-600">Priority</div>
                 </div>
               </div>
@@ -668,44 +660,36 @@ export default function QuickAccessDashboard() {
           </Card>
         </div>
 
-        {/* Quick Navigation */}
+        {/* System Navigation */}
         <Card>
           <CardHeader>
-            <CardTitle>Quick Navigation</CardTitle>
+            <CardTitle>System Navigation</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
               <Button 
                 variant="outline" 
                 size="sm"
-                onClick={() => setLocation('/role-tester')}
-                data-testid="nav-role-tester"
+                onClick={() => setLocation('/settings')}
+                data-testid="nav-settings"
               >
-                Role Tester
+                Settings
               </Button>
               <Button 
                 variant="outline" 
                 size="sm"
-                onClick={() => setLocation('/test-roles')}
-                data-testid="nav-test-roles"
+                onClick={() => setLocation('/reports')}
+                data-testid="nav-reports"
               >
-                Testing Portal
+                Reports
               </Button>
               <Button 
                 variant="outline" 
                 size="sm"
-                onClick={() => setLocation('/demo-super-admin')}
-                data-testid="nav-super-admin"
+                onClick={() => setLocation('/help')}
+                data-testid="nav-help"
               >
-                Super Admin
-              </Button>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setLocation('/credentials-filled')}
-                data-testid="nav-credentials"
-              >
-                Credentials
+                Help & Support
               </Button>
             </div>
           </CardContent>
