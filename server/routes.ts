@@ -636,8 +636,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/shift-reports/generate", isAuthenticated, async (req: any, res) => {
     try {
       const { date, district } = req.body;
-      const userId = req.user.claims.sub;
-      const userRole = req.user.claims.role;
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
 
       // Check permissions
       const allowedRoles = ["general_manager", "administrator", "hr"];
@@ -661,12 +661,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes
   app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Allow access for admin roles
       const adminRoles = ['administrator', 'general_manager'];
-      if (!user || !adminRoles.includes(user.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -691,12 +690,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/system-health', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Allow access for admin roles
       const adminRoles = ['administrator', 'general_manager'];
-      if (!user || !adminRoles.includes(user.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -736,12 +734,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin team member management
   app.post('/api/admin/team-members', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Allow access for admin roles
       const adminRoles = ['administrator', 'general_manager'];
-      if (!user || !adminRoles.includes(user.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -945,11 +942,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Add missing multi-role API endpoints for admin functionality
   app.get('/api/admin/user-roles', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       const adminRoles = ['administrator', 'general_manager'];
-      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -971,11 +967,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin comprehensive analytics endpoint
   app.get('/api/admin/analytics', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       const adminRoles = ['administrator', 'general_manager'];
-      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -1029,11 +1024,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin bulk operations endpoint
   app.post('/api/admin/bulk-operations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       const adminRoles = ['administrator', 'general_manager'];
-      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -1081,12 +1075,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get users in district for district management
   app.get('/api/admin/district-users', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Allow administrators and general managers
       const adminRoles = ['administrator', 'general_manager'];
-      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -1102,12 +1095,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Change user district
   app.post('/api/admin/change-district', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Allow administrators and general managers
       const adminRoles = ['administrator', 'general_manager'];
-      if (!currentUser || !adminRoles.includes(currentUser.role || '')) {
+      if (!userRole || !adminRoles.includes(userRole)) {
         return res.status(403).json({ message: "Access denied. Admin privileges required." });
       }
       
@@ -1131,7 +1124,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user: updatedUser,
         previousDistrict: targetUser.district,
         newDistrict: newDistrict,
-        changedBy: currentUser.firstName + ' ' + currentUser.lastName
+        changedBy: req.user?.userInfo?.fullName || 'HR Admin'
       });
     } catch (error) {
       console.error("Error changing district:", error);
