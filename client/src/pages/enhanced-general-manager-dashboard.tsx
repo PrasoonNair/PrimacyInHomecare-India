@@ -22,6 +22,9 @@ import StaffManagement from "@/components/gm/StaffManagement";
 import AdvancedRolePermissions from "@/components/gm/AdvancedRolePermissions";
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
+import KPIDashboard from "@/components/kpi/kpi-dashboard";
+import KPIOverview from "@/components/kpi/kpi-overview";
+import { getGeneralManagerKPIs } from "@/components/kpi/role-specific-kpis";
 import { 
   Crown, 
   TrendingUp, 
@@ -80,6 +83,9 @@ export default function EnhancedGeneralManagerDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showReferralForm, setShowReferralForm] = useState(false);
+  
+  // Get GM-specific KPIs
+  const gmKPIs = getGeneralManagerKPIs();
 
   // Mock data - replace with real API calls
   const mockMetrics: SystemMetrics = {
@@ -192,10 +198,30 @@ export default function EnhancedGeneralManagerDashboard() {
           <QuickStats stats={quickStats} />
         </div>
 
+        {/* KPI Overview */}
+        <div className="mb-8">
+          <KPIOverview 
+            role="general_manager"
+            metrics={gmKPIs.slice(0, 4).map(kpi => ({
+              id: kpi.id,
+              title: kpi.title,
+              value: kpi.value,
+              target: kpi.target,
+              unit: kpi.unit,
+              status: kpi.status,
+              trend: {
+                direction: kpi.trend.direction,
+                percentage: kpi.trend.percentage
+              }
+            }))}
+          />
+        </div>
+
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-7 w-full">
+          <TabsList className="grid grid-cols-8 w-full">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="staff">Staff Management</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="districts">Districts</TabsTrigger>
@@ -360,6 +386,17 @@ export default function EnhancedGeneralManagerDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* KPIs Tab */}
+          <TabsContent value="kpis" className="space-y-6">
+            <KPIDashboard 
+              role="general_manager"
+              metrics={gmKPIs}
+              title="General Manager KPIs"
+              showTrends={true}
+              compact={false}
+            />
           </TabsContent>
 
           {/* Staff Management Tab */}

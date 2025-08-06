@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import KPIDashboard from "@/components/kpi/kpi-dashboard";
+import { getImplementorKPIs } from "@/components/kpi/role-specific-kpis";
 import { 
   Stethoscope, 
   Users, 
@@ -36,6 +38,9 @@ import {
 export default function EnhancedImplementorDashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("assessments");
+  
+  // Get Implementor-specific KPIs
+  const implementorKPIs = getImplementorKPIs();
 
   const mockMetrics = {
     assessmentWorkload: {
@@ -165,8 +170,9 @@ export default function EnhancedImplementorDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-5 w-full">
+          <TabsList className="grid grid-cols-6 w-full">
             <TabsTrigger value="assessments">My Assessments</TabsTrigger>
+            <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="clients">Client Caseload</TabsTrigger>
             <TabsTrigger value="workflow">Assessment Workflow</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
@@ -248,6 +254,17 @@ export default function EnhancedImplementorDashboard() {
                 ))}
               </div>
             </div>
+          </TabsContent>
+
+          {/* KPIs Tab */}
+          <TabsContent value="kpis" className="space-y-6">
+            <KPIDashboard 
+              role="implementor"
+              metrics={implementorKPIs}
+              title="Implementor KPIs"
+              showTrends={true}
+              compact={false}
+            />
           </TabsContent>
 
           {/* Client Caseload */}

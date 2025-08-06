@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import KPIDashboard from "@/components/kpi/kpi-dashboard";
+import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
 import { 
   Shield, 
   Users, 
@@ -65,6 +67,9 @@ interface AdministratorMetrics {
 export default function EnhancedAdministratorDashboard() {
   const { user } = useAuth();
   const [selectedDistrict, setSelectedDistrict] = useState("mumbai");
+  
+  // Get Administrator-specific KPIs
+  const adminKPIs = getAdministratorKPIs(user?.district || "Mumbai");
 
   // Mock metrics data
   const mockMetrics: AdministratorMetrics = {
@@ -194,8 +199,9 @@ export default function EnhancedAdministratorDashboard() {
         </div>
 
         <Tabs defaultValue="kanban" className="space-y-6">
-          <TabsList className="grid grid-cols-5 w-full">
+          <TabsList className="grid grid-cols-6 w-full">
             <TabsTrigger value="kanban">Referral Kanban</TabsTrigger>
+            <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="care-teams">Care Teams</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
             <TabsTrigger value="invoices">Invoices</TabsTrigger>
@@ -329,6 +335,17 @@ export default function EnhancedAdministratorDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* KPIs Tab */}
+          <TabsContent value="kpis" className="space-y-6">
+            <KPIDashboard 
+              role="administrator"
+              metrics={adminKPIs}
+              title="Administrator KPIs"
+              showTrends={true}
+              compact={false}
+            />
           </TabsContent>
 
           {/* Care Teams Tab */}
