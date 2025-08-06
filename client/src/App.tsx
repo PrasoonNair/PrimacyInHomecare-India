@@ -45,6 +45,7 @@ import TeamManagement from "@/pages/administrator/TeamManagement";
 import TodaySchedule from "@/pages/care-team/TodaySchedule";
 import MyCarePlan from "@/pages/client/MyCarePlan";
 import HRDashboard from "@/components/hr/hr-dashboard";
+import EnhancedHRDashboard from "@/pages/enhanced-hr-dashboard";
 import HRMatrix from "@/pages/hr-matrix";
 
 function Router() {
@@ -101,7 +102,7 @@ function Router() {
               case 'family_member':
                 return <FamilyMemberDashboard />;
               case 'hr':
-                return <HRDashboard />; // Use dedicated HR dashboard
+                return <EnhancedHRDashboard />; // Use enhanced HR dashboard matching GM style
               case 'finance':
                 return <AdministratorDashboard />; // Finance uses admin dashboard
               default:
