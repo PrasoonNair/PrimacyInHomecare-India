@@ -113,7 +113,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "client_demo_02",
     username: "client_demo_02",
-    password: "MCT_Client_Demo_02_2025!",
+    password: "PIC_Client_Demo_02_2025!",
     role: "client",
     fullName: "Sushma Krishnan",
     district: "Bangalore",
@@ -122,7 +122,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "family_demo_01",
     username: "family_demo_01",
-    password: "MCT_Family_Demo_01_2025!",
+    password: "PIC_Family_Demo_01_2025!",
     role: "family_member",
     fullName: "Aditi Patel",
     district: "Mumbai",
@@ -139,7 +139,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "hr_mumbai",
     username: "hr_mumbai",
-    password: "MCT_HR_Mumbai_2025!",
+    password: "PIC_HR_Mumbai_2025!",
     role: "hr",
     fullName: "Amit Jain",
     district: "Mumbai",
@@ -156,7 +156,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "finance_mumbai",
     username: "finance_mumbai",
-    password: "MCT_Finance_Mumbai_2025!",
+    password: "PIC_Finance_Mumbai_2025!",
     role: "finance",
     fullName: "Rashni Shah",
     district: "Mumbai",
