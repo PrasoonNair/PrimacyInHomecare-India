@@ -24,7 +24,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "gm_admin",
     username: "gm_admin",
-    password: "MCT_GM_2025!",
+    password: "PIC_GM_2025!",
     role: "general_manager",
     fullName: "Priya Sharma",
     description: "Super Admin - Complete system oversight and administration"
@@ -32,7 +32,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "gm_mumbai",
     username: "gm_mumbai",
-    password: "MCT_GM_Mumbai_2025!",
+    password: "PIC_GM_Mumbai_2025!",
     role: "general_manager",
     fullName: "Rajesh Kumar",
     district: "Mumbai",
@@ -41,7 +41,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "admin_mumbai",
     username: "admin_mumbai",
-    password: "MCT_Admin_Mumbai_2025!",
+    password: "PIC_Admin_Mumbai_2025!",
     role: "administrator",
     fullName: "Anita Desai",
     district: "Mumbai",
@@ -50,7 +50,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "admin_delhi",
     username: "admin_delhi",
-    password: "MCT_Admin_Delhi_2025!",
+    password: "PIC_Admin_Delhi_2025!",
     role: "administrator",
     fullName: "Vikram Singh",
     district: "Delhi",
@@ -59,7 +59,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "admin_bangalore",
     username: "admin_bangalore",
-    password: "MCT_Admin_Bangalore_2025!",
+    password: "PIC_Admin_Bangalore_2025!",
     role: "administrator",
     fullName: "Kavya Nair",
     district: "Bangalore",
@@ -68,7 +68,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "impl_mumbai_01",
     username: "impl_mumbai_01",
-    password: "MCT_Impl_Mumbai_01_2025!",
+    password: "PIC_Impl_Mumbai_01_2025!",
     role: "implementor",
     fullName: "Sneha Joshi",
     district: "Mumbai",
@@ -77,7 +77,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "impl_delhi_01",
     username: "impl_delhi_01",
-    password: "MCT_Impl_Delhi_01_2025!",
+    password: "PIC_Impl_Delhi_01_2025!",
     role: "implementor",
     fullName: "Neha Gupta",
     district: "Delhi",
@@ -86,7 +86,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "care_mumbai_01",
     username: "care_mumbai_01",
-    password: "MCT_Care_Mumbai_01_2025!",
+    password: "PIC_Care_Mumbai_01_2025!",
     role: "care_team_member",
     fullName: "Sunita Yadav",
     district: "Mumbai",
@@ -95,7 +95,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "care_delhi_01",
     username: "care_delhi_01",
-    password: "MCT_Care_Delhi_01_2025!",
+    password: "PIC_Care_Delhi_01_2025!",
     role: "care_team_member",
     fullName: "Pooja Agarwal",
     district: "Delhi",
@@ -104,7 +104,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "client_demo_01",
     username: "client_demo_01",
-    password: "MCT_Client_Demo_01_2025!",
+    password: "PIC_Client_Demo_01_2025!",
     role: "client",
     fullName: "Ramesh Patel",
     district: "Mumbai",
@@ -131,7 +131,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "hr_central",
     username: "hr_central",
-    password: "MCT_HR_Central_2025!",
+    password: "PIC_HR_Central_2025!",
     role: "hr",
     fullName: "Lakshmi Iyer",
     description: "HR Manager - Staff management and compliance"
@@ -148,7 +148,7 @@ const testCredentials: TestCredential[] = [
   {
     id: "finance_central",
     username: "finance_central",
-    password: "MCT_Finance_Central_2025!",
+    password: "PIC_Finance_Central_2025!",
     role: "finance",
     fullName: "Deepak Agarwal",
     description: "Finance Manager - Financial oversight and reporting"

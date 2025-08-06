@@ -43,7 +43,7 @@ const roleDescriptions = {
 
 export default function LoginPage() {
   const [location, setLocation] = useLocation();
-  const [credentials, setCredentials] = useState<LoginCredentials>({ username: "", password: "" });
+  const [credentials, setCredentials] = useState<LoginCredentials>({ username: "gm_admin", password: "PIC_GM_2025!" });
   const [selectedRole, setSelectedRole] = useState<string>("");
   const [authMethod, setAuthMethod] = useState<"password" | "replit">("password");
   const { toast } = useToast();
