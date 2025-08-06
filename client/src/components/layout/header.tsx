@@ -36,14 +36,26 @@ export default function Header() {
     }
   };
 
-  const navItems = [
-    { path: "/", label: t("dashboard"), isActive: location === "/" },
-    { path: "/referrals", label: t("referrals"), isActive: location === "/referrals" },
-    { path: "/care-teams", label: t("careTeams"), isActive: location === "/care-teams" },
-    { path: "/task-management", label: t("taskManagement"), isActive: location === "/task-management" },
-    { path: "/reports", label: t("reports"), isActive: location === "/reports" },
-    { path: "/shift-reports", label: t("shiftReports"), isActive: location === "/shift-reports" },
-  ];
+  const getNavItems = () => {
+    const baseItems = [
+      { path: "/", label: t("dashboard"), isActive: location === "/" },
+      { path: "/referrals", label: t("referrals"), isActive: location === "/referrals" },
+      { path: "/care-teams", label: t("careTeams"), isActive: location === "/care-teams" },
+      { path: "/task-management", label: t("taskManagement"), isActive: location === "/task-management" },
+      { path: "/reports", label: t("reports"), isActive: location === "/reports" },
+    ];
+
+    // Add HR Matrix for HR users - placed after Reports
+    if (user?.role === 'hr') {
+      baseItems.push({ path: "/hr-matrix", label: "Matrix", isActive: location === "/hr-matrix" });
+    }
+
+    baseItems.push({ path: "/shift-reports", label: t("shiftReports"), isActive: location === "/shift-reports" });
+    
+    return baseItems;
+  };
+
+  const navItems = getNavItems();
 
   return (
     <header className="bg-white shadow-material-1 sticky top-0 z-50">

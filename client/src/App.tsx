@@ -45,6 +45,7 @@ import TeamManagement from "@/pages/administrator/TeamManagement";
 import TodaySchedule from "@/pages/care-team/TodaySchedule";
 import MyCarePlan from "@/pages/client/MyCarePlan";
 import HRDashboard from "@/components/hr/hr-dashboard";
+import HRMatrix from "@/pages/hr-matrix";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -100,7 +101,7 @@ function Router() {
               case 'family_member':
                 return <FamilyMemberDashboard />;
               case 'hr':
-                return <AdministratorDashboard />; // HR uses admin dashboard
+                return <HRDashboard />; // Use dedicated HR dashboard
               case 'finance':
                 return <AdministratorDashboard />; // Finance uses admin dashboard
               default:
@@ -140,6 +141,7 @@ function Router() {
           
           {/* HR Routes */}
           <Route path="/hr-dashboard" component={HRDashboard} />
+          <Route path="/hr-matrix" component={HRMatrix} />
           
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />
