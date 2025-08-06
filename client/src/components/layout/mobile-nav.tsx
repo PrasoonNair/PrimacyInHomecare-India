@@ -1,10 +1,12 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FileText, Users, BarChart3, CheckSquare, MoreHorizontal } from "lucide-react";
+import { LayoutDashboard, FileText, Users, BarChart3, CheckSquare, Grid3X3 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function MobileNav() {
   const [location] = useLocation();
+  const { user } = useAuth();
 
-  const navItems = [
+  const baseNavItems = [
     {
       path: "/",
       label: "Dashboard",
@@ -36,6 +38,20 @@ export default function MobileNav() {
       isActive: location === "/reports",
     },
   ];
+
+  // Add HR Matrix for HR users
+  const navItems = user?.role === 'hr' 
+    ? [
+        ...baseNavItems.slice(0, 4), // Dashboard, Referrals, Teams, Tasks
+        {
+          path: "/hr-matrix",
+          label: "Matrix",
+          icon: <Grid3X3 className="w-5 h-5" />,
+          isActive: location === "/hr-matrix",
+        },
+        baseNavItems[4] // Reports
+      ]
+    : baseNavItems;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 md:hidden pb-safe">

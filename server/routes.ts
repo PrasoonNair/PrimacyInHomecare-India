@@ -208,6 +208,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Simple API endpoints for frontend navigation
+  app.get("/api/districts", isAuthenticated, async (req: any, res) => {
+    try {
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      
+      // Allow General Manager, HR, and Administrator to view districts  
+      if (!userRole || !['general_manager', 'hr', 'administrator'].includes(userRole)) {
+        return res.status(403).json({ message: "Access denied - insufficient permissions" });
+      }
+      
+      const districts = await storage.getDistricts();
+      res.json(districts);
+    } catch (error) {
+      console.error("Error fetching districts:", error);
+      res.status(500).json({ message: "Failed to fetch districts" });
+    }
+  });
+
+  app.get("/api/care-teams", isAuthenticated, async (req: any, res) => {
+    try {
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      
+      // Allow access for admin and HR roles
+      const allowedRoles = ['administrator', 'general_manager', 'hr', 'care_team_member'];
+      if (!userRole || !allowedRoles.includes(userRole)) {
+        return res.status(403).json({ message: "Access denied. Required permissions missing." });
+      }
+      
+      // Get all users with care team member role
+      const careTeamMembers = await storage.getUsersByRole('care_team_member');
+      res.json(careTeamMembers);
+    } catch (error) {
+      console.error("Error fetching care teams:", error);
+      res.status(500).json({ message: "Failed to fetch care teams" });
+    }
+  });
+
   app.get("/api/dashboard/kpi", isAuthenticated, async (req, res) => {
     try {
       const kpi = await storage.getKPIMetrics();
