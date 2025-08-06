@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 import { 
   DashboardHeader, 
   MetricCard, 
@@ -43,7 +44,8 @@ import {
   MapPin,
   Calendar,
   Star,
-  XCircle
+  XCircle,
+  LogOut
 } from "lucide-react";
 
 interface HRSystemMetrics {
@@ -108,10 +110,24 @@ interface ReferralDemand {
 }
 
 export default function EnhancedHRDashboard() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [location, setLocation] = useLocation();
   const [selectedDistrict, setSelectedDistrict] = useState<string>("all");
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setLocation('/login');
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to logout. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Mock data - replace with real API calls
   const mockMetrics: HRSystemMetrics = {
@@ -263,6 +279,15 @@ export default function EnhancedHRDashboard() {
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   Start Hiring
+                </Button>
+                <Button 
+                  onClick={handleLogout}
+                  variant="outline" 
+                  size="sm" 
+                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Logout
                 </Button>
               </div>
             </div>
