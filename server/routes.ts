@@ -499,7 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Alert routes
   app.get("/api/alerts", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.userInfo?.id || req.user?.id;
       const alerts = await storage.getAlertsByUser(userId);
       res.json(alerts);
     } catch (error) {
@@ -531,7 +531,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/alerts/:id/acknowledge", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.userInfo?.id || req.user?.id;
       const alert = await storage.updateAlert(id, {
         status: "acknowledged",
         acknowledgedBy: userId,
@@ -611,12 +611,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/shift-reports", isAuthenticated, async (req: any, res) => {
     try {
       const { date, district } = req.query;
-      const userId = req.user.claims.sub;
-      const userRole = req.user.claims.role;
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
 
       // Check if user has permission to view shift reports
       const allowedRoles = ["general_manager", "administrator", "hr"];
-      if (!allowedRoles.includes(userRole)) {
+      if (!userRole || !allowedRoles.includes(userRole)) {
         return res.status(403).json({ message: "Insufficient permissions to view shift reports" });
       }
 
@@ -788,16 +788,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/team-members', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
-      // Allow access for admin roles
-      const adminRoles = ['administrator', 'general_manager'];
-      if (!user || !adminRoles.includes(user.role || '')) {
-        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      // Allow access for admin and HR roles
+      const allowedRoles = ['administrator', 'general_manager', 'hr'];
+      if (!userRole || !allowedRoles.includes(userRole)) {
+        return res.status(403).json({ message: "Access denied. Admin or HR privileges required." });
       }
       
-      // Get all users for team member listing
+      // Get all users for team member listing  
       const allUsers = await storage.getAllUsers();
       const teamMembers = allUsers.filter(user => 
         ['administrator', 'implementor', 'care_team_member', 'hr', 'finance'].includes(user.role || '')
@@ -812,15 +811,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin role assignment endpoint (for initial setup)
   app.post('/api/admin/assign-role', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.userInfo?.id || req.user?.id;
       const { role } = req.body;
       
       // Update user role to administrator
       const userData: UpsertUser = {
-        email: req.user.claims.email,
-        firstName: req.user.claims.first_name,
-        lastName: req.user.claims.last_name,
-        profileImageUrl: req.user.claims.profile_image_url,
+        email: req.user?.userInfo?.email || req.user?.email,
+        firstName: req.user?.userInfo?.firstName || '',
+        lastName: req.user?.userInfo?.lastName || '',
+        profileImageUrl: req.user?.userInfo?.profileImageUrl || '',
         role: role || 'administrator',
         status: 'active' as const,
         language: 'en',
@@ -838,11 +837,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Multi-role management endpoints
   app.post('/api/admin/grant-role', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Only General Manager (Super Admin) can grant roles
-      if (!currentUser || currentUser.role !== 'general_manager') {
+      if (!userRole || userRole !== 'general_manager') {
         return res.status(403).json({ message: "Only General Manager can grant roles" });
       }
       
@@ -876,11 +875,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/revoke-role', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Only Super Admin can revoke roles
-      if (!currentUser || currentUser.role !== 'general_manager') {
+      if (!userRole || userRole !== 'general_manager') {
         return res.status(403).json({ message: "Only Super Admin can revoke roles" });
       }
       
@@ -900,11 +899,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/user-roles/:email', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const currentUser = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Only Super Admin can view user roles
-      if (!currentUser || currentUser.role !== 'general_manager') {
+      if (!userRole || userRole !== 'general_manager') {
         return res.status(403).json({ message: "Only Super Admin can view user roles" });
       }
       
@@ -920,13 +918,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Database seeding endpoint for testing
   app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const userRole = req.user?.userInfo?.role || req.user?.role;
       
       // Allow access for admin roles only
-      const adminRoles = ['administrator', 'general_manager'];
-      if (!user || !adminRoles.includes(user.role || '')) {
-        return res.status(403).json({ message: "Access denied. Admin privileges required." });
+      if (!userRole || userRole !== 'administrator') {
+        return res.status(403).json({ message: "Only administrators can seed data" });
       }
       
       const { seedLargeDataSet } = await import("./largeSeedData");
