@@ -79,6 +79,7 @@ import {
   type InsertTask,
 } from "@shared/schema";
 import { db } from "./db";
+import { eq, and, desc, or, ne, isNull, count, sum, isNotNull, sql, gte, lte } from "drizzle-orm";
 import { eq, desc, and, or, count, gte, lte, like, isNull, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -1349,6 +1350,17 @@ export class DatabaseStorage implements IStorage {
   async createReferralDemand(demandData: InsertReferralDemand): Promise<ReferralDemand> {
     const [demand] = await db.insert(referralDemand).values(demandData).returning();
     return demand;
+  }
+
+  async getAllReferralDemand(district?: string, period?: string): Promise<ReferralDemand[]> {
+    let query = db.select().from(referralDemand);
+    const conditions = [];
+    if (district && district !== 'all') conditions.push(eq(referralDemand.district, district));
+    if (period) conditions.push(eq(referralDemand.period, period));
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    return await query.orderBy(desc(referralDemand.period));
   }
 
   async getReferralDemandByDistrict(district: string, period?: string): Promise<ReferralDemand[]> {

@@ -135,7 +135,7 @@ export default function HRDashboard() {
             data-testid="district-filter"
           >
             <option value="all">All Districts</option>
-            {districts.map((district: any) => (
+            {(districts as any[]).map((district: any) => (
               <option key={district.code} value={district.code}>
                 {district.name}
               </option>

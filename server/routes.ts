@@ -2386,6 +2386,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all referral demand data
+  app.get('/api/hr/referral-demand', isAuthenticated, async (req, res) => {
+    try {
+      const { district, period } = req.query;
+      const demand = await storage.getAllReferralDemand(district as string, period as string);
+      res.json(demand);
+    } catch (error) {
+      console.error('Error fetching referral demand:', error);
+      res.status(500).json({ message: 'Failed to fetch referral demand' });
+    }
+  });
+
   app.get('/api/hr/referral-demand/:district', isAuthenticated, async (req, res) => {
     try {
       const { district } = req.params;
