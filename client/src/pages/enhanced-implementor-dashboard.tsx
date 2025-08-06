@@ -14,6 +14,8 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
+import KPIOverview from "@/components/kpi/kpi-overview";
+import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getImplementorKPIs } from "@/components/kpi/role-specific-kpis";
 import { 
   Stethoscope, 
@@ -173,6 +175,7 @@ export default function EnhancedImplementorDashboard() {
           <TabsList className="grid grid-cols-6 w-full">
             <TabsTrigger value="assessments">My Assessments</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
+            <TabsTrigger value="workflow-automation">Workflow</TabsTrigger>
             <TabsTrigger value="clients">Client Caseload</TabsTrigger>
             <TabsTrigger value="workflow">Assessment Workflow</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
@@ -265,6 +268,11 @@ export default function EnhancedImplementorDashboard() {
               showTrends={true}
               compact={false}
             />
+          </TabsContent>
+
+          {/* Workflow Automation Tab */}
+          <TabsContent value="workflow-automation" className="space-y-6">
+            <WorkflowDashboard userRole="implementor" />
           </TabsContent>
 
           {/* Client Caseload */}

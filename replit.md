@@ -1,6 +1,12 @@
 # Overview
 PRIMACY IN-HOME CARE is a comprehensive healthcare management system for in-home care delivery in India. It streamlines referral management, care coordination, and compliance tracking, offering an integrated platform with role-based access for general managers, administrators, care team members, clients, and family members. The project aims to enhance healthcare operations and patient outcomes, improve operational efficiency, and provide real-time insights into care delivery.
 
+## Recent Enhancements (Aug 2025)
+- **Workflow Automation System**: Implemented comprehensive workflow dashboard with automated referral engine using AI-powered matching (30% skill + 20% distance + 20% availability + 20% performance + 10% language compatibility)
+- **Productivity Monitoring**: Real-time tracking of staff productivity with KPI targets (Implementors: 4-6 assessments/day, Care Team: >95% visit completion)
+- **SLA Tracker**: Automated SLA monitoring and escalation system with visual indicators for on-track, warning, and breached items
+- **Role-Based Visibility**: Workflow components with appropriate access controls for GM, Administrator, and Implementor roles
+
 # User Preferences
 Preferred communication style: Simple, everyday language.
 Default language: English (always start with English as default, user can change if needed).

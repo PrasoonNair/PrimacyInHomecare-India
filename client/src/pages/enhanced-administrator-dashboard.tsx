@@ -15,6 +15,8 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
+import KPIOverview from "@/components/kpi/kpi-overview";
+import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
 import { 
   Shield, 
@@ -202,6 +204,7 @@ export default function EnhancedAdministratorDashboard() {
           <TabsList className="grid grid-cols-6 w-full">
             <TabsTrigger value="kanban">Referral Kanban</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
+            <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="care-teams">Care Teams</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
             <TabsTrigger value="invoices">Invoices</TabsTrigger>
@@ -346,6 +349,11 @@ export default function EnhancedAdministratorDashboard() {
               showTrends={true}
               compact={false}
             />
+          </TabsContent>
+
+          {/* Workflow Tab */}
+          <TabsContent value="workflow" className="space-y-6">
+            <WorkflowDashboard userRole="administrator" />
           </TabsContent>
 
           {/* Care Teams Tab */}

@@ -6,146 +6,157 @@ import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { 
   Zap, 
-  Clock, 
-  CheckCircle, 
-  AlertTriangle, 
-  ArrowRight,
-  User,
-  MapPin,
-  Star,
+  User, 
+  MapPin, 
+  Star, 
+  Clock,
+  CheckCircle,
+  AlertTriangle,
   Activity,
-  TrendingUp,
+  Brain,
   Calendar,
-  FileText,
-  Users
+  ArrowRight
 } from "lucide-react";
 
-interface ReferralWorkflowStage {
+interface MatchCandidate {
   id: string;
   name: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'delayed' | 'escalated';
-  slaHours: number;
-  elapsedHours: number;
-  assignee?: string;
-  completedAt?: string;
-  notes?: string;
+  role: string;
+  matchScore: number;
+  factors: {
+    skillMatch: number;
+    distanceScore: number;
+    availabilityScore: number;
+    performanceScore: number;
+    languageMatch: number;
+  };
+  specializations: string[];
+  currentWorkload: number;
+  distance: number;
+  rating: number;
+  completedCases: number;
 }
 
 interface AutomatedReferral {
   id: string;
   clientName: string;
   priority: 'low' | 'standard' | 'urgent' | 'critical';
+  stage: string;
+  autoAssigned: boolean;
+  assignedTo?: string;
+  matchScore?: number;
+  timeToAssign?: number;
   district: string;
-  condition: string;
-  createdAt: string;
-  currentStage: string;
-  overallProgress: number;
-  matchScore: number;
-  assignedImplementor?: {
-    name: string;
-    specialization: string;
-    distance: number;
-    workload: number;
-    rating: number;
-  };
-  stages: ReferralWorkflowStage[];
-  flags: string[];
+  requirements: string[];
 }
 
 export default function AutomatedReferralEngine() {
   const [referrals, setReferrals] = useState<AutomatedReferral[]>([]);
+  const [matchCandidates, setMatchCandidates] = useState<MatchCandidate[]>([]);
+  const [selectedReferral, setSelectedReferral] = useState<string | null>(null);
   const [automationStats, setAutomationStats] = useState({
-    totalProcessed: 0,
-    autoAssigned: 0,
-    slaCompliance: 0,
-    avgProcessingTime: 0
+    totalAutomated: 156,
+    avgMatchScore: 87.5,
+    avgTimeToAssign: 12, // minutes
+    successRate: 92.3,
+    manualInterventions: 8
   });
 
-  // Mock data for demonstration
+  // Mock data
   useEffect(() => {
-    const mockReferrals: AutomatedReferral[] = [
+    setReferrals([
       {
-        id: 'REF001',
-        clientName: 'Mrs. Sharma',
+        id: '1',
+        clientName: 'Mrs. Kapoor',
         priority: 'urgent',
+        stage: 'Pending Assignment',
+        autoAssigned: false,
         district: 'Mumbai',
-        condition: 'Post-surgery care',
-        createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-        currentStage: 'assessment_in_progress',
-        overallProgress: 40,
-        matchScore: 92,
-        assignedImplementor: {
-          name: 'Dr. Patel',
-          specialization: 'Surgical Recovery',
-          distance: 3.2,
-          workload: 65,
-          rating: 4.8
-        },
-        stages: [
-          { id: '1', name: 'Referral Received', status: 'completed', slaHours: 1, elapsedHours: 0.5, completedAt: new Date(Date.now() - 1.5 * 60 * 60 * 1000).toISOString() },
-          { id: '2', name: 'Auto-Assignment', status: 'completed', slaHours: 24, elapsedHours: 1, assignee: 'System', completedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString() },
-          { id: '3', name: 'Initial Assessment', status: 'in_progress', slaHours: 48, elapsedHours: 2, assignee: 'Dr. Patel' },
-          { id: '4', name: 'Care Plan Creation', status: 'pending', slaHours: 72, elapsedHours: 0 },
-          { id: '5', name: 'Service Agreement', status: 'pending', slaHours: 24, elapsedHours: 0 },
-          { id: '6', name: 'Care Worker Allocation', status: 'pending', slaHours: 48, elapsedHours: 0 }
-        ],
-        flags: ['High Priority', 'Insurance Verified']
+        requirements: ['Dementia Care', 'Hindi Speaking', 'Female Caregiver']
       },
       {
-        id: 'REF002',
-        clientName: 'Mr. Kumar',
+        id: '2',
+        clientName: 'Mr. Reddy',
         priority: 'standard',
-        district: 'Delhi',
-        condition: 'Diabetes management',
-        createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-        currentStage: 'care_plan_creation',
-        overallProgress: 60,
+        stage: 'Auto-Assigned',
+        autoAssigned: true,
+        assignedTo: 'Dr. Sharma',
+        matchScore: 92,
+        timeToAssign: 8,
+        district: 'Bangalore',
+        requirements: ['Post-Surgery Care', 'Physiotherapy']
+      },
+      {
+        id: '3',
+        clientName: 'Mrs. Gupta',
+        priority: 'critical',
+        stage: 'In Progress',
+        autoAssigned: true,
+        assignedTo: 'Nurse Priya',
         matchScore: 88,
-        assignedImplementor: {
-          name: 'Nurse Anita',
-          specialization: 'Chronic Care',
-          distance: 5.1,
-          workload: 72,
-          rating: 4.6
-        },
-        stages: [
-          { id: '1', name: 'Referral Received', status: 'completed', slaHours: 1, elapsedHours: 0.8, completedAt: new Date(Date.now() - 4.5 * 60 * 60 * 1000).toISOString() },
-          { id: '2', name: 'Auto-Assignment', status: 'completed', slaHours: 24, elapsedHours: 2, assignee: 'System', completedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() },
-          { id: '3', name: 'Initial Assessment', status: 'completed', slaHours: 48, elapsedHours: 24, assignee: 'Nurse Anita', completedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString() },
-          { id: '4', name: 'Care Plan Creation', status: 'in_progress', slaHours: 72, elapsedHours: 5, assignee: 'Nurse Anita' },
-          { id: '5', name: 'Service Agreement', status: 'pending', slaHours: 24, elapsedHours: 0 },
-          { id: '6', name: 'Care Worker Allocation', status: 'pending', slaHours: 48, elapsedHours: 0 }
-        ],
-        flags: ['Routine Care']
+        timeToAssign: 5,
+        district: 'Delhi',
+        requirements: ['24/7 Care', 'Medical Equipment', 'Critical Care']
       }
-    ];
+    ]);
 
-    setReferrals(mockReferrals);
-    setAutomationStats({
-      totalProcessed: 142,
-      autoAssigned: 128,
-      slaCompliance: 94.5,
-      avgProcessingTime: 18.5
-    });
+    setMatchCandidates([
+      {
+        id: '1',
+        name: 'Dr. Sharma',
+        role: 'Senior Implementor',
+        matchScore: 92,
+        factors: {
+          skillMatch: 95,
+          distanceScore: 85,
+          availabilityScore: 90,
+          performanceScore: 95,
+          languageMatch: 100
+        },
+        specializations: ['Dementia Care', 'Elderly Care', 'Hindi', 'English'],
+        currentWorkload: 65,
+        distance: 3.2,
+        rating: 4.8,
+        completedCases: 234
+      },
+      {
+        id: '2',
+        name: 'Nurse Anita',
+        role: 'Care Team Lead',
+        matchScore: 85,
+        factors: {
+          skillMatch: 88,
+          distanceScore: 75,
+          availabilityScore: 85,
+          performanceScore: 88,
+          languageMatch: 90
+        },
+        specializations: ['Elderly Care', 'Hindi', 'Marathi'],
+        currentWorkload: 78,
+        distance: 5.8,
+        rating: 4.6,
+        completedCases: 189
+      },
+      {
+        id: '3',
+        name: 'Ms. Preethi',
+        role: 'Care Specialist',
+        matchScore: 78,
+        factors: {
+          skillMatch: 80,
+          distanceScore: 70,
+          availabilityScore: 75,
+          performanceScore: 82,
+          languageMatch: 85
+        },
+        specializations: ['General Care', 'Hindi'],
+        currentWorkload: 82,
+        distance: 8.1,
+        rating: 4.5,
+        completedCases: 145
+      }
+    ]);
   }, []);
-
-  const getSLAStatus = (stage: ReferralWorkflowStage) => {
-    const percentUsed = (stage.elapsedHours / stage.slaHours) * 100;
-    if (stage.status === 'completed') return 'completed';
-    if (percentUsed > 100) return 'breached';
-    if (percentUsed > 75) return 'warning';
-    return 'on-track';
-  };
-
-  const getSLAColor = (status: string) => {
-    switch (status) {
-      case 'completed': return 'text-green-600 bg-green-50';
-      case 'on-track': return 'text-blue-600 bg-blue-50';
-      case 'warning': return 'text-yellow-600 bg-yellow-50';
-      case 'breached': return 'text-red-600 bg-red-50';
-      default: return 'text-gray-600 bg-gray-50';
-    }
-  };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -157,235 +168,233 @@ export default function AutomatedReferralEngine() {
     }
   };
 
+  const getMatchScoreColor = (score: number) => {
+    if (score >= 90) return 'text-green-600 bg-green-50';
+    if (score >= 75) return 'text-yellow-600 bg-yellow-50';
+    return 'text-red-600 bg-red-50';
+  };
+
   return (
     <div className="space-y-6">
       {/* Automation Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card>
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Total Processed</p>
-                <p className="text-2xl font-bold">{automationStats.totalProcessed}</p>
-                <p className="text-xs text-gray-500">Last 7 days</p>
-              </div>
-              <Activity className="w-8 h-8 text-blue-500" />
+            <div className="space-y-1">
+              <p className="text-sm text-gray-600">Total Automated</p>
+              <p className="text-2xl font-bold">{automationStats.totalAutomated}</p>
+              <p className="text-xs text-green-600">This month</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Auto-Assigned</p>
-                <p className="text-2xl font-bold">{automationStats.autoAssigned}</p>
-                <p className="text-xs text-green-600">90.1% automation rate</p>
-              </div>
-              <Zap className="w-8 h-8 text-green-500" />
+            <div className="space-y-1">
+              <p className="text-sm text-gray-600">Avg Match Score</p>
+              <p className="text-2xl font-bold">{automationStats.avgMatchScore}%</p>
+              <p className="text-xs text-blue-600">AI accuracy</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">SLA Compliance</p>
-                <p className="text-2xl font-bold">{automationStats.slaCompliance}%</p>
-                <p className="text-xs text-gray-500">Target: 95%</p>
-              </div>
-              <CheckCircle className="w-8 h-8 text-emerald-500" />
+            <div className="space-y-1">
+              <p className="text-sm text-gray-600">Time to Assign</p>
+              <p className="text-2xl font-bold">{automationStats.avgTimeToAssign}m</p>
+              <p className="text-xs text-purple-600">Average</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Avg Processing</p>
-                <p className="text-2xl font-bold">{automationStats.avgProcessingTime}h</p>
-                <p className="text-xs text-gray-500">Target: 24h</p>
-              </div>
-              <Clock className="w-8 h-8 text-purple-500" />
+            <div className="space-y-1">
+              <p className="text-sm text-gray-600">Success Rate</p>
+              <p className="text-2xl font-bold">{automationStats.successRate}%</p>
+              <p className="text-xs text-green-600">Auto-assignments</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-4">
+            <div className="space-y-1">
+              <p className="text-sm text-gray-600">Manual Override</p>
+              <p className="text-2xl font-bold">{automationStats.manualInterventions}</p>
+              <p className="text-xs text-yellow-600">This week</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Active Referrals with Workflow */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Automated Referral Pipeline</h3>
-          <Badge variant="outline" className="bg-blue-50">
-            <Zap className="w-3 h-3 mr-1" />
-            AI-Powered Assignment Active
-          </Badge>
-        </div>
-
-        {referrals.map((referral) => (
-          <Card key={referral.id} className="overflow-hidden">
-            <CardHeader className="pb-3">
+      {/* Active Referrals */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Automated Referral Queue</CardTitle>
+              <CardDescription>AI-powered assignment engine processing</CardDescription>
+            </div>
+            <Badge className="bg-green-100 text-green-700">
+              <Brain className="w-3 h-3 mr-1" />
+              AI Engine Active
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {referrals.map((referral) => (
+            <div key={referral.id} className="border rounded-lg p-4 space-y-3">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <CardTitle className="text-lg">{referral.clientName}</CardTitle>
+                    <h4 className="font-semibold">{referral.clientName}</h4>
                     <Badge className={getPriorityColor(referral.priority)}>
                       {referral.priority.toUpperCase()}
                     </Badge>
-                    {referral.flags.map((flag) => (
-                      <Badge key={flag} variant="outline" className="text-xs">
-                        {flag}
+                    {referral.autoAssigned && (
+                      <Badge className="bg-green-100 text-green-700">
+                        <Zap className="w-3 h-3 mr-1" />
+                        Auto-Assigned
                       </Badge>
-                    ))}
+                    )}
                   </div>
-                  <CardDescription className="mt-1">
-                    {referral.condition} • {referral.district} • ID: {referral.id}
-                  </CardDescription>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {referral.district} • {referral.stage}
+                  </p>
                 </div>
-                <div className="text-right">
-                  <div className="text-sm text-gray-600">Match Score</div>
-                  <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                    <span className="text-lg font-bold">{referral.matchScore}%</span>
-                  </div>
-                </div>
+                {!referral.autoAssigned && (
+                  <Button
+                    size="sm"
+                    onClick={() => setSelectedReferral(referral.id)}
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    View Matches
+                  </Button>
+                )}
               </div>
-            </CardHeader>
 
-            <CardContent className="space-y-4">
-              {/* Assigned Implementor */}
-              {referral.assignedImplementor && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center">
-                        <User className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="font-medium">{referral.assignedImplementor.name}</p>
-                        <p className="text-sm text-gray-600">{referral.assignedImplementor.specialization}</p>
-                      </div>
+              {/* Requirements */}
+              <div className="flex flex-wrap gap-2">
+                {referral.requirements.map((req, idx) => (
+                  <Badge key={idx} variant="outline" className="text-xs">
+                    {req}
+                  </Badge>
+                ))}
+              </div>
+
+              {/* Assignment Info */}
+              {referral.autoAssigned && (
+                <div className="bg-gray-50 rounded p-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center">
+                      <User className="w-4 h-4" />
                     </div>
-                    <div className="flex items-center gap-4 text-sm">
-                      <div className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />
-                        <span>{referral.assignedImplementor.distance}km</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Activity className="w-3 h-3" />
-                        <span>{referral.assignedImplementor.workload}% load</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-3 h-3 text-yellow-500" />
-                        <span>{referral.assignedImplementor.rating}</span>
-                      </div>
+                    <div>
+                      <p className="font-medium">{referral.assignedTo}</p>
+                      <p className="text-xs text-gray-600">Assigned automatically</p>
                     </div>
+                  </div>
+                  <div className="text-right">
+                    <Badge className={getMatchScoreColor(referral.matchScore || 0)}>
+                      {referral.matchScore}% Match
+                    </Badge>
+                    <p className="text-xs text-gray-600 mt-1">
+                      Assigned in {referral.timeToAssign} mins
+                    </p>
                   </div>
                 </div>
               )}
 
-              {/* Workflow Progress */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">Overall Progress</span>
-                  <span className="text-sm text-gray-600">{referral.overallProgress}%</span>
-                </div>
-                <Progress value={referral.overallProgress} className="h-2" />
-              </div>
-
-              {/* Workflow Stages */}
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-gray-700">Workflow Stages</p>
-                <div className="relative">
-                  {referral.stages.map((stage, index) => {
-                    const slaStatus = getSLAStatus(stage);
-                    const isActive = stage.status === 'in_progress';
-                    
-                    return (
-                      <div key={stage.id} className="flex items-center gap-3 relative">
-                        {/* Connection Line */}
-                        {index < referral.stages.length - 1 && (
-                          <div className="absolute left-4 top-8 w-0.5 h-8 bg-gray-300" />
-                        )}
-                        
-                        {/* Stage Indicator */}
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 ${
-                          stage.status === 'completed' ? 'bg-green-500 text-white' :
-                          stage.status === 'in_progress' ? 'bg-blue-500 text-white animate-pulse' :
-                          'bg-gray-300 text-gray-600'
-                        }`}>
-                          {stage.status === 'completed' ? (
-                            <CheckCircle className="w-4 h-4" />
-                          ) : stage.status === 'in_progress' ? (
-                            <Clock className="w-4 h-4" />
-                          ) : (
-                            <span className="text-xs">{index + 1}</span>
-                          )}
-                        </div>
-
-                        {/* Stage Details */}
-                        <div className={`flex-1 p-2 rounded-lg ${isActive ? 'bg-blue-50 border border-blue-200' : ''}`}>
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-medium text-sm">{stage.name}</p>
-                              {stage.assignee && (
-                                <p className="text-xs text-gray-600">Assigned to: {stage.assignee}</p>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {stage.status !== 'pending' && (
-                                <Badge className={`text-xs ${getSLAColor(slaStatus)}`}>
-                                  {stage.status === 'completed' ? 
-                                    `Completed in ${stage.elapsedHours}h` :
-                                    `${stage.elapsedHours}h / ${stage.slaHours}h SLA`
-                                  }
-                                </Badge>
-                              )}
-                              {slaStatus === 'breached' && (
-                                <AlertTriangle className="w-4 h-4 text-red-500" />
-                              )}
+              {/* Show match candidates for selected referral */}
+              {selectedReferral === referral.id && !referral.autoAssigned && (
+                <div className="mt-4 space-y-3 border-t pt-4">
+                  <h5 className="font-medium text-sm">AI Recommended Matches</h5>
+                  {matchCandidates.map((candidate) => (
+                    <div key={candidate.id} className="bg-blue-50 rounded-lg p-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start gap-3">
+                          <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center">
+                            {candidate.matchScore}%
+                          </div>
+                          <div>
+                            <p className="font-medium">{candidate.name}</p>
+                            <p className="text-sm text-gray-600">{candidate.role}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Badge variant="outline" className="text-xs">
+                                <MapPin className="w-3 h-3 mr-1" />
+                                {candidate.distance}km
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                <Star className="w-3 h-3 mr-1" />
+                                {candidate.rating}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                <Activity className="w-3 h-3 mr-1" />
+                                {candidate.currentWorkload}% Load
+                              </Badge>
                             </div>
                           </div>
                         </div>
+                        <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                          Auto-Assign
+                        </Button>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
 
-              {/* Actions */}
-              <div className="flex justify-between items-center pt-2 border-t">
-                <Button variant="outline" size="sm">
-                  <FileText className="w-4 h-4 mr-2" />
-                  View Details
-                </Button>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Users className="w-4 h-4 mr-2" />
-                    Reassign
-                  </Button>
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                    <ArrowRight className="w-4 h-4 mr-2" />
-                    Progress to Next Stage
+                      {/* Match Factors */}
+                      <div className="mt-3 grid grid-cols-5 gap-2">
+                        <div className="text-center">
+                          <p className="text-xs text-gray-600">Skills</p>
+                          <Progress value={candidate.factors.skillMatch} className="h-1 mt-1" />
+                          <p className="text-xs font-medium mt-1">{candidate.factors.skillMatch}%</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs text-gray-600">Distance</p>
+                          <Progress value={candidate.factors.distanceScore} className="h-1 mt-1" />
+                          <p className="text-xs font-medium mt-1">{candidate.factors.distanceScore}%</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs text-gray-600">Availability</p>
+                          <Progress value={candidate.factors.availabilityScore} className="h-1 mt-1" />
+                          <p className="text-xs font-medium mt-1">{candidate.factors.availabilityScore}%</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs text-gray-600">Performance</p>
+                          <Progress value={candidate.factors.performanceScore} className="h-1 mt-1" />
+                          <p className="text-xs font-medium mt-1">{candidate.factors.performanceScore}%</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs text-gray-600">Language</p>
+                          <Progress value={candidate.factors.languageMatch} className="h-1 mt-1" />
+                          <p className="text-xs font-medium mt-1">{candidate.factors.languageMatch}%</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full"
+                    onClick={() => setSelectedReferral(null)}
+                  >
+                    Close Matches
                   </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              )}
+            </div>
+          ))}
+        </CardContent>
+      </Card>
 
-      {/* AI Matching Explanation */}
+      {/* AI Engine Info */}
       <Alert className="border-blue-200 bg-blue-50">
-        <Zap className="w-4 h-4" />
+        <Brain className="w-4 h-4" />
         <AlertDescription>
-          <strong>AI-Powered Matching Algorithm Active</strong>
+          <strong>AI Matching Algorithm Active</strong>
           <p className="mt-1 text-sm">
-            The system automatically matches referrals to implementors based on:
-            Skill Match (30%) + Geographic Proximity (20%) + Current Workload (20%) + 
-            Performance Rating (20%) + Language Match (10%)
+            The system uses a weighted algorithm: 30% skill match + 20% distance + 20% availability + 
+            20% performance history + 10% language compatibility. Manual override is available for all assignments.
           </p>
         </AlertDescription>
       </Alert>

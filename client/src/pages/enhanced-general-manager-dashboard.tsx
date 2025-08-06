@@ -24,6 +24,7 @@ import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import KPIOverview from "@/components/kpi/kpi-overview";
+import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getGeneralManagerKPIs } from "@/components/kpi/role-specific-kpis";
 import { 
   Crown, 
@@ -222,6 +223,7 @@ export default function EnhancedGeneralManagerDashboard() {
           <TabsList className="grid grid-cols-8 w-full">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
+            <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="staff">Staff Management</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="districts">Districts</TabsTrigger>
@@ -571,6 +573,11 @@ export default function EnhancedGeneralManagerDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Workflow Tab */}
+          <TabsContent value="workflow" className="space-y-6">
+            <WorkflowDashboard userRole="general_manager" />
           </TabsContent>
 
           {/* Districts Tab */}

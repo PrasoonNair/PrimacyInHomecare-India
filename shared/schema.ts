@@ -484,6 +484,108 @@ export const insertTaskSchema = createInsertSchema(tasks).omit({
 export type Task = typeof tasks.$inferSelect;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 
+// Workflow stages for referral automation
+export const workflowStages = pgTable("workflow_stages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referralId: varchar("referral_id").notNull().references(() => referrals.id),
+  stageName: varchar("stage_name").notNull(),
+  status: varchar("status").notNull().default("pending"), // pending, in_progress, completed, delayed, escalated
+  slaHours: integer("sla_hours").notNull(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  assigneeId: varchar("assignee_id").references(() => users.id),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Staff profiles for enhanced matching
+export const staffProfiles = pgTable("staff_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  specializations: text("specializations").array(),
+  languages: text("languages").array(),
+  certifications: jsonb("certifications"), // [{type, expiry, verified}]
+  workSchedule: jsonb("work_schedule"), // {monday: {start, end}, ...}
+  maxWeeklyHours: integer("max_weekly_hours").default(40),
+  currentUtilization: integer("current_utilization").default(0),
+  performanceRating: decimal("performance_rating", { precision: 3, scale: 2 }),
+  completedVisits: integer("completed_visits").default(0),
+  missedVisits: integer("missed_visits").default(0),
+  preferredDistance: integer("preferred_distance").default(10), // km
+  transportMode: varchar("transport_mode"), // own_vehicle, public_transport, walk
+  emergencyAvailable: boolean("emergency_available").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Automated assignment logs
+export const assignmentLogs = pgTable("assignment_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referralId: varchar("referral_id").notNull().references(() => referrals.id),
+  assigneeId: varchar("assignee_id").notNull().references(() => users.id),
+  matchScore: decimal("match_score", { precision: 5, scale: 2 }),
+  matchFactors: jsonb("match_factors"), // {skill: 0.3, distance: 0.2, ...}
+  assignmentMethod: varchar("assignment_method"), // auto, manual, reassigned
+  assignedBy: varchar("assigned_by").references(() => users.id),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// SLA tracking
+export const slaTracking = pgTable("sla_tracking", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referralId: varchar("referral_id").notNull().references(() => referrals.id),
+  stage: varchar("stage").notNull(),
+  targetTime: timestamp("target_time").notNull(),
+  actualTime: timestamp("actual_time"),
+  isBreached: boolean("is_breached").default(false),
+  escalatedTo: varchar("escalated_to").references(() => users.id),
+  escalatedAt: timestamp("escalated_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Productivity metrics
+export const productivityMetrics = pgTable("productivity_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  metricDate: timestamp("metric_date").notNull(),
+  role: userRoleEnum("role").notNull(),
+  assessmentsCompleted: integer("assessments_completed").default(0),
+  visitsCompleted: integer("visits_completed").default(0),
+  referralsProcessed: integer("referrals_processed").default(0),
+  avgProcessingTime: decimal("avg_processing_time", { precision: 8, scale: 2 }), // hours
+  slaCompliance: decimal("sla_compliance", { precision: 5, scale: 2 }), // percentage
+  clientSatisfaction: decimal("client_satisfaction", { precision: 3, scale: 2 }), // 1-5 scale
+  onTimeRate: decimal("on_time_rate", { precision: 5, scale: 2 }), // percentage
+  utilizationRate: decimal("utilization_rate", { precision: 5, scale: 2 }), // percentage
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertWorkflowStageSchema = createInsertSchema(workflowStages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStaffProfileSchema = createInsertSchema(staffProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProductivityMetricSchema = createInsertSchema(productivityMetrics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type WorkflowStage = typeof workflowStages.$inferSelect;
+export type StaffProfile = typeof staffProfiles.$inferSelect;
+export type ProductivityMetric = typeof productivityMetrics.$inferSelect;
+export type InsertWorkflowStage = z.infer<typeof insertWorkflowStageSchema>;
+export type InsertStaffProfile = z.infer<typeof insertStaffProfileSchema>;
+export type InsertProductivityMetric = z.infer<typeof insertProductivityMetricSchema>;
+
 // Districts table for managing organizational districts
 export const districts = pgTable("districts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
