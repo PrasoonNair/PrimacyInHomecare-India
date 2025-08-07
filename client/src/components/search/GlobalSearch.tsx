@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Command, FileText, Users, Calendar, Settings, BarChart3, Package, MessageSquare, Zap, Brain, Shield, Bell, FolderOpen } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Search, Command, FileText, Users, Calendar, Settings, BarChart3, Package, MessageSquare, Zap, Brain, Shield, Bell, FolderOpen, Clock, TrendingUp } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +26,83 @@ interface GlobalSearchProps {
 const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [popularSearches] = useState<string[]>([
+    'client management', 'assessments', 'care packages', 'calendar', 
+    'visit documentation', 'notifications', 'analytics', 'settings'
+  ]);
   const { user } = useAuth();
+
+  // Load recent searches from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('search-recent');
+    if (saved) {
+      try {
+        setRecentSearches(JSON.parse(saved));
+      } catch (e) {
+        console.warn('Failed to parse recent searches');
+      }
+    }
+  }, []);
+
+  // Save search to recent searches
+  const saveRecentSearch = useCallback((searchTerm: string) => {
+    if (!searchTerm.trim() || searchTerm.length < 2) return;
+    
+    setRecentSearches(prev => {
+      const filtered = prev.filter(term => term !== searchTerm);
+      const updated = [searchTerm, ...filtered].slice(0, 5);
+      localStorage.setItem('search-recent', JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  // Generate predictive suggestions
+  const predictiveSuggestions = useMemo(() => {
+    if (!query.trim()) {
+      return {
+        recent: recentSearches.slice(0, 3),
+        popular: popularSearches.slice(0, 4),
+        autocomplete: []
+      };
+    }
+
+    const lowerQuery = query.toLowerCase();
+    
+    // Autocomplete from search items
+    const autocomplete = searchItems
+      .filter(item => user && item.roles.includes(user.role))
+      .map(item => [
+        item.title,
+        ...item.keywords,
+        item.description.split(' ').slice(0, 3)
+      ])
+      .flat()
+      .filter(term => term.toLowerCase().includes(lowerQuery) && term.toLowerCase() !== lowerQuery)
+      .slice(0, 6);
+
+    // Remove duplicates and sort by relevance
+    const uniqueAutocomplete = Array.from(new Set(autocomplete))
+      .sort((a, b) => {
+        const aStarts = a.toLowerCase().startsWith(lowerQuery);
+        const bStarts = b.toLowerCase().startsWith(lowerQuery);
+        if (aStarts && !bStarts) return -1;
+        if (!aStarts && bStarts) return 1;
+        return a.length - b.length;
+      })
+      .slice(0, 4);
+
+    return {
+      recent: recentSearches.filter(term => 
+        term.toLowerCase().includes(lowerQuery)
+      ).slice(0, 2),
+      popular: popularSearches.filter(term => 
+        term.toLowerCase().includes(lowerQuery)
+      ).slice(0, 2),
+      autocomplete: uniqueAutocomplete
+    };
+  }, [query, recentSearches, popularSearches, searchItems, user]);
 
   // Comprehensive search items based on application functionality
   const searchItems: SearchItem[] = useMemo(() => [
@@ -297,12 +373,25 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
+      setShowSuggestions(false);
     }
   }, [isOpen]);
 
+  // Show suggestions when input is focused or query is empty
+  useEffect(() => {
+    setShowSuggestions(query.trim().length === 0 || query.trim().length >= 1);
+  }, [query]);
+
   const handleSelect = (item: SearchItem) => {
+    saveRecentSearch(query.trim() || item.title);
     onNavigate(item.route);
     onClose();
+  };
+
+  const handleSuggestionSelect = (suggestion: string) => {
+    setQuery(suggestion);
+    setShowSuggestions(false);
+    saveRecentSearch(suggestion);
   };
 
   const getCategoryColor = (category: string) => {
@@ -341,6 +430,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
               placeholder="Search for features, pages, or actions..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setShowSuggestions(true)}
               className="pl-10"
               autoFocus
               data-testid="input-global-search"
@@ -348,53 +438,130 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
           </div>
 
           <div className="max-h-96 overflow-y-auto">
-            {filteredItems.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                {query ? 'No matching functionality found.' : 'Start typing to search...'}
-              </div>
-            ) : (
-              <div className="space-y-1">
-                {filteredItems.map((item, index) => (
-                  <div
-                    key={item.id}
-                    className={`p-3 rounded-lg cursor-pointer transition-all ${
-                      index === selectedIndex
-                        ? 'bg-blue-50 border border-blue-200'
-                        : 'hover:bg-gray-50'
-                    }`}
-                    onClick={() => handleSelect(item)}
-                    data-testid={`search-result-${item.id}`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-1 text-gray-600">
-                        {item.icon}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-gray-900 truncate">
-                            {item.title}
-                          </h3>
-                          <Badge 
-                            variant="outline" 
-                            className={`text-xs ${getCategoryColor(item.category)}`}
-                          >
-                            {item.category}
-                          </Badge>
+            {/* Predictive Suggestions */}
+            {showSuggestions && query.trim().length < 2 && (
+              <div className="space-y-4 mb-4">
+                {/* Recent Searches */}
+                {predictiveSuggestions.recent.length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      Recent Searches
+                    </h4>
+                    <div className="space-y-1">
+                      {predictiveSuggestions.recent.map((term, index) => (
+                        <div
+                          key={`recent-${index}`}
+                          className="p-2 rounded-md hover:bg-gray-50 cursor-pointer text-sm text-gray-600"
+                          onClick={() => handleSuggestionSelect(term)}
+                          data-testid={`recent-search-${index}`}
+                        >
+                          {term}
                         </div>
-                        <p className="text-sm text-gray-600">
-                          {item.description}
-                        </p>
-                      </div>
-                      {index === selectedIndex && (
-                        <div className="text-xs text-blue-600 mt-1">
-                          ↵ Enter
-                        </div>
-                      )}
+                      ))}
                     </div>
                   </div>
-                ))}
+                )}
+
+                {/* Popular Searches */}
+                <div>
+                  <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4" />
+                    Popular Searches
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {predictiveSuggestions.popular.map((term, index) => (
+                      <Badge
+                        key={`popular-${index}`}
+                        variant="secondary"
+                        className="cursor-pointer hover:bg-blue-100 hover:text-blue-700"
+                        onClick={() => handleSuggestionSelect(term)}
+                        data-testid={`popular-search-${index}`}
+                      >
+                        {term}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
+
+            {/* Autocomplete Suggestions */}
+            {query.trim().length >= 1 && predictiveSuggestions.autocomplete.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-sm font-medium text-gray-700 mb-2">Suggestions</h4>
+                <div className="space-y-1">
+                  {predictiveSuggestions.autocomplete.map((suggestion, index) => (
+                    <div
+                      key={`autocomplete-${index}`}
+                      className="p-2 rounded-md hover:bg-gray-50 cursor-pointer text-sm text-gray-600 flex items-center gap-2"
+                      onClick={() => handleSuggestionSelect(suggestion)}
+                      data-testid={`autocomplete-${index}`}
+                    >
+                      <Search className="w-3 h-3 text-gray-400" />
+                      <span>
+                        <span className="font-medium">{suggestion.slice(0, query.length)}</span>
+                        {suggestion.slice(query.length)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Search Results */}
+            {filteredItems.length === 0 && query.trim().length >= 2 ? (
+              <div className="text-center py-8 text-gray-500">
+                <Search className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                <p>No matching functionality found.</p>
+                <p className="text-xs mt-1">Try searching for "client", "assessment", or "calendar"</p>
+              </div>
+            ) : filteredItems.length > 0 ? (
+              <div>
+                <h4 className="text-sm font-medium text-gray-700 mb-2">Results</h4>
+                <div className="space-y-1">
+                  {filteredItems.map((item, index) => (
+                    <div
+                      key={item.id}
+                      className={`p-3 rounded-lg cursor-pointer transition-all ${
+                        index === selectedIndex
+                          ? 'bg-blue-50 border border-blue-200'
+                          : 'hover:bg-gray-50'
+                      }`}
+                      onClick={() => handleSelect(item)}
+                      data-testid={`search-result-${item.id}`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="mt-1 text-gray-600">
+                          {item.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-medium text-gray-900 truncate">
+                              {item.title}
+                            </h3>
+                            <Badge 
+                              variant="outline" 
+                              className={`text-xs ${getCategoryColor(item.category)}`}
+                            >
+                              {item.category}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-gray-600">
+                            {item.description}
+                          </p>
+                        </div>
+                        {index === selectedIndex && (
+                          <div className="text-xs text-blue-600 mt-1">
+                            ↵ Enter
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-4 pt-3 border-t border-gray-200">
@@ -415,7 +582,10 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
                 </span>
               </div>
               <div>
-                {filteredItems.length} results
+                {query.trim() ? 
+                  `${filteredItems.length} result${filteredItems.length !== 1 ? 's' : ''}` : 
+                  'Start typing to search'
+                }
               </div>
             </div>
           </div>
