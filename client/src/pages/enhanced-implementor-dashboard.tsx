@@ -22,7 +22,6 @@ import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
 import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import QuickSearchButton from "@/components/search/QuickSearchButton";
-import TopSearchBar from "@/components/search/TopSearchBar";
 import GlobalSearch from "@/components/search/GlobalSearch";
 import { 
   Stethoscope, 
@@ -145,10 +144,6 @@ export default function EnhancedImplementorDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Top Search Bar */}
-        <TopSearchBar 
-          onSearchClick={() => setIsSearchOpen(true)}
-        />
         {/* Welcome Section */}
         <div className="mb-8">
           <div className="bg-white rounded-lg border p-6">
@@ -453,7 +448,14 @@ export default function EnhancedImplementorDashboard() {
 
       {/* Global Search Modal */}
       {isSearchOpen && (
-        <GlobalSearch onClose={() => setIsSearchOpen(false)} />
+        <GlobalSearch 
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)} 
+          onNavigate={(path) => {
+            setIsSearchOpen(false);
+            // Handle navigation if needed
+          }}
+        />
       )}
     </div>
   );

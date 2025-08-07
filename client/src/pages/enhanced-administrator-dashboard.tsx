@@ -19,7 +19,6 @@ import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
 import QuickSearchButton from "@/components/search/QuickSearchButton";
-import TopSearchBar from "@/components/search/TopSearchBar";
 import GlobalSearch from "@/components/search/GlobalSearch";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
@@ -174,10 +173,6 @@ export default function EnhancedAdministratorDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Top Search Bar */}
-        <TopSearchBar 
-          onSearchClick={() => setIsSearchOpen(true)}
-        />
         {/* Welcome Section */}
         <div className="mb-8">
           <div className="bg-white rounded-lg border p-6">
@@ -463,6 +458,7 @@ export default function EnhancedAdministratorDashboard() {
                     <QuickSearchButton 
                       variant="outline" 
                       className="w-full h-20 flex-col gap-2"
+                      onClick={() => setIsSearchOpen(true)}
                     />
                     <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
                   </div>
@@ -475,7 +471,14 @@ export default function EnhancedAdministratorDashboard() {
 
       {/* Global Search Modal */}
       {isSearchOpen && (
-        <GlobalSearch onClose={() => setIsSearchOpen(false)} />
+        <GlobalSearch 
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)} 
+          onNavigate={(path) => {
+            setIsSearchOpen(false);
+            // Handle navigation if needed
+          }}
+        />
       )}
     </div>
   );

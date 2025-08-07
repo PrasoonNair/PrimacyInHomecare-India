@@ -24,7 +24,6 @@ import ResourceForecastingDashboard from "@/components/gm/ResourceForecastingDas
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
 import QuickSearchButton from "@/components/search/QuickSearchButton";
-import TopSearchBar from "@/components/search/TopSearchBar";
 import GlobalSearch from "@/components/search/GlobalSearch";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
@@ -204,11 +203,6 @@ export default function EnhancedGeneralManagerDashboard() {
             </div>
           </div>
         </div>
-
-        {/* Top Search Bar */}
-        <TopSearchBar 
-          onSearchClick={() => setIsSearchOpen(true)}
-        />
 
         {/* Quick Stats */}
         <div className="mb-8">
@@ -407,6 +401,7 @@ export default function EnhancedGeneralManagerDashboard() {
                     <QuickSearchButton 
                       variant="outline" 
                       className="w-full flex-col gap-1 h-auto py-3"
+                      onClick={() => setIsSearchOpen(true)}
                     />
                     <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
                   </div>
@@ -710,7 +705,14 @@ export default function EnhancedGeneralManagerDashboard() {
 
       {/* Global Search Modal */}
       {isSearchOpen && (
-        <GlobalSearch onClose={() => setIsSearchOpen(false)} />
+        <GlobalSearch 
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)} 
+          onNavigate={(path) => {
+            setIsSearchOpen(false);
+            // Handle navigation if needed
+          }}
+        />
       )}
     </div>
   );
