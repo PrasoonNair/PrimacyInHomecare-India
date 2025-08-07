@@ -557,6 +557,21 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
   }, [query]);
 
   const handleSelect = (item: SearchItem) => {
+    // Verify user authentication and role permissions before navigation
+    if (!user) {
+      console.warn('User not authenticated - redirecting to login');
+      onNavigate('/login');
+      onClose();
+      return;
+    }
+
+    if (!item.roles.includes(user.role)) {
+      console.warn(`Access denied: User role '${user.role}' not authorized for '${item.title}'`);
+      // Could show a toast notification here in the future
+      return;
+    }
+
+    console.log(`Authenticated access granted: ${user.role} accessing ${item.title}`);
     saveRecentSearch(query.trim() || item.title);
     onNavigate(item.route);
     onClose();
@@ -591,9 +606,17 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[600px] p-0">
         <DialogHeader className="p-4 pb-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Command className="w-5 h-5" />
-            Search Functionality
+          <DialogTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Command className="w-5 h-5" />
+              Search Functionality
+            </div>
+            {user && (
+              <div className="flex items-center gap-2 text-sm">
+                <Shield className="w-4 h-4 text-green-600" />
+                <span className="text-gray-600">Authenticated Access</span>
+              </div>
+            )}
           </DialogTitle>
         </DialogHeader>
 
@@ -755,11 +778,18 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
                   Close
                 </span>
               </div>
-              <div>
-                {query.trim() ? 
-                  `${filteredItems.length} of ${searchItems.filter(item => user && item.roles.includes(user.role)).length} features` : 
-                  `Search ${searchItems.filter(item => user && item.roles.includes(user.role)).length} features`
-                }
+              <div className="flex items-center gap-2">
+                <span>
+                  {query.trim() ? 
+                    `${filteredItems.length} of ${searchItems.filter(item => user && item.roles.includes(user.role)).length} features` : 
+                    `Search ${searchItems.filter(item => user && item.roles.includes(user.role)).length} features`
+                  }
+                </span>
+                {user && (
+                  <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                    {user.role}
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
