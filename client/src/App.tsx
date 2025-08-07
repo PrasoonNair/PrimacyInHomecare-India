@@ -61,6 +61,15 @@ function Router() {
       <Route path="/quick-dashboard" component={QuickDashboard} />
       <Route path="/quick-access" component={QuickAccessDashboard} />
       
+      {/* Demo and Testing Routes - Available without authentication */}
+      <Route path="/demo-tour" component={DemoTourPage} />
+      <Route path="/super-admin-demo" component={SuperAdminDemo} />
+      <Route path="/role-testing-portal" component={RoleTestingPortal} />
+      <Route path="/credentials-prefilled" component={CredentialsPreFilled} />
+      <Route path="/direct-login" component={DirectLogin} />
+      <Route path="/e2e-test" component={E2ETest} />
+      <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
+      
       {/* Show loading state while authentication is being checked */}
       {isLoading ? (
         <Route path="/" component={() => (
@@ -155,15 +164,6 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/assign-role" component={AdminRoleAssignment} />
           <Route path="/admin/testing" component={AdminTestingPortal} />
-          
-          {/* Demo and Testing Routes */}
-          <Route path="/demo-tour" component={DemoTourPage} />
-          <Route path="/super-admin-demo" component={SuperAdminDemo} />
-          <Route path="/role-testing-portal" component={RoleTestingPortal} />
-          <Route path="/credentials-prefilled" component={CredentialsPreFilled} />
-          <Route path="/direct-login" component={DirectLogin} />
-          <Route path="/e2e-test" component={E2ETest} />
-          <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
         </>
       )}
       <Route component={NotFound} />
