@@ -19,6 +19,8 @@ import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
 import QuickSearchButton from "@/components/search/QuickSearchButton";
+import TopSearchBar from "@/components/search/TopSearchBar";
+import GlobalSearch from "@/components/search/GlobalSearch";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
 import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
@@ -76,6 +78,7 @@ interface AdministratorMetrics {
 export default function EnhancedAdministratorDashboard() {
   const { user } = useAuth();
   const [selectedDistrict, setSelectedDistrict] = useState("mumbai");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   
   // Get Administrator-specific KPIs
   const adminKPIs = getAdministratorKPIs(user?.district || "Mumbai");
@@ -171,6 +174,10 @@ export default function EnhancedAdministratorDashboard() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Top Search Bar */}
+        <TopSearchBar 
+          onSearchClick={() => setIsSearchOpen(true)}
+        />
         {/* Welcome Section */}
         <div className="mb-8">
           <div className="bg-white rounded-lg border p-6">
@@ -465,6 +472,11 @@ export default function EnhancedAdministratorDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Global Search Modal */}
+      {isSearchOpen && (
+        <GlobalSearch onClose={() => setIsSearchOpen(false)} />
+      )}
     </div>
   );
 }

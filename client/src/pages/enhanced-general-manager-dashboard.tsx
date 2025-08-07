@@ -24,6 +24,8 @@ import ResourceForecastingDashboard from "@/components/gm/ResourceForecastingDas
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
 import QuickSearchButton from "@/components/search/QuickSearchButton";
+import TopSearchBar from "@/components/search/TopSearchBar";
+import GlobalSearch from "@/components/search/GlobalSearch";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
@@ -92,6 +94,7 @@ export default function EnhancedGeneralManagerDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showReferralForm, setShowReferralForm] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   
   // Get GM-specific KPIs
   const gmKPIs = getGeneralManagerKPIs();
@@ -201,6 +204,11 @@ export default function EnhancedGeneralManagerDashboard() {
             </div>
           </div>
         </div>
+
+        {/* Top Search Bar */}
+        <TopSearchBar 
+          onSearchClick={() => setIsSearchOpen(true)}
+        />
 
         {/* Quick Stats */}
         <div className="mb-8">
@@ -698,6 +706,11 @@ export default function EnhancedGeneralManagerDashboard() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Global Search Modal */}
+      {isSearchOpen && (
+        <GlobalSearch onClose={() => setIsSearchOpen(false)} />
       )}
     </div>
   );
