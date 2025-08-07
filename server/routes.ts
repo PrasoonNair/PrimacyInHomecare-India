@@ -1231,7 +1231,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/districts', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager (Super Admin) can create districts
@@ -1261,7 +1264,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/admin/districts/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager (Super Admin) can update districts
@@ -1288,7 +1294,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/admin/districts/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager (Super Admin) can deactivate districts
@@ -1320,7 +1329,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Advanced Role Permission Endpoints
   app.get('/api/admin/district-permissions', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager can view all permissions
@@ -1338,7 +1350,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/district-permissions', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager can assign permissions
@@ -1376,7 +1391,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/admin/district-permissions/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager can modify permissions
@@ -1412,7 +1430,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/admin/district-permissions/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager can revoke permissions
@@ -1449,7 +1470,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // District audit logs endpoint
   app.get('/api/admin/district-audit-logs/:districtId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       // Only General Manager and district admins can view audit logs
@@ -1475,7 +1499,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Permission validation middleware for district-specific operations
   app.use('/api/district/:districtId/*', isAuthenticated, async (req: any, res, next) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const { districtId } = req.params;
       const operation = req.route?.path || req.originalUrl;
       
@@ -1509,7 +1536,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Administrator creates referral and assigns to implementor
   app.post('/api/admin/assign-referral', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || (currentUser.role !== 'administrator' && currentUser.role !== 'general_manager')) {
@@ -1544,7 +1574,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Implementor gets assigned referrals with pre-populated forms
   app.get('/api/implementor/assigned-referrals', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'implementor') {
@@ -1562,7 +1595,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Implementor starts assessment
   app.post('/api/implementor/start-assessment', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'implementor') {
@@ -1594,7 +1630,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Implementor completes assessment
   app.put('/api/implementor/complete-assessment/:assessmentId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'implementor') {
@@ -1638,7 +1677,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create service agreement after package selection
   app.post('/api/service-agreement', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || (currentUser.role !== 'implementor' && currentUser.role !== 'administrator' && currentUser.role !== 'general_manager')) {
@@ -1706,7 +1748,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Allocate care workers to service agreement
   app.post('/api/allocate-care-workers', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || (currentUser.role !== 'administrator' && currentUser.role !== 'general_manager')) {
@@ -1744,7 +1789,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get notifications for user
   app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const notifications = await storage.getNotifications(userId);
       res.json(notifications);
     } catch (error) {
@@ -1768,7 +1816,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get unread notification count
   app.get('/api/notifications/unread-count', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const count = await storage.getUnreadNotificationCount(userId);
       res.json({ count });
     } catch (error) {
@@ -1815,7 +1866,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // General Manager specific endpoints
   app.get('/api/general-manager/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'general_manager') {
@@ -1877,7 +1931,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/general-manager/service-map', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'general_manager') {
@@ -1906,7 +1963,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Administrator specific endpoints
   app.get('/api/administrator/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'administrator') {
@@ -1959,7 +2019,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Implementor specific endpoints
   app.get('/api/implementor/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'implementor') {
@@ -2030,7 +2093,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Care Team Member specific endpoints
   app.get('/api/care-team-member/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'care_team_member') {
@@ -2099,7 +2165,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Client specific endpoints
   app.get('/api/client/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'client') {
@@ -2220,7 +2289,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Family Member specific endpoints
   app.get('/api/family-member/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const currentUser = await storage.getUser(userId);
       
       if (!currentUser || currentUser.role !== 'family_member') {
@@ -2343,7 +2415,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Insights endpoints
   app.get('/api/admin/insights', isAuthenticated, async (req: any, res) => {
     // Check if user is admin
-    const userId = req.user.claims.sub;
+    const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
     const currentUser = await storage.getUser(userId);
     
     const adminRoles = ['administrator', 'general_manager'];
@@ -2384,7 +2459,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/insights/summary', isAuthenticated, async (req: any, res) => {
     // Check if user is admin
-    const userId = req.user.claims.sub;
+    const userId = req.user?.id || req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
     const currentUser = await storage.getUser(userId);
     
     const adminRoles = ['administrator', 'general_manager'];
