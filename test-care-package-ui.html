@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Care Package UI Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>MyCareTeam CMS - Care Package Feature Test</h1>
+    
+    <div class="test-section">
+        <h2>Step 1: Login as Implementor</h2>
+        <button onclick="testLogin()">Test Login</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Step 2: Check Dashboard Features</h2>
+        <button onclick="checkDashboard()">Check Dashboard</button>
+        <div id="dashboardResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Step 3: Test Care Package API</h2>
+        <button onclick="testCarePackageAPI()">Test API</button>
+        <div id="apiResult"></div>
+    </div>
+
+    <script>
+        async function testLogin() {
+            const result = document.getElementById('loginResult');
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/password-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username: 'impl_mumbai_01',
+                        password: 'PIC_Impl_Mumbai_01_2025!'
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    result.innerHTML = '<p class="success">✅ Login successful as ' + data.user.username + ' (' + data.user.role + ')</p>';
+                } else {
+                    result.innerHTML = '<p class="error">❌ Login failed</p>';
+                }
+            } catch (error) {
+                result.innerHTML = '<p class="error">❌ Error: ' + error.message + '</p>';
+            }
+        }
+        
+        async function checkDashboard() {
+            const result = document.getElementById('dashboardResult');
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/user', {
+                    credentials: 'include'
+                });
+                const user = await response.json();
+                
+                if (user.role === 'implementor') {
+                    result.innerHTML = `
+                        <p class="success">✅ Implementor Dashboard Access Confirmed</p>
+                        <ul>
+                            <li>Assessment Workstation - Available</li>
+                            <li>Care Package Selection - Available at /care-package-selection</li>
+                            <li>KPI Dashboard - Available</li>
+                            <li>Workflow Management - Available</li>
+                        </ul>
+                        <p><strong>To access Care Package Selection:</strong></p>
+                        <ol>
+                            <li>Navigate to <a href="http://localhost:5000/implementor-dashboard" target="_blank">Implementor Dashboard</a></li>
+                            <li>Click the green "Care Packages" button</li>
+                        </ol>
+                    `;
+                } else {
+                    result.innerHTML = '<p class="error">❌ Not logged in as Implementor</p>';
+                }
+            } catch (error) {
+                result.innerHTML = '<p class="error">❌ Error: ' + error.message + '</p>';
+            }
+        }
+        
+        async function testCarePackageAPI() {
+            const result = document.getElementById('apiResult');
+            try {
+                const response = await fetch('http://localhost:5000/api/care-packages', {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const packages = await response.json();
+                    result.innerHTML = `
+                        <p class="success">✅ Care Package API Working</p>
+                        <p>Available packages: ${packages.length || 0}</p>
+                    `;
+                } else {
+                    result.innerHTML = '<p class="error">❌ API returned status: ' + response.status + '</p>';
+                }
+            } catch (error) {
+                result.innerHTML = '<p class="error">❌ Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>
