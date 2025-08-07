@@ -97,6 +97,16 @@ export default function Landing() {
             >
               Pre-Filled Credentials
             </Button>
+            <Button 
+              size="lg" 
+              variant="outline"
+              className="border-green-500 text-green-600 hover:bg-green-50 px-8 py-3 text-lg"
+              onClick={() => window.location.href = '/demo-tour'}
+              data-testid="button-demo-tour"
+            >
+              <ArrowRight className="mr-2 w-5 h-5" />
+              Automated Demo Tour
+            </Button>
           </div>
           
           <p className="text-sm text-gray-500">

@@ -47,6 +47,7 @@ import MyCarePlan from "@/pages/client/MyCarePlan";
 import HRDashboard from "@/components/hr/hr-dashboard";
 import EnhancedHRDashboard from "@/pages/enhanced-hr-dashboard";
 import HRMatrix from "@/pages/hr-matrix";
+import DemoTourPage from "@/pages/demo-tour";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -154,6 +155,15 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/assign-role" component={AdminRoleAssignment} />
           <Route path="/admin/testing" component={AdminTestingPortal} />
+          
+          {/* Demo and Testing Routes */}
+          <Route path="/demo-tour" component={DemoTourPage} />
+          <Route path="/super-admin-demo" component={SuperAdminDemo} />
+          <Route path="/role-testing-portal" component={RoleTestingPortal} />
+          <Route path="/credentials-prefilled" component={CredentialsPreFilled} />
+          <Route path="/direct-login" component={DirectLogin} />
+          <Route path="/e2e-test" component={E2ETest} />
+          <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
         </>
       )}
       <Route component={NotFound} />
