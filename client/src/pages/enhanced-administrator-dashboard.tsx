@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { 
   DashboardHeader, 
   MetricCard, 
@@ -76,6 +77,7 @@ interface AdministratorMetrics {
 
 export default function EnhancedAdministratorDashboard() {
   const { user } = useAuth();
+  const [, navigate] = useLocation();
   const [selectedDistrict, setSelectedDistrict] = useState("mumbai");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   
@@ -437,28 +439,27 @@ export default function EnhancedAdministratorDashboard() {
                     icon={<Plus className="w-4 h-4" />}
                     label="Add Care Worker"
                     description="Onboard new team member"
-                    onClick={() => {}}
+                    onClick={() => navigate('/team-management')}
                     variant="primary"
                   />
                   <ActionButton
                     icon={<Calendar className="w-4 h-4" />}
                     label="Shift Schedule"
                     description="Manage work schedules"
-                    onClick={() => {}}
+                    onClick={() => navigate('/shift-calendar')}
                     variant="secondary"
                   />
                   <ActionButton
                     icon={<BarChart3 className="w-4 h-4" />}
                     label="Performance Review"
                     description="Staff evaluations"
-                    onClick={() => {}}
+                    onClick={() => navigate('/performance')}
                     variant="secondary"
                   />
                   <div className="flex flex-col items-center gap-2">
                     <QuickSearchButton 
                       variant="outline" 
                       className="w-full h-20 flex-col gap-2"
-                      onClick={() => setIsSearchOpen(true)}
                     />
                     <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
                   </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -92,6 +93,7 @@ export default function EnhancedGeneralManagerDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
   const [showReferralForm, setShowReferralForm] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   
@@ -387,21 +389,20 @@ export default function EnhancedGeneralManagerDashboard() {
                     icon={<BarChart3 className="w-4 h-4" />}
                     label="Generate Report"
                     description="Executive monthly report"
-                    onClick={() => {}}
+                    onClick={() => navigate('/reports')}
                     variant="secondary"
                   />
                   <ActionButton
                     icon={<Settings className="w-4 h-4" />}
                     label="System Settings"
                     description="Configure system parameters"
-                    onClick={() => {}}
+                    onClick={() => navigate('/settings')}
                     variant="secondary"
                   />
                   <div className="flex flex-col gap-2">
                     <QuickSearchButton 
                       variant="outline" 
                       className="w-full flex-col gap-1 h-auto py-3"
-                      onClick={() => setIsSearchOpen(true)}
                     />
                     <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
                   </div>

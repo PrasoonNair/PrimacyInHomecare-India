@@ -53,6 +53,9 @@ import DemoTourPage from "@/pages/demo-tour";
 import QualityAssuranceDashboard from "@/pages/qa/QualityAssuranceDashboard";
 import SystemDashboard from "@/pages/SystemDashboard";
 import CarePackageSelection from "@/pages/implementor/CarePackageSelection";
+import EnhancedGeneralManagerDashboard from "@/pages/enhanced-general-manager-dashboard";
+import EnhancedAdministratorDashboard from "@/pages/enhanced-administrator-dashboard";
+import EnhancedImplementorDashboard from "@/pages/enhanced-implementor-dashboard";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -162,6 +165,11 @@ function Router() {
           {/* HR Routes */}
           <Route path="/hr-dashboard" component={HRDashboard} />
           <Route path="/hr-matrix" component={HRMatrix} />
+          
+          {/* Enhanced Role-specific dashboards */}
+          <Route path="/enhanced-general-manager" component={EnhancedGeneralManagerDashboard} />
+          <Route path="/enhanced-administrator" component={EnhancedAdministratorDashboard} />
+          <Route path="/enhanced-implementor" component={EnhancedImplementorDashboard} />
           
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />
