@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Search, Command, FileText, Users, Calendar, Settings, BarChart3, Package, MessageSquare, Zap, Brain, Shield, Bell, FolderOpen, Clock, TrendingUp } from 'lucide-react';
+import { Search, Command, FileText, Users, Calendar, Settings, BarChart3, Package, MessageSquare, Zap, Brain, Shield, Bell, FolderOpen, Clock, TrendingUp, MapPin, Activity, AlertTriangle, Globe } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +30,9 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [popularSearches] = useState<string[]>([
     'client management', 'assessments', 'care packages', 'calendar', 
-    'visit documentation', 'notifications', 'analytics', 'settings'
+    'visit documentation', 'notifications', 'analytics', 'settings',
+    'workflows', 'staff management', 'quality assurance', 'referrals',
+    'care plans', 'shifts', 'tasks', 'training', 'finance', 'compliance'
   ]);
   const { user } = useAuth();
 
@@ -123,6 +125,292 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       keywords: ['calendar', 'schedule', 'appointments', 'visits', 'time', 'booking'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
       priority: 7
+    },
+
+    // Visit Documentation
+    {
+      id: 'visits',
+      title: 'Visit Documentation',
+      description: 'Document client visits and progress notes',
+      category: 'Clinical',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/visits',
+      keywords: ['visits', 'documentation', 'notes', 'progress', 'clinical notes', 'visit notes'],
+      roles: ['care_team_member', 'implementor', 'administrator'],
+      priority: 7
+    },
+
+    // Emotion Tracking
+    {
+      id: 'emotions',
+      title: 'Emotion Tracking',
+      description: 'Monitor client mental wellness and mood trends',
+      category: 'Wellness',
+      icon: <Brain className="w-4 h-4" />,
+      route: '/emotions',
+      keywords: ['emotions', 'mood', 'mental health', 'wellness', 'feelings', 'tracking', 'sentiment'],
+      roles: ['client', 'care_team_member', 'implementor', 'family_member'],
+      priority: 6
+    },
+
+    // AI Insights
+    {
+      id: 'ai-insights',
+      title: 'AI Insights',
+      description: 'View AI-powered analytics and recommendations',
+      category: 'Analytics',
+      icon: <Brain className="w-4 h-4" />,
+      route: '/ai-insights',
+      keywords: ['ai', 'artificial intelligence', 'insights', 'recommendations', 'analytics', 'smart', 'automation'],
+      roles: ['general_manager', 'administrator'],
+      priority: 6
+    },
+
+    // Workflow Management
+    {
+      id: 'workflows',
+      title: 'Workflow Management',
+      description: 'Manage automated workflows and processes',
+      category: 'Operations',
+      icon: <Zap className="w-4 h-4" />,
+      route: '/workflows',
+      keywords: ['workflow', 'automation', 'processes', 'tasks', 'operations', 'sla', 'productivity'],
+      roles: ['general_manager', 'administrator', 'implementor'],
+      priority: 6
+    },
+
+    // Staff Management
+    {
+      id: 'staff',
+      title: 'Staff Management',
+      description: 'Manage team members and their assignments',
+      category: 'HR',
+      icon: <Users className="w-4 h-4" />,
+      route: '/staff',
+      keywords: ['staff', 'team', 'employees', 'hr', 'human resources', 'management', 'roles', 'permissions'],
+      roles: ['general_manager', 'administrator', 'hr'],
+      priority: 5
+    },
+
+    // Quality Assurance
+    {
+      id: 'qa',
+      title: 'Quality Assurance',
+      description: 'Monitor service quality and compliance',
+      category: 'Quality',
+      icon: <Shield className="w-4 h-4" />,
+      route: '/qa',
+      keywords: ['quality', 'assurance', 'compliance', 'monitoring', 'standards', 'feedback', 'nps'],
+      roles: ['general_manager', 'administrator'],
+      priority: 5
+    },
+
+    // Notifications
+    {
+      id: 'notifications',
+      title: 'Notification Center',
+      description: 'Manage alerts and communication preferences',
+      category: 'Communication',
+      icon: <Bell className="w-4 h-4" />,
+      route: '/notifications',
+      keywords: ['notifications', 'alerts', 'messages', 'communication', 'preferences', 'email', 'sms'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance'],
+      priority: 4
+    },
+
+    // Document Management
+    {
+      id: 'documents',
+      title: 'Document Management',
+      description: 'Access and manage documents and files',
+      category: 'Documents',
+      icon: <FolderOpen className="w-4 h-4" />,
+      route: '/documents',
+      keywords: ['documents', 'files', 'management', 'storage', 'repository', 'clinical', 'training'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'hr'],
+      priority: 4
+    },
+
+    // Performance Analytics
+    {
+      id: 'analytics',
+      title: 'Performance Analytics',
+      description: 'View detailed performance metrics and reports',
+      category: 'Analytics',
+      icon: <BarChart3 className="w-4 h-4" />,
+      route: '/analytics',
+      keywords: ['analytics', 'performance', 'metrics', 'reports', 'statistics', 'kpi', 'trends', 'revenue'],
+      roles: ['general_manager', 'administrator'],
+      priority: 4
+    },
+
+    // Referral Management
+    {
+      id: 'referrals',
+      title: 'Referral Management',
+      description: 'Manage client referrals and assignments',
+      category: 'Operations',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/referrals',
+      keywords: ['referrals', 'assignments', 'allocation', 'matching', 'automation', 'workflow'],
+      roles: ['general_manager', 'administrator', 'implementor'],
+      priority: 7
+    },
+
+    // Care Planning
+    {
+      id: 'care-plans',
+      title: 'Care Planning',
+      description: 'Create and manage client care plans',
+      category: 'Clinical',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/care-plans',
+      keywords: ['care plans', 'planning', 'treatment', 'goals', 'objectives', 'clinical'],
+      roles: ['implementor', 'care_team_member', 'administrator'],
+      priority: 8
+    },
+
+    // Shift Management
+    {
+      id: 'shifts',
+      title: 'Shift Management',
+      description: 'Manage work schedules and shift assignments',
+      category: 'Scheduling',
+      icon: <Calendar className="w-4 h-4" />,
+      route: '/shifts',
+      keywords: ['shifts', 'schedules', 'roster', 'assignments', 'availability', 'coverage'],
+      roles: ['general_manager', 'administrator', 'care_team_member'],
+      priority: 6
+    },
+
+    // Task Management
+    {
+      id: 'tasks',
+      title: 'Task Management',
+      description: 'Track and manage daily tasks and assignments',
+      category: 'Operations',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/tasks',
+      keywords: ['tasks', 'assignments', 'todos', 'tracking', 'deadlines', 'priorities'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
+      priority: 5
+    },
+
+    // Training & Development
+    {
+      id: 'training',
+      title: 'Training & Development',
+      description: 'Access training materials and development programs',
+      category: 'Learning',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/training',
+      keywords: ['training', 'development', 'learning', 'courses', 'certification', 'skills'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'hr'],
+      priority: 4
+    },
+
+    // Financial Management
+    {
+      id: 'finance',
+      title: 'Financial Management',
+      description: 'Manage invoices, payments, and financial reports',
+      category: 'Finance',
+      icon: <BarChart3 className="w-4 h-4" />,
+      route: '/finance',
+      keywords: ['finance', 'invoices', 'payments', 'billing', 'revenue', 'financial', 'accounting'],
+      roles: ['general_manager', 'administrator', 'finance'],
+      priority: 4
+    },
+
+    // Compliance Monitoring
+    {
+      id: 'compliance',
+      title: 'Compliance Monitoring',
+      description: 'Monitor regulatory compliance and standards',
+      category: 'Compliance',
+      icon: <Shield className="w-4 h-4" />,
+      route: '/compliance',
+      keywords: ['compliance', 'regulatory', 'standards', 'audit', 'monitoring', 'requirements'],
+      roles: ['general_manager', 'administrator'],
+      priority: 5
+    },
+
+    // Client Feedback
+    {
+      id: 'feedback',
+      title: 'Client Feedback',
+      description: 'Collect and analyze client feedback',
+      category: 'Quality',
+      icon: <MessageSquare className="w-4 h-4" />,
+      route: '/feedback',
+      keywords: ['feedback', 'reviews', 'satisfaction', 'surveys', 'client input', 'nps'],
+      roles: ['general_manager', 'administrator', 'implementor'],
+      priority: 5
+    },
+
+    // Resource Forecasting
+    {
+      id: 'forecasting',
+      title: 'Resource Forecasting',
+      description: 'Forecast staffing and resource requirements',
+      category: 'Planning',
+      icon: <BarChart3 className="w-4 h-4" />,
+      route: '/forecasting',
+      keywords: ['forecasting', 'planning', 'resources', 'staffing', 'capacity', 'prediction'],
+      roles: ['general_manager', 'administrator'],
+      priority: 5
+    },
+
+    // Emergency Protocols
+    {
+      id: 'emergency',
+      title: 'Emergency Protocols',
+      description: 'Access emergency procedures and contacts',
+      category: 'Safety',
+      icon: <AlertTriangle className="w-4 h-4" />,
+      route: '/emergency',
+      keywords: ['emergency', 'protocols', 'procedures', 'safety', 'contacts', 'escalation'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
+      priority: 8
+    },
+
+    // District Management
+    {
+      id: 'districts',
+      title: 'District Management',
+      description: 'Manage multiple districts and locations',
+      category: 'Geography',
+      icon: <MapPin className="w-4 h-4" />,
+      route: '/districts',
+      keywords: ['districts', 'locations', 'geography', 'regions', 'coverage', 'areas'],
+      roles: ['general_manager'],
+      priority: 6
+    },
+
+    // Language Settings
+    {
+      id: 'language',
+      title: 'Language Settings',
+      description: 'Configure language preferences and translations',
+      category: 'Localization',
+      icon: <Globe className="w-4 h-4" />,
+      route: '/language',
+      keywords: ['language', 'translation', 'localization', 'hindi', 'malayalam', 'english'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance', 'family_member'],
+      priority: 3
+    },
+
+    // System Health
+    {
+      id: 'system-health',
+      title: 'System Health',
+      description: 'Monitor system performance and health',
+      category: 'System',
+      icon: <Activity className="w-4 h-4" />,
+      route: '/system-health',
+      keywords: ['system', 'health', 'performance', 'monitoring', 'status', 'uptime'],
+      roles: ['general_manager', 'administrator'],
+      priority: 4
     },
 
     // Settings
@@ -469,8 +757,8 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
               </div>
               <div>
                 {query.trim() ? 
-                  `${filteredItems.length} result${filteredItems.length !== 1 ? 's' : ''}` : 
-                  'Start typing to search'
+                  `${filteredItems.length} of ${searchItems.filter(item => user && item.roles.includes(user.role)).length} features` : 
+                  `Search ${searchItems.filter(item => user && item.roles.includes(user.role)).length} features`
                 }
               </div>
             </div>
