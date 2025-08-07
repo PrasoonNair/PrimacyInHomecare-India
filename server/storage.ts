@@ -1686,8 +1686,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllEmotionLogs(): Promise<EmotionEntry[]> {
-    return await db.select().from(emotionEntries)
-      .orderBy(desc(emotionEntries.createdAt));
+    return await db.select().from(emotionEntries).orderBy(desc(emotionEntries.createdAt));
   }
 }
 
