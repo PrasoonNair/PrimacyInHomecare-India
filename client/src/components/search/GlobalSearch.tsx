@@ -75,15 +75,15 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       priority: 10
     },
 
-    // Client Management
+    // Client Management (Referrals)
     {
       id: 'clients',
       title: 'Client Management',
-      description: 'Manage client profiles, assessments, and care plans',
+      description: 'Manage client referrals, assessments, and care plans',
       category: 'Client Care',
       icon: <Users className="w-4 h-4" />,
-      route: '/clients',
-      keywords: ['clients', 'patients', 'residents', 'people', 'profiles', 'manage'],
+      route: '/referrals',
+      keywords: ['clients', 'patients', 'residents', 'people', 'profiles', 'manage', 'referrals'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
       priority: 9
     },
@@ -108,7 +108,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Conduct and manage client assessments',
       category: 'Clinical',
       icon: <FileText className="w-4 h-4" />,
-      route: '/assessments',
+      route: '/assessments/new',
       keywords: ['assessment', 'evaluation', 'clinical', 'adl', 'iadl', 'health'],
       roles: ['implementor', 'care_team_member', 'administrator'],
       priority: 8
@@ -121,7 +121,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'View and manage visit schedules',
       category: 'Scheduling',
       icon: <Calendar className="w-4 h-4" />,
-      route: '/calendar',
+      route: '/shift-calendar',
       keywords: ['calendar', 'schedule', 'appointments', 'visits', 'time', 'booking'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
       priority: 7
@@ -134,7 +134,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Document client visits and progress notes',
       category: 'Clinical',
       icon: <FileText className="w-4 h-4" />,
-      route: '/visits',
+      route: '/schedule/today',
       keywords: ['visits', 'documentation', 'notes', 'progress', 'clinical notes', 'visit notes'],
       roles: ['care_team_member', 'implementor', 'administrator'],
       priority: 7
