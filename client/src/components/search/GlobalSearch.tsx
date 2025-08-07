@@ -1,0 +1,428 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { Search, Command, FileText, Users, Calendar, Settings, BarChart3, Package, MessageSquare, Zap, Brain, Shield, Bell, FolderOpen } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { useAuth } from '@/hooks/useAuth';
+
+interface SearchItem {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  icon: React.ReactNode;
+  route: string;
+  keywords: string[];
+  roles: string[];
+  priority: number;
+}
+
+interface GlobalSearchProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onNavigate: (route: string) => void;
+}
+
+const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate }) => {
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const { user } = useAuth();
+
+  // Comprehensive search items based on application functionality
+  const searchItems: SearchItem[] = useMemo(() => [
+    // Dashboard & Overview
+    {
+      id: 'dashboard',
+      title: 'Dashboard',
+      description: 'Main dashboard with key metrics and overview',
+      category: 'Navigation',
+      icon: <BarChart3 className="w-4 h-4" />,
+      route: '/',
+      keywords: ['dashboard', 'home', 'overview', 'metrics', 'stats'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance', 'family_member'],
+      priority: 10
+    },
+
+    // Client Management
+    {
+      id: 'clients',
+      title: 'Client Management',
+      description: 'Manage client profiles, assessments, and care plans',
+      category: 'Client Care',
+      icon: <Users className="w-4 h-4" />,
+      route: '/clients',
+      keywords: ['clients', 'patients', 'residents', 'people', 'profiles', 'manage'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
+      priority: 9
+    },
+
+    // Care Packages
+    {
+      id: 'care-packages',
+      title: 'Care Package Selection',
+      description: 'Browse and select appropriate care packages',
+      category: 'Care Services',
+      icon: <Package className="w-4 h-4" />,
+      route: '/care-package-selection',
+      keywords: ['care packages', 'packages', 'services', 'plans', 'selection', 'pricing'],
+      roles: ['implementor', 'administrator', 'general_manager'],
+      priority: 8
+    },
+
+    // Assessments
+    {
+      id: 'assessments',
+      title: 'Assessments',
+      description: 'Conduct and manage client assessments',
+      category: 'Clinical',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/assessments',
+      keywords: ['assessment', 'evaluation', 'clinical', 'adl', 'iadl', 'health'],
+      roles: ['implementor', 'care_team_member', 'administrator'],
+      priority: 8
+    },
+
+    // Calendar & Scheduling
+    {
+      id: 'calendar',
+      title: 'Calendar & Scheduling',
+      description: 'View and manage visit schedules',
+      category: 'Scheduling',
+      icon: <Calendar className="w-4 h-4" />,
+      route: '/calendar',
+      keywords: ['calendar', 'schedule', 'appointments', 'visits', 'time', 'booking'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
+      priority: 7
+    },
+
+    // Visit Documentation
+    {
+      id: 'visits',
+      title: 'Visit Documentation',
+      description: 'Document client visits and progress notes',
+      category: 'Clinical',
+      icon: <FileText className="w-4 h-4" />,
+      route: '/visits',
+      keywords: ['visits', 'documentation', 'notes', 'progress', 'clinical notes'],
+      roles: ['care_team_member', 'implementor'],
+      priority: 7
+    },
+
+    // Emotion Tracking
+    {
+      id: 'emotions',
+      title: 'Emotion Tracking',
+      description: 'Monitor client mental wellness and mood trends',
+      category: 'Wellness',
+      icon: <Brain className="w-4 h-4" />,
+      route: '/emotions',
+      keywords: ['emotions', 'mood', 'mental health', 'wellness', 'feelings', 'tracking'],
+      roles: ['client', 'care_team_member', 'implementor', 'family_member'],
+      priority: 6
+    },
+
+    // AI Insights
+    {
+      id: 'ai-insights',
+      title: 'AI Insights',
+      description: 'View AI-powered analytics and recommendations',
+      category: 'Analytics',
+      icon: <Brain className="w-4 h-4" />,
+      route: '/insights',
+      keywords: ['ai', 'artificial intelligence', 'insights', 'recommendations', 'analytics', 'smart'],
+      roles: ['general_manager', 'administrator'],
+      priority: 6
+    },
+
+    // Workflow Management
+    {
+      id: 'workflows',
+      title: 'Workflow Management',
+      description: 'Manage automated workflows and processes',
+      category: 'Operations',
+      icon: <Zap className="w-4 h-4" />,
+      route: '/workflows',
+      keywords: ['workflow', 'automation', 'processes', 'tasks', 'operations'],
+      roles: ['general_manager', 'administrator'],
+      priority: 6
+    },
+
+    // Staff Management
+    {
+      id: 'staff',
+      title: 'Staff Management',
+      description: 'Manage team members and their assignments',
+      category: 'HR',
+      icon: <Users className="w-4 h-4" />,
+      route: '/staff',
+      keywords: ['staff', 'team', 'employees', 'hr', 'human resources', 'management'],
+      roles: ['general_manager', 'administrator', 'hr'],
+      priority: 5
+    },
+
+    // Quality Assurance
+    {
+      id: 'qa',
+      title: 'Quality Assurance',
+      description: 'Monitor service quality and compliance',
+      category: 'Quality',
+      icon: <Shield className="w-4 h-4" />,
+      route: '/qa',
+      keywords: ['quality', 'assurance', 'compliance', 'monitoring', 'standards'],
+      roles: ['general_manager', 'administrator'],
+      priority: 5
+    },
+
+    // Notifications
+    {
+      id: 'notifications',
+      title: 'Notification Center',
+      description: 'Manage alerts and communication preferences',
+      category: 'Communication',
+      icon: <Bell className="w-4 h-4" />,
+      route: '/notifications',
+      keywords: ['notifications', 'alerts', 'messages', 'communication', 'preferences'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance'],
+      priority: 4
+    },
+
+    // Document Management
+    {
+      id: 'documents',
+      title: 'Document Management',
+      description: 'Access and manage documents and files',
+      category: 'Documents',
+      icon: <FolderOpen className="w-4 h-4" />,
+      route: '/documents',
+      keywords: ['documents', 'files', 'management', 'storage', 'repository'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'hr'],
+      priority: 4
+    },
+
+    // Performance Analytics
+    {
+      id: 'analytics',
+      title: 'Performance Analytics',
+      description: 'View detailed performance metrics and reports',
+      category: 'Analytics',
+      icon: <BarChart3 className="w-4 h-4" />,
+      route: '/analytics',
+      keywords: ['analytics', 'performance', 'metrics', 'reports', 'statistics', 'kpi'],
+      roles: ['general_manager', 'administrator'],
+      priority: 4
+    },
+
+    // Settings
+    {
+      id: 'settings',
+      title: 'Settings',
+      description: 'Configure system preferences and account settings',
+      category: 'System',
+      icon: <Settings className="w-4 h-4" />,
+      route: '/settings',
+      keywords: ['settings', 'preferences', 'configuration', 'account', 'profile'],
+      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance', 'family_member'],
+      priority: 3
+    }
+  ], []);
+
+  // Filter items based on user role and search query
+  const filteredItems = useMemo(() => {
+    if (!user) return [];
+
+    let items = searchItems.filter(item => 
+      item.roles.includes(user.role)
+    );
+
+    if (query.trim()) {
+      const lowerQuery = query.toLowerCase();
+      items = items.filter(item =>
+        item.title.toLowerCase().includes(lowerQuery) ||
+        item.description.toLowerCase().includes(lowerQuery) ||
+        item.keywords.some(keyword => keyword.toLowerCase().includes(lowerQuery)) ||
+        item.category.toLowerCase().includes(lowerQuery)
+      );
+    }
+
+    return items.sort((a, b) => {
+      if (query.trim()) {
+        // Prioritize exact matches in title
+        const aExactTitle = a.title.toLowerCase().includes(query.toLowerCase());
+        const bExactTitle = b.title.toLowerCase().includes(query.toLowerCase());
+        if (aExactTitle && !bExactTitle) return -1;
+        if (!aExactTitle && bExactTitle) return 1;
+      }
+      return b.priority - a.priority;
+    });
+  }, [searchItems, user, query]);
+
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isOpen) return;
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          setSelectedIndex(prev => (prev + 1) % filteredItems.length);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          setSelectedIndex(prev => (prev - 1 + filteredItems.length) % filteredItems.length);
+          break;
+        case 'Enter':
+          e.preventDefault();
+          if (filteredItems[selectedIndex]) {
+            handleSelect(filteredItems[selectedIndex]);
+          }
+          break;
+        case 'Escape':
+          e.preventDefault();
+          onClose();
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, filteredItems, selectedIndex, onClose]);
+
+  // Reset selection when query changes
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
+  // Reset when dialog opens
+  useEffect(() => {
+    if (isOpen) {
+      setQuery('');
+      setSelectedIndex(0);
+    }
+  }, [isOpen]);
+
+  const handleSelect = (item: SearchItem) => {
+    onNavigate(item.route);
+    onClose();
+  };
+
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      'Navigation': 'bg-blue-100 text-blue-700',
+      'Client Care': 'bg-green-100 text-green-700',
+      'Care Services': 'bg-purple-100 text-purple-700',
+      'Clinical': 'bg-red-100 text-red-700',
+      'Scheduling': 'bg-yellow-100 text-yellow-700',
+      'Wellness': 'bg-pink-100 text-pink-700',
+      'Analytics': 'bg-indigo-100 text-indigo-700',
+      'Operations': 'bg-orange-100 text-orange-700',
+      'HR': 'bg-teal-100 text-teal-700',
+      'Quality': 'bg-emerald-100 text-emerald-700',
+      'Communication': 'bg-cyan-100 text-cyan-700',
+      'Documents': 'bg-amber-100 text-amber-700',
+      'System': 'bg-gray-100 text-gray-700'
+    };
+    return colors[category] || 'bg-gray-100 text-gray-700';
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[600px] p-0">
+        <DialogHeader className="p-4 pb-0">
+          <DialogTitle className="flex items-center gap-2">
+            <Command className="w-5 h-5" />
+            Search Functionality
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="p-4">
+          <div className="relative mb-4">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Input
+              placeholder="Search for features, pages, or actions..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-10"
+              autoFocus
+              data-testid="input-global-search"
+            />
+          </div>
+
+          <div className="max-h-96 overflow-y-auto">
+            {filteredItems.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                {query ? 'No matching functionality found.' : 'Start typing to search...'}
+              </div>
+            ) : (
+              <div className="space-y-1">
+                {filteredItems.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className={`p-3 rounded-lg cursor-pointer transition-all ${
+                      index === selectedIndex
+                        ? 'bg-blue-50 border border-blue-200'
+                        : 'hover:bg-gray-50'
+                    }`}
+                    onClick={() => handleSelect(item)}
+                    data-testid={`search-result-${item.id}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-1 text-gray-600">
+                        {item.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-medium text-gray-900 truncate">
+                            {item.title}
+                          </h3>
+                          <Badge 
+                            variant="outline" 
+                            className={`text-xs ${getCategoryColor(item.category)}`}
+                          >
+                            {item.category}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          {item.description}
+                        </p>
+                      </div>
+                      {index === selectedIndex && (
+                        <div className="text-xs text-blue-600 mt-1">
+                          ↵ Enter
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-gray-200">
+            <div className="flex items-center justify-between text-xs text-gray-500">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs">↑</kbd>
+                  <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs">↓</kbd>
+                  Navigate
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs">↵</kbd>
+                  Select
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs">Esc</kbd>
+                  Close
+                </span>
+              </div>
+              <div>
+                {filteredItems.length} results
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default GlobalSearch;

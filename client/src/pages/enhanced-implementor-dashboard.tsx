@@ -21,6 +21,7 @@ import { getImplementorKPIs } from "@/components/kpi/role-specific-kpis";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
 import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
+import QuickSearchButton from "@/components/search/QuickSearchButton";
 import { 
   Stethoscope, 
   Users, 
@@ -328,7 +329,7 @@ export default function EnhancedImplementorDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <ActionButton
                     icon={<Phone className="w-4 h-4" />}
                     label="Client Calls"
@@ -350,6 +351,13 @@ export default function EnhancedImplementorDashboard() {
                     onClick={() => {}}
                     variant="secondary"
                   />
+                  <div className="flex flex-col items-center gap-2">
+                    <QuickSearchButton 
+                      variant="outline" 
+                      className="w-full h-20 flex-col gap-2"
+                    />
+                    <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
+                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -11,6 +11,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LanguageSelector } from "@/components/common/language-selector";
+import SearchTrigger from "@/components/search/SearchTrigger";
+import GlobalSearch from "@/components/search/GlobalSearch";
 import { Heart, Bell, Contrast, Mic, Settings, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
@@ -18,8 +20,9 @@ import { useI18n } from "@/lib/i18n";
 export default function Header() {
   const { user } = useAuth();
   const { t } = useI18n();
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [highContrast, setHighContrast] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const toggleHighContrast = () => {
     setHighContrast(!highContrast);
@@ -94,6 +97,9 @@ export default function Header() {
 
           {/* Right side controls */}
           <div className="flex items-center space-x-4">
+            {/* Search Trigger */}
+            <SearchTrigger onClick={() => setIsSearchOpen(true)} />
+            
             {/* Language Selector */}
             <LanguageSelector />
 
@@ -210,6 +216,13 @@ export default function Header() {
           </div>
         </div>
       </div>
+      
+      {/* Global Search Dialog */}
+      <GlobalSearch 
+        isOpen={isSearchOpen} 
+        onClose={() => setIsSearchOpen(false)} 
+        onNavigate={(route) => navigate(route)} 
+      />
     </header>
   );
 }
