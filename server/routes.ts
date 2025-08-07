@@ -1213,7 +1213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         averageIntensity: allEmotions.length > 0 
           ? allEmotions.reduce((acc, e) => acc + (e.intensity || 3), 0) / allEmotions.length 
           : 0,
-        emotionDistribution: {},
+        emotionDistribution: {} as Record<string, number>,
         trendsData: [],
         clientsTracked: new Set(allEmotions.map(e => e.clientId)).size,
         recentEntries: allEmotions.slice(0, 10)
@@ -2908,7 +2908,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/invoices', isAuthenticated, async (req: any, res) => {
     try {
       const invoiceData = req.body;
-      const invoice = await storage.generateInvoice(invoiceData);
+      const invoice = await storage.createInvoice(invoiceData);
       res.json(invoice);
     } catch (error) {
       console.error("Error generating invoice:", error);
@@ -3009,8 +3009,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get assessments pending review using existing methods
-      const allReferrals = await storage.getAllReferrals();
-      const pendingReview = allReferrals.filter(r => r.status === 'assessment_completed');
+      const allReferrals = await storage.getReferrals();
+      const pendingReview = allReferrals.filter((r: any) => r.status === 'assessment_completed');
       res.json(pendingReview);
     } catch (error) {
       console.error("Error fetching pending assessments:", error);
