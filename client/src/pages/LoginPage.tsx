@@ -43,8 +43,8 @@ const roleDescriptions = {
 
 export default function LoginPage() {
   const [location, setLocation] = useLocation();
-  const [credentials, setCredentials] = useState<LoginCredentials>({ username: "gm_admin", password: "PIC_GM_2025!" });
-  const [selectedRole, setSelectedRole] = useState<string>("");
+  const [credentials, setCredentials] = useState<LoginCredentials>({ username: "admin_mumbai", password: "PIC_Admin_Mumbai_2025!" });
+  const [selectedRole, setSelectedRole] = useState<string>("administrator");
   const [authMethod, setAuthMethod] = useState<"password" | "replit">("password");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -62,7 +62,7 @@ export default function LoginPage() {
         body: JSON.stringify({
           username: data.username,
           password: data.password,
-          role: selectedRole || "general_manager" // Default to general_manager if no role selected
+          role: selectedRole || "administrator" // Default to administrator to match the credential
         }),
       });
       
@@ -165,6 +165,7 @@ export default function LoginPage() {
                         username: credential.username,
                         password: credential.password
                       });
+                      setSelectedRole(credential.role);
                     }}
                     onAutoFill={(username, password) => {
                       setCredentials({ username, password });

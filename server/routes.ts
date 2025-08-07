@@ -127,6 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Auth check - Session ID:', req.sessionID);
       console.log('Auth check - User object:', req.user);
       console.log('Auth check - Is authenticated:', req.isAuthenticated?.());
+      console.log('Auth check - Session data:', req.session);
       
       if (!req.isAuthenticated || !req.isAuthenticated()) {
         return res.status(401).json({ message: "Unauthorized" });
