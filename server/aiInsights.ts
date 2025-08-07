@@ -92,7 +92,7 @@ class AIInsightsGenerator {
       db.select().from(users),
       db.select().from(clients),
       db.select().from(referrals).where(gte(referrals.createdAt, timeFilter)).orderBy(desc(referrals.createdAt)),
-      db.select().from(alerts).where(and(eq(alerts.status, 'active'), eq(alerts.priority, 'high'))),
+      db.select().from(alerts).where(and(eq(alerts.status, 'active'), eq(alerts.severity, 'critical'))),
       this.getClientsByDistrict(context.district),
       this.getReferralsByPriority(timeFilter)
     ]);
@@ -328,11 +328,11 @@ Focus on:
   }
 
   private async getReferralsByPriority(timeFilter: Date) {
-    const referrals = await db.select().from(referrals).where(gte(referrals.createdAt, timeFilter));
+    const referralList = await db.select().from(referrals).where(gte(referrals.createdAt, timeFilter));
     return {
-      high: referrals.filter(r => r.priority === 'high').length,
-      medium: referrals.filter(r => r.priority === 'medium').length,
-      low: referrals.filter(r => r.priority === 'low').length
+      high: referralList.filter((r: any) => r.priority === 'high').length,
+      medium: referralList.filter((r: any) => r.priority === 'medium').length,
+      low: referralList.filter((r: any) => r.priority === 'low').length
     };
   }
 
@@ -358,15 +358,23 @@ Focus on:
   // Generate specific insight types
   async generatePatientRiskAssessment(clientId: string): Promise<HealthcareInsight[]> {
     try {
-      const client = await db.select().from(clients).where(eq(clients.id, clientId)).limit(1);
+      const clientResult = await db.select({
+        client: clients,
+        user: users
+      })
+      .from(clients)
+      .innerJoin(users, eq(clients.userId, users.id))
+      .where(eq(clients.id, clientId))
+      .limit(1);
+      
       const clientReferrals = await db.select().from(referrals).where(eq(referrals.clientId, clientId));
 
-      if (client.length === 0) {
+      if (clientResult.length === 0) {
         throw new Error("Client not found");
       }
 
       const insights: HealthcareInsight[] = [];
-      const clientData = client[0];
+      const { client: clientData, user: userData } = clientResult[0];
 
       // Risk assessment based on medical conditions and referral history
       const highRiskConditions = ['Heart Disease', 'Diabetes', 'COPD', 'Stroke', 'Cancer'];
@@ -379,7 +387,7 @@ Focus on:
           id: `risk_assessment_${clientId}_${Date.now()}`,
           type: 'prediction',
           title: 'High-Risk Patient Identified',
-          description: `Patient ${clientData.firstName} ${clientData.lastName} has high-risk medical conditions requiring enhanced monitoring and proactive care management.`,
+          description: `Patient ${userData.firstName || 'Unknown'} ${userData.lastName || ''} has high-risk medical conditions requiring enhanced monitoring and proactive care management.`,
           priority: 'high',
           confidence: 0.9,
           actionItems: [

@@ -236,7 +236,7 @@ export default function AutomatedSuggestions({
     // Simulate automated action processing
     if (suggestion.automated) {
       await new Promise(resolve => setTimeout(resolve, 2000));
-      setCompletedIds(prev => new Set([...prev, suggestion.id]));
+      setCompletedIds(prev => new Set(Array.from(prev).concat(suggestion.id)));
     }
     
     suggestion.action.callback();

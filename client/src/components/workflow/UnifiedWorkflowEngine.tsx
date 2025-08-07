@@ -236,7 +236,7 @@ export default function UnifiedWorkflowEngine({
 
   const handleAutomateStep = async (workflowId: string, stepId: string) => {
     const key = `${workflowId}-${stepId}`;
-    setAutomatingSteps(prev => new Set([...prev, key]));
+    setAutomatingSteps(prev => new Set(Array.from(prev).concat(key)));
     
     // Simulate automation
     await new Promise(resolve => setTimeout(resolve, 2000));
