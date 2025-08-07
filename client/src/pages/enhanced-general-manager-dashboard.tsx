@@ -20,6 +20,7 @@ import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import DistrictManagement from "@/components/gm/DistrictManagement";
 import StaffManagement from "@/components/gm/StaffManagement";
 import AdvancedRolePermissions from "@/components/gm/AdvancedRolePermissions";
+import ResourceForecastingDashboard from "@/components/gm/ResourceForecastingDashboard";
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
@@ -587,6 +588,11 @@ export default function EnhancedGeneralManagerDashboard() {
               <StaffManagement />
             </div>
             <AdvancedRolePermissions />
+          </TabsContent>
+
+          {/* Performance Tab */}
+          <TabsContent value="performance" className="space-y-6">
+            <ResourceForecastingDashboard />
           </TabsContent>
 
           {/* System Health Tab */}
