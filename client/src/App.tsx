@@ -51,6 +51,7 @@ import EnhancedHRDashboard from "@/pages/enhanced-hr-dashboard";
 import HRMatrix from "@/pages/hr-matrix";
 import DemoTourPage from "@/pages/demo-tour";
 import QualityAssuranceDashboard from "@/pages/qa/QualityAssuranceDashboard";
+import SystemDashboard from "@/pages/SystemDashboard";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -147,6 +148,7 @@ function Router() {
           {/* Administrator Routes */}
           <Route path="/team-management" component={TeamManagement} />
           <Route path="/quality-assurance" component={QualityAssuranceDashboard} />
+          <Route path="/system-dashboard" component={SystemDashboard} />
           
           {/* Care Team Member Routes */}
           <Route path="/schedule/today" component={TodaySchedule} />
