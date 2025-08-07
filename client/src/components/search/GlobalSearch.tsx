@@ -58,52 +58,6 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
     });
   }, []);
 
-  // Generate predictive suggestions
-  const predictiveSuggestions = useMemo(() => {
-    if (!query.trim()) {
-      return {
-        recent: recentSearches.slice(0, 3),
-        popular: popularSearches.slice(0, 4),
-        autocomplete: []
-      };
-    }
-
-    const lowerQuery = query.toLowerCase();
-    
-    // Autocomplete from search items
-    const autocomplete = searchItems
-      .filter(item => user && item.roles.includes(user.role))
-      .map(item => [
-        item.title,
-        ...item.keywords,
-        item.description.split(' ').slice(0, 3)
-      ])
-      .flat()
-      .filter(term => term.toLowerCase().includes(lowerQuery) && term.toLowerCase() !== lowerQuery)
-      .slice(0, 6);
-
-    // Remove duplicates and sort by relevance
-    const uniqueAutocomplete = Array.from(new Set(autocomplete))
-      .sort((a, b) => {
-        const aStarts = a.toLowerCase().startsWith(lowerQuery);
-        const bStarts = b.toLowerCase().startsWith(lowerQuery);
-        if (aStarts && !bStarts) return -1;
-        if (!aStarts && bStarts) return 1;
-        return a.length - b.length;
-      })
-      .slice(0, 4);
-
-    return {
-      recent: recentSearches.filter(term => 
-        term.toLowerCase().includes(lowerQuery)
-      ).slice(0, 2),
-      popular: popularSearches.filter(term => 
-        term.toLowerCase().includes(lowerQuery)
-      ).slice(0, 2),
-      autocomplete: uniqueAutocomplete
-    };
-  }, [query, recentSearches, popularSearches, searchItems, user]);
-
   // Comprehensive search items based on application functionality
   const searchItems: SearchItem[] = useMemo(() => [
     // Dashboard & Overview
@@ -171,123 +125,6 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       priority: 7
     },
 
-    // Visit Documentation
-    {
-      id: 'visits',
-      title: 'Visit Documentation',
-      description: 'Document client visits and progress notes',
-      category: 'Clinical',
-      icon: <FileText className="w-4 h-4" />,
-      route: '/visits',
-      keywords: ['visits', 'documentation', 'notes', 'progress', 'clinical notes'],
-      roles: ['care_team_member', 'implementor'],
-      priority: 7
-    },
-
-    // Emotion Tracking
-    {
-      id: 'emotions',
-      title: 'Emotion Tracking',
-      description: 'Monitor client mental wellness and mood trends',
-      category: 'Wellness',
-      icon: <Brain className="w-4 h-4" />,
-      route: '/emotions',
-      keywords: ['emotions', 'mood', 'mental health', 'wellness', 'feelings', 'tracking'],
-      roles: ['client', 'care_team_member', 'implementor', 'family_member'],
-      priority: 6
-    },
-
-    // AI Insights
-    {
-      id: 'ai-insights',
-      title: 'AI Insights',
-      description: 'View AI-powered analytics and recommendations',
-      category: 'Analytics',
-      icon: <Brain className="w-4 h-4" />,
-      route: '/insights',
-      keywords: ['ai', 'artificial intelligence', 'insights', 'recommendations', 'analytics', 'smart'],
-      roles: ['general_manager', 'administrator'],
-      priority: 6
-    },
-
-    // Workflow Management
-    {
-      id: 'workflows',
-      title: 'Workflow Management',
-      description: 'Manage automated workflows and processes',
-      category: 'Operations',
-      icon: <Zap className="w-4 h-4" />,
-      route: '/workflows',
-      keywords: ['workflow', 'automation', 'processes', 'tasks', 'operations'],
-      roles: ['general_manager', 'administrator'],
-      priority: 6
-    },
-
-    // Staff Management
-    {
-      id: 'staff',
-      title: 'Staff Management',
-      description: 'Manage team members and their assignments',
-      category: 'HR',
-      icon: <Users className="w-4 h-4" />,
-      route: '/staff',
-      keywords: ['staff', 'team', 'employees', 'hr', 'human resources', 'management'],
-      roles: ['general_manager', 'administrator', 'hr'],
-      priority: 5
-    },
-
-    // Quality Assurance
-    {
-      id: 'qa',
-      title: 'Quality Assurance',
-      description: 'Monitor service quality and compliance',
-      category: 'Quality',
-      icon: <Shield className="w-4 h-4" />,
-      route: '/qa',
-      keywords: ['quality', 'assurance', 'compliance', 'monitoring', 'standards'],
-      roles: ['general_manager', 'administrator'],
-      priority: 5
-    },
-
-    // Notifications
-    {
-      id: 'notifications',
-      title: 'Notification Center',
-      description: 'Manage alerts and communication preferences',
-      category: 'Communication',
-      icon: <Bell className="w-4 h-4" />,
-      route: '/notifications',
-      keywords: ['notifications', 'alerts', 'messages', 'communication', 'preferences'],
-      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance'],
-      priority: 4
-    },
-
-    // Document Management
-    {
-      id: 'documents',
-      title: 'Document Management',
-      description: 'Access and manage documents and files',
-      category: 'Documents',
-      icon: <FolderOpen className="w-4 h-4" />,
-      route: '/documents',
-      keywords: ['documents', 'files', 'management', 'storage', 'repository'],
-      roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'hr'],
-      priority: 4
-    },
-
-    // Performance Analytics
-    {
-      id: 'analytics',
-      title: 'Performance Analytics',
-      description: 'View detailed performance metrics and reports',
-      category: 'Analytics',
-      icon: <BarChart3 className="w-4 h-4" />,
-      route: '/analytics',
-      keywords: ['analytics', 'performance', 'metrics', 'reports', 'statistics', 'kpi'],
-      roles: ['general_manager', 'administrator'],
-      priority: 4
-    },
-
     // Settings
     {
       id: 'settings',
@@ -301,6 +138,55 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       priority: 3
     }
   ], []);
+
+  // Generate predictive suggestions
+  const predictiveSuggestions = useMemo(() => {
+    if (!query.trim()) {
+      return {
+        recent: recentSearches.slice(0, 3),
+        popular: popularSearches.slice(0, 4),
+        autocomplete: []
+      };
+    }
+
+    const lowerQuery = query.toLowerCase();
+    
+    // Autocomplete from search items
+    const autocomplete = searchItems
+      .filter(item => user && item.roles.includes(user.role))
+      .map(item => [
+        item.title,
+        ...item.keywords,
+        ...item.description.split(' ').slice(0, 3)
+      ])
+      .flat()
+      .filter((term): term is string => typeof term === 'string')
+      .filter(term => term.toLowerCase().includes(lowerQuery) && term.toLowerCase() !== lowerQuery)
+      .slice(0, 6);
+
+    // Remove duplicates and sort by relevance
+    const uniqueAutocomplete = Array.from(new Set(autocomplete))
+      .sort((a, b) => {
+        const aStarts = a.toLowerCase().startsWith(lowerQuery);
+        const bStarts = b.toLowerCase().startsWith(lowerQuery);
+        if (aStarts && !bStarts) return -1;
+        if (!aStarts && bStarts) return 1;
+        return a.length - b.length;
+      })
+      .slice(0, 4);
+
+    return {
+      recent: recentSearches.filter(term => 
+        term.toLowerCase().includes(lowerQuery)
+      ).slice(0, 2),
+      popular: popularSearches.filter(term => 
+        term.toLowerCase().includes(lowerQuery)
+      ).slice(0, 2),
+      autocomplete: uniqueAutocomplete
+    };
+  }, [query, recentSearches, popularSearches, searchItems, user]);
+
+
 
   // Filter items based on user role and search query
   const filteredItems = useMemo(() => {
