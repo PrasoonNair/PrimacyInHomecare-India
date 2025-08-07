@@ -43,6 +43,7 @@ import CarePlanCreation from "@/pages/implementor/CarePlanCreation";
 import StaffManagement from "@/pages/general-manager/StaffManagement";
 import TeamManagement from "@/pages/administrator/TeamManagement";
 import TodaySchedule from "@/pages/care-team/TodaySchedule";
+import CareTeamDashboard from "@/pages/care-team/CareTeamDashboard";
 import MyCarePlan from "@/pages/client/MyCarePlan";
 import HRDashboard from "@/components/hr/hr-dashboard";
 import EnhancedHRDashboard from "@/pages/enhanced-hr-dashboard";
@@ -146,6 +147,7 @@ function Router() {
           
           {/* Care Team Member Routes */}
           <Route path="/schedule/today" component={TodaySchedule} />
+          <Route path="/care-team/dashboard" component={CareTeamDashboard} />
           
           {/* Client Routes */}
           <Route path="/my-care-plan" component={MyCarePlan} />

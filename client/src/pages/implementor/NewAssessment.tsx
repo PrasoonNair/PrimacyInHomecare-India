@@ -268,6 +268,100 @@ export default function NewAssessment() {
               </CardContent>
             </Card>
 
+            {/* Care Needs Summary & Services */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Care Needs Summary & Preferred Services</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="careNeeds">Care Needs Summary</Label>
+                  <Textarea 
+                    id="careNeeds" 
+                    placeholder="Briefly summarise client needs and proposed care services (personal care, nursing, physiotherapy, social support, etc.)"
+                    rows={4}
+                    data-testid="textarea-care-needs" 
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="schedule">Preferred Schedule & Times</Label>
+                  <Textarea 
+                    id="schedule" 
+                    placeholder="Preferred days and times for visits. Minimum 2 hours per shift."
+                    rows={3}
+                    data-testid="textarea-schedule" 
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-base font-semibold">Services Requested</Label>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2">
+                    {[
+                      'Personal Care',
+                      'Nursing Care',
+                      'Physiotherapy',
+                      'Meal Preparation',
+                      'Housekeeping',
+                      'Medication Management',
+                      'Companionship',
+                      '24/7 On-Call',
+                      'Care Coordination'
+                    ].map((service) => (
+                      <div key={service} className="flex items-center space-x-2">
+                        <input 
+                          type="checkbox" 
+                          id={service.replace(/\s+/g, '-').toLowerCase()}
+                          className="rounded"
+                          data-testid={`checkbox-service-${service.replace(/\s+/g, '-').toLowerCase()}`}
+                        />
+                        <Label htmlFor={service.replace(/\s+/g, '-').toLowerCase()} className="text-sm">{service}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Consent & Documentation */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Consent & Additional Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center space-x-2">
+                  <input 
+                    type="checkbox" 
+                    id="consent"
+                    className="rounded"
+                    data-testid="checkbox-consent"
+                  />
+                  <Label htmlFor="consent">Client / Guardian agrees to the care plan and authorises care delivery as discussed</Label>
+                </div>
+                
+                <div>
+                  <Label htmlFor="additionalInfo">Additional Notes / Information</Label>
+                  <Textarea 
+                    id="additionalInfo" 
+                    placeholder="Any additional information, cultural considerations, family preferences, etc."
+                    rows={3}
+                    data-testid="textarea-additional-info" 
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="guardianName">Client / Guardian Name</Label>
+                    <Input id="guardianName" placeholder="Full name" data-testid="input-guardian-name" />
+                  </div>
+                  <div>
+                    <Label htmlFor="assessmentDate">Assessment Date</Label>
+                    <Input id="assessmentDate" type="date" defaultValue={new Date().toISOString().split('T')[0]} data-testid="input-assessment-date" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Care Requirements */}
             <Card>
               <CardHeader>
