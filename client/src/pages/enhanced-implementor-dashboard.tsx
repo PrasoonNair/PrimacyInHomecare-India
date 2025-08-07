@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import { 
   DashboardHeader, 
   MetricCard, 
@@ -37,11 +38,13 @@ import {
   Phone,
   MessageCircle,
   AlertTriangle,
-  Activity
+  Activity,
+  Package
 } from "lucide-react";
 
 export default function EnhancedImplementorDashboard() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("assessments");
   
   // Get Implementor-specific KPIs
@@ -163,6 +166,14 @@ export default function EnhancedImplementorDashboard() {
                 <Button className="bg-blue-600 hover:bg-blue-700">
                   <Plus className="w-4 h-4 mr-2" />
                   Start Assessment
+                </Button>
+                <Button 
+                  variant="default"
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={() => setLocation("/care-package-selection")}
+                >
+                  <Package className="w-4 h-4 mr-2" />
+                  Care Packages
                 </Button>
               </div>
             </div>

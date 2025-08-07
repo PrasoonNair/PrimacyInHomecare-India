@@ -52,6 +52,7 @@ import HRMatrix from "@/pages/hr-matrix";
 import DemoTourPage from "@/pages/demo-tour";
 import QualityAssuranceDashboard from "@/pages/qa/QualityAssuranceDashboard";
 import SystemDashboard from "@/pages/SystemDashboard";
+import CarePackageSelection from "@/pages/implementor/CarePackageSelection";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -141,6 +142,7 @@ function Router() {
           {/* Implementor Routes */}
           <Route path="/assessments/new" component={NewAssessment} />
           <Route path="/care-plans/new" component={CarePlanCreation} />
+          <Route path="/care-package-selection" component={CarePackageSelection} />
           
           {/* General Manager Routes */}
           <Route path="/staff-management" component={StaffManagement} />
