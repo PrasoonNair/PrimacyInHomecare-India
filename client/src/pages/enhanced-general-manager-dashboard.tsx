@@ -31,6 +31,8 @@ import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getGeneralManagerKPIs } from "@/components/kpi/role-specific-kpis";
 import EmotionDashboard from "@/components/emotion/EmotionDashboard";
+import StaffListView from "@/components/admin/StaffListView";
+import ClientListView from "@/components/admin/ClientListView";
 import { 
   Crown, 
   TrendingUp, 
@@ -225,11 +227,12 @@ export default function EnhancedGeneralManagerDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-10 w-full">
+          <TabsList className="grid grid-cols-11 w-full">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="staff">Staff</TabsTrigger>
+            <TabsTrigger value="clients">Clients</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="districts">Districts</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
@@ -409,69 +412,16 @@ export default function EnhancedGeneralManagerDashboard() {
 
           {/* Staff Management Tab */}
           <TabsContent value="staff" className="space-y-6">
+            <StaffListView userRole="general_manager" />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl flex items-center">
-                    <UserCog className="w-6 h-6 mr-2" />
-                    Staff Management
-                  </CardTitle>
-                  <CardDescription>
-                    Manage team members across all districts
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                      <h3 className="text-lg font-semibold">Quick Actions</h3>
-                      <AddTeamMemberModal 
-                        trigger={
-                          <Button>
-                            <UserPlus className="w-4 h-4 mr-2" />
-                            Add New Staff
-                          </Button>
-                        }
-                      />
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-blue-50 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-blue-600">156</div>
-                        <div className="text-sm text-blue-800">Total Staff</div>
-                      </div>
-                      <div className="bg-green-50 p-4 rounded-lg">
-                        <div className="text-2xl font-bold text-green-600">89%</div>
-                        <div className="text-sm text-green-800">Active Rate</div>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <h4 className="font-medium">Staff by Role</h4>
-                      <div className="space-y-2">
-                        {[
-                          { role: 'Care Team Members', count: 78, color: 'bg-blue-500' },
-                          { role: 'Implementors', count: 32, color: 'bg-green-500' },
-                          { role: 'Administrators', count: 24, color: 'bg-purple-500' },
-                          { role: 'General Managers', count: 8, color: 'bg-red-500' }
-                        ].map((item, index) => (
-                          <div key={index} className="flex items-center justify-between">
-                            <div className="flex items-center space-x-2">
-                              <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
-                              <span className="text-sm">{item.role}</span>
-                            </div>
-                            <span className="text-sm font-medium">{item.count}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
               <StaffManagement />
+              <AdvancedRolePermissions />
             </div>
-            
-            <AdvancedRolePermissions />
+          </TabsContent>
+
+          {/* Clients Tab */}
+          <TabsContent value="clients" className="space-y-6">
+            <ClientListView userRole="general_manager" />
           </TabsContent>
 
           {/* Referrals Tab */}

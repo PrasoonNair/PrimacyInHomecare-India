@@ -22,6 +22,8 @@ import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
 import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import EmotionDashboard from "@/components/emotion/EmotionDashboard";
+import StaffListView from "@/components/admin/StaffListView";
+import ClientListView from "@/components/admin/ClientListView";
 import { 
   Shield, 
   Users, 
@@ -205,11 +207,13 @@ export default function EnhancedAdministratorDashboard() {
         </div>
 
         <Tabs defaultValue="kanban" className="space-y-6">
-          <TabsList className="grid grid-cols-8 w-full">
-            <TabsTrigger value="kanban">Referral Kanban</TabsTrigger>
+          <TabsList className="grid grid-cols-10 w-full">
+            <TabsTrigger value="kanban">Kanban</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
-            <TabsTrigger value="care-teams">Care Teams</TabsTrigger>
+            <TabsTrigger value="staff">Staff</TabsTrigger>
+            <TabsTrigger value="clients">Clients</TabsTrigger>
+            <TabsTrigger value="care-teams">Teams</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
             <TabsTrigger value="emotions">Emotions</TabsTrigger>
             <TabsTrigger value="invoices">Invoices</TabsTrigger>
@@ -368,6 +372,16 @@ export default function EnhancedAdministratorDashboard() {
                 <AutomatedSuggestions role="administrator" />
               </div>
             </div>
+          </TabsContent>
+
+          {/* Staff Tab */}
+          <TabsContent value="staff" className="space-y-6">
+            <StaffListView userRole="administrator" />
+          </TabsContent>
+
+          {/* Clients Tab */}
+          <TabsContent value="clients" className="space-y-6">
+            <ClientListView userRole="administrator" />
           </TabsContent>
 
           {/* Emotions Tab */}
