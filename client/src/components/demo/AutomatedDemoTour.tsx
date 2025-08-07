@@ -289,8 +289,10 @@ export default function AutomatedDemoTour() {
   const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);
   const [category, setCategory] = useState('all');
-  const { user } = useAuth();
-  const { t } = useI18n();
+  
+  // Use hooks with fallbacks
+  const { user } = useAuth() || { user: null };
+  const { t } = useI18n() || { t: (key: string) => key };
 
   useEffect(() => {
     let interval: NodeJS.Timeout;

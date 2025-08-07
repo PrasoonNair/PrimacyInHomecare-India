@@ -1,5 +1,5 @@
-import AutomatedDemoTour from '@/components/demo/AutomatedDemoTour';
+import SimpleDemoTour from '@/components/demo/SimpleDemoTour';
 
 export default function DemoTourPage() {
-  return <AutomatedDemoTour />;
+  return <SimpleDemoTour />;
 }
