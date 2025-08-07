@@ -137,6 +137,58 @@ const roleDemoData: Record<string, RoleDemo> = {
       }
     ]
   },
+  "hr": {
+    title: "HR Dashboard Demo",
+    description: "Human resources management and workforce analytics",
+    videoUrl: "/demo-videos/hr-demo.mp4",
+    totalDuration: "6 minutes",
+    steps: [
+      {
+        title: "Workforce Analytics",
+        description: "Staff performance and productivity metrics",
+        duration: "2 min",
+        features: ["Performance tracking", "Attendance monitoring", "Productivity metrics", "Skill assessments"]
+      },
+      {
+        title: "Recruitment Management",
+        description: "Hiring pipeline and candidate tracking",
+        duration: "2 min",
+        features: ["Candidate tracking", "Interview scheduling", "Skill matching", "Onboarding workflows"]
+      },
+      {
+        title: "Training & Development",
+        description: "Staff training and certification management",
+        duration: "2 min",
+        features: ["Training schedules", "Certification tracking", "Skill development", "Performance reviews"]
+      }
+    ]
+  },
+  "finance": {
+    title: "Finance Dashboard Demo",
+    description: "Financial operations and billing management",
+    videoUrl: "/demo-videos/finance-demo.mp4",
+    totalDuration: "6 minutes",
+    steps: [
+      {
+        title: "Billing Management",
+        description: "Invoice generation and payment tracking",
+        duration: "2 min",
+        features: ["Invoice generation", "Payment tracking", "GST compliance", "Financial reporting"]
+      },
+      {
+        title: "Budget Analysis",
+        description: "District budget monitoring and forecasting",
+        duration: "2 min",
+        features: ["Budget tracking", "Cost analysis", "Forecasting", "Variance reports"]
+      },
+      {
+        title: "Financial Reporting",
+        description: "Comprehensive financial reports and analytics",
+        duration: "2 min",
+        features: ["P&L statements", "Cash flow analysis", "Revenue tracking", "Expense management"]
+      }
+    ]
+  },
   "client": {
     title: "Client Portal Demo",
     description: "Care recipient dashboard and family access",

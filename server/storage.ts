@@ -1530,6 +1530,11 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(desc(emotionEntries.createdAt));
   }
+
+  async getAllEmotionLogs(): Promise<EmotionEntry[]> {
+    return await db.select().from(emotionEntries)
+      .orderBy(desc(emotionEntries.createdAt));
+  }
 }
 
 export const storage = new DatabaseStorage();

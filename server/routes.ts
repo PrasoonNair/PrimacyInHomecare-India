@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { setupMultiAuth, isAuthenticated, requireRole } from "./multiAuth";
 import { authService } from "./authService";
 import { initializeAuthentication } from "./initializeAuth";
+import * as aiInsightsService from "./aiInsightsSimple";
 import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
 import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, type UpsertUser } from "@shared/schema";
 
@@ -1171,6 +1172,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error changing district:", error);
       res.status(500).json({ message: "Failed to change district" });
+    }
+  });
+
+  // Emotions endpoint for clients
+  app.get("/api/emotions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      
+      // Clients can only access their own emotions
+      if (userRole === 'client') {
+        const emotions = await storage.getEmotionLogsByClient(userId);
+        return res.json(emotions);
+      }
+      
+      // Care team and administrators can access all emotions
+      if (['care_team_member', 'administrator', 'general_manager'].includes(userRole)) {
+        const allEmotions = await storage.getAllEmotionLogs();
+        return res.json(allEmotions);
+      }
+      
+      res.status(403).json({ message: "Access denied" });
+    } catch (error) {
+      console.error("Error fetching emotions:", error);
+      res.status(500).json({ message: "Failed to fetch emotions" });
+    }
+  });
+
+  // AI Insights endpoint
+  app.get("/api/ai/insights", isAuthenticated, async (req: any, res) => {
+    try {
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      const userId = req.user?.userInfo?.id || req.user?.id;
+      
+      // Generate role-specific insights
+      const insights = await aiInsightsService.healthcareInsights.generateInsights({
+        role: userRole,
+        userId: userId,
+        timeframe: req.query.timeframe || 'week',
+        focusArea: req.query.focusArea || 'all'
+      });
+      
+      res.json(insights);
+    } catch (error) {
+      console.error("Error generating AI insights:", error);
+      res.status(500).json({ 
+        message: "Failed to generate insights",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Admin users endpoint
+  app.get("/api/admin/users", isAuthenticated, async (req: any, res) => {
+    try {
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      
+      // Only administrators and general managers can access user list
+      if (!['administrator', 'general_manager'].includes(userRole)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const users = await storage.getAllUsers();
+      // Remove sensitive data
+      const sanitizedUsers = users.map(user => ({
+        ...user,
+        passwordHash: undefined,
+        refreshToken: undefined
+      }));
+      
+      res.json(sanitizedUsers);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
     }
   });
 

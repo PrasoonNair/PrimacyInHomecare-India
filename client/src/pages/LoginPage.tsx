@@ -53,13 +53,17 @@ export default function LoginPage() {
     mutationFn: async (data: LoginCredentials) => {
       console.log('Attempting login with:', data.username);
       
-      const response = await fetch("/api/auth/password-login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          username: data.username,
+          password: data.password,
+          role: selectedRole || "general_manager" // Default to general_manager if no role selected
+        }),
       });
       
       console.log('Login response status:', response.status);
