@@ -77,6 +77,7 @@ import {
   type InsertHiringRecommendation,
   type InsertHrMetric,
   type InsertStaffPerformance,
+  type InsertDocument,
   tasks,
   type Task,
   type InsertTask,
@@ -1366,11 +1367,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getReferralDemandByDistrict(district: string, period?: string): Promise<ReferralDemand[]> {
-    let query = db.select().from(referralDemand).where(eq(referralDemand.district, district));
+    const conditions = [eq(referralDemand.district, district)];
     if (period) {
-      query = query.where(eq(referralDemand.period, period));
+      conditions.push(eq(referralDemand.period, period));
     }
-    return await query.orderBy(desc(referralDemand.period));
+    return await db.select().from(referralDemand).where(and(...conditions)).orderBy(desc(referralDemand.period));
   }
 
   async updateReferralDemand(id: string, updates: Partial<ReferralDemand>): Promise<ReferralDemand | undefined> {
@@ -1421,49 +1422,17 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(hrMetrics).orderBy(desc(hrMetrics.period));
   }
 
-  // Assessment operations
-  async createAssessment(assessmentData: InsertAssessment): Promise<Assessment> {
-    const [assessment] = await db.insert(assessments).values(assessmentData).returning();
-    return assessment;
-  }
-
-  async getAssessment(id: string): Promise<Assessment | undefined> {
-    const [assessment] = await db.select().from(assessments).where(eq(assessments.id, id));
-    return assessment;
-  }
-
+  // Additional assessment methods
   async getAssessmentsByClient(clientId: string): Promise<Assessment[]> {
     return await db.select().from(assessments).where(eq(assessments.clientId, clientId));
   }
 
-  async getAssessmentsByImplementor(implementorId: string): Promise<Assessment[]> {
-    return await db.select().from(assessments).where(eq(assessments.implementorId, implementorId));
-  }
-
-  async updateAssessment(id: string, updates: Partial<Assessment>): Promise<Assessment | undefined> {
-    const [assessment] = await db
-      .update(assessments)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(assessments.id, id))
-      .returning();
-    return assessment;
-  }
-
-  // Care plan operations  
-  async getCarePlansByClient(clientId: string): Promise<CarePlan[]> {
-    return await db.select().from(carePlans).where(eq(carePlans.clientId, clientId));
-  }
-
+  // Additional care plan methods
   async getCarePlansByImplementor(implementorId: string): Promise<CarePlan[]> {
     return await db.select().from(carePlans).where(eq(carePlans.implementorId, implementorId));
   }
 
-  // Visit operations with GPS tracking
-  async createVisitWithGPS(visitData: InsertVisit & { gpsCoordinates?: string }): Promise<Visit> {
-    const [visit] = await db.insert(visits).values(visitData).returning();
-    return visit;
-  }
-
+  // Additional visit methods with GPS tracking
   async checkInVisit(visitId: string, gpsCoordinates: string): Promise<Visit | undefined> {
     const [visit] = await db
       .update(visits)
@@ -1492,23 +1461,7 @@ export class DatabaseStorage implements IStorage {
     return visit;
   }
 
-  // Invoice operations
-  async generateInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
-    // Generate invoice number
-    const invoiceCount = await db.select({ count: count() }).from(invoices);
-    const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invoiceCount[0].count + 1).padStart(6, '0')}`;
-    
-    const [invoice] = await db.insert(invoices).values({
-      ...invoiceData,
-      invoiceNumber,
-    }).returning();
-    return invoice;
-  }
-
-  async getInvoicesByClient(clientId: string): Promise<Invoice[]> {
-    return await db.select().from(invoices).where(eq(invoices.clientId, clientId));
-  }
-
+  // Additional invoice methods 
   async updateInvoiceStatus(invoiceId: string, status: string, paidDate?: Date): Promise<Invoice | undefined> {
     const updates: any = { status, updatedAt: new Date() };
     if (paidDate) updates.paidDate = paidDate;
@@ -1521,20 +1474,20 @@ export class DatabaseStorage implements IStorage {
     return invoice;
   }
 
-  // Document operations
-  async uploadDocument(documentData: InsertDocument): Promise<Document> {
+  // Document operations (renamed to avoid DOM Document conflict)
+  async uploadDocument(documentData: InsertDocument): Promise<typeof documents.$inferSelect> {
     const [document] = await db.insert(documents).values(documentData).returning();
     return document;
   }
 
-  async getDocumentsByEntity(entityType: string, entityId: string): Promise<Document[]> {
+  async getDocumentsByEntity(entityType: string, entityId: string): Promise<(typeof documents.$inferSelect)[]> {
     return await db
       .select()
       .from(documents)
       .where(and(eq(documents.relatedEntityType, entityType), eq(documents.relatedEntityId, entityId)));
   }
 
-  async getDocumentsByClient(clientId: string): Promise<Document[]> {
+  async getDocumentsByClient(clientId: string): Promise<(typeof documents.$inferSelect)[]> {
     return await db
       .select()
       .from(documents)
