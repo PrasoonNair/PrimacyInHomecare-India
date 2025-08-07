@@ -21,6 +21,7 @@ import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
 import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
+import EmotionDashboard from "@/components/emotion/EmotionDashboard";
 import { 
   Shield, 
   Users, 
@@ -204,12 +205,13 @@ export default function EnhancedAdministratorDashboard() {
         </div>
 
         <Tabs defaultValue="kanban" className="space-y-6">
-          <TabsList className="grid grid-cols-6 w-full">
+          <TabsList className="grid grid-cols-8 w-full">
             <TabsTrigger value="kanban">Referral Kanban</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="care-teams">Care Teams</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="emotions">Emotions</TabsTrigger>
             <TabsTrigger value="invoices">Invoices</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
           </TabsList>
@@ -366,6 +368,11 @@ export default function EnhancedAdministratorDashboard() {
                 <AutomatedSuggestions role="administrator" />
               </div>
             </div>
+          </TabsContent>
+
+          {/* Emotions Tab */}
+          <TabsContent value="emotions" className="space-y-6">
+            <EmotionDashboard role="administrator" district={null} />
           </TabsContent>
 
           {/* Care Teams Tab */}

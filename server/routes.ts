@@ -1200,6 +1200,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Emotion stats endpoint
+  app.get("/api/emotions/stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const { timeframe = 'week', district } = req.query;
+      const allEmotions = await storage.getAllEmotionLogs();
+      
+      // Calculate stats from emotions data
+      const stats = {
+        totalEntries: allEmotions.length,
+        averageIntensity: allEmotions.length > 0 
+          ? allEmotions.reduce((acc, e) => acc + (e.intensity || 3), 0) / allEmotions.length 
+          : 0,
+        emotionDistribution: {},
+        trendsData: [],
+        clientsTracked: new Set(allEmotions.map(e => e.clientId)).size,
+        recentEntries: allEmotions.slice(0, 10)
+      };
+      
+      // Calculate emotion distribution
+      allEmotions.forEach(entry => {
+        const emotion = entry.emotion || 'neutral';
+        stats.emotionDistribution[emotion] = (stats.emotionDistribution[emotion] || 0) + 1;
+      });
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching emotion stats:", error);
+      res.status(500).json({ message: "Failed to fetch emotion statistics" });
+    }
+  });
+
+  // Create emotion log endpoint
+  app.post("/api/emotions", isAuthenticated, async (req: any, res) => {
+    try {
+      const emotionData = insertEmotionEntrySchema.parse(req.body);
+      const emotion = await storage.createEmotionLog(emotionData);
+      res.json(emotion);
+    } catch (error) {
+      console.error("Error creating emotion log:", error);
+      res.status(500).json({ message: "Failed to create emotion log" });
+    }
+  });
+
+  // Get emotions by client ID
+  app.get("/api/emotions/client/:clientId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { clientId } = req.params;
+      const emotions = await storage.getEmotionLogsByClient(clientId);
+      res.json(emotions);
+    } catch (error) {
+      console.error("Error fetching client emotions:", error);
+      res.status(500).json({ message: "Failed to fetch client emotions" });
+    }
+  });
+
   // AI Insights endpoint
   app.get("/api/ai/insights", isAuthenticated, async (req: any, res) => {
     try {

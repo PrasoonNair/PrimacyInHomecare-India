@@ -30,6 +30,7 @@ import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getGeneralManagerKPIs } from "@/components/kpi/role-specific-kpis";
+import EmotionDashboard from "@/components/emotion/EmotionDashboard";
 import { 
   Crown, 
   TrendingUp, 
@@ -224,14 +225,15 @@ export default function EnhancedGeneralManagerDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid grid-cols-8 w-full">
+          <TabsList className="grid grid-cols-10 w-full">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
-            <TabsTrigger value="staff">Staff Management</TabsTrigger>
+            <TabsTrigger value="staff">Staff</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="districts">Districts</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="emotions">Emotions</TabsTrigger>
             <TabsTrigger value="alerts">Alerts</TabsTrigger>
             <TabsTrigger value="system">System</TabsTrigger>
           </TabsList>
@@ -612,6 +614,11 @@ export default function EnhancedGeneralManagerDashboard() {
                 <AutomatedSuggestions role="general_manager" />
               </div>
             </div>
+          </TabsContent>
+
+          {/* Emotions Tab */}
+          <TabsContent value="emotions" className="space-y-6">
+            <EmotionDashboard role="general_manager" district={null} />
           </TabsContent>
 
           {/* System Health Tab */}

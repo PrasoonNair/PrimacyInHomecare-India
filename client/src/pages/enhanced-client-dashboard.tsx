@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import EmotionTracking from "@/components/client/emotion-tracking";
 import EmotionTrends from "@/components/client/emotion-trends";
+import EmotionDashboard from "@/components/emotion/EmotionDashboard";
 import { 
   User, 
   Heart, 
@@ -341,6 +342,7 @@ export default function EnhancedClientDashboard() {
 
           {/* Emotion Tracking Tab */}
           <TabsContent value="emotions" className="space-y-6">
+            <EmotionDashboard role="client" district={null} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <EmotionTracking
                 clientId={user?.id || ""}
