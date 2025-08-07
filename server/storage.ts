@@ -1421,6 +1421,207 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(hrMetrics).orderBy(desc(hrMetrics.period));
   }
 
+  // Assessment operations
+  async createAssessment(assessmentData: InsertAssessment): Promise<Assessment> {
+    const [assessment] = await db.insert(assessments).values(assessmentData).returning();
+    return assessment;
+  }
+
+  async getAssessment(id: string): Promise<Assessment | undefined> {
+    const [assessment] = await db.select().from(assessments).where(eq(assessments.id, id));
+    return assessment;
+  }
+
+  async getAssessmentsByClient(clientId: string): Promise<Assessment[]> {
+    return await db.select().from(assessments).where(eq(assessments.clientId, clientId));
+  }
+
+  async getAssessmentsByImplementor(implementorId: string): Promise<Assessment[]> {
+    return await db.select().from(assessments).where(eq(assessments.implementorId, implementorId));
+  }
+
+  async updateAssessment(id: string, updates: Partial<Assessment>): Promise<Assessment | undefined> {
+    const [assessment] = await db
+      .update(assessments)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(assessments.id, id))
+      .returning();
+    return assessment;
+  }
+
+  // Care plan operations  
+  async getCarePlansByClient(clientId: string): Promise<CarePlan[]> {
+    return await db.select().from(carePlans).where(eq(carePlans.clientId, clientId));
+  }
+
+  async getCarePlansByImplementor(implementorId: string): Promise<CarePlan[]> {
+    return await db.select().from(carePlans).where(eq(carePlans.implementorId, implementorId));
+  }
+
+  // Visit operations with GPS tracking
+  async createVisitWithGPS(visitData: InsertVisit & { gpsCoordinates?: string }): Promise<Visit> {
+    const [visit] = await db.insert(visits).values(visitData).returning();
+    return visit;
+  }
+
+  async checkInVisit(visitId: string, gpsCoordinates: string): Promise<Visit | undefined> {
+    const [visit] = await db
+      .update(visits)
+      .set({ 
+        checkInTime: new Date(), 
+        status: "in_progress", 
+        gpsCoordinates, 
+        updatedAt: new Date() 
+      })
+      .where(eq(visits.id, visitId))
+      .returning();
+    return visit;
+  }
+
+  async checkOutVisit(visitId: string, notes?: string): Promise<Visit | undefined> {
+    const [visit] = await db
+      .update(visits)
+      .set({ 
+        checkOutTime: new Date(), 
+        status: "completed", 
+        notes: notes || "",
+        updatedAt: new Date() 
+      })
+      .where(eq(visits.id, visitId))
+      .returning();
+    return visit;
+  }
+
+  // Invoice operations
+  async generateInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
+    // Generate invoice number
+    const invoiceCount = await db.select({ count: count() }).from(invoices);
+    const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invoiceCount[0].count + 1).padStart(6, '0')}`;
+    
+    const [invoice] = await db.insert(invoices).values({
+      ...invoiceData,
+      invoiceNumber,
+    }).returning();
+    return invoice;
+  }
+
+  async getInvoicesByClient(clientId: string): Promise<Invoice[]> {
+    return await db.select().from(invoices).where(eq(invoices.clientId, clientId));
+  }
+
+  async updateInvoiceStatus(invoiceId: string, status: string, paidDate?: Date): Promise<Invoice | undefined> {
+    const updates: any = { status, updatedAt: new Date() };
+    if (paidDate) updates.paidDate = paidDate;
+    
+    const [invoice] = await db
+      .update(invoices)
+      .set(updates)
+      .where(eq(invoices.id, invoiceId))
+      .returning();
+    return invoice;
+  }
+
+  // Document operations
+  async uploadDocument(documentData: InsertDocument): Promise<Document> {
+    const [document] = await db.insert(documents).values(documentData).returning();
+    return document;
+  }
+
+  async getDocumentsByEntity(entityType: string, entityId: string): Promise<Document[]> {
+    return await db
+      .select()
+      .from(documents)
+      .where(and(eq(documents.relatedEntityType, entityType), eq(documents.relatedEntityId, entityId)));
+  }
+
+  async getDocumentsByClient(clientId: string): Promise<Document[]> {
+    return await db
+      .select()
+      .from(documents)
+      .where(and(eq(documents.relatedEntityType, "client"), eq(documents.relatedEntityId, clientId)));
+  }
+
+  // Communication operations
+  async createMessage(messageData: {
+    senderId: string;
+    receiverId: string;
+    subject: string;
+    content: string;
+    messageType: string;
+  }): Promise<any> {
+    // Since we don't have a messages table, we'll use notifications as message system
+    return await this.createNotification({
+      userId: messageData.receiverId,
+      title: messageData.subject,
+      message: messageData.content,
+      type: messageData.messageType,
+    });
+  }
+
+  // Report operations
+  async generateComplianceReport(district?: string, startDate?: Date, endDate?: Date): Promise<any> {
+    const conditions = [];
+    if (district) conditions.push(eq(referrals.administratorId, district)); // Using referrals as proxy
+    if (startDate) conditions.push(gte(referrals.createdAt, startDate));
+    if (endDate) conditions.push(lte(referrals.createdAt, endDate));
+
+    const referralsData = await db
+      .select()
+      .from(referrals)
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
+
+    return {
+      totalReferrals: referralsData.length,
+      completedAssessments: referralsData.filter(r => r.status === 'assessment_completed').length,
+      activeServices: referralsData.filter(r => r.status === 'service_active').length,
+      complianceRate: referralsData.length > 0 ? 
+        (referralsData.filter(r => r.status === 'completed').length / referralsData.length) * 100 : 0
+    };
+  }
+
+  async generateFinancialReport(startDate: Date, endDate: Date): Promise<any> {
+    const invoicesData = await db
+      .select()
+      .from(invoices)
+      .where(and(gte(invoices.issueDate, startDate), lte(invoices.issueDate, endDate)));
+
+    const totalInvoiced = invoicesData.reduce((sum, inv) => sum + parseFloat(inv.totalAmount || "0"), 0);
+    const totalPaid = invoicesData.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + parseFloat(inv.totalAmount || "0"), 0);
+    const totalOverdue = invoicesData.filter(inv => inv.status === 'overdue').reduce((sum, inv) => sum + parseFloat(inv.totalAmount || "0"), 0);
+
+    return {
+      totalInvoiced,
+      totalPaid,
+      totalOverdue,
+      collectionRate: totalInvoiced > 0 ? (totalPaid / totalInvoiced) * 100 : 0,
+      invoiceCount: invoicesData.length,
+      paidCount: invoicesData.filter(inv => inv.status === 'paid').length,
+      overdueCount: invoicesData.filter(inv => inv.status === 'overdue').length
+    };
+  }
+
+  // Additional missing storage methods for comprehensive functionality
+  async getAllAssessments(): Promise<Assessment[]> {
+    return await db.select().from(assessments).orderBy(desc(assessments.createdAt));
+  }
+
+  async getAllInvoices(): Promise<Invoice[]> {
+    return await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+  }
+
+  async getFamilyMemberByUser(userId: string): Promise<any> {
+    // Since we don't have a dedicated family members table, we'll use the users table
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (user && user.role === 'family_member') {
+      return { clientId: 'mock-client-id', ...user }; // In real implementation, this would be properly linked
+    }
+    return null;
+  }
+
+  async getVisitsByClient(clientId: string): Promise<Visit[]> {
+    return await db.select().from(visits).where(eq(visits.clientId, clientId)).orderBy(desc(visits.scheduledDate));
+  }
+
   // Staff performance operations
   async createStaffPerformance(performanceData: InsertStaffPerformance): Promise<StaffPerformance> {
     const [performance] = await db.insert(staffPerformance).values(performanceData).returning();

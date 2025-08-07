@@ -261,6 +261,42 @@ export const trainingRecords = pgTable("training_records", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Assessment status enum
+export const assessmentStatusEnum = pgEnum("assessment_status", ["draft", "in_progress", "completed", "reviewed", "approved"]);
+
+// Assessments table
+export const assessments = pgTable("assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  referralId: varchar("referral_id").references(() => referrals.id),
+  implementorId: varchar("implementor_id").notNull().references(() => users.id),
+  assessmentType: varchar("assessment_type").notNull(), // initial, periodic, discharge
+  status: assessmentStatusEnum("status").notNull().default("draft"),
+  medicalHistory: text("medical_history"),
+  currentMedications: text("current_medications"),
+  mobilityLevel: varchar("mobility_level"),
+  careLevel: varchar("care_level"),
+  adlScore: integer("adl_score"), // Activities of Daily Living score
+  iadlScore: integer("iadl_score"), // Instrumental Activities of Daily Living score
+  cognitiveStatus: varchar("cognitive_status"),
+  mentalHealthStatus: varchar("mental_health_status"),
+  homeEnvironment: jsonb("home_environment"), // Home assessment data
+  recommendedServices: jsonb("recommended_services"),
+  visitFrequency: varchar("visit_frequency"),
+  sessionDuration: integer("session_duration"), // in minutes
+  specialRequirements: text("special_requirements"),
+  goals: text("goals"),
+  riskFactors: text("risk_factors"),
+  equipmentNeeds: text("equipment_needs"),
+  followUpDate: timestamp("follow_up_date"),
+  reviewerId: varchar("reviewer_id").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewNotes: text("review_notes"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Family member access table
 export const familyMemberAccess = pgTable("family_member_access", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -441,6 +477,18 @@ export const insertDailyShiftReportSchema = createInsertSchema(dailyShiftReports
   createdAt: true,
 });
 
+export const insertAssessmentSchema = createInsertSchema(assessments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDocumentSchema = createInsertSchema(documents).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -464,6 +512,9 @@ export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type InsertShift = z.infer<typeof insertShiftSchema>;
 export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema>;
+export type Assessment = typeof assessments.$inferSelect;
+export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
+export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 
 // Emotion tracking table for sentiment analysis
 export const emotionEntries = pgTable("emotion_entries", {
@@ -741,24 +792,7 @@ export type InsertRolePermissionTemplate = z.infer<typeof insertRolePermissionTe
 export type DistrictAuditLog = typeof districtAuditLogs.$inferSelect;
 export type InsertDistrictAuditLog = z.infer<typeof insertDistrictAuditLogSchema>;
 
-// Assessment table for implementor assessments
-export const assessments = pgTable("assessments", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  referralId: varchar("referral_id").notNull().references(() => referrals.id),
-  implementorId: varchar("implementor_id").notNull().references(() => users.id),
-  clientId: varchar("client_id").notNull().references(() => clients.id),
-  assessmentData: jsonb("assessment_data"), // Full assessment form data
-  mobilityNeeds: text("mobility_needs"),
-  medicalConditions: text("medical_conditions"),
-  cognitiveAssessment: text("cognitive_assessment"),
-  socialNeeds: text("social_needs"),
-  environmentalFactors: text("environmental_factors"),
-  riskAssessment: text("risk_assessment"),
-  recommendations: text("recommendations"),
-  completedAt: timestamp("completed_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
+
 
 // Care packages table
 export const carePackages = pgTable("care_packages", {
@@ -838,11 +872,6 @@ export const notifications = pgTable("notifications", {
 });
 
 // Schema exports for new tables
-export const insertAssessmentSchema = createInsertSchema(assessments).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
 
 export const insertCarePackageSchema = createInsertSchema(carePackages).omit({
   id: true,
@@ -874,14 +903,12 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 });
 
 // Types for new tables
-export type Assessment = typeof assessments.$inferSelect;
 export type CarePackage = typeof carePackages.$inferSelect;
 export type ServiceAgreement = typeof serviceAgreements.$inferSelect;
 export type CareWorkerAvailability = typeof careWorkerAvailability.$inferSelect;
 export type CareWorkerAllocation = typeof careWorkerAllocations.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 
-export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 export type InsertCarePackage = z.infer<typeof insertCarePackageSchema>;
 export type InsertServiceAgreement = z.infer<typeof insertServiceAgreementSchema>;
 export type InsertCareWorkerAvailability = z.infer<typeof insertCareWorkerAvailabilitySchema>;
