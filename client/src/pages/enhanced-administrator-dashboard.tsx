@@ -18,6 +18,9 @@ import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
+import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
+import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
+import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import { 
   Shield, 
   Users, 
@@ -353,7 +356,16 @@ export default function EnhancedAdministratorDashboard() {
 
           {/* Workflow Tab */}
           <TabsContent value="workflow" className="space-y-6">
-            <WorkflowDashboard userRole="administrator" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <WorkflowDashboard userRole="administrator" />
+                <UnifiedWorkflowEngine role="administrator" showAutomation={true} />
+              </div>
+              <div className="space-y-6">
+                <AIInsightsEngine role="administrator" compact={false} />
+                <AutomatedSuggestions role="administrator" />
+              </div>
+            </div>
           </TabsContent>
 
           {/* Care Teams Tab */}

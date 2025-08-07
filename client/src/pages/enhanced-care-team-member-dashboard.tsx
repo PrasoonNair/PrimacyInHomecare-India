@@ -19,6 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
+import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
+import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import { 
   Heart, 
   MapPin, 

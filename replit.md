@@ -8,6 +8,10 @@ PRIMACY IN-HOME CARE is a comprehensive healthcare management system for in-home
 - **Role-Based Visibility**: Workflow components with appropriate access controls for GM, Administrator, and Implementor roles
 - **Emotion Tracking System**: Complete client mental wellness monitoring with daily mood logging, intensity tracking, and trend analytics
 - **Multi-Language Support**: Client-accessible language toggle for English, Hindi, and Malayalam with full i18n integration
+- **Resource Forecasting Dashboard**: Comprehensive forecasting system for GM role showing future support hours vs staffing requirements with 6-month projections
+- **AI-Powered Insights Engine**: Intelligent recommendation system providing role-specific insights with actionable suggestions and confidence metrics
+- **Standardized Dashboard Layout**: Unified professional interface across all roles with consistent UX patterns and responsive design
+- **Automated Suggestions System**: Proactive automation recommendations with one-click implementation for efficiency improvements
 
 # User Preferences
 Preferred communication style: Simple, everyday language.

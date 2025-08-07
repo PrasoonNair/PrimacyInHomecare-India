@@ -17,6 +17,9 @@ import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getImplementorKPIs } from "@/components/kpi/role-specific-kpis";
+import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
+import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
+import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import { 
   Stethoscope, 
   Users, 
@@ -343,7 +346,10 @@ export default function EnhancedImplementorDashboard() {
 
           {/* Assessment Workflow */}
           <TabsContent value="workflow" className="space-y-6">
-            <Card>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <UnifiedWorkflowEngine role="implementor" showAutomation={true} />
+                <Card>
               <CardHeader>
                 <CardTitle className="text-xl flex items-center">
                   <Activity className="w-6 h-6 mr-2" />
@@ -409,6 +415,12 @@ export default function EnhancedImplementorDashboard() {
                 </div>
               </CardContent>
             </Card>
+              </div>
+              <div className="space-y-6">
+                <AIInsightsEngine role="implementor" compact={false} />
+                <AutomatedSuggestions role="implementor" />
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

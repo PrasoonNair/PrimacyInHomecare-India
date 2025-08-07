@@ -24,6 +24,9 @@ import ResourceForecastingDashboard from "@/components/gm/ResourceForecastingDas
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
+import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
+import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
+import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getGeneralManagerKPIs } from "@/components/kpi/role-specific-kpis";
@@ -578,7 +581,15 @@ export default function EnhancedGeneralManagerDashboard() {
 
           {/* Workflow Tab */}
           <TabsContent value="workflow" className="space-y-6">
-            <WorkflowDashboard userRole="general_manager" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <WorkflowDashboard userRole="general_manager" />
+                <UnifiedWorkflowEngine role="general_manager" showAutomation={true} />
+              </div>
+              <div className="space-y-6">
+                <AutomatedSuggestions role="general_manager" />
+              </div>
+            </div>
           </TabsContent>
 
           {/* Districts Tab */}
@@ -592,7 +603,15 @@ export default function EnhancedGeneralManagerDashboard() {
 
           {/* Performance Tab */}
           <TabsContent value="performance" className="space-y-6">
-            <ResourceForecastingDashboard />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <ResourceForecastingDashboard />
+              </div>
+              <div className="space-y-6">
+                <AIInsightsEngine role="general_manager" compact={false} />
+                <AutomatedSuggestions role="general_manager" />
+              </div>
+            </div>
           </TabsContent>
 
           {/* System Health Tab */}
