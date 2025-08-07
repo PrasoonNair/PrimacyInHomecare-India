@@ -23,6 +23,7 @@ import AdvancedRolePermissions from "@/components/gm/AdvancedRolePermissions";
 import ResourceForecastingDashboard from "@/components/gm/ResourceForecastingDashboard";
 import AddTeamMemberModal from "@/components/admin/add-team-member-modal";
 import ReferralForm from "@/components/forms/referral-form";
+import QuickSearchButton from "@/components/search/QuickSearchButton";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
@@ -394,6 +395,13 @@ export default function EnhancedGeneralManagerDashboard() {
                     onClick={() => {}}
                     variant="secondary"
                   />
+                  <div className="flex flex-col gap-2">
+                    <QuickSearchButton 
+                      variant="outline" 
+                      className="w-full flex-col gap-1 h-auto py-3"
+                    />
+                    <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
+                  </div>
                 </CardContent>
               </Card>
             </div>

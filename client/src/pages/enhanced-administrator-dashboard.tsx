@@ -18,6 +18,7 @@ import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import KPIOverview from "@/components/kpi/kpi-overview";
 import WorkflowDashboard from "@/components/workflow/workflow-dashboard";
 import { getAdministratorKPIs } from "@/components/kpi/role-specific-kpis";
+import QuickSearchButton from "@/components/search/QuickSearchButton";
 import AIInsightsEngine from "@/components/ai/AIInsightsEngine";
 import AutomatedSuggestions from "@/components/ai/AutomatedSuggestions";
 import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
@@ -429,7 +430,7 @@ export default function EnhancedAdministratorDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex space-x-2">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <ActionButton
                     icon={<Plus className="w-4 h-4" />}
                     label="Add Care Worker"
@@ -451,6 +452,13 @@ export default function EnhancedAdministratorDashboard() {
                     onClick={() => {}}
                     variant="secondary"
                   />
+                  <div className="flex flex-col items-center gap-2">
+                    <QuickSearchButton 
+                      variant="outline" 
+                      className="w-full h-20 flex-col gap-2"
+                    />
+                    <p className="text-xs text-gray-500 text-center">Quick access to all features</p>
+                  </div>
                 </div>
               </CardContent>
             </Card>
