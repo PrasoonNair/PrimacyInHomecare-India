@@ -1,0 +1,29 @@
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com;script-src 'self' 'unsafe-inline' 'unsafe-eval';img-src 'self' data: https:;connect-src 'self' wss: ws:;base-uri 'self';form-action 'self';frame-ancestors 'self';object-src 'none';script-src-attr 'none';upgrade-insecure-requests
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+RateLimit-Policy: 100;w=900
+RateLimit-Limit: 100
+RateLimit-Remaining: 92
+RateLimit-Reset: 858
+Access-Control-Allow-Origin: http://localhost:5000
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET,PUT,POST,DELETE,OPTIONS
+Access-Control-Allow-Headers: Origin,X-Requested-With,Content-Type,Accept,Authorization,Cache-Control,Pragma
+Vary: Origin
+Content-Type: text/html; charset=utf-8
+Set-Cookie: connect.sid=s%3AcH-s82hx8hPQwZjS1WrL1RkdD2misAZs.3cewqaKbDu6%2B0wwckQJiTJFg7BDmfsLRvaCM%2FzBv2Vo; Path=/; Expires=Thu, 14 Aug 2025 09:06:16 GMT; SameSite=Lax
+Date: Thu, 07 Aug 2025 09:06:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+

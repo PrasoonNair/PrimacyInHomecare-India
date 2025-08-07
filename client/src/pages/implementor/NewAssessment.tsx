@@ -89,7 +89,11 @@ export default function NewAssessment() {
               <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="medicalHistory">Medical History</Label>
-                  <Textarea id="medicalHistory" placeholder="Existing medical conditions, medications, etc." data-testid="textarea-medical-history" />
+                  <Textarea id="medicalHistory" placeholder="Hypertension, Diabetes, Cardiac Issues, Stroke, Respiratory Problems, etc." data-testid="textarea-medical-history" />
+                </div>
+                <div>
+                  <Label htmlFor="currentMedications">Current Medications & Allergies</Label>
+                  <Textarea id="currentMedications" placeholder="List all current medications, dosages, and known allergies" data-testid="textarea-current-medications" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -121,10 +125,146 @@ export default function NewAssessment() {
                     </Select>
                   </div>
                 </div>
-                <div>
-                  <Label htmlFor="assessmentNotes">Assessment Notes</Label>
-                  <Textarea id="assessmentNotes" placeholder="Detailed assessment observations" data-testid="textarea-assessment-notes" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="cognitiveStatus">Cognitive Status</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-cognitive">
+                        <SelectValue placeholder="Select cognitive status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="alert">Alert & Oriented</SelectItem>
+                        <SelectItem value="forgetful">Forgetful</SelectItem>
+                        <SelectItem value="confused">Confused</SelectItem>
+                        <SelectItem value="dementia">Dementia/Cognitive Impairment</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="mentalHealth">Mental Health Status</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-mental-health">
+                        <SelectValue placeholder="Select mental health status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="stable">Stable</SelectItem>
+                        <SelectItem value="anxious">Anxious</SelectItem>
+                        <SelectItem value="depressed">Depressed</SelectItem>
+                        <SelectItem value="agitated">Agitated</SelectItem>
+                        <SelectItem value="withdrawn">Withdrawn</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* ADL/IADL Assessment */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Activities of Daily Living (ADL/IADL)</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center font-semibold">Activity</div>
+                  <div className="text-center font-semibold">Independence Level</div>
+                  <div className="text-center font-semibold">Notes</div>
+                </div>
+                
+                {/* ADL Items */}
+                {[
+                  { id: 'bathing', label: 'Bathing' },
+                  { id: 'dressing', label: 'Dressing' },
+                  { id: 'toileting', label: 'Toileting' },
+                  { id: 'eating', label: 'Eating' },
+                  { id: 'mobility', label: 'Mobility' },
+                  { id: 'transferring', label: 'Transferring' }
+                ].map((item) => (
+                  <div key={item.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <Label>{item.label}</Label>
+                    <Select>
+                      <SelectTrigger data-testid={`select-adl-${item.id}`}>
+                        <SelectValue placeholder="Select level" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="independent">Independent</SelectItem>
+                        <SelectItem value="assistance">Needs Assistance</SelectItem>
+                        <SelectItem value="dependent">Fully Dependent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input placeholder="Notes" data-testid={`input-adl-${item.id}-notes`} />
+                  </div>
+                ))}
+                
+                {/* IADL Items */}
+                <div className="pt-4 border-t">
+                  <h4 className="font-semibold mb-3">Instrumental Activities of Daily Living (IADL)</h4>
+                  {[
+                    { id: 'meal-prep', label: 'Meal Preparation' },
+                    { id: 'medication', label: 'Medication Management' },
+                    { id: 'housekeeping', label: 'Housekeeping' },
+                    { id: 'transportation', label: 'Transportation' },
+                    { id: 'shopping', label: 'Shopping' },
+                    { id: 'communication', label: 'Phone/Communication' }
+                  ].map((item) => (
+                    <div key={item.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center mb-2">
+                      <Label>{item.label}</Label>
+                      <Select>
+                        <SelectTrigger data-testid={`select-iadl-${item.id}`}>
+                          <SelectValue placeholder="Select level" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="independent">Independent</SelectItem>
+                          <SelectItem value="assistance">Needs Assistance</SelectItem>
+                          <SelectItem value="dependent">Fully Dependent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Input placeholder="Notes" data-testid={`input-iadl-${item.id}-notes`} />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Risk Assessment */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Risk Assessment</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center font-semibold">Risk Area</div>
+                  <div className="text-center font-semibold">Risk Level</div>
+                  <div className="text-center font-semibold">Mitigation Plan</div>
+                </div>
+                
+                {[
+                  { id: 'falls', label: 'Falls Risk' },
+                  { id: 'medication', label: 'Medication Errors' },
+                  { id: 'pressure', label: 'Pressure Sores' },
+                  { id: 'wandering', label: 'Wandering/Elopement' },
+                  { id: 'aggressive', label: 'Aggressive Behaviour' },
+                  { id: 'suicidal', label: 'Suicidal Thoughts' },
+                  { id: 'neglect', label: 'Neglect or Abuse' },
+                  { id: 'nutrition', label: 'Nutrition Risk' },
+                  { id: 'dehydration', label: 'Dehydration Risk' },
+                  { id: 'infection', label: 'Infection Control' }
+                ].map((risk) => (
+                  <div key={risk.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <Label>{risk.label}</Label>
+                    <Select>
+                      <SelectTrigger data-testid={`select-risk-${risk.id}`}>
+                        <SelectValue placeholder="Select level" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input placeholder="Mitigation plan" data-testid={`input-risk-${risk.id}-plan`} />
+                  </div>
+                ))}
               </CardContent>
             </Card>
 
