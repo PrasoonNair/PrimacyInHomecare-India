@@ -199,7 +199,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Monitor service quality and compliance',
       category: 'Quality',
       icon: <Shield className="w-4 h-4" />,
-      route: '/qa',
+      route: '/quality-assurance',
       keywords: ['quality', 'assurance', 'compliance', 'monitoring', 'standards', 'feedback', 'nps'],
       roles: ['general_manager', 'administrator'],
       priority: 5
