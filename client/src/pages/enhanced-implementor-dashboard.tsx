@@ -46,7 +46,7 @@ import {
 
 export default function EnhancedImplementorDashboard() {
   const { user } = useAuth();
-  const [, setLocation] = useLocation();
+  const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("assessments");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   
@@ -336,21 +336,21 @@ export default function EnhancedImplementorDashboard() {
                     icon={<Phone className="w-4 h-4" />}
                     label="Client Calls"
                     description="Schedule & manage client calls"
-                    onClick={() => {}}
+                    onClick={() => navigate('/care-teams')}
                     variant="primary"
                   />
                   <ActionButton
                     icon={<MessageCircle className="w-4 h-4" />}
                     label="Follow-up Messages"
                     description="Send care updates & reminders"
-                    onClick={() => {}}
+                    onClick={() => navigate('/reports')}
                     variant="secondary"
                   />
                   <ActionButton
                     icon={<Calendar className="w-4 h-4" />}
                     label="Appointment Scheduler"
                     description="Book assessment visits"
-                    onClick={() => {}}
+                    onClick={() => navigate('/shift-calendar')}
                     variant="secondary"
                   />
                   <div className="flex flex-col items-center gap-2">
@@ -414,21 +414,21 @@ export default function EnhancedImplementorDashboard() {
                         icon={<FileText className="w-4 h-4" />}
                         label="Assessment Forms"
                         description="Digital assessment templates"
-                        onClick={() => {}}
+                        onClick={() => navigate('/assessments/new')}
                         variant="secondary"
                       />
                       <ActionButton
                         icon={<CheckCircle className="w-4 h-4" />}
                         label="Quality Checklist"
                         description="Ensure assessment completeness"
-                        onClick={() => {}}
+                        onClick={() => navigate('/quality-assurance')}
                         variant="secondary"
                       />
                       <ActionButton
                         icon={<Star className="w-4 h-4" />}
                         label="Best Practices Guide"
                         description="Assessment quality standards"
-                        onClick={() => {}}
+                        onClick={() => navigate('/reports')}
                         variant="secondary"
                       />
                     </div>

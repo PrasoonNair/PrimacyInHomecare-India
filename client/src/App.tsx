@@ -171,6 +171,20 @@ function Router() {
           <Route path="/enhanced-administrator" component={EnhancedAdministratorDashboard} />
           <Route path="/enhanced-implementor" component={EnhancedImplementorDashboard} />
           
+          {/* Missing Feature Routes */}
+          <Route path="/settings" component={SystemDashboard} />
+          <Route path="/performance" component={QualityAssuranceDashboard} />
+          <Route path="/notifications" component={SystemDashboard} />
+          <Route path="/documents" component={SystemDashboard} />
+          <Route path="/analytics" component={Reports} />
+          <Route path="/progress-notes" component={Reports} />
+          <Route path="/visit-documentation" component={Reports} />
+          <Route path="/assessment-queue" component={CreateAssessment} />
+          <Route path="/client-insights" component={Reports} />
+          <Route path="/staff-allocation" component={StaffManagement} />
+          <Route path="/operations-center" component={SystemDashboard} />
+          <Route path="/emotion-tracking" component={ClientDashboard} />
+
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />
           <Route path="/administrator" component={AdministratorDashboard} />
