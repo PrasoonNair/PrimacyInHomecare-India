@@ -3,10 +3,8 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useAuth } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import NotFound from "@/pages/not-found";
-import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import Referrals from "@/pages/referrals";
 import CareTeams from "@/pages/care-teams";
@@ -58,9 +56,6 @@ import EnhancedAdministratorDashboard from "@/pages/enhanced-administrator-dashb
 import EnhancedImplementorDashboard from "@/pages/enhanced-implementor-dashboard";
 
 function Router() {
-  const { isAuthenticated, isLoading, user } = useAuth();
-
-  console.log('Router state:', { isAuthenticated, isLoading, userRole: user?.role });
 
   return (
     <Switch>
@@ -78,56 +73,10 @@ function Router() {
       <Route path="/e2e-test" component={E2ETest} />
       <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
       
-      {/* Show loading state while authentication is being checked */}
-      {isLoading ? (
-        <Route path="/" component={() => (
-          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-          </div>
-        )} />
-      ) : !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          {/* Role-based dashboard routing */}
-          <Route path="/" component={() => {
-            console.log('Rendering dashboard for user role:', user?.role);
-            
-            // Check if quick access is requested
-            const urlParams = new URLSearchParams(window.location.search);
-            const quickAccess = urlParams.get('quick');
-            if (quickAccess === 'true') {
-              return <QuickAccessDashboard />;
-            }
-            
-            // Ensure user and role exist before routing
-            if (!user || !user.role) {
-              console.log('No user or role found, redirecting to QuickAccessDashboard');
-              return <QuickAccessDashboard />;
-            }
-            
-            switch (user.role) {
-              case 'general_manager':
-                return <GeneralManagerDashboard />;
-              case 'administrator':
-                return <AdministratorDashboard />;
-              case 'implementor':
-                return <ImplementorDashboard />;
-              case 'care_team_member':
-                return <CareTeamMemberDashboard />;
-              case 'client':
-                return <ClientDashboard />;
-              case 'family_member':
-                return <FamilyMemberDashboard />;
-              case 'hr':
-                return <EnhancedHRDashboard />; // Use enhanced HR dashboard matching GM style
-              case 'finance':
-                return <AdministratorDashboard />; // Finance uses admin dashboard
-              default:
-                console.log('Unknown role:', user.role, 'falling back to QuickAccessDashboard');
-                return <QuickAccessDashboard />;
-            }
-          }} />
+      {/* Default dashboard routing - no authentication required */}
+      <>
+          {/* Default dashboard routing - General Manager Dashboard */}
+          <Route path="/" component={GeneralManagerDashboard} />
           
           <Route path="/referrals" component={Referrals} />
           <Route path="/referrals/new" component={CreateReferral} />
@@ -181,8 +130,7 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin/assign-role" component={AdminRoleAssignment} />
           <Route path="/admin/testing" component={AdminTestingPortal} />
-        </>
-      )}
+      </>
       <Route component={NotFound} />
     </Switch>
   );

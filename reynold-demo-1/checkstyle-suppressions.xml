@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<!--
+    Checkstyle suppressions for Reynold Demo 1
+    Suppresses specific checkstyle rules for certain files or patterns
+-->
+<suppressions>
+    <!-- Suppress checks for generated files -->
+    <suppress checks=".*" files=".*[\\/]target[\\/].*" />
+    <suppress checks=".*" files=".*[\\/]generated-sources[\\/].*" />
+    
+    <!-- Suppress JavaDoc checks for test files -->
+    <suppress checks="JavadocMethod" files=".*Test\.java" />
+    <suppress checks="JavadocType" files=".*Test\.java" />
+    <suppress checks="JavadocVariable" files=".*Test\.java" />
+    <suppress checks="MissingJavadocMethod" files=".*Test\.java" />
+    
+    <!-- Suppress magic number checks for test files -->
+    <suppress checks="MagicNumber" files=".*Test\.java" />
+    
+    <!-- Suppress utility class constructor check for Spring Boot main class -->
+    <suppress checks="HideUtilityClassConstructor" files=".*Application\.java" />
+    
+    <!-- Suppress design for extension for Spring components -->
+    <suppress checks="DesignForExtension" files=".*Controller\.java" />
+    <suppress checks="DesignForExtension" files=".*Service\.java" />
+    <suppress checks="DesignForExtension" files=".*Repository\.java" />
+    <suppress checks="DesignForExtension" files=".*Config\.java" />
+    
+    <!-- Suppress final parameters for DTOs and entities -->
+    <suppress checks="FinalParameters" files=".*DTO\.java" />
+    <suppress checks="FinalParameters" files=".*Entity\.java" />
+    <suppress checks="FinalParameters" files=".*Request\.java" />
+    <suppress checks="FinalParameters" files=".*Response\.java" />
+    
+    <!-- Suppress line length for long annotations -->
+    <suppress checks="LineLength" files=".*" lines="1-30" />
+    
+    <!-- Suppress visibility modifier for JPA entities -->
+    <suppress checks="VisibilityModifier" files=".*Entity\.java" />
+    
+</suppressions>

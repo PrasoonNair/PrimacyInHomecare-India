@@ -205,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dashboard routes
-  app.get("/api/dashboard/stats", isAuthenticated, async (req, res) => {
+  app.get("/api/dashboard/stats", async (req, res) => {
     try {
       const stats = await storage.getDashboardStats();
       res.json(stats);
@@ -216,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Simple API endpoints for frontend navigation
-  app.get("/api/districts", isAuthenticated, async (req: any, res) => {
+  app.get("/api/districts", async (req: any, res) => {
     try {
       const userRole = req.user?.userInfo?.role || req.user?.role;
       
@@ -233,7 +233,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/care-teams", isAuthenticated, async (req: any, res) => {
+  app.get("/api/care-teams", async (req: any, res) => {
     try {
       const userRole = req.user?.userInfo?.role || req.user?.role;
       
@@ -252,7 +252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/dashboard/kpi", isAuthenticated, async (req, res) => {
+  app.get("/api/dashboard/kpi", async (req, res) => {
     try {
       const kpi = await storage.getKPIMetrics();
       res.json(kpi);
@@ -263,7 +263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Referral routes
-  app.get("/api/referrals", isAuthenticated, async (req, res) => {
+  app.get("/api/referrals", async (req, res) => {
     try {
       const referrals = await storage.getReferrals();
       res.json(referrals);
@@ -273,7 +273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/referrals", isAuthenticated, async (req, res) => {
+  app.post("/api/referrals", async (req, res) => {
     try {
       const validatedData = insertReferralSchema.parse(req.body);
       const referral = await storage.createReferral(validatedData);
@@ -284,7 +284,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/referrals/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/referrals/:id", async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -300,7 +300,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Client routes
-  app.get("/api/clients", isAuthenticated, async (req, res) => {
+  app.get("/api/clients", async (req, res) => {
     try {
       const clients = await storage.getClients();
       res.json(clients);
@@ -310,7 +310,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/clients", isAuthenticated, async (req, res) => {
+  app.post("/api/clients", async (req, res) => {
     try {
       const validatedData = insertClientSchema.parse(req.body);
       const client = await storage.createClient(validatedData);
@@ -322,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Combined endpoint to create referral with client data
-  app.post("/api/referrals/create-with-client", isAuthenticated, async (req, res) => {
+  app.post("/api/referrals/create-with-client", async (req, res) => {
     try {
       const {
         clientName, clientAge, clientGender, clientPhone, clientEmail,
@@ -382,7 +382,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Task routes
-  app.get("/api/tasks", isAuthenticated, async (req, res) => {
+  app.get("/api/tasks", async (req, res) => {
     try {
       const tasks = await storage.getTasks();
       res.json(tasks);
@@ -392,7 +392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/tasks", isAuthenticated, async (req, res) => {
+  app.post("/api/tasks", async (req, res) => {
     try {
       const validatedData = insertTaskSchema.parse(req.body);
       const task = await storage.createTask(validatedData);
@@ -403,7 +403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/tasks/:id", isAuthenticated, async (req, res) => {
+  app.get("/api/tasks/:id", async (req, res) => {
     try {
       const { id } = req.params;
       const task = await storage.getTask(id);
@@ -417,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/tasks/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/tasks/:id", async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -432,7 +432,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/tasks/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/tasks/:id", async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteTask(id);
@@ -446,7 +446,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/tasks/user/:userId", isAuthenticated, async (req, res) => {
+  app.get("/api/tasks/user/:userId", async (req, res) => {
     try {
       const { userId } = req.params;
       const tasks = await storage.getTasksByAssignee(userId);
@@ -458,7 +458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Visit routes
-  app.get("/api/visits/today", isAuthenticated, async (req, res) => {
+  app.get("/api/visits/today", async (req, res) => {
     try {
       const today = new Date();
       const visits = await storage.getVisitsByDate(today);
@@ -469,7 +469,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/visits", isAuthenticated, async (req, res) => {
+  app.post("/api/visits", async (req, res) => {
     try {
       const validatedData = insertVisitSchema.parse(req.body);
       const visit = await storage.createVisit(validatedData);
@@ -480,7 +480,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/visits/:id/checkin", isAuthenticated, async (req, res) => {
+  app.patch("/api/visits/:id/checkin", async (req, res) => {
     try {
       const { id } = req.params;
       const { gpsCoordinates } = req.body;
@@ -499,7 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/visits/:id/checkout", isAuthenticated, async (req, res) => {
+  app.patch("/api/visits/:id/checkout", async (req, res) => {
     try {
       const { id } = req.params;
       const { notes, tasks } = req.body;
@@ -520,7 +520,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Assessment routes
-  app.get("/api/assessments", isAuthenticated, async (req, res) => {
+  app.get("/api/assessments", async (req, res) => {
     try {
       const assessments = await storage.getAssessments();
       res.json(assessments);
@@ -530,7 +530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/assessments", isAuthenticated, async (req, res) => {
+  app.post("/api/assessments", async (req, res) => {
     try {
       const assessment = await storage.createAssessment(req.body);
       res.json(assessment);
@@ -541,7 +541,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Alert routes
-  app.get("/api/alerts", isAuthenticated, async (req: any, res) => {
+  app.get("/api/alerts", async (req: any, res) => {
     try {
       const userId = req.user?.userInfo?.id || req.user?.id;
       const alerts = await storage.getAlertsByUser(userId);
@@ -552,7 +552,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/alerts", isAuthenticated, async (req, res) => {
+  app.post("/api/alerts", async (req, res) => {
     try {
       const validatedData = insertAlertSchema.parse(req.body);
       const alert = await storage.createAlert(validatedData);
@@ -572,7 +572,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/alerts/:id/acknowledge", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/alerts/:id/acknowledge", async (req: any, res) => {
     try {
       const { id } = req.params;
       const userId = req.user?.userInfo?.id || req.user?.id;
@@ -592,7 +592,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Invoice routes
-  app.get("/api/invoices", isAuthenticated, async (req, res) => {
+  app.get("/api/invoices", async (req, res) => {
     try {
       const { clientId } = req.query;
       let invoices;
@@ -610,7 +610,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Shift Management Routes
-  app.get("/api/shifts", isAuthenticated, async (req, res) => {
+  app.get("/api/shifts", async (req, res) => {
     try {
       const { date, district, caregiverId } = req.query;
       const shifts = await storage.getShifts({
@@ -625,7 +625,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/shifts", isAuthenticated, async (req, res) => {
+  app.post("/api/shifts", async (req, res) => {
     try {
       const validatedData = insertShiftSchema.parse(req.body);
       const shift = await storage.createShift(validatedData);
