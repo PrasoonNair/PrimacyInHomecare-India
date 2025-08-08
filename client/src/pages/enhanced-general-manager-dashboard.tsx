@@ -58,7 +58,8 @@ import {
   UserPlus,
   FileText,
   UserCog,
-  Database
+  Database,
+  ExternalLink
 } from "lucide-react";
 
 interface SystemMetrics {

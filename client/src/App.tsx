@@ -54,6 +54,7 @@ import CarePackageSelection from "@/pages/implementor/CarePackageSelection";
 import EnhancedGeneralManagerDashboard from "@/pages/enhanced-general-manager-dashboard";
 import EnhancedAdministratorDashboard from "@/pages/enhanced-administrator-dashboard";
 import EnhancedImplementorDashboard from "@/pages/enhanced-implementor-dashboard";
+import JavaAppTester from "@/pages/JavaAppTester";
 
 function Router() {
 
@@ -72,6 +73,7 @@ function Router() {
       <Route path="/direct-login" component={DirectLogin} />
       <Route path="/e2e-test" component={E2ETest} />
       <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
+      <Route path="/java-app-tester" component={JavaAppTester} />
       
       {/* Default dashboard routing - no authentication required */}
       <>
