@@ -173,7 +173,7 @@ export default function EnhancedImplementorDashboard() {
                 <Button 
                   variant="default"
                   className="bg-green-600 hover:bg-green-700"
-                  onClick={() => setLocation("/care-package-selection")}
+                  onClick={() => navigate("/care-package-selection")}
                 >
                   <Package className="w-4 h-4 mr-2" />
                   Care Packages
