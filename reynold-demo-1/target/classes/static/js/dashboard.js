@@ -157,10 +157,13 @@ function updateSystemHealth(health) {
 }
 
 /**
- * Load users data
+ * Load user management interface with CRUD functionality
  */
-async function loadUsers() {
+async function loadUserManagement() {
     updateDetailContent('Loading user management...', true);
+    showButton('addUserBtn');
+    hideButton('addClientBtn');
+    hideButton('addReferralBtn');
     
     try {
         const response = await fetchWithErrorHandling('/api/users');
@@ -170,24 +173,31 @@ async function loadUsers() {
             let html = `
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h6>User Management</h6>
-                    <span class="badge bg-primary">${users.length} users</span>
+                    <div>
+                        <span class="badge bg-primary me-2">${users.length} users</span>
+                        <button class="btn btn-sm btn-success" onclick="showAddUserModal()">
+                            <i class="bi bi-person-plus"></i> Add User
+                        </button>
+                    </div>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-striped">
+                    <table class="table table-striped table-hover">
                         <thead>
                             <tr>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Role</th>
+                                <th>District</th>
                                 <th>Status</th>
                                 <th>Last Login</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
             `;
             
             users.forEach(user => {
-                const statusBadge = user.status === 'active' ? 'bg-success' : 'bg-secondary';
+                const statusBadge = user.status === 'ACTIVE' ? 'bg-success' : user.status === 'SUSPENDED' ? 'bg-danger' : 'bg-secondary';
                 const lastLogin = user.lastLogin ? 
                     new Date(user.lastLogin).toLocaleDateString() : 'Never';
                 
@@ -196,8 +206,17 @@ async function loadUsers() {
                         <td class="fw-medium">${escapeHtml(user.firstName || '')} ${escapeHtml(user.lastName || '')}</td>
                         <td>${escapeHtml(user.email || '')}</td>
                         <td><span class="badge bg-primary">${escapeHtml(user.role || '')}</span></td>
+                        <td>${escapeHtml(user.district || '-')}</td>
                         <td><span class="badge ${statusBadge}">${escapeHtml(user.status || '')}</span></td>
                         <td class="text-muted">${lastLogin}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="editUser('${user.id}')" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${user.id}', '${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}')" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
                     </tr>
                 `;
             });
@@ -205,11 +224,189 @@ async function loadUsers() {
             html += '</tbody></table></div>';
             updateDetailContent(html);
         } else {
-            updateDetailContent('<p class="text-muted">No user data available</p>');
+            updateDetailContent('<div class="text-center py-5"><p class="text-muted">No users found</p><button class="btn btn-primary" onclick="showAddUserModal()"><i class="bi bi-person-plus"></i> Add First User</button></div>');
         }
     } catch (error) {
         console.error('Error loading users:', error);
         updateDetailContent('<div class="alert alert-danger">Error loading users: ' + error.message + '</div>');
+    }
+}
+
+/**
+ * Show/hide action buttons
+ */
+function showButton(buttonId) {
+    const btn = document.getElementById(buttonId);
+    if (btn) btn.style.display = 'inline-block';
+}
+
+function hideButton(buttonId) {
+    const btn = document.getElementById(buttonId);
+    if (btn) btn.style.display = 'none';
+}
+
+/**
+ * Show add user modal
+ */
+function showAddUserModal() {
+    document.getElementById('addUserForm').reset();
+    const modal = new bootstrap.Modal(document.getElementById('addUserModal'));
+    modal.show();
+}
+
+/**
+ * Save new user
+ */
+async function saveUser() {
+    const form = document.getElementById('addUserForm');
+    const formData = new FormData(form);
+    
+    // Validate form
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+    
+    const userData = {
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        email: formData.get('email'),
+        username: formData.get('username'),
+        role: formData.get('role'),
+        district: formData.get('district') || null,
+        phoneNumber: formData.get('phoneNumber') || null,
+        address: formData.get('address') || null,
+        language: formData.get('language') || 'en',
+        password: formData.get('password'),
+        status: formData.get('status') || 'ACTIVE'
+    };
+    
+    try {
+        const response = await fetch('/api/users', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(userData)
+        });
+        
+        if (response.ok) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+            modal.hide();
+            showSuccessMessage('User created successfully');
+            loadUserManagement(); // Refresh the user list
+        } else {
+            const errorData = await response.json();
+            showErrorMessage('Failed to create user: ' + (errorData.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error creating user:', error);
+        showErrorMessage('Failed to create user: ' + error.message);
+    }
+}
+
+/**
+ * Edit user
+ */
+async function editUser(userId) {
+    try {
+        const response = await fetchWithErrorHandling(`/api/users/${userId}`);
+        if (response) {
+            // Populate edit form
+            document.getElementById('editUserId').value = response.id;
+            document.getElementById('editFirstName').value = response.firstName || '';
+            document.getElementById('editLastName').value = response.lastName || '';
+            document.getElementById('editEmail').value = response.email || '';
+            document.getElementById('editUsername').value = response.username || '';
+            document.getElementById('editRole').value = response.role || '';
+            document.getElementById('editDistrict').value = response.district || '';
+            document.getElementById('editPhoneNumber').value = response.phoneNumber || '';
+            document.getElementById('editAddress').value = response.address || '';
+            document.getElementById('editLanguage').value = response.language || 'en';
+            document.getElementById('editStatus').value = response.status || 'ACTIVE';
+            
+            const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+            modal.show();
+        }
+    } catch (error) {
+        console.error('Error loading user:', error);
+        showErrorMessage('Failed to load user data');
+    }
+}
+
+/**
+ * Update user
+ */
+async function updateUser() {
+    const form = document.getElementById('editUserForm');
+    const formData = new FormData(form);
+    
+    // Validate form
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+    
+    const userId = formData.get('id');
+    const userData = {
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        email: formData.get('email'),
+        role: formData.get('role'),
+        district: formData.get('district') || null,
+        phoneNumber: formData.get('phoneNumber') || null,
+        address: formData.get('address') || null,
+        language: formData.get('language') || 'en',
+        status: formData.get('status')
+    };
+    
+    try {
+        const response = await fetch(`/api/users/${userId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(userData)
+        });
+        
+        if (response.ok) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editUserModal'));
+            modal.hide();
+            showSuccessMessage('User updated successfully');
+            loadUserManagement(); // Refresh the user list
+        } else {
+            const errorData = await response.json();
+            showErrorMessage('Failed to update user: ' + (errorData.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error updating user:', error);
+        showErrorMessage('Failed to update user: ' + error.message);
+    }
+}
+
+/**
+ * Delete user
+ */
+async function deleteUser(userId, userName) {
+    if (!confirm(`Are you sure you want to delete user "${userName}"? This action cannot be undone.`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/users/${userId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showSuccessMessage('User deleted successfully');
+            loadUserManagement(); // Refresh the user list
+        } else {
+            const errorData = await response.json();
+            showErrorMessage('Failed to delete user: ' + (errorData.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error deleting user:', error);
+        showErrorMessage('Failed to delete user: ' + error.message);
     }
 }
 
@@ -359,6 +556,254 @@ async function loadResourceMetrics() {
     } catch (error) {
         console.error('Error loading resource metrics:', error);
         updateDetailContent('<div class="alert alert-danger">Error loading resource metrics: ' + error.message + '</div>');
+    }
+}
+
+/**
+ * Load client management interface with CRUD functionality
+ */
+async function loadClientManagement() {
+    updateDetailContent('Loading client management...', true);
+    showButton('addClientBtn');
+    hideButton('addUserBtn');
+    hideButton('addReferralBtn');
+    
+    try {
+        const response = await fetchWithErrorHandling('/api/clients');
+        if (response && response.clients) {
+            const clients = response.clients;
+            
+            let html = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6>Client Management</h6>
+                    <div>
+                        <span class="badge bg-success me-2">${clients.length} clients</span>
+                        <button class="btn btn-sm btn-success" onclick="showAddClientModal()">
+                            <i class="bi bi-person-heart"></i> Add Client
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Risk Level</th>
+                                <th>Emergency Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            clients.forEach(client => {
+                const riskBadge = client.riskLevel === 'CRITICAL' ? 'bg-danger' : 
+                                client.riskLevel === 'HIGH' ? 'bg-warning' : 
+                                client.riskLevel === 'MEDIUM' ? 'bg-info' : 'bg-success';
+                const userName = client.user ? `${client.user.firstName || ''} ${client.user.lastName || ''}` : 'N/A';
+                const userEmail = client.user ? client.user.email || '' : '';
+                const userPhone = client.user ? client.user.phoneNumber || '' : '';
+                
+                html += `
+                    <tr>
+                        <td class="fw-medium">${escapeHtml(userName)}</td>
+                        <td>${client.age || 'N/A'}</td>
+                        <td>${escapeHtml(userEmail)}</td>
+                        <td>${escapeHtml(userPhone)}</td>
+                        <td><span class="badge ${riskBadge}">${escapeHtml(client.riskLevel || 'LOW')}</span></td>
+                        <td>${escapeHtml(client.emergencyContact || 'Not provided')}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="editClient('${client.id}')" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteClient('${client.id}', '${escapeHtml(userName)}')" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            updateDetailContent(html);
+        } else {
+            updateDetailContent('<div class="text-center py-5"><p class="text-muted">No clients found</p><button class="btn btn-success" onclick="showAddClientModal()"><i class="bi bi-person-heart"></i> Add First Client</button></div>');
+        }
+    } catch (error) {
+        console.error('Error loading clients:', error);
+        updateDetailContent('<div class="alert alert-danger">Error loading clients: ' + error.message + '</div>');
+    }
+}
+
+/**
+ * Show add client modal
+ */
+function showAddClientModal() {
+    document.getElementById('addClientForm').reset();
+    const modal = new bootstrap.Modal(document.getElementById('addClientModal'));
+    modal.show();
+}
+
+/**
+ * Save new client
+ */
+async function saveClient() {
+    const form = document.getElementById('addClientForm');
+    const formData = new FormData(form);
+    
+    // Validate form
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+    
+    const clientData = {
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        email: formData.get('email') || null,
+        phoneNumber: formData.get('phoneNumber'),
+        address: formData.get('address'),
+        age: formData.get('age') ? parseInt(formData.get('age')) : null,
+        medicalConditions: formData.get('medicalConditions') || null,
+        emergencyContact: formData.get('emergencyContact') || null,
+        emergencyContactPhone: formData.get('emergencyContactPhone') || null,
+        careNeeds: formData.get('careNeeds') || null,
+        riskLevel: formData.get('riskLevel') || 'LOW'
+    };
+    
+    try {
+        const response = await fetch('/api/clients', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(clientData)
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addClientModal'));
+            modal.hide();
+            showSuccessMessage('Client created successfully. Username: ' + result.username + ', Temporary Password: ' + result.temporaryPassword);
+            loadClientManagement(); // Refresh the client list
+        } else {
+            const errorData = await response.json();
+            showErrorMessage('Failed to create client: ' + (errorData.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error creating client:', error);
+        showErrorMessage('Failed to create client: ' + error.message);
+    }
+}
+
+/**
+ * Edit client
+ */
+async function editClient(clientId) {
+    try {
+        const response = await fetchWithErrorHandling(`/api/clients/${clientId}`);
+        if (response) {
+            // Populate edit form
+            document.getElementById('editClientId').value = response.id;
+            document.getElementById('editClientFirstName').value = response.user?.firstName || '';
+            document.getElementById('editClientLastName').value = response.user?.lastName || '';
+            document.getElementById('editClientEmail').value = response.user?.email || '';
+            document.getElementById('editClientPhone').value = response.user?.phoneNumber || '';
+            document.getElementById('editClientAddress').value = response.user?.address || '';
+            document.getElementById('editClientAge').value = response.age || '';
+            document.getElementById('editClientRiskLevel').value = response.riskLevel || 'LOW';
+            document.getElementById('editClientMedicalConditions').value = response.medicalConditions || '';
+            document.getElementById('editClientEmergencyContact').value = response.emergencyContact || '';
+            document.getElementById('editClientEmergencyContactPhone').value = response.emergencyContactPhone || '';
+            document.getElementById('editClientCareNeeds').value = response.careNeeds || '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('editClientModal'));
+            modal.show();
+        }
+    } catch (error) {
+        console.error('Error loading client:', error);
+        showErrorMessage('Failed to load client data');
+    }
+}
+
+/**
+ * Update client
+ */
+async function updateClient() {
+    const form = document.getElementById('editClientForm');
+    const formData = new FormData(form);
+    
+    // Validate form
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+    
+    const clientId = formData.get('id');
+    const clientData = {
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        email: formData.get('email') || null,
+        phoneNumber: formData.get('phoneNumber'),
+        address: formData.get('address'),
+        age: formData.get('age') ? parseInt(formData.get('age')) : null,
+        medicalConditions: formData.get('medicalConditions') || null,
+        emergencyContact: formData.get('emergencyContact') || null,
+        emergencyContactPhone: formData.get('emergencyContactPhone') || null,
+        careNeeds: formData.get('careNeeds') || null,
+        riskLevel: formData.get('riskLevel')
+    };
+    
+    try {
+        const response = await fetch(`/api/clients/${clientId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(clientData)
+        });
+        
+        if (response.ok) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editClientModal'));
+            modal.hide();
+            showSuccessMessage('Client updated successfully');
+            loadClientManagement(); // Refresh the client list
+        } else {
+            const errorData = await response.json();
+            showErrorMessage('Failed to update client: ' + (errorData.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error updating client:', error);
+        showErrorMessage('Failed to update client: ' + error.message);
+    }
+}
+
+/**
+ * Delete client
+ */
+async function deleteClient(clientId, clientName) {
+    if (!confirm(`Are you sure you want to delete client "${clientName}"? This action cannot be undone and will also delete their user account.`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/clients/${clientId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showSuccessMessage('Client deleted successfully');
+            loadClientManagement(); // Refresh the client list
+        } else {
+            const errorData = await response.json();
+            showErrorMessage('Failed to delete client: ' + (errorData.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error deleting client:', error);
+        showErrorMessage('Failed to delete client: ' + error.message);
     }
 }
 
@@ -597,9 +1042,20 @@ window.addEventListener('beforeunload', function() {
 });
 
 // Export functions for global access
-window.loadUsers = loadUsers;
+window.loadUserManagement = loadUserManagement;
+window.loadClientManagement = loadClientManagement;
 window.loadPerformanceMetrics = loadPerformanceMetrics;
 window.loadResourceMetrics = loadResourceMetrics;
 window.loadCriticalAlerts = loadCriticalAlerts;
 window.loadSystemHealth = loadSystemHealth;
 window.refreshDashboard = refreshDashboard;
+window.showAddUserModal = showAddUserModal;
+window.saveUser = saveUser;
+window.editUser = editUser;
+window.updateUser = updateUser;
+window.deleteUser = deleteUser;
+window.showAddClientModal = showAddClientModal;
+window.saveClient = saveClient;
+window.editClient = editClient;
+window.updateClient = updateClient;
+window.deleteClient = deleteClient;

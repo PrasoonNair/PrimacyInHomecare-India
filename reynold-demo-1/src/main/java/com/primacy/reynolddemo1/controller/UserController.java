@@ -17,6 +17,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.primacy.reynolddemo1.entity.User;
+import java.time.LocalDateTime;
 
 /**
  * REST controller for user management operations.
@@ -33,9 +41,11 @@ import java.util.UUID;
 public class UserController {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserController(UserRepository userRepository) {
+    public UserController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -209,6 +219,150 @@ public class UserController {
         return ResponseEntity.ok(userInfo);
     }
 
+    /**
+     * Create a new user.
+     * 
+     * @param userRequest user creation request
+     * @param authentication the authentication object
+     * @return created user
+     */
+    @PostMapping
+    public ResponseEntity<?> createUser(@RequestBody UserCreateRequest userRequest, Authentication authentication) {
+        log.info("Creating new user: {} by GM: {}", userRequest.getUsername(), authentication.getName());
+        
+        try {
+            // Validate username uniqueness
+            if (userRepository.existsByUsername(userRequest.getUsername())) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Username already exists"));
+            }
+            
+            // Validate email and role combination
+            if (userRepository.existsByEmailAndRole(userRequest.getEmail(), userRequest.getRole())) {
+                return ResponseEntity.badRequest().body(Map.of("message", "User with this email and role already exists"));
+            }
+            
+            // Create new user
+            User newUser = User.builder()
+                .firstName(userRequest.getFirstName())
+                .lastName(userRequest.getLastName())
+                .email(userRequest.getEmail())
+                .username(userRequest.getUsername())
+                .passwordHash(passwordEncoder.encode(userRequest.getPassword()))
+                .role(userRequest.getRole())
+                .district(userRequest.getDistrict())
+                .phoneNumber(userRequest.getPhoneNumber())
+                .address(userRequest.getAddress())
+                .language(userRequest.getLanguage() != null ? userRequest.getLanguage() : "en")
+                .status(userRequest.getStatus() != null ? userRequest.getStatus() : User.UserStatus.ACTIVE)
+                .authMethod(User.AuthMethod.PASSWORD)
+                .grantedBy(authentication.getName())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+            
+            User savedUser = userRepository.save(newUser);
+            log.info("User created successfully: {}", savedUser.getUsername());
+            
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
+            
+        } catch (Exception e) {
+            log.error("Error creating user: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "Failed to create user: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Update an existing user.
+     * 
+     * @param userId the user ID
+     * @param userRequest user update request
+     * @param authentication the authentication object
+     * @return updated user
+     */
+    @PutMapping("/{userId}")
+    public ResponseEntity<?> updateUser(@PathVariable UUID userId, 
+                                       @RequestBody UserUpdateRequest userRequest, 
+                                       Authentication authentication) {
+        log.info("Updating user: {} by GM: {}", userId, authentication.getName());
+        
+        try {
+            Optional<User> existingUserOpt = userRepository.findById(userId);
+            if (existingUserOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            User existingUser = existingUserOpt.get();
+            
+            // Check if email and role combination is unique (excluding current user)
+            if (!existingUser.getEmail().equals(userRequest.getEmail()) || !existingUser.getRole().equals(userRequest.getRole())) {
+                if (userRepository.existsByEmailAndRole(userRequest.getEmail(), userRequest.getRole())) {
+                    return ResponseEntity.badRequest().body(Map.of("message", "User with this email and role already exists"));
+                }
+            }
+            
+            // Update user fields
+            existingUser.setFirstName(userRequest.getFirstName());
+            existingUser.setLastName(userRequest.getLastName());
+            existingUser.setEmail(userRequest.getEmail());
+            existingUser.setRole(userRequest.getRole());
+            existingUser.setDistrict(userRequest.getDistrict());
+            existingUser.setPhoneNumber(userRequest.getPhoneNumber());
+            existingUser.setAddress(userRequest.getAddress());
+            existingUser.setLanguage(userRequest.getLanguage());
+            existingUser.setStatus(userRequest.getStatus());
+            existingUser.setUpdatedAt(LocalDateTime.now());
+            
+            User updatedUser = userRepository.save(existingUser);
+            log.info("User updated successfully: {}", updatedUser.getUsername());
+            
+            return ResponseEntity.ok(updatedUser);
+            
+        } catch (Exception e) {
+            log.error("Error updating user: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "Failed to update user: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Delete a user.
+     * 
+     * @param userId the user ID
+     * @param authentication the authentication object
+     * @return deletion result
+     */
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable UUID userId, Authentication authentication) {
+        log.info("Deleting user: {} by GM: {}", userId, authentication.getName());
+        
+        try {
+            Optional<User> userOpt = userRepository.findById(userId);
+            if (userOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            User user = userOpt.get();
+            
+            // Prevent deletion of the current user
+            CustomUserDetailsService.CustomUserPrincipal currentUser = 
+                (CustomUserDetailsService.CustomUserPrincipal) authentication.getPrincipal();
+            if (user.getId().equals(currentUser.getUser().getId())) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Cannot delete your own account"));
+            }
+            
+            userRepository.delete(user);
+            log.info("User deleted successfully: {}", user.getUsername());
+            
+            return ResponseEntity.ok(Map.of("message", "User deleted successfully"));
+            
+        } catch (Exception e) {
+            log.error("Error deleting user: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "Failed to delete user: " + e.getMessage()));
+        }
+    }
+
     // Helper methods
     
     private Map<String, Long> getUserCountByRole() {
@@ -217,5 +371,99 @@ public class UserController {
             roleCounts.put(role.name(), userRepository.countByRole(role));
         }
         return roleCounts;
+    }
+
+    /**
+     * Request DTO for user creation.
+     */
+    public static class UserCreateRequest {
+        private String firstName;
+        private String lastName;
+        private String email;
+        private String username;
+        private String password;
+        private User.UserRole role;
+        private String district;
+        private String phoneNumber;
+        private String address;
+        private String language;
+        private User.UserStatus status;
+
+        // Getters and setters
+        public String getFirstName() { return firstName; }
+        public void setFirstName(String firstName) { this.firstName = firstName; }
+        
+        public String getLastName() { return lastName; }
+        public void setLastName(String lastName) { this.lastName = lastName; }
+        
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+        
+        public String getUsername() { return username; }
+        public void setUsername(String username) { this.username = username; }
+        
+        public String getPassword() { return password; }
+        public void setPassword(String password) { this.password = password; }
+        
+        public User.UserRole getRole() { return role; }
+        public void setRole(User.UserRole role) { this.role = role; }
+        
+        public String getDistrict() { return district; }
+        public void setDistrict(String district) { this.district = district; }
+        
+        public String getPhoneNumber() { return phoneNumber; }
+        public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+        
+        public String getAddress() { return address; }
+        public void setAddress(String address) { this.address = address; }
+        
+        public String getLanguage() { return language; }
+        public void setLanguage(String language) { this.language = language; }
+        
+        public User.UserStatus getStatus() { return status; }
+        public void setStatus(User.UserStatus status) { this.status = status; }
+    }
+
+    /**
+     * Request DTO for user updates.
+     */
+    public static class UserUpdateRequest {
+        private String firstName;
+        private String lastName;
+        private String email;
+        private User.UserRole role;
+        private String district;
+        private String phoneNumber;
+        private String address;
+        private String language;
+        private User.UserStatus status;
+
+        // Getters and setters
+        public String getFirstName() { return firstName; }
+        public void setFirstName(String firstName) { this.firstName = firstName; }
+        
+        public String getLastName() { return lastName; }
+        public void setLastName(String lastName) { this.lastName = lastName; }
+        
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+        
+        public User.UserRole getRole() { return role; }
+        public void setRole(User.UserRole role) { this.role = role; }
+        
+        public String getDistrict() { return district; }
+        public void setDistrict(String district) { this.district = district; }
+        
+        public String getPhoneNumber() { return phoneNumber; }
+        public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+        
+        public String getAddress() { return address; }
+        public void setAddress(String address) { this.address = address; }
+        
+        public String getLanguage() { return language; }
+        public void setLanguage(String language) { this.language = language; }
+        
+        public User.UserStatus getStatus() { return status; }
+        public void setStatus(User.UserStatus status) { this.status = status; }
     }
 }

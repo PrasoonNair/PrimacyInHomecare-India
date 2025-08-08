@@ -3,6 +3,7 @@
 /home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/config/SecurityConfig.java
 /home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/config/WebSocketConfig.java
 /home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/controller/AuthController.java
+/home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/controller/ClientController.java
 /home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/controller/DashboardController.java
 /home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/controller/GeneralManagerController.java
 /home/runner/workspace/reynold-demo-1/src/main/java/com/primacy/reynolddemo1/controller/LanguageController.java

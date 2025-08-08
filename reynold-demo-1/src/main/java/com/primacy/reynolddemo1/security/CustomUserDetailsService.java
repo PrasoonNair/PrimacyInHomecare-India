@@ -151,5 +151,15 @@ public class CustomUserDetailsService implements UserDetailsService {
         public boolean isGeneralManager() {
             return user.hasRole(User.UserRole.GENERAL_MANAGER);
         }
+        
+        /**
+         * Check if user has specific role.
+         * 
+         * @param role the role to check
+         * @return true if user has the specified role
+         */
+        public boolean hasRole(User.UserRole role) {
+            return user.hasRole(role);
+        }
     }
 }

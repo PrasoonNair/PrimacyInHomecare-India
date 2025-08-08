@@ -163,4 +163,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     @Query("SELECT u FROM User u WHERE u.createdAt >= CURRENT_TIMESTAMP - :days DAY")
     List<User> findUsersCreatedInLastDays(@Param("days") int days);
+
+    /**
+     * Count users by status.
+     * 
+     * @param status the user status
+     * @return count of users with the specified status
+     */
+    long countByStatus(User.UserStatus status);
 }
