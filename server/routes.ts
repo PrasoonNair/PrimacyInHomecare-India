@@ -5342,5 +5342,134 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Integration Capabilities Routes
+
+  // Third-Party API Routes
+  app.get("/api/integrations/third-party", isAuthenticated, async (req, res) => {
+    try {
+      const mockIntegrations = [
+        {
+          id: "1",
+          name: "FHIR Healthcare API",
+          provider: "Healthcare Systems Inc",
+          status: "active",
+          health: { status: "healthy", uptime: 99.9 }
+        }
+      ];
+      res.json(mockIntegrations);
+    } catch (error) {
+      console.error("Error fetching API integrations:", error);
+      res.status(500).json({ error: "Failed to fetch API integrations" });
+    }
+  });
+
+  // EHR System Routes
+  app.get("/api/integrations/ehr-systems", isAuthenticated, async (req, res) => {
+    try {
+      const mockSystems = [
+        {
+          id: "1",
+          name: "AIIMS Hospital EHR",
+          vendor: "Epic",
+          status: "connected"
+        }
+      ];
+      res.json(mockSystems);
+    } catch (error) {
+      console.error("Error fetching EHR systems:", error);
+      res.status(500).json({ error: "Failed to fetch EHR systems" });
+    }
+  });
+
+  // Payment Gateway Routes
+  app.get("/api/integrations/payment-gateways", isAuthenticated, async (req, res) => {
+    try {
+      const mockGateways = [
+        {
+          id: "1",
+          name: "Razorpay Healthcare",
+          provider: "razorpay",
+          status: "active"
+        }
+      ];
+      res.json(mockGateways);
+    } catch (error) {
+      console.error("Error fetching payment gateways:", error);
+      res.status(500).json({ error: "Failed to fetch payment gateways" });
+    }
+  });
+
+  // SMS Gateway Routes
+  app.get("/api/integrations/sms-gateways", isAuthenticated, async (req, res) => {
+    try {
+      const mockGateways = [
+        {
+          id: "1",
+          name: "TextLocal India",
+          provider: "textlocal",
+          status: "active"
+        }
+      ];
+      res.json(mockGateways);
+    } catch (error) {
+      console.error("Error fetching SMS gateways:", error);
+      res.status(500).json({ error: "Failed to fetch SMS gateways" });
+    }
+  });
+
+  // Email Service Routes
+  app.get("/api/integrations/email-services", isAuthenticated, async (req, res) => {
+    try {
+      const mockServices = [
+        {
+          id: "1",
+          name: "SendGrid Healthcare",
+          provider: "sendgrid",
+          status: "active"
+        }
+      ];
+      res.json(mockServices);
+    } catch (error) {
+      console.error("Error fetching email services:", error);
+      res.status(500).json({ error: "Failed to fetch email services" });
+    }
+  });
+
+  // Calendar Sync Routes
+  app.get("/api/integrations/calendar-providers", isAuthenticated, async (req, res) => {
+    try {
+      const mockProviders = [
+        {
+          id: "1",
+          name: "Dr. Priya Sharma - Google Calendar",
+          provider: "google",
+          status: "connected"
+        }
+      ];
+      res.json(mockProviders);
+    } catch (error) {
+      console.error("Error fetching calendar providers:", error);
+      res.status(500).json({ error: "Failed to fetch calendar providers" });
+    }
+  });
+
+  // WhatsApp Integration Routes
+  app.get("/api/integrations/whatsapp-accounts", isAuthenticated, async (req, res) => {
+    try {
+      const mockAccounts = [
+        {
+          id: "1",
+          name: "MyCareTeam Healthcare",
+          phoneNumber: "+919876543210",
+          status: "active"
+        }
+      ];
+      res.json(mockAccounts);
+    } catch (error) {
+      console.error("Error fetching WhatsApp accounts:", error);
+      res.status(500).json({ error: "Failed to fetch WhatsApp accounts" });
+    }
+  });
+
   return httpServer;
 }
