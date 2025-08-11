@@ -13,7 +13,7 @@ import {
   Smartphone, 
   Download, 
   Settings, 
-  Refresh, 
+  RefreshCw, 
   Globe, 
   Zap,
   Monitor,
@@ -571,7 +571,7 @@ export default function PWASupport() {
                   onClick={() => updateServiceWorkerMutation.mutate()}
                   disabled={updateServiceWorkerMutation.isPending}
                 >
-                  <Refresh className="h-4 w-4 mr-2" />
+                  <RefreshCw className="h-4 w-4 mr-2" />
                   Update
                 </Button>
               </CardTitle>
