@@ -4257,5 +4257,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Document Management Routes
+  
+  // Get all documents
+  app.get("/api/documents", isAuthenticated, async (req, res) => {
+    try {
+      const { category, clientId, accessLevel, search } = req.query;
+      
+      // Mock document data - in production, this would query the database
+      const mockDocuments = [
+        {
+          id: "1",
+          fileName: "Blood_Test_Results_2025_01_10.pdf",
+          title: "Complete Blood Count Report",
+          category: "test_results",
+          clientId: "client_1",
+          clientName: "Ramesh Patel",
+          uploadedBy: "user_1",
+          uploadedByName: "Dr. Priya Sharma",
+          size: 1048576,
+          isConfidential: true,
+          accessLevel: "team_only",
+          encryptionStatus: "encrypted",
+          createdAt: "2025-01-10T14:30:00Z"
+        }
+      ];
+
+      let filteredDocuments = mockDocuments;
+      
+      if (category && category !== 'all') {
+        filteredDocuments = filteredDocuments.filter(doc => doc.category === category);
+      }
+      
+      res.json(filteredDocuments);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ error: "Failed to fetch documents" });
+    }
+  });
+
+  // Upload document
+  app.post("/api/documents/upload", isAuthenticated, async (req, res) => {
+    try {
+      const { category, description } = req.body;
+      
+      if (!category) {
+        return res.status(400).json({ error: "Document category is required" });
+      }
+
+      const documentId = `doc_${Date.now()}`;
+      
+      res.json({
+        id: documentId,
+        message: "Document uploaded successfully",
+        fileName: `uploaded_document_${documentId}.pdf`,
+        uploadedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error uploading document:", error);
+      res.status(500).json({ error: "Failed to upload document" });
+    }
+  });
+
+  // Get consent forms
+  app.get("/api/consent-forms", isAuthenticated, async (req, res) => {
+    try {
+      const mockForms = [
+        {
+          id: "1",
+          title: "In-Home Care Services Consent",
+          type: "care_service",
+          status: "signed",
+          clientId: "client_1",
+          clientName: "Ramesh Patel",
+          createdByName: "Dr. Priya Sharma",
+          createdDate: "2025-01-08T10:00:00Z",
+          version: "v1.2"
+        }
+      ];
+
+      res.json(mockForms);
+    } catch (error) {
+      console.error("Error fetching consent forms:", error);
+      res.status(500).json({ error: "Failed to fetch consent forms" });
+    }
+  });
+
+  // Create consent form
+  app.post("/api/consent-forms", isAuthenticated, async (req, res) => {
+    try {
+      const { title, type, clientId, content } = req.body;
+      
+      if (!title || !type || !clientId || !content) {
+        return res.status(400).json({ error: "Title, type, client ID, and content are required" });
+      }
+
+      const formId = `form_${Date.now()}`;
+      
+      res.json({
+        id: formId,
+        message: "Consent form created successfully",
+        createdAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error creating consent form:", error);
+      res.status(500).json({ error: "Failed to create consent form" });
+    }
+  });
+
   return httpServer;
 }

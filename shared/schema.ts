@@ -893,6 +893,180 @@ export const insertAssessmentSchema = createInsertSchema(assessments).omit({
   updatedAt: true,
 });
 
+// Document Management Enums
+export const documentCategoryEnum = pgEnum("document_category", [
+  "medical",
+  "legal", 
+  "consent",
+  "assessment",
+  "care_plan",
+  "insurance",
+  "identification",
+  "photos",
+  "videos",
+  "other"
+]);
+
+export const documentAccessLevelEnum = pgEnum("document_access_level", [
+  "public",
+  "team_only", 
+  "doctor_only",
+  "admin_only"
+]);
+
+export const documentStatusEnum = pgEnum("document_status", [
+  "active",
+  "archived",
+  "deleted"
+]);
+
+export const shareStatusEnum = pgEnum("share_status", [
+  "active",
+  "expired",
+  "revoked"
+]);
+
+export const consentStatusEnum = pgEnum("consent_status", [
+  "draft",
+  "sent",
+  "signed", 
+  "expired",
+  "declined"
+]);
+
+export const consentTypeEnum = pgEnum("consent_type", [
+  "care_service",
+  "medical_procedure",
+  "information_sharing",
+  "photography",
+  "medication",
+  "emergency_contact"
+]);
+
+// Document management tables
+export const documentsManagement = pgTable("documents_management", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fileName: varchar("file_name").notNull(),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  category: documentCategoryEnum("category").notNull(),
+  subcategory: varchar("subcategory"),
+  clientId: varchar("client_id").references(() => users.id),
+  uploadedBy: varchar("uploaded_by").notNull().references(() => users.id),
+  filePath: varchar("file_path").notNull(),
+  fileSize: integer("file_size").notNull(),
+  mimeType: varchar("mime_type").notNull(),
+  isConfidential: boolean("is_confidential").default(false),
+  accessLevel: documentAccessLevelEnum("access_level").default("team_only"),
+  encryptionStatus: varchar("encryption_status").default("encrypted"),
+  tags: text("tags").array(),
+  medicalProvider: varchar("medical_provider"),
+  relatedDiagnosis: varchar("related_diagnosis"),
+  dateOfService: timestamp("date_of_service"),
+  status: documentStatusEnum("status").default("active"),
+  accessCount: integer("access_count").default(0),
+  lastAccessed: timestamp("last_accessed"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Document versions table
+export const documentVersions = pgTable("document_versions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  documentId: varchar("document_id").notNull().references(() => documentsManagement.id, { onDelete: "cascade" }),
+  version: varchar("version").notNull(),
+  fileName: varchar("file_name").notNull(),
+  filePath: varchar("file_path").notNull(),
+  fileSize: integer("file_size").notNull(),
+  uploadedBy: varchar("uploaded_by").notNull().references(() => users.id),
+  changeDescription: text("change_description"),
+  isCurrentVersion: boolean("is_current_version").default(false),
+  status: varchar("status").default("active"),
+  checksumHash: varchar("checksum_hash"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Document shares table  
+export const documentShares = pgTable("document_shares", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  documentId: varchar("document_id").notNull().references(() => documentsManagement.id, { onDelete: "cascade" }),
+  sharedWith: varchar("shared_with").notNull(),
+  sharedWithName: varchar("shared_with_name").notNull(),
+  sharedWithType: varchar("shared_with_type").notNull(), // 'family', 'care_team', 'external'
+  sharedBy: varchar("shared_by").notNull().references(() => users.id),
+  permissions: text("permissions").array(), // ['view', 'download', 'comment']
+  expiryDate: timestamp("expiry_date"),
+  status: shareStatusEnum("status").default("active"),
+  shareUrl: varchar("share_url"),
+  requiresPassword: boolean("requires_password").default(false),
+  passwordHash: varchar("password_hash"),
+  accessCount: integer("access_count").default(0),
+  lastAccessed: timestamp("last_accessed"),
+  message: text("message"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Consent forms table
+export const consentForms = pgTable("consent_forms", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  type: consentTypeEnum("type").notNull(),
+  status: consentStatusEnum("status").default("draft"),
+  clientId: varchar("client_id").notNull().references(() => users.id),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  version: varchar("version").default("v1.0"),
+  isRequired: boolean("is_required").default(true),
+  sentDate: timestamp("sent_date"),
+  signedDate: timestamp("signed_date"),
+  expiryDate: timestamp("expiry_date"),
+  signedBy: varchar("signed_by").references(() => users.id),
+  digitalSignature: text("digital_signature"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Document access logs table
+export const documentAccessLogs = pgTable("document_access_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  documentId: varchar("document_id").references(() => documentsManagement.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  action: varchar("action").notNull(), // 'view', 'download', 'share', 'encrypt', 'decrypt'
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for document management
+export const insertDocumentManagementSchema = createInsertSchema(documentsManagement).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDocumentVersionSchema = createInsertSchema(documentVersions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDocumentShareSchema = createInsertSchema(documentShares).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertConsentFormSchema = createInsertSchema(consentForms).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDocumentAccessLogSchema = createInsertSchema(documentAccessLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertDocumentSchema = createInsertSchema(documents).omit({
   id: true,
   createdAt: true,
