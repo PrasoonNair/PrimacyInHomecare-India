@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { FileTextIcon, PlusIcon, SaveIcon, TemplateIcon, AlertTriangleIcon, ClipboardListIcon } from "lucide-react";
+import { FileTextIcon, PlusIcon, SaveIcon, FileIcon, AlertTriangleIcon, ClipboardListIcon } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 interface VisitNote {
@@ -367,7 +367,7 @@ export function VisitDocumentation() {
           <Card data-testid="templates-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TemplateIcon className="h-5 w-5" />
+                <FileIcon className="h-5 w-5" />
                 Documentation Templates
               </CardTitle>
               <CardDescription>Pre-configured templates for different types of visit documentation</CardDescription>

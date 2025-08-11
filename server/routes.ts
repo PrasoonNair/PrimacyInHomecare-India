@@ -7,7 +7,7 @@ import { authService } from "./authService";
 import { initializeAuthentication } from "./initializeAuth";
 import * as aiInsightsService from "./aiInsightsSimple";
 import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertVisitVerificationSchema, insertVisitAlertSchema, insertVisitSchedulePreferenceSchema, insertVisitDocumentationTemplateSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, type UpsertUser } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertVisitVerificationSchema, insertVisitAlertSchema, insertVisitSchedulePreferenceSchema, insertVisitDocumentationTemplateSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, insertAssessmentFormTemplateSchema, insertAssessmentFormResponseSchema, insertAssessmentScoringScaleSchema, insertFormBuilderElementSchema, insertAssessmentHistorySchema, insertAssessmentScheduleSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Test login page for debugging
@@ -3176,6 +3176,373 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error rejecting care plan:", error);
       res.status(500).json({ message: "Failed to reject care plan" });
+    }
+  });
+
+  // ===== ASSESSMENT FORMS SYSTEM API ROUTES =====
+
+  // Assessment Form Templates
+  app.get('/api/assessment-form-templates', isAuthenticated, async (req, res) => {
+    try {
+      const { type, category } = req.query;
+      let templates;
+      
+      if (type) {
+        templates = await storage.getAssessmentFormTemplatesByType(type as string);
+      } else if (category) {
+        templates = await storage.getAssessmentFormTemplatesByCategory(category as string);
+      } else {
+        templates = await storage.getAssessmentFormTemplates();
+      }
+      
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching assessment form templates:", error);
+      res.status(500).json({ message: "Failed to fetch assessment form templates" });
+    }
+  });
+
+  app.post('/api/assessment-form-templates', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const validatedData = insertAssessmentFormTemplateSchema.parse(req.body);
+      const template = await storage.createAssessmentFormTemplate(validatedData);
+      res.json(template);
+    } catch (error) {
+      console.error("Error creating assessment form template:", error);
+      res.status(500).json({ message: "Failed to create assessment form template" });
+    }
+  });
+
+  app.get('/api/assessment-form-templates/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const template = await storage.getAssessmentFormTemplate(id);
+      if (!template) {
+        return res.status(404).json({ message: "Assessment form template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error fetching assessment form template:", error);
+      res.status(500).json({ message: "Failed to fetch assessment form template" });
+    }
+  });
+
+  app.put('/api/assessment-form-templates/:id', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertAssessmentFormTemplateSchema.partial().parse(req.body);
+      const template = await storage.updateAssessmentFormTemplate(id, validatedData);
+      if (!template) {
+        return res.status(404).json({ message: "Assessment form template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error updating assessment form template:", error);
+      res.status(500).json({ message: "Failed to update assessment form template" });
+    }
+  });
+
+  app.delete('/api/assessment-form-templates/:id', requireRole(['administrator', 'general_manager']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteAssessmentFormTemplate(id);
+      if (!success) {
+        return res.status(404).json({ message: "Assessment form template not found" });
+      }
+      res.json({ message: "Assessment form template deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting assessment form template:", error);
+      res.status(500).json({ message: "Failed to delete assessment form template" });
+    }
+  });
+
+  // Assessment Form Responses
+  app.post('/api/assessment-form-responses', requireRole(['implementor', 'care_team_member']), async (req, res) => {
+    try {
+      const validatedData = insertAssessmentFormResponseSchema.parse(req.body);
+      const response = await storage.createAssessmentFormResponse(validatedData);
+      res.json(response);
+    } catch (error) {
+      console.error("Error creating assessment form response:", error);
+      res.status(500).json({ message: "Failed to create assessment form response" });
+    }
+  });
+
+  app.get('/api/assessment-form-responses/client/:clientId', isAuthenticated, async (req, res) => {
+    try {
+      const { clientId } = req.params;
+      const { templateId, status } = req.query;
+      
+      let responses;
+      if (templateId) {
+        responses = await storage.getAssessmentFormResponsesByTemplate(clientId, templateId as string);
+      } else if (status) {
+        responses = await storage.getAssessmentFormResponsesByStatus(clientId, status as string);
+      } else {
+        responses = await storage.getAssessmentFormResponsesByClient(clientId);
+      }
+      
+      res.json(responses);
+    } catch (error) {
+      console.error("Error fetching assessment form responses:", error);
+      res.status(500).json({ message: "Failed to fetch assessment form responses" });
+    }
+  });
+
+  app.get('/api/assessment-form-responses/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const response = await storage.getAssessmentFormResponse(id);
+      if (!response) {
+        return res.status(404).json({ message: "Assessment form response not found" });
+      }
+      res.json(response);
+    } catch (error) {
+      console.error("Error fetching assessment form response:", error);
+      res.status(500).json({ message: "Failed to fetch assessment form response" });
+    }
+  });
+
+  app.put('/api/assessment-form-responses/:id', requireRole(['implementor', 'care_team_member']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertAssessmentFormResponseSchema.partial().parse(req.body);
+      const response = await storage.updateAssessmentFormResponse(id, validatedData);
+      if (!response) {
+        return res.status(404).json({ message: "Assessment form response not found" });
+      }
+      res.json(response);
+    } catch (error) {
+      console.error("Error updating assessment form response:", error);
+      res.status(500).json({ message: "Failed to update assessment form response" });
+    }
+  });
+
+  // Assessment Scoring Scales
+  app.get('/api/assessment-scoring-scales', isAuthenticated, async (req, res) => {
+    try {
+      const scales = await storage.getAssessmentScoringScales();
+      res.json(scales);
+    } catch (error) {
+      console.error("Error fetching assessment scoring scales:", error);
+      res.status(500).json({ message: "Failed to fetch assessment scoring scales" });
+    }
+  });
+
+  app.post('/api/assessment-scoring-scales', requireRole(['administrator', 'general_manager']), async (req, res) => {
+    try {
+      const validatedData = insertAssessmentScoringScaleSchema.parse(req.body);
+      const scale = await storage.createAssessmentScoringScale(validatedData);
+      res.json(scale);
+    } catch (error) {
+      console.error("Error creating assessment scoring scale:", error);
+      res.status(500).json({ message: "Failed to create assessment scoring scale" });
+    }
+  });
+
+  app.get('/api/assessment-scoring-scales/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const scale = await storage.getAssessmentScoringScale(id);
+      if (!scale) {
+        return res.status(404).json({ message: "Assessment scoring scale not found" });
+      }
+      res.json(scale);
+    } catch (error) {
+      console.error("Error fetching assessment scoring scale:", error);
+      res.status(500).json({ message: "Failed to fetch assessment scoring scale" });
+    }
+  });
+
+  // Form Builder Elements
+  app.get('/api/form-builder-elements', isAuthenticated, async (req, res) => {
+    try {
+      const { templateId } = req.query;
+      let elements;
+      
+      if (templateId) {
+        elements = await storage.getFormBuilderElementsByTemplate(templateId as string);
+      } else {
+        elements = await storage.getFormBuilderElements();
+      }
+      
+      res.json(elements);
+    } catch (error) {
+      console.error("Error fetching form builder elements:", error);
+      res.status(500).json({ message: "Failed to fetch form builder elements" });
+    }
+  });
+
+  app.post('/api/form-builder-elements', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const validatedData = insertFormBuilderElementSchema.parse(req.body);
+      const element = await storage.createFormBuilderElement(validatedData);
+      res.json(element);
+    } catch (error) {
+      console.error("Error creating form builder element:", error);
+      res.status(500).json({ message: "Failed to create form builder element" });
+    }
+  });
+
+  app.put('/api/form-builder-elements/:id', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertFormBuilderElementSchema.partial().parse(req.body);
+      const element = await storage.updateFormBuilderElement(id, validatedData);
+      if (!element) {
+        return res.status(404).json({ message: "Form builder element not found" });
+      }
+      res.json(element);
+    } catch (error) {
+      console.error("Error updating form builder element:", error);
+      res.status(500).json({ message: "Failed to update form builder element" });
+    }
+  });
+
+  app.delete('/api/form-builder-elements/:id', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteFormBuilderElement(id);
+      if (!success) {
+        return res.status(404).json({ message: "Form builder element not found" });
+      }
+      res.json({ message: "Form builder element deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting form builder element:", error);
+      res.status(500).json({ message: "Failed to delete form builder element" });
+    }
+  });
+
+  // Assessment History
+  app.get('/api/assessment-history/client/:clientId', isAuthenticated, async (req, res) => {
+    try {
+      const { clientId } = req.params;
+      const { templateId, dateFrom, dateTo } = req.query;
+      
+      let history;
+      if (templateId) {
+        history = await storage.getAssessmentHistoryByTemplate(clientId, templateId as string);
+      } else if (dateFrom && dateTo) {
+        history = await storage.getAssessmentHistoryByDateRange(clientId, dateFrom as string, dateTo as string);
+      } else {
+        history = await storage.getAssessmentHistoryByClient(clientId);
+      }
+      
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching assessment history:", error);
+      res.status(500).json({ message: "Failed to fetch assessment history" });
+    }
+  });
+
+  app.post('/api/assessment-history', requireRole(['implementor', 'care_team_member']), async (req, res) => {
+    try {
+      const validatedData = insertAssessmentHistorySchema.parse(req.body);
+      const history = await storage.createAssessmentHistory(validatedData);
+      res.json(history);
+    } catch (error) {
+      console.error("Error creating assessment history:", error);
+      res.status(500).json({ message: "Failed to create assessment history" });
+    }
+  });
+
+  // Assessment Scheduling
+  app.get('/api/assessment-schedules', isAuthenticated, async (req, res) => {
+    try {
+      const { clientId, assessorId, status } = req.query;
+      
+      let schedules;
+      if (clientId) {
+        schedules = await storage.getAssessmentSchedulesByClient(clientId as string);
+      } else if (assessorId) {
+        schedules = await storage.getAssessmentSchedulesByAssessor(assessorId as string);
+      } else if (status) {
+        schedules = await storage.getAssessmentSchedulesByStatus(status as string);
+      } else {
+        schedules = await storage.getAssessmentSchedules();
+      }
+      
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching assessment schedules:", error);
+      res.status(500).json({ message: "Failed to fetch assessment schedules" });
+    }
+  });
+
+  app.post('/api/assessment-schedules', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const validatedData = insertAssessmentScheduleSchema.parse(req.body);
+      const schedule = await storage.createAssessmentSchedule(validatedData);
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error creating assessment schedule:", error);
+      res.status(500).json({ message: "Failed to create assessment schedule" });
+    }
+  });
+
+  app.put('/api/assessment-schedules/:id', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertAssessmentScheduleSchema.partial().parse(req.body);
+      const schedule = await storage.updateAssessmentSchedule(id, validatedData);
+      if (!schedule) {
+        return res.status(404).json({ message: "Assessment schedule not found" });
+      }
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error updating assessment schedule:", error);
+      res.status(500).json({ message: "Failed to update assessment schedule" });
+    }
+  });
+
+  app.delete('/api/assessment-schedules/:id', requireRole(['administrator', 'general_manager', 'implementor']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteAssessmentSchedule(id);
+      if (!success) {
+        return res.status(404).json({ message: "Assessment schedule not found" });
+      }
+      res.json({ message: "Assessment schedule deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting assessment schedule:", error);
+      res.status(500).json({ message: "Failed to delete assessment schedule" });
+    }
+  });
+
+  // Assessment Analytics and Reports
+  app.get('/api/assessment-analytics/client/:clientId/trends', isAuthenticated, async (req, res) => {
+    try {
+      const { clientId } = req.params;
+      const { templateId, period } = req.query;
+      
+      const trends = await storage.getAssessmentTrends(
+        clientId,
+        templateId as string,
+        period as string
+      );
+      
+      res.json(trends);
+    } catch (error) {
+      console.error("Error fetching assessment trends:", error);
+      res.status(500).json({ message: "Failed to fetch assessment trends" });
+    }
+  });
+
+  app.get('/api/assessment-analytics/scores/:templateId', isAuthenticated, async (req, res) => {
+    try {
+      const { templateId } = req.params;
+      const { period, clientGroup } = req.query;
+      
+      const scoreAnalytics = await storage.getAssessmentScoreAnalytics(
+        templateId,
+        period as string,
+        clientGroup as string
+      );
+      
+      res.json(scoreAnalytics);
+    } catch (error) {
+      console.error("Error fetching assessment score analytics:", error);
+      res.status(500).json({ message: "Failed to fetch assessment score analytics" });
     }
   });
 

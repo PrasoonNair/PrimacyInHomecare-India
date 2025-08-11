@@ -1019,6 +1019,211 @@ export type InsertWorkflowStage = z.infer<typeof insertWorkflowStageSchema>;
 export type InsertStaffProfile = z.infer<typeof insertStaffProfileSchema>;
 export type InsertProductivityMetric = z.infer<typeof insertProductivityMetricSchema>;
 
+// Assessment form types enum for India-specific forms
+export const assessmentFormTypeEnum = pgEnum("assessment_form_type", [
+  "initial_needs_assessment",
+  "initial_risk_assessment", 
+  "periodic_reassessment",
+  "discharge_assessment",
+  "emergency_assessment",
+  "family_support_assessment",
+  "functional_capacity_assessment",
+  "cognitive_assessment",
+  "nutritional_assessment",
+  "medication_review",
+  "care_plan_review"
+]);
+
+// Assessment form templates table for India-specific forms
+export const assessmentFormTemplates = pgTable("assessment_form_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  formType: assessmentFormTypeEnum("form_type").notNull(),
+  category: varchar("category").notNull(), // medical, social, functional, safety, etc.
+  version: varchar("version").notNull().default("1.0"),
+  language: varchar("language").notNull().default("en"), // en, hi, ta, mr, bn, etc.
+  isActive: boolean("is_active").default(true),
+  isStandardized: boolean("is_standardized").default(true), // standardized forms vs custom
+  formStructure: jsonb("form_structure").notNull(), // Complete form definition
+  scoringRules: jsonb("scoring_rules"), // Scoring and calculation rules
+  validationRules: jsonb("validation_rules"), // Field validation rules
+  requiredRoles: text("required_roles").array(), // roles that can use this form
+  estimatedTime: integer("estimated_time"), // estimated completion time in minutes
+  frequency: varchar("frequency"), // daily, weekly, monthly, quarterly, annually
+  triggers: jsonb("triggers"), // conditions that trigger this assessment
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  usageCount: integer("usage_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Assessment form responses table
+export const assessmentFormResponses = pgTable("assessment_form_responses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: varchar("template_id").notNull().references(() => assessmentFormTemplates.id),
+  assessmentId: varchar("assessment_id").references(() => assessments.id),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  assessorId: varchar("assessor_id").notNull().references(() => users.id), // who conducted the assessment
+  assessmentType: assessmentFormTypeEnum("assessment_type").notNull(),
+  status: varchar("status").notNull().default("draft"), // draft, in_progress, completed, reviewed, archived
+  responses: jsonb("responses").notNull(), // all form responses
+  calculatedScores: jsonb("calculated_scores"), // computed scores and totals
+  riskLevel: varchar("risk_level"), // low, medium, high, critical
+  recommendations: text("recommendations"),
+  actionItems: jsonb("action_items"), // follow-up actions needed
+  reviewerId: varchar("reviewer_id").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewNotes: text("review_notes"),
+  nextAssessmentDue: timestamp("next_assessment_due"),
+  isArchived: boolean("is_archived").default(false),
+  completedAt: timestamp("completed_at"),
+  startedAt: timestamp("started_at"),
+  duration: integer("duration"), // actual completion time in minutes
+  location: varchar("location"), // where assessment was conducted
+  witnessSignature: text("witness_signature"), // family member or witness
+  assessorSignature: text("assessor_signature"),
+  clientConsent: boolean("client_consent").default(false),
+  attachments: jsonb("attachments"), // file references
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Assessment scoring scales table for standardized scoring systems
+export const assessmentScoringScales = pgTable("assessment_scoring_scales", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  code: varchar("code").notNull().unique(), // ADL, IADL, MMSE, etc.
+  description: text("description"),
+  category: varchar("category").notNull(), // functional, cognitive, behavioral, etc.
+  minScore: integer("min_score").notNull(),
+  maxScore: integer("max_score").notNull(),
+  scoringMethod: varchar("scoring_method").notNull(), // sum, weighted, percentage, etc.
+  interpretationGuide: jsonb("interpretation_guide"), // score ranges and meanings
+  benchmarkData: jsonb("benchmark_data"), // population norms for India
+  language: varchar("language").notNull().default("en"),
+  isStandardized: boolean("is_standardized").default(true),
+  references: text("references"), // research references
+  validatedForIndia: boolean("validated_for_india").default(false),
+  culturalAdaptations: text("cultural_adaptations"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Custom form builder elements table
+export const formBuilderElements = pgTable("form_builder_elements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  elementType: varchar("element_type").notNull(), // text, number, select, checkbox, radio, scale, date, file, signature
+  properties: jsonb("properties").notNull(), // all element configuration
+  category: varchar("category"), // demographic, medical, functional, social, etc.
+  isStandardized: boolean("is_standardized").default(false),
+  usageCount: integer("usage_count").default(0),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Assessment history tracking table
+export const assessmentHistory = pgTable("assessment_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  assessmentType: assessmentFormTypeEnum("assessment_type").notNull(),
+  assessmentDate: timestamp("assessment_date").notNull(),
+  assessorId: varchar("assessor_id").notNull().references(() => users.id),
+  templateId: varchar("template_id").references(() => assessmentFormTemplates.id),
+  responseId: varchar("response_id").references(() => assessmentFormResponses.id),
+  overallScore: decimal("overall_score", { precision: 8, scale: 2 }),
+  riskLevel: varchar("risk_level"),
+  keyFindings: text("key_findings"),
+  changeFromPrevious: jsonb("change_from_previous"), // comparison with previous assessment
+  interventionsRecommended: text("interventions_recommended"),
+  followUpScheduled: timestamp("follow_up_scheduled"),
+  status: varchar("status").notNull(), // completed, reviewed, archived
+  previousAssessmentId: varchar("previous_assessment_id").references(() => assessmentHistory.id),
+  metadata: jsonb("metadata"), // additional tracking data
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Assessment reminders and scheduling table
+export const assessmentSchedule = pgTable("assessment_schedule", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  assessmentType: assessmentFormTypeEnum("assessment_type").notNull(),
+  scheduledDate: timestamp("scheduled_date").notNull(),
+  assignedTo: varchar("assigned_to").notNull().references(() => users.id),
+  priority: varchar("priority").notNull().default("standard"), // urgent, high, standard, low
+  status: varchar("status").notNull().default("scheduled"), // scheduled, completed, overdue, cancelled
+  reminderSent: boolean("reminder_sent").default(false),
+  lastReminderSent: timestamp("last_reminder_sent"),
+  completedAt: timestamp("completed_at"),
+  responseId: varchar("response_id").references(() => assessmentFormResponses.id),
+  notes: text("notes"),
+  rescheduledFrom: timestamp("rescheduled_from"),
+  rescheduledBy: varchar("rescheduled_by").references(() => users.id),
+  autoScheduled: boolean("auto_scheduled").default(false), // system-generated vs manual
+  recurringPattern: varchar("recurring_pattern"), // monthly, quarterly, annually
+  nextOccurrence: timestamp("next_occurrence"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for assessment forms
+export const insertAssessmentFormTemplateSchema = createInsertSchema(assessmentFormTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  usageCount: true,
+});
+
+export const insertAssessmentFormResponseSchema = createInsertSchema(assessmentFormResponses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAssessmentScoringScaleSchema = createInsertSchema(assessmentScoringScales).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertFormBuilderElementSchema = createInsertSchema(formBuilderElements).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  usageCount: true,
+});
+
+export const insertAssessmentHistorySchema = createInsertSchema(assessmentHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAssessmentScheduleSchema = createInsertSchema(assessmentSchedule).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Types for assessment forms
+export type AssessmentFormTemplate = typeof assessmentFormTemplates.$inferSelect;
+export type AssessmentFormResponse = typeof assessmentFormResponses.$inferSelect;
+export type AssessmentScoringScale = typeof assessmentScoringScales.$inferSelect;
+export type FormBuilderElement = typeof formBuilderElements.$inferSelect;
+export type AssessmentHistory = typeof assessmentHistory.$inferSelect;
+export type AssessmentSchedule = typeof assessmentSchedule.$inferSelect;
+
+export type InsertAssessmentFormTemplate = z.infer<typeof insertAssessmentFormTemplateSchema>;
+export type InsertAssessmentFormResponse = z.infer<typeof insertAssessmentFormResponseSchema>;
+export type InsertAssessmentScoringScale = z.infer<typeof insertAssessmentScoringScaleSchema>;
+export type InsertFormBuilderElement = z.infer<typeof insertFormBuilderElementSchema>;
+export type InsertAssessmentHistory = z.infer<typeof insertAssessmentHistorySchema>;
+export type InsertAssessmentSchedule = z.infer<typeof insertAssessmentScheduleSchema>;
+
 // Districts table for managing organizational districts
 export const districts = pgTable("districts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

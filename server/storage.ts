@@ -73,6 +73,24 @@ import {
   type EmotionEntry,
   type InsertEmotionEntry,
   type InsertClient,
+  assessmentFormTemplates,
+  assessmentFormResponses,
+  assessmentScoringScales,
+  formBuilderElements,
+  assessmentHistory,
+  assessmentSchedule,
+  type AssessmentFormTemplate,
+  type AssessmentFormResponse,
+  type AssessmentScoringScale,
+  type FormBuilderElement,
+  type AssessmentHistory,
+  type AssessmentSchedule,
+  type InsertAssessmentFormTemplate,
+  type InsertAssessmentFormResponse,
+  type InsertAssessmentScoringScale,
+  type InsertFormBuilderElement,
+  type InsertAssessmentHistory,
+  type InsertAssessmentSchedule,
   type InsertReferral,
   type InsertCarePlan,
   type InsertCarePlanTemplate,
@@ -154,6 +172,54 @@ export interface IStorage {
   getAssessmentByReferralId(referralId: string): Promise<Assessment | undefined>;
   updateAssessment(id: string, updates: Partial<Assessment>): Promise<Assessment | undefined>;
   getAssessmentsByImplementor(implementorId: string): Promise<Assessment[]>;
+
+  // Assessment form template operations
+  createAssessmentFormTemplate(template: InsertAssessmentFormTemplate): Promise<AssessmentFormTemplate>;
+  getAssessmentFormTemplate(id: string): Promise<AssessmentFormTemplate | undefined>;
+  getAssessmentFormTemplates(): Promise<AssessmentFormTemplate[]>;
+  getAssessmentFormTemplatesByType(formType: string): Promise<AssessmentFormTemplate[]>;
+  getAssessmentFormTemplatesByLanguage(language: string): Promise<AssessmentFormTemplate[]>;
+  updateAssessmentFormTemplate(id: string, updates: Partial<AssessmentFormTemplate>): Promise<AssessmentFormTemplate | undefined>;
+  deactivateAssessmentFormTemplate(id: string): Promise<boolean>;
+
+  // Assessment form response operations
+  createAssessmentFormResponse(response: InsertAssessmentFormResponse): Promise<AssessmentFormResponse>;
+  getAssessmentFormResponse(id: string): Promise<AssessmentFormResponse | undefined>;
+  getAssessmentFormResponsesByClient(clientId: string): Promise<AssessmentFormResponse[]>;
+  getAssessmentFormResponsesByAssessor(assessorId: string): Promise<AssessmentFormResponse[]>;
+  getAssessmentFormResponsesByTemplate(templateId: string): Promise<AssessmentFormResponse[]>;
+  updateAssessmentFormResponse(id: string, updates: Partial<AssessmentFormResponse>): Promise<AssessmentFormResponse | undefined>;
+  completeAssessmentFormResponse(id: string, calculatedScores: any, recommendations?: string): Promise<AssessmentFormResponse | undefined>;
+
+  // Assessment scoring scale operations
+  createAssessmentScoringScale(scale: InsertAssessmentScoringScale): Promise<AssessmentScoringScale>;
+  getAssessmentScoringScale(id: string): Promise<AssessmentScoringScale | undefined>;
+  getAssessmentScoringScales(): Promise<AssessmentScoringScale[]>;
+  getAssessmentScoringScaleByCode(code: string): Promise<AssessmentScoringScale | undefined>;
+  updateAssessmentScoringScale(id: string, updates: Partial<AssessmentScoringScale>): Promise<AssessmentScoringScale | undefined>;
+
+  // Form builder element operations
+  createFormBuilderElement(element: InsertFormBuilderElement): Promise<FormBuilderElement>;
+  getFormBuilderElement(id: string): Promise<FormBuilderElement | undefined>;
+  getFormBuilderElements(): Promise<FormBuilderElement[]>;
+  getFormBuilderElementsByCategory(category: string): Promise<FormBuilderElement[]>;
+  updateFormBuilderElement(id: string, updates: Partial<FormBuilderElement>): Promise<FormBuilderElement | undefined>;
+
+  // Assessment history operations
+  createAssessmentHistory(history: InsertAssessmentHistory): Promise<AssessmentHistory>;
+  getAssessmentHistory(id: string): Promise<AssessmentHistory | undefined>;
+  getAssessmentHistoryByClient(clientId: string): Promise<AssessmentHistory[]>;
+  getAssessmentHistoryByType(clientId: string, assessmentType: string): Promise<AssessmentHistory[]>;
+  getLatestAssessment(clientId: string, assessmentType: string): Promise<AssessmentHistory | undefined>;
+
+  // Assessment schedule operations
+  createAssessmentSchedule(schedule: InsertAssessmentSchedule): Promise<AssessmentSchedule>;
+  getAssessmentSchedule(id: string): Promise<AssessmentSchedule | undefined>;
+  getAssessmentSchedulesByClient(clientId: string): Promise<AssessmentSchedule[]>;
+  getAssessmentSchedulesByAssignee(assignedTo: string): Promise<AssessmentSchedule[]>;
+  getOverdueAssessments(): Promise<AssessmentSchedule[]>;
+  updateAssessmentSchedule(id: string, updates: Partial<AssessmentSchedule>): Promise<AssessmentSchedule | undefined>;
+  completeScheduledAssessment(id: string, responseId: string): Promise<AssessmentSchedule | undefined>;
 
   // Care package operations
   createCarePackage(packageData: InsertCarePackage): Promise<CarePackage>;
@@ -2324,6 +2390,246 @@ export class DatabaseStorage implements IStorage {
     }
     
     return approval;
+  }
+
+  // Assessment form template operations
+  async createAssessmentFormTemplate(template: InsertAssessmentFormTemplate): Promise<AssessmentFormTemplate> {
+    const [formTemplate] = await db.insert(assessmentFormTemplates).values(template).returning();
+    return formTemplate;
+  }
+
+  async getAssessmentFormTemplate(id: string): Promise<AssessmentFormTemplate | undefined> {
+    const [template] = await db.select().from(assessmentFormTemplates).where(eq(assessmentFormTemplates.id, id));
+    return template;
+  }
+
+  async getAssessmentFormTemplates(): Promise<AssessmentFormTemplate[]> {
+    return await db.select().from(assessmentFormTemplates)
+      .where(eq(assessmentFormTemplates.isActive, true))
+      .orderBy(desc(assessmentFormTemplates.createdAt));
+  }
+
+  async getAssessmentFormTemplatesByType(formType: string): Promise<AssessmentFormTemplate[]> {
+    return await db.select().from(assessmentFormTemplates)
+      .where(and(eq(assessmentFormTemplates.formType, formType as any), eq(assessmentFormTemplates.isActive, true)))
+      .orderBy(desc(assessmentFormTemplates.createdAt));
+  }
+
+  async getAssessmentFormTemplatesByLanguage(language: string): Promise<AssessmentFormTemplate[]> {
+    return await db.select().from(assessmentFormTemplates)
+      .where(and(eq(assessmentFormTemplates.language, language), eq(assessmentFormTemplates.isActive, true)))
+      .orderBy(desc(assessmentFormTemplates.createdAt));
+  }
+
+  async updateAssessmentFormTemplate(id: string, updates: Partial<AssessmentFormTemplate>): Promise<AssessmentFormTemplate | undefined> {
+    const [template] = await db
+      .update(assessmentFormTemplates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(assessmentFormTemplates.id, id))
+      .returning();
+    return template;
+  }
+
+  async deactivateAssessmentFormTemplate(id: string): Promise<boolean> {
+    const result = await db
+      .update(assessmentFormTemplates)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(assessmentFormTemplates.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Assessment form response operations
+  async createAssessmentFormResponse(response: InsertAssessmentFormResponse): Promise<AssessmentFormResponse> {
+    const [formResponse] = await db.insert(assessmentFormResponses).values(response).returning();
+    return formResponse;
+  }
+
+  async getAssessmentFormResponse(id: string): Promise<AssessmentFormResponse | undefined> {
+    const [response] = await db.select().from(assessmentFormResponses).where(eq(assessmentFormResponses.id, id));
+    return response;
+  }
+
+  async getAssessmentFormResponsesByClient(clientId: string): Promise<AssessmentFormResponse[]> {
+    return await db.select().from(assessmentFormResponses)
+      .where(eq(assessmentFormResponses.clientId, clientId))
+      .orderBy(desc(assessmentFormResponses.createdAt));
+  }
+
+  async getAssessmentFormResponsesByAssessor(assessorId: string): Promise<AssessmentFormResponse[]> {
+    return await db.select().from(assessmentFormResponses)
+      .where(eq(assessmentFormResponses.assessorId, assessorId))
+      .orderBy(desc(assessmentFormResponses.createdAt));
+  }
+
+  async getAssessmentFormResponsesByTemplate(templateId: string): Promise<AssessmentFormResponse[]> {
+    return await db.select().from(assessmentFormResponses)
+      .where(eq(assessmentFormResponses.templateId, templateId))
+      .orderBy(desc(assessmentFormResponses.createdAt));
+  }
+
+  async updateAssessmentFormResponse(id: string, updates: Partial<AssessmentFormResponse>): Promise<AssessmentFormResponse | undefined> {
+    const [response] = await db
+      .update(assessmentFormResponses)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(assessmentFormResponses.id, id))
+      .returning();
+    return response;
+  }
+
+  async completeAssessmentFormResponse(id: string, calculatedScores: any, recommendations?: string): Promise<AssessmentFormResponse | undefined> {
+    const updates: Partial<AssessmentFormResponse> = {
+      status: 'completed',
+      calculatedScores,
+      completedAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    if (recommendations) {
+      updates.recommendations = recommendations;
+    }
+
+    return await this.updateAssessmentFormResponse(id, updates);
+  }
+
+  // Assessment scoring scale operations
+  async createAssessmentScoringScale(scale: InsertAssessmentScoringScale): Promise<AssessmentScoringScale> {
+    const [scoringScale] = await db.insert(assessmentScoringScales).values(scale).returning();
+    return scoringScale;
+  }
+
+  async getAssessmentScoringScale(id: string): Promise<AssessmentScoringScale | undefined> {
+    const [scale] = await db.select().from(assessmentScoringScales).where(eq(assessmentScoringScales.id, id));
+    return scale;
+  }
+
+  async getAssessmentScoringScales(): Promise<AssessmentScoringScale[]> {
+    return await db.select().from(assessmentScoringScales)
+      .orderBy(desc(assessmentScoringScales.createdAt));
+  }
+
+  async getAssessmentScoringScaleByCode(code: string): Promise<AssessmentScoringScale | undefined> {
+    const [scale] = await db.select().from(assessmentScoringScales).where(eq(assessmentScoringScales.code, code));
+    return scale;
+  }
+
+  async updateAssessmentScoringScale(id: string, updates: Partial<AssessmentScoringScale>): Promise<AssessmentScoringScale | undefined> {
+    const [scale] = await db
+      .update(assessmentScoringScales)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(assessmentScoringScales.id, id))
+      .returning();
+    return scale;
+  }
+
+  // Form builder element operations
+  async createFormBuilderElement(element: InsertFormBuilderElement): Promise<FormBuilderElement> {
+    const [builderElement] = await db.insert(formBuilderElements).values(element).returning();
+    return builderElement;
+  }
+
+  async getFormBuilderElement(id: string): Promise<FormBuilderElement | undefined> {
+    const [element] = await db.select().from(formBuilderElements).where(eq(formBuilderElements.id, id));
+    return element;
+  }
+
+  async getFormBuilderElements(): Promise<FormBuilderElement[]> {
+    return await db.select().from(formBuilderElements)
+      .orderBy(desc(formBuilderElements.usageCount), desc(formBuilderElements.createdAt));
+  }
+
+  async getFormBuilderElementsByCategory(category: string): Promise<FormBuilderElement[]> {
+    return await db.select().from(formBuilderElements)
+      .where(eq(formBuilderElements.category, category))
+      .orderBy(desc(formBuilderElements.usageCount), desc(formBuilderElements.createdAt));
+  }
+
+  async updateFormBuilderElement(id: string, updates: Partial<FormBuilderElement>): Promise<FormBuilderElement | undefined> {
+    const [element] = await db
+      .update(formBuilderElements)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(formBuilderElements.id, id))
+      .returning();
+    return element;
+  }
+
+  // Assessment history operations
+  async createAssessmentHistory(history: InsertAssessmentHistory): Promise<AssessmentHistory> {
+    const [historyRecord] = await db.insert(assessmentHistory).values(history).returning();
+    return historyRecord;
+  }
+
+  async getAssessmentHistory(id: string): Promise<AssessmentHistory | undefined> {
+    const [history] = await db.select().from(assessmentHistory).where(eq(assessmentHistory.id, id));
+    return history;
+  }
+
+  async getAssessmentHistoryByClient(clientId: string): Promise<AssessmentHistory[]> {
+    return await db.select().from(assessmentHistory)
+      .where(eq(assessmentHistory.clientId, clientId))
+      .orderBy(desc(assessmentHistory.assessmentDate));
+  }
+
+  async getAssessmentHistoryByType(clientId: string, assessmentType: string): Promise<AssessmentHistory[]> {
+    return await db.select().from(assessmentHistory)
+      .where(and(eq(assessmentHistory.clientId, clientId), eq(assessmentHistory.assessmentType, assessmentType as any)))
+      .orderBy(desc(assessmentHistory.assessmentDate));
+  }
+
+  async getLatestAssessment(clientId: string, assessmentType: string): Promise<AssessmentHistory | undefined> {
+    const [latest] = await db.select().from(assessmentHistory)
+      .where(and(eq(assessmentHistory.clientId, clientId), eq(assessmentHistory.assessmentType, assessmentType as any)))
+      .orderBy(desc(assessmentHistory.assessmentDate))
+      .limit(1);
+    return latest;
+  }
+
+  // Assessment schedule operations
+  async createAssessmentSchedule(schedule: InsertAssessmentSchedule): Promise<AssessmentSchedule> {
+    const [scheduleRecord] = await db.insert(assessmentSchedule).values(schedule).returning();
+    return scheduleRecord;
+  }
+
+  async getAssessmentSchedule(id: string): Promise<AssessmentSchedule | undefined> {
+    const [schedule] = await db.select().from(assessmentSchedule).where(eq(assessmentSchedule.id, id));
+    return schedule;
+  }
+
+  async getAssessmentSchedulesByClient(clientId: string): Promise<AssessmentSchedule[]> {
+    return await db.select().from(assessmentSchedule)
+      .where(eq(assessmentSchedule.clientId, clientId))
+      .orderBy(desc(assessmentSchedule.scheduledDate));
+  }
+
+  async getAssessmentSchedulesByAssignee(assignedTo: string): Promise<AssessmentSchedule[]> {
+    return await db.select().from(assessmentSchedule)
+      .where(eq(assessmentSchedule.assignedTo, assignedTo))
+      .orderBy(desc(assessmentSchedule.scheduledDate));
+  }
+
+  async getOverdueAssessments(): Promise<AssessmentSchedule[]> {
+    return await db.select().from(assessmentSchedule)
+      .where(and(
+        eq(assessmentSchedule.status, 'scheduled'),
+        lte(assessmentSchedule.scheduledDate, new Date())
+      ))
+      .orderBy(desc(assessmentSchedule.scheduledDate));
+  }
+
+  async updateAssessmentSchedule(id: string, updates: Partial<AssessmentSchedule>): Promise<AssessmentSchedule | undefined> {
+    const [schedule] = await db
+      .update(assessmentSchedule)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(assessmentSchedule.id, id))
+      .returning();
+    return schedule;
+  }
+
+  async completeScheduledAssessment(id: string, responseId: string): Promise<AssessmentSchedule | undefined> {
+    return await this.updateAssessmentSchedule(id, {
+      status: 'completed',
+      completedAt: new Date(),
+      responseId: responseId,
+    });
   }
 }
 
