@@ -307,20 +307,100 @@ export const visits = pgTable("visits", {
   caregiverId: varchar("caregiver_id").notNull().references(() => users.id),
   clientId: varchar("client_id").notNull().references(() => clients.id),
   scheduledDate: timestamp("scheduled_date").notNull(),
+  scheduledEndTime: timestamp("scheduled_end_time"),
   checkInTime: timestamp("check_in_time"),
   checkOutTime: timestamp("check_out_time"),
   status: visitStatusEnum("status").notNull().default("scheduled"),
+  visitType: varchar("visit_type").default("regular"), // regular, emergency, assessment, follow_up
   location: varchar("location"),
-  gpsCoordinates: varchar("gps_coordinates"),
+  checkInGpsCoordinates: varchar("check_in_gps_coordinates"),
+  checkOutGpsCoordinates: varchar("check_out_gps_coordinates"),
+  verificationMethod: varchar("verification_method"), // gps, qr_code, client_confirmation
+  verificationData: jsonb("verification_data"),
   tasks: jsonb("tasks"), // Task checklist
+  completedTasks: jsonb("completed_tasks"),
   notes: text("notes"),
+  clientCondition: text("client_condition"),
+  incidentReport: text("incident_report"),
   duration: integer("duration"), // in minutes
+  plannedDuration: integer("planned_duration"), // planned duration in minutes
+  actualDuration: integer("actual_duration"), // actual duration in minutes
+  milesTraveled: decimal("miles_traveled", { precision: 10, scale: 2 }),
+  transportationMode: varchar("transportation_mode"), // car, bike, public_transport, walking
+  weatherConditions: varchar("weather_conditions"),
+  emergencyContact: varchar("emergency_contact"),
+  supervisorNotified: boolean("supervisor_notified").default(false),
+  clientSignature: varchar("client_signature_url"),
+  caregiverRating: integer("caregiver_rating"), // 1-5 rating from client
+  visitPhotos: jsonb("visit_photos"), // Array of photo URLs
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Alert severity enum
+// Alert severity enum (moved here before visit alerts)
 export const alertSeverityEnum = pgEnum("alert_severity", ["info", "warning", "error", "critical"]);
+
+// Visit verification system
+export const visitVerifications = pgTable("visit_verifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  visitId: varchar("visit_id").notNull().references(() => visits.id),
+  verificationType: varchar("verification_type").notNull(), // gps, qr_code, bluetooth, facial_recognition
+  verificationData: jsonb("verification_data"),
+  isVerified: boolean("is_verified").default(false),
+  verificationScore: decimal("verification_score", { precision: 5, scale: 2 }), // confidence score 0-100
+  verificationTime: timestamp("verification_time").defaultNow(),
+  deviceInfo: jsonb("device_info"),
+  ipAddress: varchar("ip_address"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Visit alerts and notifications
+export const visitAlerts = pgTable("visit_alerts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  visitId: varchar("visit_id").notNull().references(() => visits.id),
+  alertType: varchar("alert_type").notNull(), // missed, late_checkin, late_checkout, location_mismatch, emergency
+  severity: alertSeverityEnum("severity").notNull().default("warning"),
+  title: varchar("title").notNull(),
+  message: text("message"),
+  isResolved: boolean("is_resolved").default(false),
+  resolvedBy: varchar("resolved_by").references(() => users.id),
+  resolvedAt: timestamp("resolved_at"),
+  escalationLevel: integer("escalation_level").default(1), // 1-5 escalation levels
+  notificationsSent: jsonb("notifications_sent"), // Track who was notified
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Visit scheduling preferences
+export const visitSchedulePreferences = pgTable("visit_schedule_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  preferredTimeSlots: jsonb("preferred_time_slots"), // Array of preferred time ranges
+  unavailableTimeSlots: jsonb("unavailable_time_slots"),
+  preferredDays: jsonb("preferred_days"), // Array of preferred days of week
+  caregiverPreferences: jsonb("caregiver_preferences"), // Preferred/blacklisted caregivers
+  specialInstructions: text("special_instructions"),
+  emergencyContact: varchar("emergency_contact"),
+  alternateContact: varchar("alternate_contact"),
+  accessInstructions: text("access_instructions"), // How to enter the property
+  parkingInstructions: text("parking_instructions"),
+  petInformation: text("pet_information"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Visit documentation templates
+export const visitDocumentationTemplates = pgTable("visit_documentation_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  templateType: varchar("template_type").notNull(), // checklist, notes, assessment, incident_report
+  fields: jsonb("fields"), // Dynamic field definitions
+  isActive: boolean("is_active").default(true),
+  usageCount: integer("usage_count").default(0),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
 // Alert status enum
 export const alertStatusEnum = pgEnum("alert_status", ["active", "acknowledged", "resolved"]);
@@ -589,6 +669,32 @@ export const dailyShiftReportsRelations = relations(dailyShiftReports, ({ one })
   generatedBy: one(users, { fields: [dailyShiftReports.generatedBy], references: [users.id] }),
 }));
 
+// Visit Management Relations
+export const visitsRelations = relations(visits, ({ one, many }) => ({
+  carePlan: one(carePlans, { fields: [visits.carePlanId], references: [carePlans.id] }),
+  caregiver: one(users, { fields: [visits.caregiverId], references: [users.id] }),
+  client: one(clients, { fields: [visits.clientId], references: [clients.id] }),
+  verifications: many(visitVerifications),
+  visitAlerts: many(visitAlerts),
+}));
+
+export const visitVerificationsRelations = relations(visitVerifications, ({ one }) => ({
+  visit: one(visits, { fields: [visitVerifications.visitId], references: [visits.id] }),
+}));
+
+export const visitAlertsRelations = relations(visitAlerts, ({ one }) => ({
+  visit: one(visits, { fields: [visitAlerts.visitId], references: [visits.id] }),
+  resolvedBy: one(users, { fields: [visitAlerts.resolvedBy], references: [users.id] }),
+}));
+
+export const visitSchedulePreferencesRelations = relations(visitSchedulePreferences, ({ one }) => ({
+  client: one(clients, { fields: [visitSchedulePreferences.clientId], references: [clients.id] }),
+}));
+
+export const visitDocumentationTemplatesRelations = relations(visitDocumentationTemplates, ({ one }) => ({
+  createdBy: one(users, { fields: [visitDocumentationTemplates.createdBy], references: [users.id] }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -645,6 +751,28 @@ export const insertCarePlanApprovalSchema = createInsertSchema(carePlanApprovals
 });
 
 export const insertVisitSchema = createInsertSchema(visits).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertVisitVerificationSchema = createInsertSchema(visitVerifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVisitAlertSchema = createInsertSchema(visitAlerts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVisitSchedulePreferenceSchema = createInsertSchema(visitSchedulePreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertVisitDocumentationTemplateSchema = createInsertSchema(visitDocumentationTemplates).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -713,6 +841,10 @@ export type InsertMedication = z.infer<typeof insertMedicationSchema>;
 export type InsertTreatmentSchedule = z.infer<typeof insertTreatmentScheduleSchema>;
 export type InsertCarePlanApproval = z.infer<typeof insertCarePlanApprovalSchema>;
 export type InsertVisit = z.infer<typeof insertVisitSchema>;
+export type InsertVisitVerification = z.infer<typeof insertVisitVerificationSchema>;
+export type InsertVisitAlert = z.infer<typeof insertVisitAlertSchema>;
+export type InsertVisitSchedulePreference = z.infer<typeof insertVisitSchedulePreferenceSchema>;
+export type InsertVisitDocumentationTemplate = z.infer<typeof insertVisitDocumentationTemplateSchema>;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type InsertShift = z.infer<typeof insertShiftSchema>;
@@ -720,6 +852,12 @@ export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
+
+// Visit Management Types
+export type VisitVerification = typeof visitVerifications.$inferSelect;
+export type VisitAlert = typeof visitAlerts.$inferSelect;
+export type VisitSchedulePreference = typeof visitSchedulePreferences.$inferSelect;
+export type VisitDocumentationTemplate = typeof visitDocumentationTemplates.$inferSelect;
 
 // Emotion tracking table for sentiment analysis
 export const emotionEntries = pgTable("emotion_entries", {

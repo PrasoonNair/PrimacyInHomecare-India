@@ -7,7 +7,7 @@ import { authService } from "./authService";
 import { initializeAuthentication } from "./initializeAuth";
 import * as aiInsightsService from "./aiInsightsSimple";
 import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, type UpsertUser } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertVisitVerificationSchema, insertVisitAlertSchema, insertVisitSchedulePreferenceSchema, insertVisitDocumentationTemplateSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Test login page for debugging
@@ -502,13 +502,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/visits/:id/checkout", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
-      const { notes, tasks } = req.body;
-      const visit = await storage.updateVisit(id, {
-        checkOutTime: new Date(),
-        status: "completed",
-        notes,
-        tasks,
-      });
+      const { gpsCoordinates, notes, completedTasks, incidentReport } = req.body;
+      const visit = await storage.checkOutVisit(id, gpsCoordinates, notes, completedTasks, incidentReport);
       if (!visit) {
         return res.status(404).json({ message: "Visit not found" });
       }
@@ -516,6 +511,276 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error checking out visit:", error);
       res.status(500).json({ message: "Failed to check out visit" });
+    }
+  });
+
+  // Enhanced visit management routes
+  app.get("/api/visits", isAuthenticated, async (req, res) => {
+    try {
+      const { caregiverId, clientId, status, startDate, endDate } = req.query;
+      let visits;
+
+      if (caregiverId) {
+        visits = await storage.getVisitsByCaregiver(caregiverId as string);
+      } else if (clientId) {
+        visits = await storage.getVisitsByClient(clientId as string);
+      } else if (startDate && endDate) {
+        visits = await storage.getVisitsByDateRange(new Date(startDate as string), new Date(endDate as string));
+      } else {
+        // Default to upcoming visits
+        visits = await storage.getUpcomingVisits();
+      }
+
+      if (status) {
+        visits = visits.filter(visit => visit.status === status);
+      }
+
+      res.json(visits);
+    } catch (error) {
+      console.error("Error fetching visits:", error);
+      res.status(500).json({ message: "Failed to fetch visits" });
+    }
+  });
+
+  app.get("/api/visits/upcoming", isAuthenticated, async (req, res) => {
+    try {
+      const visits = await storage.getUpcomingVisits();
+      res.json(visits);
+    } catch (error) {
+      console.error("Error fetching upcoming visits:", error);
+      res.status(500).json({ message: "Failed to fetch upcoming visits" });
+    }
+  });
+
+  app.get("/api/visits/missed", isAuthenticated, async (req, res) => {
+    try {
+      const visits = await storage.getMissedVisits();
+      res.json(visits);
+    } catch (error) {
+      console.error("Error fetching missed visits:", error);
+      res.status(500).json({ message: "Failed to fetch missed visits" });
+    }
+  });
+
+  app.get("/api/visits/:id", isAuthenticated, async (req, res) => {
+    try {
+      const visit = await storage.getVisit(req.params.id);
+      if (!visit) {
+        return res.status(404).json({ message: "Visit not found" });
+      }
+      res.json(visit);
+    } catch (error) {
+      console.error("Error fetching visit:", error);
+      res.status(500).json({ message: "Failed to fetch visit" });
+    }
+  });
+
+  app.patch("/api/visits/:id/checkin", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { gpsCoordinates, verificationData } = req.body;
+      const visit = await storage.checkInVisit(id, gpsCoordinates, verificationData);
+      if (!visit) {
+        return res.status(404).json({ message: "Visit not found" });
+      }
+      res.json(visit);
+    } catch (error) {
+      console.error("Error checking in visit:", error);
+      res.status(500).json({ message: "Failed to check in visit" });
+    }
+  });
+
+  app.patch("/api/visits/:id/duration", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { actualDuration } = req.body;
+      const visit = await storage.updateVisitDuration(id, actualDuration);
+      if (!visit) {
+        return res.status(404).json({ message: "Visit not found" });
+      }
+      res.json(visit);
+    } catch (error) {
+      console.error("Error updating visit duration:", error);
+      res.status(500).json({ message: "Failed to update visit duration" });
+    }
+  });
+
+  // Visit verification routes
+  app.post("/api/visits/:id/verify", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { verificationType, verificationData } = req.body;
+      const verification = await storage.verifyVisit(id, verificationType, verificationData);
+      res.json(verification);
+    } catch (error) {
+      console.error("Error verifying visit:", error);
+      res.status(500).json({ message: "Failed to verify visit" });
+    }
+  });
+
+  app.get("/api/visits/:id/verifications", isAuthenticated, async (req, res) => {
+    try {
+      const verifications = await storage.getVisitVerifications(req.params.id);
+      res.json(verifications);
+    } catch (error) {
+      console.error("Error fetching visit verifications:", error);
+      res.status(500).json({ message: "Failed to fetch visit verifications" });
+    }
+  });
+
+  // Visit alerts routes
+  app.post("/api/visit-alerts", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertVisitAlertSchema.parse(req.body);
+      const alert = await storage.createVisitAlert(validatedData);
+      res.json(alert);
+    } catch (error) {
+      console.error("Error creating visit alert:", error);
+      res.status(500).json({ message: "Failed to create visit alert" });
+    }
+  });
+
+  app.get("/api/visit-alerts", isAuthenticated, async (req, res) => {
+    try {
+      const { visitId, unresolved } = req.query;
+      let alerts;
+
+      if (visitId) {
+        alerts = await storage.getVisitAlertsByVisit(visitId as string);
+      } else if (unresolved === 'true') {
+        alerts = await storage.getUnresolvedVisitAlerts();
+      } else {
+        alerts = await storage.getVisitAlerts();
+      }
+
+      res.json(alerts);
+    } catch (error) {
+      console.error("Error fetching visit alerts:", error);
+      res.status(500).json({ message: "Failed to fetch visit alerts" });
+    }
+  });
+
+  app.patch("/api/visit-alerts/:id/resolve", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { resolution } = req.body;
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+
+      const alert = await storage.resolveVisitAlert(id, userId, resolution);
+      if (!alert) {
+        return res.status(404).json({ message: "Visit alert not found" });
+      }
+      res.json(alert);
+    } catch (error) {
+      console.error("Error resolving visit alert:", error);
+      res.status(500).json({ message: "Failed to resolve visit alert" });
+    }
+  });
+
+  app.patch("/api/visit-alerts/:id/escalate", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { escalationLevel } = req.body;
+      const alert = await storage.escalateVisitAlert(id, escalationLevel);
+      if (!alert) {
+        return res.status(404).json({ message: "Visit alert not found" });
+      }
+      res.json(alert);
+    } catch (error) {
+      console.error("Error escalating visit alert:", error);
+      res.status(500).json({ message: "Failed to escalate visit alert" });
+    }
+  });
+
+  // Visit scheduling preferences routes
+  app.post("/api/visit-preferences", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertVisitSchedulePreferenceSchema.parse(req.body);
+      const preference = await storage.createVisitSchedulePreference(validatedData);
+      res.json(preference);
+    } catch (error) {
+      console.error("Error creating visit schedule preference:", error);
+      res.status(500).json({ message: "Failed to create visit schedule preference" });
+    }
+  });
+
+  app.get("/api/visit-preferences/:clientId", isAuthenticated, async (req, res) => {
+    try {
+      const preference = await storage.getVisitSchedulePreference(req.params.clientId);
+      if (!preference) {
+        return res.status(404).json({ message: "Visit schedule preference not found" });
+      }
+      res.json(preference);
+    } catch (error) {
+      console.error("Error fetching visit schedule preference:", error);
+      res.status(500).json({ message: "Failed to fetch visit schedule preference" });
+    }
+  });
+
+  app.put("/api/visit-preferences/:clientId", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertVisitSchedulePreferenceSchema.partial().parse(req.body);
+      const preference = await storage.updateVisitSchedulePreference(req.params.clientId, validatedData);
+      if (!preference) {
+        return res.status(404).json({ message: "Visit schedule preference not found" });
+      }
+      res.json(preference);
+    } catch (error) {
+      console.error("Error updating visit schedule preference:", error);
+      res.status(500).json({ message: "Failed to update visit schedule preference" });
+    }
+  });
+
+  // Visit documentation templates routes
+  app.post("/api/visit-documentation-templates", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertVisitDocumentationTemplateSchema.parse(req.body);
+      const template = await storage.createVisitDocumentationTemplate(validatedData);
+      res.json(template);
+    } catch (error) {
+      console.error("Error creating visit documentation template:", error);
+      res.status(500).json({ message: "Failed to create visit documentation template" });
+    }
+  });
+
+  app.get("/api/visit-documentation-templates", isAuthenticated, async (req, res) => {
+    try {
+      const templates = await storage.getVisitDocumentationTemplates();
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching visit documentation templates:", error);
+      res.status(500).json({ message: "Failed to fetch visit documentation templates" });
+    }
+  });
+
+  app.get("/api/visit-documentation-templates/:id", isAuthenticated, async (req, res) => {
+    try {
+      const template = await storage.getVisitDocumentationTemplate(req.params.id);
+      if (!template) {
+        return res.status(404).json({ message: "Visit documentation template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error fetching visit documentation template:", error);
+      res.status(500).json({ message: "Failed to fetch visit documentation template" });
+    }
+  });
+
+  app.put("/api/visit-documentation-templates/:id", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertVisitDocumentationTemplateSchema.partial().parse(req.body);
+      const template = await storage.updateVisitDocumentationTemplate(req.params.id, validatedData);
+      if (!template) {
+        return res.status(404).json({ message: "Visit documentation template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error updating visit documentation template:", error);
+      res.status(500).json({ message: "Failed to update visit documentation template" });
     }
   });
 

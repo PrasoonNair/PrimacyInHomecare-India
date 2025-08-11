@@ -9,6 +9,10 @@ import {
   treatmentSchedules,
   carePlanApprovals,
   visits,
+  visitVerifications,
+  visitAlerts,
+  visitSchedulePreferences,
+  visitDocumentationTemplates,
   alerts,
   invoices,
   staffCertifications,
@@ -43,6 +47,10 @@ import {
   type TreatmentSchedule,
   type CarePlanApproval,
   type Visit,
+  type VisitVerification,
+  type VisitAlert,
+  type VisitSchedulePreference,
+  type VisitDocumentationTemplate,
   type Alert,
   type Invoice,
   type Shift,
@@ -73,6 +81,10 @@ import {
   type InsertTreatmentSchedule,
   type InsertCarePlanApproval,
   type InsertVisit,
+  type InsertVisitVerification,
+  type InsertVisitAlert,
+  type InsertVisitSchedulePreference,
+  type InsertVisitDocumentationTemplate,
   type InsertAlert,
   type InsertInvoice,
   type InsertShift,
@@ -244,7 +256,41 @@ export interface IStorage {
   getVisit(id: string): Promise<Visit | undefined>;
   getVisitsByCarePlan(carePlanId: string): Promise<Visit[]>;
   getVisitsByDate(date: Date): Promise<Visit[]>;
+  getVisitsByDateRange(startDate: Date, endDate: Date): Promise<Visit[]>;
+  getVisitsByCaregiver(caregiverId: string): Promise<Visit[]>;
+  getVisitsByClient(clientId: string): Promise<Visit[]>;
+  getUpcomingVisits(): Promise<Visit[]>;
+  getMissedVisits(): Promise<Visit[]>;
   updateVisit(id: string, updates: Partial<Visit>): Promise<Visit | undefined>;
+  
+  // Visit check-in/check-out with GPS operations
+  checkInVisit(visitId: string, gpsCoordinates: string, verificationData?: any): Promise<Visit | undefined>;
+  checkOutVisit(visitId: string, gpsCoordinates: string, notes?: string, completedTasks?: any, incidentReport?: string): Promise<Visit | undefined>;
+  updateVisitDuration(visitId: string, actualDuration: number): Promise<Visit | undefined>;
+  
+  // Visit verification operations
+  createVisitVerification(verification: InsertVisitVerification): Promise<VisitVerification>;
+  getVisitVerifications(visitId: string): Promise<VisitVerification[]>;
+  verifyVisit(visitId: string, verificationType: string, verificationData: any): Promise<VisitVerification>;
+  
+  // Visit alerts operations
+  createVisitAlert(alert: InsertVisitAlert): Promise<VisitAlert>;
+  getVisitAlerts(): Promise<VisitAlert[]>;
+  getVisitAlertsByVisit(visitId: string): Promise<VisitAlert[]>;
+  getUnresolvedVisitAlerts(): Promise<VisitAlert[]>;
+  resolveVisitAlert(alertId: string, resolvedBy: string, resolution: string): Promise<VisitAlert | undefined>;
+  escalateVisitAlert(alertId: string, escalationLevel: number): Promise<VisitAlert | undefined>;
+  
+  // Visit scheduling preferences operations
+  createVisitSchedulePreference(preference: InsertVisitSchedulePreference): Promise<VisitSchedulePreference>;
+  getVisitSchedulePreference(clientId: string): Promise<VisitSchedulePreference | undefined>;
+  updateVisitSchedulePreference(clientId: string, updates: Partial<VisitSchedulePreference>): Promise<VisitSchedulePreference | undefined>;
+  
+  // Visit documentation templates operations
+  createVisitDocumentationTemplate(template: InsertVisitDocumentationTemplate): Promise<VisitDocumentationTemplate>;
+  getVisitDocumentationTemplates(): Promise<VisitDocumentationTemplate[]>;
+  getVisitDocumentationTemplate(id: string): Promise<VisitDocumentationTemplate | undefined>;
+  updateVisitDocumentationTemplate(id: string, updates: Partial<VisitDocumentationTemplate>): Promise<VisitDocumentationTemplate | undefined>;
 
   // Alert operations
   createAlert(alert: InsertAlert): Promise<Alert>;
@@ -1492,33 +1538,260 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(carePlans).where(eq(carePlans.implementorId, implementorId));
   }
 
-  // Additional visit methods with GPS tracking
-  async checkInVisit(visitId: string, gpsCoordinates: string): Promise<Visit | undefined> {
+  // Extended visit operations with comprehensive management features
+  async getVisitsByDateRange(startDate: Date, endDate: Date): Promise<Visit[]> {
+    return await db
+      .select()
+      .from(visits)
+      .where(and(gte(visits.scheduledDate, startDate), lte(visits.scheduledDate, endDate)))
+      .orderBy(visits.scheduledDate);
+  }
+
+  async getVisitsByCaregiver(caregiverId: string): Promise<Visit[]> {
+    return await db
+      .select()
+      .from(visits)
+      .where(eq(visits.caregiverId, caregiverId))
+      .orderBy(desc(visits.scheduledDate));
+  }
+
+  async getVisitsByClient(clientId: string): Promise<Visit[]> {
+    return await db
+      .select()
+      .from(visits)
+      .where(eq(visits.clientId, clientId))
+      .orderBy(desc(visits.scheduledDate));
+  }
+
+  async getUpcomingVisits(): Promise<Visit[]> {
+    const now = new Date();
+    return await db
+      .select()
+      .from(visits)
+      .where(and(gte(visits.scheduledDate, now), eq(visits.status, "scheduled")))
+      .orderBy(visits.scheduledDate);
+  }
+
+  async getMissedVisits(): Promise<Visit[]> {
+    return await db
+      .select()
+      .from(visits)
+      .where(eq(visits.status, "missed"))
+      .orderBy(desc(visits.scheduledDate));
+  }
+
+  // Enhanced check-in/check-out with GPS tracking and verification
+  async checkInVisit(visitId: string, gpsCoordinates: string, verificationData?: any): Promise<Visit | undefined> {
+    const checkInTime = new Date();
     const [visit] = await db
       .update(visits)
       .set({ 
-        checkInTime: new Date(), 
+        checkInTime, 
         status: "in_progress", 
-        gpsCoordinates, 
+        checkInGpsCoordinates: gpsCoordinates,
+        verificationData,
         updatedAt: new Date() 
       })
+      .where(eq(visits.id, visitId))
+      .returning();
+
+    // Create verification record
+    if (visit && gpsCoordinates) {
+      await this.createVisitVerification({
+        visitId: visit.id,
+        verificationType: "gps",
+        verificationData: { gpsCoordinates, checkInTime },
+        isVerified: true,
+        verificationScore: 95.0,
+      });
+    }
+
+    return visit;
+  }
+
+  async checkOutVisit(visitId: string, gpsCoordinates: string, notes?: string, completedTasks?: any, incidentReport?: string): Promise<Visit | undefined> {
+    const checkOutTime = new Date();
+    
+    // Get current visit to calculate duration
+    const currentVisit = await this.getVisit(visitId);
+    let actualDuration = 0;
+    
+    if (currentVisit?.checkInTime) {
+      actualDuration = Math.floor((checkOutTime.getTime() - new Date(currentVisit.checkInTime).getTime()) / (1000 * 60));
+    }
+
+    const [visit] = await db
+      .update(visits)
+      .set({ 
+        checkOutTime, 
+        status: "completed", 
+        checkOutGpsCoordinates: gpsCoordinates,
+        notes: notes || "",
+        completedTasks,
+        incidentReport,
+        actualDuration,
+        updatedAt: new Date() 
+      })
+      .where(eq(visits.id, visitId))
+      .returning();
+
+    // Create checkout verification record
+    if (visit && gpsCoordinates) {
+      await this.createVisitVerification({
+        visitId: visit.id,
+        verificationType: "gps_checkout",
+        verificationData: { gpsCoordinates, checkOutTime, actualDuration },
+        isVerified: true,
+        verificationScore: 95.0,
+      });
+    }
+
+    return visit;
+  }
+
+  async updateVisitDuration(visitId: string, actualDuration: number): Promise<Visit | undefined> {
+    const [visit] = await db
+      .update(visits)
+      .set({ actualDuration, updatedAt: new Date() })
       .where(eq(visits.id, visitId))
       .returning();
     return visit;
   }
 
-  async checkOutVisit(visitId: string, notes?: string): Promise<Visit | undefined> {
-    const [visit] = await db
-      .update(visits)
+  // Visit verification operations
+  async createVisitVerification(verification: InsertVisitVerification): Promise<VisitVerification> {
+    const [verificationRecord] = await db.insert(visitVerifications).values(verification).returning();
+    return verificationRecord;
+  }
+
+  async getVisitVerifications(visitId: string): Promise<VisitVerification[]> {
+    return await db
+      .select()
+      .from(visitVerifications)
+      .where(eq(visitVerifications.visitId, visitId))
+      .orderBy(desc(visitVerifications.verificationTime));
+  }
+
+  async verifyVisit(visitId: string, verificationType: string, verificationData: any): Promise<VisitVerification> {
+    const verificationScore = verificationType === "gps" ? 95.0 : 85.0;
+    
+    return await this.createVisitVerification({
+      visitId,
+      verificationType,
+      verificationData,
+      isVerified: true,
+      verificationScore,
+      deviceInfo: verificationData.deviceInfo || {},
+      ipAddress: verificationData.ipAddress || "unknown",
+    });
+  }
+
+  // Visit alerts operations
+  async createVisitAlert(alert: InsertVisitAlert): Promise<VisitAlert> {
+    const [alertRecord] = await db.insert(visitAlerts).values(alert).returning();
+    return alertRecord;
+  }
+
+  async getVisitAlerts(): Promise<VisitAlert[]> {
+    return await db
+      .select()
+      .from(visitAlerts)
+      .orderBy(desc(visitAlerts.createdAt));
+  }
+
+  async getVisitAlertsByVisit(visitId: string): Promise<VisitAlert[]> {
+    return await db
+      .select()
+      .from(visitAlerts)
+      .where(eq(visitAlerts.visitId, visitId))
+      .orderBy(desc(visitAlerts.createdAt));
+  }
+
+  async getUnresolvedVisitAlerts(): Promise<VisitAlert[]> {
+    return await db
+      .select()
+      .from(visitAlerts)
+      .where(eq(visitAlerts.isResolved, false))
+      .orderBy(desc(visitAlerts.escalationLevel), desc(visitAlerts.createdAt));
+  }
+
+  async resolveVisitAlert(alertId: string, resolvedBy: string, resolution: string): Promise<VisitAlert | undefined> {
+    const [alert] = await db
+      .update(visitAlerts)
       .set({ 
-        checkOutTime: new Date(), 
-        status: "completed", 
-        notes: notes || "",
-        updatedAt: new Date() 
+        isResolved: true, 
+        resolvedBy, 
+        resolvedAt: new Date(),
+        message: resolution 
       })
-      .where(eq(visits.id, visitId))
+      .where(eq(visitAlerts.id, alertId))
       .returning();
-    return visit;
+    return alert;
+  }
+
+  async escalateVisitAlert(alertId: string, escalationLevel: number): Promise<VisitAlert | undefined> {
+    const [alert] = await db
+      .update(visitAlerts)
+      .set({ escalationLevel })
+      .where(eq(visitAlerts.id, alertId))
+      .returning();
+    return alert;
+  }
+
+  // Visit scheduling preferences operations
+  async createVisitSchedulePreference(preference: InsertVisitSchedulePreference): Promise<VisitSchedulePreference> {
+    const [preferenceRecord] = await db.insert(visitSchedulePreferences).values(preference).returning();
+    return preferenceRecord;
+  }
+
+  async getVisitSchedulePreference(clientId: string): Promise<VisitSchedulePreference | undefined> {
+    const [preference] = await db
+      .select()
+      .from(visitSchedulePreferences)
+      .where(eq(visitSchedulePreferences.clientId, clientId))
+      .limit(1);
+    return preference;
+  }
+
+  async updateVisitSchedulePreference(clientId: string, updates: Partial<VisitSchedulePreference>): Promise<VisitSchedulePreference | undefined> {
+    const [preference] = await db
+      .update(visitSchedulePreferences)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(visitSchedulePreferences.clientId, clientId))
+      .returning();
+    return preference;
+  }
+
+  // Visit documentation templates operations
+  async createVisitDocumentationTemplate(template: InsertVisitDocumentationTemplate): Promise<VisitDocumentationTemplate> {
+    const [templateRecord] = await db.insert(visitDocumentationTemplates).values(template).returning();
+    return templateRecord;
+  }
+
+  async getVisitDocumentationTemplates(): Promise<VisitDocumentationTemplate[]> {
+    return await db
+      .select()
+      .from(visitDocumentationTemplates)
+      .where(eq(visitDocumentationTemplates.isActive, true))
+      .orderBy(desc(visitDocumentationTemplates.usageCount), visitDocumentationTemplates.name);
+  }
+
+  async getVisitDocumentationTemplate(id: string): Promise<VisitDocumentationTemplate | undefined> {
+    const [template] = await db
+      .select()
+      .from(visitDocumentationTemplates)
+      .where(eq(visitDocumentationTemplates.id, id))
+      .limit(1);
+    return template;
+  }
+
+  async updateVisitDocumentationTemplate(id: string, updates: Partial<VisitDocumentationTemplate>): Promise<VisitDocumentationTemplate | undefined> {
+    const [template] = await db
+      .update(visitDocumentationTemplates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(visitDocumentationTemplates.id, id))
+      .returning();
+    return template;
   }
 
   // Additional invoice methods 

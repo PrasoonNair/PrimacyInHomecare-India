@@ -57,6 +57,7 @@ import EnhancedGeneralManagerDashboard from "@/pages/enhanced-general-manager-da
 import EnhancedAdministratorDashboard from "@/pages/enhanced-administrator-dashboard";
 import EnhancedImplementorDashboard from "@/pages/enhanced-implementor-dashboard";
 import CarePlanManagementPage from "@/pages/care-plan-management";
+import VisitManagementPage from "@/pages/visit-management";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -147,6 +148,7 @@ function Router() {
           <Route path="/assessments/new" component={NewAssessment} />
           <Route path="/care-plans/new" component={CarePlanCreation} />
           <Route path="/care-plans" component={CarePlanManagementPage} />
+          <Route path="/visit-management" component={VisitManagementPage} />
           <Route path="/care-package-selection" component={CarePackageSelection} />
           
           {/* General Manager Routes */}
