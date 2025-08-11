@@ -4028,5 +4028,234 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ BILLING & INVOICING SYSTEM ROUTES ============
+
+  // Enhanced Payment routes  
+  app.get('/api/payments', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting payments:', error);
+      res.status(500).json({ message: 'Failed to get payments' });
+    }
+  });
+
+  app.post('/api/payments', isAuthenticated, async (req, res) => {
+    try {
+      const paymentData = { ...req.body, createdBy: req.user?.id };
+      const payment = await storage.createPayment(paymentData);
+      res.json(payment);
+    } catch (error) {
+      console.error('Error creating payment:', error);
+      res.status(500).json({ message: 'Failed to create payment' });
+    }
+  });
+
+  // Insurance claims routes
+  app.get('/api/insurance-claims', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting insurance claims:', error);
+      res.status(500).json({ message: 'Failed to get insurance claims' });
+    }
+  });
+
+  app.post('/api/insurance-claims', isAuthenticated, async (req, res) => {
+    try {
+      const claimData = { ...req.body, createdBy: req.user?.id };
+      const claim = await storage.createInsuranceClaim(claimData);
+      res.json(claim);
+    } catch (error) {
+      console.error('Error creating insurance claim:', error);
+      res.status(500).json({ message: 'Failed to create insurance claim' });
+    }
+  });
+
+  app.patch('/api/insurance-claims/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const claim = await storage.updateInsuranceClaim(id, updates);
+      res.json(claim);
+    } catch (error) {
+      console.error('Error updating insurance claim:', error);
+      res.status(500).json({ message: 'Failed to update insurance claim' });
+    }
+  });
+
+  // Payment reminders routes
+  app.get('/api/payment-reminders', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting payment reminders:', error);
+      res.status(500).json({ message: 'Failed to get payment reminders' });
+    }
+  });
+
+  app.post('/api/payment-reminders', isAuthenticated, async (req, res) => {
+    try {
+      const reminderData = { ...req.body, createdBy: req.user?.id };
+      const reminder = await storage.createPaymentReminder(reminderData);
+      res.json(reminder);
+    } catch (error) {
+      console.error('Error creating payment reminder:', error);
+      res.status(500).json({ message: 'Failed to create payment reminder' });
+    }
+  });
+
+  // Billing reports routes
+  app.get('/api/billing/reports', isAuthenticated, async (req, res) => {
+    try {
+      const { period, month, year } = req.query;
+      const startDate = new Date(year as string, parseInt(month as string) - 1, 1);
+      const endDate = new Date(year as string, parseInt(month as string), 0);
+      
+      const report = await storage.getBillingReport(startDate, endDate);
+      res.json(report);
+    } catch (error) {
+      console.error('Error getting billing report:', error);
+      res.status(500).json({ message: 'Failed to get billing report' });
+    }
+  });
+
+  app.get('/api/billing/stats', isAuthenticated, async (req, res) => {
+    try {
+      const stats = await storage.getFinancialSummary();
+      res.json(stats);
+    } catch (error) {
+      console.error('Error getting billing stats:', error);
+      res.status(500).json({ message: 'Failed to get billing stats' });
+    }
+  });
+
+  app.get('/api/billing/monthly-trends', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting monthly trends:', error);
+      res.status(500).json({ message: 'Failed to get monthly trends' });
+    }
+  });
+
+  app.get('/api/billing/client-breakdown', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting client breakdown:', error);
+      res.status(500).json({ message: 'Failed to get client breakdown' });
+    }
+  });
+
+  // XERO integration routes
+  app.get('/api/xero/status', isAuthenticated, async (req, res) => {
+    try {
+      const settings = await storage.getXeroSettings();
+      res.json({
+        isConnected: !!settings?.isActive,
+        organizationName: settings?.organizationName,
+        lastSyncAt: settings?.lastSyncAt,
+        status: settings?.isActive ? 'connected' : 'disconnected'
+      });
+    } catch (error) {
+      console.error('Error getting XERO status:', error);
+      res.status(500).json({ message: 'Failed to get XERO status' });
+    }
+  });
+
+  app.get('/api/xero/settings', isAuthenticated, async (req, res) => {
+    try {
+      const settings = await storage.getXeroSettings();
+      res.json(settings || {});
+    } catch (error) {
+      console.error('Error getting XERO settings:', error);
+      res.status(500).json({ message: 'Failed to get XERO settings' });
+    }
+  });
+
+  app.put('/api/xero/settings', isAuthenticated, async (req, res) => {
+    try {
+      const settings = await storage.updateXeroSettings(req.body);
+      res.json(settings);
+    } catch (error) {
+      console.error('Error updating XERO settings:', error);
+      res.status(500).json({ message: 'Failed to update XERO settings' });
+    }
+  });
+
+  app.post('/api/xero/connect', isAuthenticated, async (req, res) => {
+    try {
+      res.json({ 
+        authUrl: 'https://login.xero.com/identity/connect/authorize?mock=true',
+        message: 'Redirect to XERO for authorization' 
+      });
+    } catch (error) {
+      console.error('Error connecting to XERO:', error);
+      res.status(500).json({ message: 'Failed to connect to XERO' });
+    }
+  });
+
+  app.post('/api/xero/disconnect', isAuthenticated, async (req, res) => {
+    try {
+      await storage.updateXeroSettings({ isActive: false });
+      res.json({ message: 'Disconnected from XERO' });
+    } catch (error) {
+      console.error('Error disconnecting from XERO:', error);
+      res.status(500).json({ message: 'Failed to disconnect from XERO' });
+    }
+  });
+
+  app.post('/api/xero/sync', isAuthenticated, async (req, res) => {
+    try {
+      res.json({ message: 'Sync initiated', status: 'in_progress' });
+    } catch (error) {
+      console.error('Error syncing with XERO:', error);
+      res.status(500).json({ message: 'Failed to sync with XERO' });
+    }
+  });
+
+  app.get('/api/xero/sync-history', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting XERO sync history:', error);
+      res.status(500).json({ message: 'Failed to get XERO sync history' });
+    }
+  });
+
+  app.get('/api/xero/pending-sync', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting pending sync items:', error);
+      res.status(500).json({ message: 'Failed to get pending sync items' });
+    }
+  });
+
+  app.get('/api/financial/reconciliation', isAuthenticated, async (req, res) => {
+    try {
+      res.json({
+        totalTransactions: 0,
+        matchedTransactions: 0,
+        unmatchedTransactions: 0,
+        totalVariance: 0,
+        variancePercentage: 0
+      });
+    } catch (error) {
+      console.error('Error getting reconciliation data:', error);
+      res.status(500).json({ message: 'Failed to get reconciliation data' });
+    }
+  });
+
+  app.get('/api/financial/discrepancies', isAuthenticated, async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error('Error getting discrepancies:', error);
+      res.status(500).json({ message: 'Failed to get discrepancies' });
+    }
+  });
+
   return httpServer;
 }

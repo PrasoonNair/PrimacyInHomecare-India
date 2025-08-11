@@ -375,6 +375,29 @@ export interface IStorage {
   getInvoicesByClient(clientId: string): Promise<Invoice[]>;
   getOverdueInvoices(): Promise<Invoice[]>;
   updateInvoice(id: string, updates: Partial<Invoice>): Promise<Invoice | undefined>;
+  
+  // Payment operations
+  createPayment(payment: InsertPayment): Promise<Payment>;
+  getPayment(id: string): Promise<Payment | undefined>;
+  getPaymentsByInvoice(invoiceId: string): Promise<Payment[]>;
+  
+  // Insurance claim operations
+  createInsuranceClaim(claim: InsertInsuranceClaim): Promise<InsuranceClaim>;
+  getInsuranceClaim(id: string): Promise<InsuranceClaim | undefined>;
+  getInsuranceClaimsByClient(clientId: string): Promise<InsuranceClaim[]>;
+  updateInsuranceClaim(id: string, updates: Partial<InsuranceClaim>): Promise<InsuranceClaim | undefined>;
+  
+  // Payment reminder operations
+  createPaymentReminder(reminder: InsertPaymentReminder): Promise<PaymentReminder>;
+  getPaymentRemindersByInvoice(invoiceId: string): Promise<PaymentReminder[]>;
+  
+  // XERO settings operations
+  getXeroSettings(): Promise<XeroSettings | undefined>;
+  updateXeroSettings(settings: Partial<InsertXeroSettings>): Promise<XeroSettings | undefined>;
+  
+  // Billing reports
+  getBillingReport(startDate: Date, endDate: Date): Promise<any>;
+  getFinancialSummary(): Promise<any>;
 
   // Shift operations
   getShifts(filters: { date?: string; district?: string; caregiverId?: string }): Promise<Shift[]>;
@@ -1127,6 +1150,151 @@ export class DatabaseStorage implements IStorage {
       .where(eq(invoices.id, id))
       .returning();
     return invoice;
+  }
+
+  // Payment operations
+  async createPayment(paymentData: InsertPayment): Promise<Payment> {
+    const [payment] = await db.insert(payments).values(paymentData).returning();
+    return payment;
+  }
+
+  async getPayment(id: string): Promise<Payment | undefined> {
+    const [payment] = await db.select().from(payments).where(eq(payments.id, id));
+    return payment;
+  }
+
+  async getPaymentsByInvoice(invoiceId: string): Promise<Payment[]> {
+    return await db
+      .select()
+      .from(payments)
+      .where(eq(payments.invoiceId, invoiceId))
+      .orderBy(desc(payments.createdAt));
+  }
+
+  // Insurance claim operations
+  async createInsuranceClaim(claimData: InsertInsuranceClaim): Promise<InsuranceClaim> {
+    const [claim] = await db.insert(insuranceClaims).values(claimData).returning();
+    return claim;
+  }
+
+  async getInsuranceClaim(id: string): Promise<InsuranceClaim | undefined> {
+    const [claim] = await db.select().from(insuranceClaims).where(eq(insuranceClaims.id, id));
+    return claim;
+  }
+
+  async getInsuranceClaimsByClient(clientId: string): Promise<InsuranceClaim[]> {
+    return await db
+      .select()
+      .from(insuranceClaims)
+      .where(eq(insuranceClaims.clientId, clientId))
+      .orderBy(desc(insuranceClaims.createdAt));
+  }
+
+  async updateInsuranceClaim(id: string, updates: Partial<InsuranceClaim>): Promise<InsuranceClaim | undefined> {
+    const [claim] = await db
+      .update(insuranceClaims)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(insuranceClaims.id, id))
+      .returning();
+    return claim;
+  }
+
+  // Payment reminder operations
+  async createPaymentReminder(reminderData: InsertPaymentReminder): Promise<PaymentReminder> {
+    const [reminder] = await db.insert(paymentReminders).values(reminderData).returning();
+    return reminder;
+  }
+
+  async getPaymentRemindersByInvoice(invoiceId: string): Promise<PaymentReminder[]> {
+    return await db
+      .select()
+      .from(paymentReminders)
+      .where(eq(paymentReminders.invoiceId, invoiceId))
+      .orderBy(desc(paymentReminders.createdAt));
+  }
+
+  // XERO settings operations
+  async getXeroSettings(): Promise<XeroSettings | undefined> {
+    const [settings] = await db.select().from(xeroSettings).limit(1);
+    return settings;
+  }
+
+  async updateXeroSettings(settingsData: Partial<InsertXeroSettings>): Promise<XeroSettings | undefined> {
+    const existing = await this.getXeroSettings();
+    
+    if (existing) {
+      const [updated] = await db
+        .update(xeroSettings)
+        .set({ ...settingsData, updatedAt: new Date() })
+        .where(eq(xeroSettings.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(xeroSettings).values(settingsData).returning();
+      return created;
+    }
+  }
+
+  // Billing reports
+  async getBillingReport(startDate: Date, endDate: Date): Promise<any> {
+    const invoicesData = await db
+      .select()
+      .from(invoices)
+      .where(
+        and(
+          gte(invoices.issueDate, startDate),
+          lte(invoices.issueDate, endDate)
+        )
+      );
+
+    const paymentsData = await db
+      .select()
+      .from(payments)
+      .where(
+        and(
+          gte(payments.paymentDate, startDate),
+          lte(payments.paymentDate, endDate)
+        )
+      );
+
+    const totalInvoiced = invoicesData.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
+    const totalPaid = paymentsData.reduce((sum, pay) => sum + parseFloat(pay.amount), 0);
+    const collectionRate = totalInvoiced > 0 ? (totalPaid / totalInvoiced) * 100 : 0;
+
+    return {
+      totalInvoiced,
+      totalPaid,
+      collectionRate,
+      invoiceCount: invoicesData.length,
+      paymentCount: paymentsData.length,
+      period: { startDate, endDate },
+    };
+  }
+
+  async getFinancialSummary(): Promise<any> {
+    const totalInvoiced = await db
+      .select({ total: sql<number>`sum(${invoices.totalAmount})` })
+      .from(invoices);
+
+    const totalPaid = await db
+      .select({ total: sql<number>`sum(${payments.amount})` })
+      .from(payments);
+
+    const overdueCount = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.status, "sent"),
+          lte(invoices.dueDate, new Date())
+        )
+      );
+
+    return {
+      totalInvoiced: totalInvoiced[0]?.total || 0,
+      totalPaid: totalPaid[0]?.total || 0,
+      overdueInvoices: overdueCount[0]?.count || 0,
+    };
   }
 
   // Shift operations

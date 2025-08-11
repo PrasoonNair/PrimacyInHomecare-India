@@ -426,6 +426,15 @@ export const alerts = pgTable("alerts", {
 // Invoice status enum
 export const invoiceStatusEnum = pgEnum("invoice_status", ["draft", "sent", "paid", "overdue", "cancelled"]);
 
+// Payment method enum
+export const paymentMethodEnum = pgEnum("payment_method", ["upi", "card", "bank_transfer", "cash", "cheque", "online"]);
+
+// Insurance claim status enum
+export const insuranceClaimStatusEnum = pgEnum("insurance_claim_status", ["pending", "submitted", "approved", "rejected", "partially_approved"]);
+
+// XERO sync status enum
+export const xeroSyncStatusEnum = pgEnum("xero_sync_status", ["pending", "synced", "failed", "manual"]);
+
 // Invoices table
 export const invoices = pgTable("invoices", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -439,10 +448,88 @@ export const invoices = pgTable("invoices", {
   issueDate: timestamp("issue_date").notNull(),
   dueDate: timestamp("due_date").notNull(),
   paidDate: timestamp("paid_date"),
-  paymentMethod: varchar("payment_method"), // upi, card, bank_transfer
+  paymentMethod: paymentMethodEnum("payment_method"),
   gstNumber: varchar("gst_number"),
   billingAddress: text("billing_address"),
   itemDetails: jsonb("item_details"), // Structured invoice items
+  xeroInvoiceId: varchar("xero_invoice_id"), // XERO integration
+  xeroSyncStatus: xeroSyncStatusEnum("xero_sync_status").default("pending"),
+  xeroSyncError: text("xero_sync_error"),
+  lastSyncAt: timestamp("last_sync_at"),
+  notes: text("notes"),
+  terms: text("terms"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payment tracking table
+export const payments = pgTable("payments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: varchar("invoice_id").notNull().references(() => invoices.id),
+  paymentNumber: varchar("payment_number").unique().notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  paymentMethod: paymentMethodEnum("payment_method").notNull(),
+  paymentDate: timestamp("payment_date").notNull(),
+  transactionId: varchar("transaction_id"),
+  reference: varchar("reference"),
+  notes: text("notes"),
+  xeroPaymentId: varchar("xero_payment_id"),
+  xeroSyncStatus: xeroSyncStatusEnum("xero_sync_status").default("pending"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insurance claims table
+export const insuranceClaims = pgTable("insurance_claims", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: varchar("invoice_id").notNull().references(() => invoices.id),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  claimNumber: varchar("claim_number").unique().notNull(),
+  insuranceProvider: varchar("insurance_provider").notNull(),
+  policyNumber: varchar("policy_number").notNull(),
+  claimAmount: decimal("claim_amount", { precision: 10, scale: 2 }).notNull(),
+  approvedAmount: decimal("approved_amount", { precision: 10, scale: 2 }),
+  status: insuranceClaimStatusEnum("status").notNull().default("pending"),
+  submissionDate: timestamp("submission_date"),
+  approvalDate: timestamp("approval_date"),
+  paymentDate: timestamp("payment_date"),
+  rejectionReason: text("rejection_reason"),
+  documents: jsonb("documents"), // Array of document URLs
+  notes: text("notes"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payment reminders table
+export const paymentReminders = pgTable("payment_reminders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: varchar("invoice_id").notNull().references(() => invoices.id),
+  reminderNumber: integer("reminder_number").notNull(), // 1st, 2nd, 3rd reminder
+  sentDate: timestamp("sent_date").notNull(),
+  method: varchar("method").notNull(), // email, sms, phone, letter
+  recipientEmail: varchar("recipient_email"),
+  recipientPhone: varchar("recipient_phone"),
+  message: text("message"),
+  isRead: boolean("is_read").default(false),
+  nextReminderDate: timestamp("next_reminder_date"),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// XERO integration settings table
+export const xeroSettings = pgTable("xero_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tenantId: varchar("tenant_id").unique().notNull(),
+  organizationName: varchar("organization_name"),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  tokenExpiresAt: timestamp("token_expires_at"),
+  isActive: boolean("is_active").default(true),
+  lastSyncAt: timestamp("last_sync_at"),
+  syncFrequency: varchar("sync_frequency").default("daily"), // manual, hourly, daily, weekly
+  autoSyncEnabled: boolean("auto_sync_enabled").default(false),
+  defaultTaxRate: decimal("default_tax_rate", { precision: 5, scale: 2 }).default("18.00"), // GST rate
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -1678,3 +1765,23 @@ export type InsertLoginAuditLog = z.infer<typeof insertLoginAuditLogSchema>;
 export type LoginRequest = z.infer<typeof loginSchema>;
 export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
 export type PasswordReset = z.infer<typeof passwordResetSchema>;
+
+// Payment insert schema
+export const insertPaymentSchema = createInsertSchema(payments);
+export type InsertPayment = z.infer<typeof insertPaymentSchema>;
+export type Payment = typeof payments.$inferSelect;
+
+// Insurance claim insert schema
+export const insertInsuranceClaimSchema = createInsertSchema(insuranceClaims);
+export type InsertInsuranceClaim = z.infer<typeof insertInsuranceClaimSchema>;
+export type InsuranceClaim = typeof insuranceClaims.$inferSelect;
+
+// Payment reminder insert schema
+export const insertPaymentReminderSchema = createInsertSchema(paymentReminders);
+export type InsertPaymentReminder = z.infer<typeof insertPaymentReminderSchema>;
+export type PaymentReminder = typeof paymentReminders.$inferSelect;
+
+// XERO settings insert schema
+export const insertXeroSettingsSchema = createInsertSchema(xeroSettings);
+export type InsertXeroSettings = z.infer<typeof insertXeroSettingsSchema>;
+export type XeroSettings = typeof xeroSettings.$inferSelect;
