@@ -5541,5 +5541,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Additional Emergency Management API endpoints
+  app.get("/api/emergency/critical-alerts", isAuthenticated, async (req, res) => {
+    try {
+      const mockAlerts = [];
+      res.json(mockAlerts);
+    } catch (error) {
+      console.error("Error fetching critical alerts:", error);
+      res.status(500).json({ error: "Failed to fetch critical alerts" });
+    }
+  });
+
+  app.get("/api/emergency/alert-metrics", isAuthenticated, async (req, res) => {
+    try {
+      const mockMetrics = {
+        totalAlerts: 47,
+        activeAlerts: 3,
+        criticalAlerts: 1,
+        averageResponseTime: 5.2,
+        resolutionRate: 94.5,
+        alertsLast24h: 12,
+        trending: "down"
+      };
+      res.json(mockMetrics);
+    } catch (error) {
+      console.error("Error fetching alert metrics:", error);
+      res.status(500).json({ error: "Failed to fetch alert metrics" });
+    }
+  });
+
+  app.get("/api/emergency/responses", isAuthenticated, async (req, res) => {
+    try {
+      const mockResponses = [];
+      res.json(mockResponses);
+    } catch (error) {
+      console.error("Error fetching emergency responses:", error);
+      res.status(500).json({ error: "Failed to fetch emergency responses" });
+    }
+  });
+
+  app.get("/api/emergency/response-metrics", isAuthenticated, async (req, res) => {
+    try {
+      const mockMetrics = {
+        totalResponses: 156,
+        activeResponses: 2,
+        averageResponseTime: 6.8,
+        averageResolutionTime: 42,
+        successRate: 96.2,
+        responsesLast24h: 8
+      };
+      res.json(mockMetrics);
+    } catch (error) {
+      console.error("Error fetching response metrics:", error);
+      res.status(500).json({ error: "Failed to fetch response metrics" });
+    }
+  });
+
+  app.get("/api/emergency/after-hours-staff", isAuthenticated, async (req, res) => {
+    try {
+      const mockStaff = [];
+      res.json(mockStaff);
+    } catch (error) {
+      console.error("Error fetching after-hours staff:", error);
+      res.status(500).json({ error: "Failed to fetch after-hours staff" });
+    }
+  });
+
+  app.get("/api/emergency/after-hours-calls", isAuthenticated, async (req, res) => {
+    try {
+      const mockCalls = [];
+      res.json(mockCalls);
+    } catch (error) {
+      console.error("Error fetching after-hours calls:", error);
+      res.status(500).json({ error: "Failed to fetch after-hours calls" });
+    }
+  });
+
+  app.get("/api/emergency/after-hours-metrics", isAuthenticated, async (req, res) => {
+    try {
+      const mockMetrics = {
+        totalCalls: 73,
+        activeCalls: 2,
+        averageResponseTime: 4.2,
+        resolutionRate: 92.3,
+        staffOnDuty: 3,
+        callsLast24h: 15,
+        missedCalls: 2,
+        avgCallDuration: 8.5
+      };
+      res.json(mockMetrics);
+    } catch (error) {
+      console.error("Error fetching after-hours metrics:", error);
+      res.status(500).json({ error: "Failed to fetch after-hours metrics" });
+    }
+  });
+
+  app.get("/api/emergency/after-hours-schedule", isAuthenticated, async (req, res) => {
+    try {
+      const mockSchedule = [];
+      res.json(mockSchedule);
+    } catch (error) {
+      console.error("Error fetching after-hours schedule:", error);
+      res.status(500).json({ error: "Failed to fetch after-hours schedule" });
+    }
+  });
+
   return httpServer;
 }

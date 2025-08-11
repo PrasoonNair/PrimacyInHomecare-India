@@ -18,7 +18,7 @@ import {
   Type,
   Layout,
   Zap,
-  Touch,
+  Hand as Touch,
   Navigation,
   Grid,
   Menu,

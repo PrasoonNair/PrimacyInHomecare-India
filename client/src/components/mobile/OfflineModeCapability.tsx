@@ -14,7 +14,7 @@ import {
   Database, 
   Download, 
   Upload, 
-  Sync,
+  RefreshCcw as Sync,
   Clock,
   CheckCircle,
   AlertTriangle,

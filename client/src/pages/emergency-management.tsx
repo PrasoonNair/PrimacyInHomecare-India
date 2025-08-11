@@ -5,7 +5,7 @@ import EmergencyContactSystem from "@/components/emergency/EmergencyContactSyste
 import EscalationProtocols from "@/components/emergency/EscalationProtocols";
 import CriticalAlertsDashboard from "@/components/emergency/CriticalAlertsDashboard";
 import EmergencyResponseTracking from "@/components/emergency/EmergencyResponseTracking";
-import AfterHoursSupportSystem from "@/components/emergency/AfterHoursSupportSystem";
+import AfterHoursSupport from "@/components/emergency/AfterHoursSupport";
 import { AlertTriangle, Phone, Users, Activity, Clock, Shield } from "lucide-react";
 
 export default function EmergencyManagementPage() {
@@ -155,7 +155,7 @@ export default function EmergencyManagementPage() {
               </TabsContent>
 
               <TabsContent value="after-hours" className="space-y-6">
-                <AfterHoursSupportSystem />
+                <AfterHoursSupport />
               </TabsContent>
             </Tabs>
           </CardContent>
