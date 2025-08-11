@@ -962,11 +962,11 @@ export default function WhatsAppIntegration() {
                   <div>
                     <Label>Body Text</Label>
                     <Textarea 
-                      placeholder="Hi {{1}}, this is a reminder for your appointment with {{2}} scheduled for {{3}} at {{4}}."
+                      placeholder={`Hi {{1}}, this is a reminder for your appointment with {{2}} scheduled for {{3}} at {{4}}.`}
                       rows={4}
                     />
                     <p className="text-sm text-gray-500 mt-1">
-                      Use {{1}}, {{2}}, etc. for dynamic variables. Maximum 1024 characters.
+                      Use {`{{1}}`}, {`{{2}}`}, etc. for dynamic variables. Maximum 1024 characters.
                     </p>
                   </div>
                   
