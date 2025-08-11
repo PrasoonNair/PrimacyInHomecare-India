@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { 
   Calendar, 
-  Sync, 
+  RefreshCcw as Sync, 
   Settings, 
   Plus, 
   RefreshCw,

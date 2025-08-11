@@ -5471,5 +5471,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Emergency Management Routes
+  
+  // Emergency Contacts Routes
+  app.get("/api/emergency/contacts", isAuthenticated, async (req, res) => {
+    try {
+      const mockContacts = [
+        {
+          id: "1",
+          name: "Dr. Priya Sharma",
+          role: "Chief Medical Officer",
+          department: "Emergency Medicine",
+          priority: "primary",
+          status: "available"
+        }
+      ];
+      res.json(mockContacts);
+    } catch (error) {
+      console.error("Error fetching emergency contacts:", error);
+      res.status(500).json({ error: "Failed to fetch emergency contacts" });
+    }
+  });
+
+  // Emergency Contact Groups Routes
+  app.get("/api/emergency/contact-groups", isAuthenticated, async (req, res) => {
+    try {
+      const mockGroups = [
+        {
+          id: "1",
+          name: "Emergency Response Team",
+          type: "emergency_response",
+          isActive: true
+        }
+      ];
+      res.json(mockGroups);
+    } catch (error) {
+      console.error("Error fetching contact groups:", error);
+      res.status(500).json({ error: "Failed to fetch contact groups" });
+    }
+  });
+
+  // Escalation Protocols Routes
+  app.get("/api/emergency/escalation-protocols", isAuthenticated, async (req, res) => {
+    try {
+      const mockProtocols = [
+        {
+          id: "1",
+          name: "Critical Patient Emergency",
+          category: "medical",
+          priority: "critical",
+          status: "active"
+        }
+      ];
+      res.json(mockProtocols);
+    } catch (error) {
+      console.error("Error fetching escalation protocols:", error);
+      res.status(500).json({ error: "Failed to fetch escalation protocols" });
+    }
+  });
+
+  // Active Escalations Routes
+  app.get("/api/emergency/active-escalations", isAuthenticated, async (req, res) => {
+    try {
+      const mockEscalations = [];
+      res.json(mockEscalations);
+    } catch (error) {
+      console.error("Error fetching active escalations:", error);
+      res.status(500).json({ error: "Failed to fetch active escalations" });
+    }
+  });
+
   return httpServer;
 }
