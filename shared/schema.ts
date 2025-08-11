@@ -136,19 +136,152 @@ export const referrals = pgTable("referrals", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Care plans table
+// Care plan status enum
+export const carePlanStatusEnum = pgEnum("care_plan_status", [
+  "draft",
+  "pending_approval", 
+  "approved",
+  "active",
+  "under_review",
+  "revised",
+  "completed",
+  "cancelled"
+]);
+
+// Care plan template categories
+export const templateCategoryEnum = pgEnum("template_category", [
+  "elderly_care",
+  "disability_support", 
+  "chronic_condition",
+  "post_surgical",
+  "mental_health",
+  "rehabilitation",
+  "palliative_care",
+  "pediatric_care"
+]);
+
+// Priority levels
+export const priorityLevelEnum = pgEnum("priority_level", ["low", "medium", "high", "critical"]);
+
+// Care plan templates table
+export const carePlanTemplates = pgTable("care_plan_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  category: templateCategoryEnum("category").notNull(),
+  templateData: jsonb("template_data").notNull(), // Template structure
+  goals: jsonb("goals"), // Default goals
+  interventions: jsonb("interventions"), // Default interventions  
+  medications: jsonb("medications"), // Default medications
+  schedules: jsonb("schedules"), // Default schedules
+  estimatedDuration: integer("estimated_duration"), // in days
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Enhanced care plans table
 export const carePlans = pgTable("care_plans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   clientId: varchar("client_id").notNull().references(() => clients.id),
   referralId: varchar("referral_id").references(() => referrals.id),
+  templateId: varchar("template_id").references(() => carePlanTemplates.id),
   implementorId: varchar("implementor_id").notNull().references(() => users.id),
+  version: integer("version").notNull().default(1),
+  parentPlanId: varchar("parent_plan_id"), // For versioning
+  status: carePlanStatusEnum("status").notNull().default("draft"),
+  priority: priorityLevelEnum("priority").notNull().default("medium"),
+  title: varchar("title").notNull(),
+  description: text("description"),
   planDetails: jsonb("plan_details"), // Structured care plan data
-  goals: text("goals"),
-  interventions: text("interventions"),
+  goals: jsonb("goals"), // Array of goal objects
+  interventions: jsonb("interventions"), // Array of intervention objects
+  medications: jsonb("medications"), // Medication details
+  treatmentSchedules: jsonb("treatment_schedules"), // Treatment schedules
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
   reviewDate: timestamp("review_date"),
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  rejectionReason: text("rejection_reason"),
   isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Care plan goals tracking
+export const carePlanGoals = pgTable("care_plan_goals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  carePlanId: varchar("care_plan_id").notNull().references(() => carePlans.id),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  category: varchar("category"), // physical, cognitive, social, etc.
+  priority: priorityLevelEnum("priority").notNull().default("medium"),
+  targetDate: timestamp("target_date"),
+  status: varchar("status").notNull().default("active"), // active, achieved, modified, cancelled
+  progressPercentage: integer("progress_percentage").default(0),
+  milestones: jsonb("milestones"), // Array of milestone objects
+  metrics: jsonb("metrics"), // Measurement criteria
+  notes: text("notes"),
+  achievedAt: timestamp("achieved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Medication management
+export const medications = pgTable("medications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  carePlanId: varchar("care_plan_id").notNull().references(() => carePlans.id),
+  clientId: varchar("client_id").notNull().references(() => clients.id),
+  medicationName: varchar("medication_name").notNull(),
+  dosage: varchar("dosage").notNull(),
+  frequency: varchar("frequency").notNull(), // once daily, twice daily, etc.
+  route: varchar("route"), // oral, topical, injection, etc.
+  instructions: text("instructions"),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"),
+  prescribedBy: varchar("prescribed_by"),
+  managedBy: varchar("managed_by").references(() => users.id),
+  sideEffects: text("side_effects"),
+  contraindications: text("contraindications"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Treatment schedules
+export const treatmentSchedules = pgTable("treatment_schedules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  carePlanId: varchar("care_plan_id").notNull().references(() => carePlans.id),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  treatmentType: varchar("treatment_type").notNull(), // therapy, exercise, medication, etc.
+  frequency: varchar("frequency").notNull(), // daily, weekly, etc.
+  duration: integer("duration"), // in minutes
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"),
+  scheduledTimes: jsonb("scheduled_times"), // Array of time slots
+  assignedTo: varchar("assigned_to").references(() => users.id),
+  instructions: text("instructions"),
+  equipment: text("equipment"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Care plan approval workflow
+export const carePlanApprovals = pgTable("care_plan_approvals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  carePlanId: varchar("care_plan_id").notNull().references(() => carePlans.id),
+  approverRole: varchar("approver_role").notNull(), // general_manager, administrator, etc.
+  approverId: varchar("approver_id").references(() => users.id),
+  status: varchar("status").notNull().default("pending"), // pending, approved, rejected, delegated
+  comments: text("comments"),
+  requestedBy: varchar("requested_by").notNull().references(() => users.id),
+  requestedAt: timestamp("requested_at").defaultNow(),
+  respondedAt: timestamp("responded_at"),
+  priority: priorityLevelEnum("priority").notNull().default("medium"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -403,14 +536,46 @@ export const referralsRelations = relations(referrals, ({ one, many }) => ({
   carePlans: many(carePlans),
 }));
 
+export const carePlanTemplatesRelations = relations(carePlanTemplates, ({ one, many }) => ({
+  createdBy: one(users, { fields: [carePlanTemplates.createdBy], references: [users.id] }),
+  carePlans: many(carePlans),
+}));
+
 export const carePlansRelations = relations(carePlans, ({ one, many }) => ({
   client: one(clients, { fields: [carePlans.clientId], references: [clients.id] }),
   referral: one(referrals, { fields: [carePlans.referralId], references: [referrals.id] }),
+  template: one(carePlanTemplates, { fields: [carePlans.templateId], references: [carePlanTemplates.id] }),
   implementor: one(users, { fields: [carePlans.implementorId], references: [users.id] }),
+  approvedBy: one(users, { fields: [carePlans.approvedBy], references: [users.id] }),
   assignments: many(careTeamAssignments),
   visits: many(visits),
   invoices: many(invoices),
   shifts: many(shifts),
+  goals: many(carePlanGoals),
+  medications: many(medications),
+  treatmentSchedules: many(treatmentSchedules),
+  approvals: many(carePlanApprovals),
+}));
+
+export const carePlanGoalsRelations = relations(carePlanGoals, ({ one }) => ({
+  carePlan: one(carePlans, { fields: [carePlanGoals.carePlanId], references: [carePlans.id] }),
+}));
+
+export const medicationsRelations = relations(medications, ({ one }) => ({
+  carePlan: one(carePlans, { fields: [medications.carePlanId], references: [carePlans.id] }),
+  client: one(clients, { fields: [medications.clientId], references: [clients.id] }),
+  managedBy: one(users, { fields: [medications.managedBy], references: [users.id] }),
+}));
+
+export const treatmentSchedulesRelations = relations(treatmentSchedules, ({ one }) => ({
+  carePlan: one(carePlans, { fields: [treatmentSchedules.carePlanId], references: [carePlans.id] }),
+  assignedTo: one(users, { fields: [treatmentSchedules.assignedTo], references: [users.id] }),
+}));
+
+export const carePlanApprovalsRelations = relations(carePlanApprovals, ({ one }) => ({
+  carePlan: one(carePlans, { fields: [carePlanApprovals.carePlanId], references: [carePlans.id] }),
+  approver: one(users, { fields: [carePlanApprovals.approverId], references: [users.id] }),
+  requestedBy: one(users, { fields: [carePlanApprovals.requestedBy], references: [users.id] }),
 }));
 
 export const shiftsRelations = relations(shifts, ({ one }) => ({
@@ -443,7 +608,37 @@ export const insertReferralSchema = createInsertSchema(referrals).omit({
   updatedAt: true,
 });
 
+export const insertCarePlanTemplateSchema = createInsertSchema(carePlanTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertCarePlanSchema = createInsertSchema(carePlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCarePlanGoalSchema = createInsertSchema(carePlanGoals).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMedicationSchema = createInsertSchema(medications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTreatmentScheduleSchema = createInsertSchema(treatmentSchedules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCarePlanApprovalSchema = createInsertSchema(carePlanApprovals).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -494,7 +689,12 @@ export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Client = typeof clients.$inferSelect;
 export type Referral = typeof referrals.$inferSelect;
+export type CarePlanTemplate = typeof carePlanTemplates.$inferSelect;
 export type CarePlan = typeof carePlans.$inferSelect;
+export type CarePlanGoal = typeof carePlanGoals.$inferSelect;
+export type Medication = typeof medications.$inferSelect;
+export type TreatmentSchedule = typeof treatmentSchedules.$inferSelect;
+export type CarePlanApproval = typeof carePlanApprovals.$inferSelect;
 export type Visit = typeof visits.$inferSelect;
 export type Alert = typeof alerts.$inferSelect;
 export type Invoice = typeof invoices.$inferSelect;
@@ -506,7 +706,12 @@ export type DailyShiftReport = typeof dailyShiftReports.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertClient = z.infer<typeof insertClientSchema>;
 export type InsertReferral = z.infer<typeof insertReferralSchema>;
+export type InsertCarePlanTemplate = z.infer<typeof insertCarePlanTemplateSchema>;
 export type InsertCarePlan = z.infer<typeof insertCarePlanSchema>;
+export type InsertCarePlanGoal = z.infer<typeof insertCarePlanGoalSchema>;
+export type InsertMedication = z.infer<typeof insertMedicationSchema>;
+export type InsertTreatmentSchedule = z.infer<typeof insertTreatmentScheduleSchema>;
+export type InsertCarePlanApproval = z.infer<typeof insertCarePlanApprovalSchema>;
 export type InsertVisit = z.infer<typeof insertVisitSchema>;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;

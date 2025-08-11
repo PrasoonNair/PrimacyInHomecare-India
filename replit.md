@@ -26,6 +26,7 @@ PRIMACY IN-HOME CARE is a comprehensive healthcare management system for in-home
 - **Notification Center**: Centralized notification management with priority categorization, multi-channel preferences (email/SMS/push), and category-specific filtering
 - **Document Management System**: Complete document repository with category organization, version control, sharing permissions, and activity tracking for clinical, financial, and training documents
 - **System Dashboard**: Unified management center integrating all system components with real-time metrics, quick access to all modules, and comprehensive oversight capabilities
+- **Care Plan Management System**: Complete 7-feature care plan management system including: care plan creation wizard with step-by-step workflow, care plan templates library, version history and change tracking, goal tracking with progress milestones, medication management with dosage schedules, treatment scheduling, and approval workflow system (Aug 11, 2025)
 
 # User Preferences
 Preferred communication style: Simple, everyday language.

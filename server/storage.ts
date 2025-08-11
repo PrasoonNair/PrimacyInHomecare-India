@@ -3,6 +3,11 @@ import {
   clients,
   referrals,
   carePlans,
+  carePlanTemplates,
+  carePlanGoals,
+  medications,
+  treatmentSchedules,
+  carePlanApprovals,
   visits,
   alerts,
   invoices,
@@ -32,6 +37,11 @@ import {
   type Client,
   type Referral,
   type CarePlan,
+  type CarePlanTemplate,
+  type CarePlanGoal,
+  type Medication,
+  type TreatmentSchedule,
+  type CarePlanApproval,
   type Visit,
   type Alert,
   type Invoice,
@@ -57,6 +67,11 @@ import {
   type InsertClient,
   type InsertReferral,
   type InsertCarePlan,
+  type InsertCarePlanTemplate,
+  type InsertCarePlanGoal,
+  type InsertMedication,
+  type InsertTreatmentSchedule,
+  type InsertCarePlanApproval,
   type InsertVisit,
   type InsertAlert,
   type InsertInvoice,
@@ -173,11 +188,56 @@ export interface IStorage {
   getReferralsByImplementor(implementorId: string): Promise<Referral[]>;
   updateReferral(id: string, updates: Partial<Referral>): Promise<Referral | undefined>;
 
+  // Care plan template operations
+  createCarePlanTemplate(template: InsertCarePlanTemplate): Promise<CarePlanTemplate>;
+  getCarePlanTemplate(id: string): Promise<CarePlanTemplate | undefined>;
+  getCarePlanTemplates(): Promise<CarePlanTemplate[]>;
+  getCarePlanTemplatesByCategory(category: string): Promise<CarePlanTemplate[]>;
+  updateCarePlanTemplate(id: string, updates: Partial<CarePlanTemplate>): Promise<CarePlanTemplate | undefined>;
+  deactivateCarePlanTemplate(id: string): Promise<boolean>;
+
   // Care plan operations
   createCarePlan(carePlan: InsertCarePlan): Promise<CarePlan>;
   getCarePlan(id: string): Promise<CarePlan | undefined>;
   getCarePlansByClient(clientId: string): Promise<CarePlan[]>;
+  getCarePlansByStatus(status: string): Promise<CarePlan[]>;
+  getCarePlanVersions(parentPlanId: string): Promise<CarePlan[]>;
   updateCarePlan(id: string, updates: Partial<CarePlan>): Promise<CarePlan | undefined>;
+  createCarePlanVersion(originalPlanId: string, updates: Partial<InsertCarePlan>): Promise<CarePlan>;
+
+  // Care plan goal operations
+  createCarePlanGoal(goal: InsertCarePlanGoal): Promise<CarePlanGoal>;
+  getCarePlanGoal(id: string): Promise<CarePlanGoal | undefined>;
+  getCarePlanGoalsByPlan(carePlanId: string): Promise<CarePlanGoal[]>;
+  updateCarePlanGoal(id: string, updates: Partial<CarePlanGoal>): Promise<CarePlanGoal | undefined>;
+  updateGoalProgress(id: string, progressPercentage: number, notes?: string): Promise<CarePlanGoal | undefined>;
+  markGoalAchieved(id: string, notes?: string): Promise<CarePlanGoal | undefined>;
+
+  // Medication management operations
+  createMedication(medication: InsertMedication): Promise<Medication>;
+  getMedication(id: string): Promise<Medication | undefined>;
+  getMedicationsByCarePlan(carePlanId: string): Promise<Medication[]>;
+  getMedicationsByClient(clientId: string): Promise<Medication[]>;
+  updateMedication(id: string, updates: Partial<Medication>): Promise<Medication | undefined>;
+  deactivateMedication(id: string): Promise<boolean>;
+
+  // Treatment schedule operations
+  createTreatmentSchedule(schedule: InsertTreatmentSchedule): Promise<TreatmentSchedule>;
+  getTreatmentSchedule(id: string): Promise<TreatmentSchedule | undefined>;
+  getTreatmentSchedulesByCarePlan(carePlanId: string): Promise<TreatmentSchedule[]>;
+  getTreatmentSchedulesByAssignee(assigneeId: string): Promise<TreatmentSchedule[]>;
+  updateTreatmentSchedule(id: string, updates: Partial<TreatmentSchedule>): Promise<TreatmentSchedule | undefined>;
+  deactivateTreatmentSchedule(id: string): Promise<boolean>;
+
+  // Care plan approval workflow operations
+  createCarePlanApproval(approval: InsertCarePlanApproval): Promise<CarePlanApproval>;
+  getCarePlanApproval(id: string): Promise<CarePlanApproval | undefined>;
+  getCarePlanApprovalsByPlan(carePlanId: string): Promise<CarePlanApproval[]>;
+  getPendingApprovals(approverRole?: string): Promise<CarePlanApproval[]>;
+  getUserPendingApprovals(approverId: string): Promise<CarePlanApproval[]>;
+  updateCarePlanApproval(id: string, updates: Partial<CarePlanApproval>): Promise<CarePlanApproval | undefined>;
+  approveCarePlan(approvalId: string, approverId: string, comments?: string): Promise<CarePlanApproval | undefined>;
+  rejectCarePlan(approvalId: string, approverId: string, comments: string): Promise<CarePlanApproval | undefined>;
 
   // Visit operations
   createVisit(visit: InsertVisit): Promise<Visit>;
@@ -1687,6 +1747,310 @@ export class DatabaseStorage implements IStorage {
 
   async getAllEmotionLogs(): Promise<EmotionEntry[]> {
     return await db.select().from(emotionEntries).orderBy(desc(emotionEntries.createdAt));
+  }
+
+  // Care plan template operations
+  async createCarePlanTemplate(template: InsertCarePlanTemplate): Promise<CarePlanTemplate> {
+    const [carePlanTemplate] = await db.insert(carePlanTemplates).values(template).returning();
+    return carePlanTemplate;
+  }
+
+  async getCarePlanTemplate(id: string): Promise<CarePlanTemplate | undefined> {
+    const [template] = await db.select().from(carePlanTemplates).where(eq(carePlanTemplates.id, id));
+    return template;
+  }
+
+  async getCarePlanTemplates(): Promise<CarePlanTemplate[]> {
+    return await db.select().from(carePlanTemplates)
+      .where(eq(carePlanTemplates.isActive, true))
+      .orderBy(desc(carePlanTemplates.createdAt));
+  }
+
+  async getCarePlanTemplatesByCategory(category: string): Promise<CarePlanTemplate[]> {
+    return await db.select().from(carePlanTemplates)
+      .where(and(eq(carePlanTemplates.category, category as any), eq(carePlanTemplates.isActive, true)))
+      .orderBy(desc(carePlanTemplates.createdAt));
+  }
+
+  async updateCarePlanTemplate(id: string, updates: Partial<CarePlanTemplate>): Promise<CarePlanTemplate | undefined> {
+    const [template] = await db
+      .update(carePlanTemplates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(carePlanTemplates.id, id))
+      .returning();
+    return template;
+  }
+
+  async deactivateCarePlanTemplate(id: string): Promise<boolean> {
+    const result = await db
+      .update(carePlanTemplates)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(carePlanTemplates.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Enhanced care plan operations
+  async getCarePlansByStatus(status: string): Promise<CarePlan[]> {
+    return await db.select().from(carePlans)
+      .where(eq(carePlans.status, status as any))
+      .orderBy(desc(carePlans.createdAt));
+  }
+
+  async getCarePlanVersions(parentPlanId: string): Promise<CarePlan[]> {
+    return await db.select().from(carePlans)
+      .where(eq(carePlans.parentPlanId, parentPlanId))
+      .orderBy(desc(carePlans.version));
+  }
+
+  async createCarePlanVersion(originalPlanId: string, updates: Partial<InsertCarePlan>): Promise<CarePlan> {
+    // Get the original plan to determine the next version number
+    const originalPlan = await this.getCarePlan(originalPlanId);
+    if (!originalPlan) {
+      throw new Error('Original care plan not found');
+    }
+
+    // Find the highest version number for this plan family
+    const existingVersions = await this.getCarePlanVersions(originalPlan.parentPlanId || originalPlanId);
+    const nextVersion = Math.max(...existingVersions.map(p => p.version || 1), originalPlan.version || 1) + 1;
+
+    // Create new version
+    const newPlanData: InsertCarePlan = {
+      ...originalPlan,
+      ...updates,
+      parentPlanId: originalPlan.parentPlanId || originalPlanId,
+      version: nextVersion,
+      status: 'draft',
+      approvedBy: null,
+      approvedAt: null,
+    };
+
+    const [newPlan] = await db.insert(carePlans).values(newPlanData).returning();
+    return newPlan;
+  }
+
+  // Care plan goal operations
+  async createCarePlanGoal(goal: InsertCarePlanGoal): Promise<CarePlanGoal> {
+    const [carePlanGoal] = await db.insert(carePlanGoals).values(goal).returning();
+    return carePlanGoal;
+  }
+
+  async getCarePlanGoal(id: string): Promise<CarePlanGoal | undefined> {
+    const [goal] = await db.select().from(carePlanGoals).where(eq(carePlanGoals.id, id));
+    return goal;
+  }
+
+  async getCarePlanGoalsByPlan(carePlanId: string): Promise<CarePlanGoal[]> {
+    return await db.select().from(carePlanGoals)
+      .where(eq(carePlanGoals.carePlanId, carePlanId))
+      .orderBy(desc(carePlanGoals.createdAt));
+  }
+
+  async updateCarePlanGoal(id: string, updates: Partial<CarePlanGoal>): Promise<CarePlanGoal | undefined> {
+    const [goal] = await db
+      .update(carePlanGoals)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(carePlanGoals.id, id))
+      .returning();
+    return goal;
+  }
+
+  async updateGoalProgress(id: string, progressPercentage: number, notes?: string): Promise<CarePlanGoal | undefined> {
+    const updates: Partial<CarePlanGoal> = {
+      progressPercentage,
+      updatedAt: new Date(),
+    };
+    
+    if (notes) {
+      updates.notes = notes;
+    }
+    
+    if (progressPercentage >= 100) {
+      updates.status = 'achieved';
+      updates.achievedAt = new Date();
+    }
+
+    return await this.updateCarePlanGoal(id, updates);
+  }
+
+  async markGoalAchieved(id: string, notes?: string): Promise<CarePlanGoal | undefined> {
+    return await this.updateGoalProgress(id, 100, notes);
+  }
+
+  // Medication management operations
+  async createMedication(medication: InsertMedication): Promise<Medication> {
+    const [med] = await db.insert(medications).values(medication).returning();
+    return med;
+  }
+
+  async getMedication(id: string): Promise<Medication | undefined> {
+    const [medication] = await db.select().from(medications).where(eq(medications.id, id));
+    return medication;
+  }
+
+  async getMedicationsByCarePlan(carePlanId: string): Promise<Medication[]> {
+    return await db.select().from(medications)
+      .where(and(eq(medications.carePlanId, carePlanId), eq(medications.isActive, true)))
+      .orderBy(desc(medications.createdAt));
+  }
+
+  async getMedicationsByClient(clientId: string): Promise<Medication[]> {
+    return await db.select().from(medications)
+      .where(and(eq(medications.clientId, clientId), eq(medications.isActive, true)))
+      .orderBy(desc(medications.createdAt));
+  }
+
+  async updateMedication(id: string, updates: Partial<Medication>): Promise<Medication | undefined> {
+    const [medication] = await db
+      .update(medications)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(medications.id, id))
+      .returning();
+    return medication;
+  }
+
+  async deactivateMedication(id: string): Promise<boolean> {
+    const result = await db
+      .update(medications)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(medications.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Treatment schedule operations
+  async createTreatmentSchedule(schedule: InsertTreatmentSchedule): Promise<TreatmentSchedule> {
+    const [treatmentSchedule] = await db.insert(treatmentSchedules).values(schedule).returning();
+    return treatmentSchedule;
+  }
+
+  async getTreatmentSchedule(id: string): Promise<TreatmentSchedule | undefined> {
+    const [schedule] = await db.select().from(treatmentSchedules).where(eq(treatmentSchedules.id, id));
+    return schedule;
+  }
+
+  async getTreatmentSchedulesByCarePlan(carePlanId: string): Promise<TreatmentSchedule[]> {
+    return await db.select().from(treatmentSchedules)
+      .where(and(eq(treatmentSchedules.carePlanId, carePlanId), eq(treatmentSchedules.isActive, true)))
+      .orderBy(desc(treatmentSchedules.createdAt));
+  }
+
+  async getTreatmentSchedulesByAssignee(assigneeId: string): Promise<TreatmentSchedule[]> {
+    return await db.select().from(treatmentSchedules)
+      .where(and(eq(treatmentSchedules.assignedTo, assigneeId), eq(treatmentSchedules.isActive, true)))
+      .orderBy(desc(treatmentSchedules.createdAt));
+  }
+
+  async updateTreatmentSchedule(id: string, updates: Partial<TreatmentSchedule>): Promise<TreatmentSchedule | undefined> {
+    const [schedule] = await db
+      .update(treatmentSchedules)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(treatmentSchedules.id, id))
+      .returning();
+    return schedule;
+  }
+
+  async deactivateTreatmentSchedule(id: string): Promise<boolean> {
+    const result = await db
+      .update(treatmentSchedules)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(treatmentSchedules.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Care plan approval workflow operations
+  async createCarePlanApproval(approval: InsertCarePlanApproval): Promise<CarePlanApproval> {
+    const [carePlanApproval] = await db.insert(carePlanApprovals).values(approval).returning();
+    return carePlanApproval;
+  }
+
+  async getCarePlanApproval(id: string): Promise<CarePlanApproval | undefined> {
+    const [approval] = await db.select().from(carePlanApprovals).where(eq(carePlanApprovals.id, id));
+    return approval;
+  }
+
+  async getCarePlanApprovalsByPlan(carePlanId: string): Promise<CarePlanApproval[]> {
+    return await db.select().from(carePlanApprovals)
+      .where(eq(carePlanApprovals.carePlanId, carePlanId))
+      .orderBy(desc(carePlanApprovals.createdAt));
+  }
+
+  async getPendingApprovals(approverRole?: string): Promise<CarePlanApproval[]> {
+    if (approverRole) {
+      return await db.select().from(carePlanApprovals)
+        .where(and(eq(carePlanApprovals.status, 'pending'), eq(carePlanApprovals.approverRole, approverRole)))
+        .orderBy(desc(carePlanApprovals.requestedAt));
+    }
+    
+    return await db.select().from(carePlanApprovals)
+      .where(eq(carePlanApprovals.status, 'pending'))
+      .orderBy(desc(carePlanApprovals.requestedAt));
+  }
+
+  async getUserPendingApprovals(approverId: string): Promise<CarePlanApproval[]> {
+    return await db.select().from(carePlanApprovals)
+      .where(and(
+        eq(carePlanApprovals.approverId, approverId),
+        eq(carePlanApprovals.status, 'pending')
+      ))
+      .orderBy(desc(carePlanApprovals.requestedAt));
+  }
+
+  async updateCarePlanApproval(id: string, updates: Partial<CarePlanApproval>): Promise<CarePlanApproval | undefined> {
+    const [approval] = await db
+      .update(carePlanApprovals)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(carePlanApprovals.id, id))
+      .returning();
+    return approval;
+  }
+
+  async approveCarePlan(approvalId: string, approverId: string, comments?: string): Promise<CarePlanApproval | undefined> {
+    const updates: Partial<CarePlanApproval> = {
+      status: 'approved',
+      approverId,
+      respondedAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    if (comments) {
+      updates.comments = comments;
+    }
+
+    // Update the approval record
+    const approval = await this.updateCarePlanApproval(approvalId, updates);
+    
+    if (approval) {
+      // Update the care plan status to approved
+      await this.updateCarePlan(approval.carePlanId, {
+        status: 'approved',
+        approvedBy: approverId,
+        approvedAt: new Date(),
+      });
+    }
+    
+    return approval;
+  }
+
+  async rejectCarePlan(approvalId: string, approverId: string, comments: string): Promise<CarePlanApproval | undefined> {
+    const updates: Partial<CarePlanApproval> = {
+      status: 'rejected',
+      approverId,
+      comments,
+      respondedAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    // Update the approval record
+    const approval = await this.updateCarePlanApproval(approvalId, updates);
+    
+    if (approval) {
+      // Update the care plan status to revised and add rejection reason
+      await this.updateCarePlan(approval.carePlanId, {
+        status: 'revised',
+        rejectionReason: comments,
+      });
+    }
+    
+    return approval;
   }
 }
 

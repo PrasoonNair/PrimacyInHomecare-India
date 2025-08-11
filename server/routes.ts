@@ -7,7 +7,7 @@ import { authService } from "./authService";
 import { initializeAuthentication } from "./initializeAuth";
 import * as aiInsightsService from "./aiInsightsSimple";
 import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
-import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, type UpsertUser } from "@shared/schema";
+import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Test login page for debugging
@@ -2533,6 +2533,384 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching Family Member stats:", error);
       res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // ===== CARE PLAN MANAGEMENT SYSTEM API ROUTES =====
+
+  // Care Plan Template Management
+  app.get('/api/care-plan-templates', isAuthenticated, async (req, res) => {
+    try {
+      const { category } = req.query;
+      let templates;
+      if (category) {
+        templates = await storage.getCarePlanTemplatesByCategory(category as string);
+      } else {
+        templates = await storage.getCarePlanTemplates();
+      }
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching care plan templates:", error);
+      res.status(500).json({ message: "Failed to fetch care plan templates" });
+    }
+  });
+
+  app.post('/api/care-plan-templates', requireRole(['administrator', 'general_manager']), async (req, res) => {
+    try {
+      const template = await storage.createCarePlanTemplate(req.body);
+      res.json(template);
+    } catch (error) {
+      console.error("Error creating care plan template:", error);
+      res.status(500).json({ message: "Failed to create care plan template" });
+    }
+  });
+
+  app.get('/api/care-plan-templates/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const template = await storage.getCarePlanTemplate(id);
+      if (!template) {
+        return res.status(404).json({ message: "Care plan template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error fetching care plan template:", error);
+      res.status(500).json({ message: "Failed to fetch care plan template" });
+    }
+  });
+
+  app.put('/api/care-plan-templates/:id', requireRole(['administrator', 'general_manager']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const template = await storage.updateCarePlanTemplate(id, req.body);
+      if (!template) {
+        return res.status(404).json({ message: "Care plan template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error updating care plan template:", error);
+      res.status(500).json({ message: "Failed to update care plan template" });
+    }
+  });
+
+  app.delete('/api/care-plan-templates/:id', requireRole(['administrator', 'general_manager']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deactivateCarePlanTemplate(id);
+      if (!success) {
+        return res.status(404).json({ message: "Care plan template not found" });
+      }
+      res.json({ message: "Care plan template deactivated successfully" });
+    } catch (error) {
+      console.error("Error deactivating care plan template:", error);
+      res.status(500).json({ message: "Failed to deactivate care plan template" });
+    }
+  });
+
+  // Enhanced Care Plan Operations
+  app.get('/api/care-plans/status/:status', isAuthenticated, async (req, res) => {
+    try {
+      const { status } = req.params;
+      const carePlans = await storage.getCarePlansByStatus(status);
+      res.json(carePlans);
+    } catch (error) {
+      console.error("Error fetching care plans by status:", error);
+      res.status(500).json({ message: "Failed to fetch care plans by status" });
+    }
+  });
+
+  app.get('/api/care-plans/:id/versions', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const versions = await storage.getCarePlanVersions(id);
+      res.json(versions);
+    } catch (error) {
+      console.error("Error fetching care plan versions:", error);
+      res.status(500).json({ message: "Failed to fetch care plan versions" });
+    }
+  });
+
+  app.post('/api/care-plans/:id/versions', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const newVersion = await storage.createCarePlanVersion(id, updates);
+      res.json(newVersion);
+    } catch (error) {
+      console.error("Error creating care plan version:", error);
+      res.status(500).json({ message: "Failed to create care plan version" });
+    }
+  });
+
+  // Care Plan Goals Management
+  app.get('/api/care-plans/:carePlanId/goals', isAuthenticated, async (req, res) => {
+    try {
+      const { carePlanId } = req.params;
+      const goals = await storage.getCarePlanGoalsByPlan(carePlanId);
+      res.json(goals);
+    } catch (error) {
+      console.error("Error fetching care plan goals:", error);
+      res.status(500).json({ message: "Failed to fetch care plan goals" });
+    }
+  });
+
+  app.post('/api/care-plans/:carePlanId/goals', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const { carePlanId } = req.params;
+      const goalData = { ...req.body, carePlanId };
+      const goal = await storage.createCarePlanGoal(goalData);
+      res.json(goal);
+    } catch (error) {
+      console.error("Error creating care plan goal:", error);
+      res.status(500).json({ message: "Failed to create care plan goal" });
+    }
+  });
+
+  app.put('/api/care-plan-goals/:id', requireRole(['implementor', 'care_team_member', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const goal = await storage.updateCarePlanGoal(id, req.body);
+      if (!goal) {
+        return res.status(404).json({ message: "Care plan goal not found" });
+      }
+      res.json(goal);
+    } catch (error) {
+      console.error("Error updating care plan goal:", error);
+      res.status(500).json({ message: "Failed to update care plan goal" });
+    }
+  });
+
+  app.put('/api/care-plan-goals/:id/progress', requireRole(['implementor', 'care_team_member', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { progressPercentage, notes } = req.body;
+      const goal = await storage.updateGoalProgress(id, progressPercentage, notes);
+      if (!goal) {
+        return res.status(404).json({ message: "Care plan goal not found" });
+      }
+      res.json(goal);
+    } catch (error) {
+      console.error("Error updating goal progress:", error);
+      res.status(500).json({ message: "Failed to update goal progress" });
+    }
+  });
+
+  app.put('/api/care-plan-goals/:id/achieve', requireRole(['implementor', 'care_team_member', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { notes } = req.body;
+      const goal = await storage.markGoalAchieved(id, notes);
+      if (!goal) {
+        return res.status(404).json({ message: "Care plan goal not found" });
+      }
+      res.json(goal);
+    } catch (error) {
+      console.error("Error marking goal as achieved:", error);
+      res.status(500).json({ message: "Failed to mark goal as achieved" });
+    }
+  });
+
+  // Medication Management
+  app.get('/api/care-plans/:carePlanId/medications', isAuthenticated, async (req, res) => {
+    try {
+      const { carePlanId } = req.params;
+      const medications = await storage.getMedicationsByCarePlan(carePlanId);
+      res.json(medications);
+    } catch (error) {
+      console.error("Error fetching medications:", error);
+      res.status(500).json({ message: "Failed to fetch medications" });
+    }
+  });
+
+  app.get('/api/clients/:clientId/medications', isAuthenticated, async (req, res) => {
+    try {
+      const { clientId } = req.params;
+      const medications = await storage.getMedicationsByClient(clientId);
+      res.json(medications);
+    } catch (error) {
+      console.error("Error fetching client medications:", error);
+      res.status(500).json({ message: "Failed to fetch client medications" });
+    }
+  });
+
+  app.post('/api/medications', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const medication = await storage.createMedication(req.body);
+      res.json(medication);
+    } catch (error) {
+      console.error("Error creating medication:", error);
+      res.status(500).json({ message: "Failed to create medication" });
+    }
+  });
+
+  app.put('/api/medications/:id', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const medication = await storage.updateMedication(id, req.body);
+      if (!medication) {
+        return res.status(404).json({ message: "Medication not found" });
+      }
+      res.json(medication);
+    } catch (error) {
+      console.error("Error updating medication:", error);
+      res.status(500).json({ message: "Failed to update medication" });
+    }
+  });
+
+  app.delete('/api/medications/:id', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deactivateMedication(id);
+      if (!success) {
+        return res.status(404).json({ message: "Medication not found" });
+      }
+      res.json({ message: "Medication deactivated successfully" });
+    } catch (error) {
+      console.error("Error deactivating medication:", error);
+      res.status(500).json({ message: "Failed to deactivate medication" });
+    }
+  });
+
+  // Treatment Schedule Management
+  app.get('/api/care-plans/:carePlanId/schedules', isAuthenticated, async (req, res) => {
+    try {
+      const { carePlanId } = req.params;
+      const schedules = await storage.getTreatmentSchedulesByCarePlan(carePlanId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching treatment schedules:", error);
+      res.status(500).json({ message: "Failed to fetch treatment schedules" });
+    }
+  });
+
+  app.get('/api/users/:assigneeId/schedules', isAuthenticated, async (req, res) => {
+    try {
+      const { assigneeId } = req.params;
+      const schedules = await storage.getTreatmentSchedulesByAssignee(assigneeId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching user schedules:", error);
+      res.status(500).json({ message: "Failed to fetch user schedules" });
+    }
+  });
+
+  app.post('/api/treatment-schedules', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const schedule = await storage.createTreatmentSchedule(req.body);
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error creating treatment schedule:", error);
+      res.status(500).json({ message: "Failed to create treatment schedule" });
+    }
+  });
+
+  app.put('/api/treatment-schedules/:id', requireRole(['implementor', 'care_team_member', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const schedule = await storage.updateTreatmentSchedule(id, req.body);
+      if (!schedule) {
+        return res.status(404).json({ message: "Treatment schedule not found" });
+      }
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error updating treatment schedule:", error);
+      res.status(500).json({ message: "Failed to update treatment schedule" });
+    }
+  });
+
+  app.delete('/api/treatment-schedules/:id', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deactivateTreatmentSchedule(id);
+      if (!success) {
+        return res.status(404).json({ message: "Treatment schedule not found" });
+      }
+      res.json({ message: "Treatment schedule deactivated successfully" });
+    } catch (error) {
+      console.error("Error deactivating treatment schedule:", error);
+      res.status(500).json({ message: "Failed to deactivate treatment schedule" });
+    }
+  });
+
+  // Care Plan Approval Workflow
+  app.get('/api/care-plan-approvals/pending', requireRole(['administrator', 'general_manager']), async (req, res) => {
+    try {
+      const { approverRole } = req.query;
+      const approvals = await storage.getPendingApprovals(approverRole as string);
+      res.json(approvals);
+    } catch (error) {
+      console.error("Error fetching pending approvals:", error);
+      res.status(500).json({ message: "Failed to fetch pending approvals" });
+    }
+  });
+
+  app.get('/api/care-plan-approvals/user/:userId', isAuthenticated, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const approvals = await storage.getUserPendingApprovals(userId);
+      res.json(approvals);
+    } catch (error) {
+      console.error("Error fetching user pending approvals:", error);
+      res.status(500).json({ message: "Failed to fetch user pending approvals" });
+    }
+  });
+
+  app.get('/api/care-plans/:carePlanId/approvals', isAuthenticated, async (req, res) => {
+    try {
+      const { carePlanId } = req.params;
+      const approvals = await storage.getCarePlanApprovalsByPlan(carePlanId);
+      res.json(approvals);
+    } catch (error) {
+      console.error("Error fetching care plan approvals:", error);
+      res.status(500).json({ message: "Failed to fetch care plan approvals" });
+    }
+  });
+
+  app.post('/api/care-plan-approvals', requireRole(['implementor', 'administrator']), async (req, res) => {
+    try {
+      const approval = await storage.createCarePlanApproval(req.body);
+      res.json(approval);
+    } catch (error) {
+      console.error("Error creating care plan approval:", error);
+      res.status(500).json({ message: "Failed to create care plan approval" });
+    }
+  });
+
+  app.put('/api/care-plan-approvals/:id/approve', requireRole(['administrator', 'general_manager']), async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { comments } = req.body;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      
+      const approval = await storage.approveCarePlan(id, userId, comments);
+      if (!approval) {
+        return res.status(404).json({ message: "Care plan approval not found" });
+      }
+      res.json(approval);
+    } catch (error) {
+      console.error("Error approving care plan:", error);
+      res.status(500).json({ message: "Failed to approve care plan" });
+    }
+  });
+
+  app.put('/api/care-plan-approvals/:id/reject', requireRole(['administrator', 'general_manager']), async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { comments } = req.body;
+      const userId = req.user?.id || req.user?.claims?.sub;
+      
+      if (!comments) {
+        return res.status(400).json({ message: "Comments are required for rejection" });
+      }
+
+      const approval = await storage.rejectCarePlan(id, userId, comments);
+      if (!approval) {
+        return res.status(404).json({ message: "Care plan approval not found" });
+      }
+      res.json(approval);
+    } catch (error) {
+      console.error("Error rejecting care plan:", error);
+      res.status(500).json({ message: "Failed to reject care plan" });
     }
   });
 

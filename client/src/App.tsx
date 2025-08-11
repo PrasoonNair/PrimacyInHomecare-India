@@ -56,6 +56,7 @@ import CarePackageSelection from "@/pages/implementor/CarePackageSelection";
 import EnhancedGeneralManagerDashboard from "@/pages/enhanced-general-manager-dashboard";
 import EnhancedAdministratorDashboard from "@/pages/enhanced-administrator-dashboard";
 import EnhancedImplementorDashboard from "@/pages/enhanced-implementor-dashboard";
+import CarePlanManagementPage from "@/pages/care-plan-management";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -145,6 +146,7 @@ function Router() {
           {/* Implementor Routes */}
           <Route path="/assessments/new" component={NewAssessment} />
           <Route path="/care-plans/new" component={CarePlanCreation} />
+          <Route path="/care-plans" component={CarePlanManagementPage} />
           <Route path="/care-package-selection" component={CarePackageSelection} />
           
           {/* General Manager Routes */}
