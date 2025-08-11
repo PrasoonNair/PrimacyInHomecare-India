@@ -147,6 +147,8 @@ function Router() {
           <Route path="/reports" component={Reports} />
           <Route path="/shift-reports" component={ShiftReports} />
           <Route path="/shift-calendar" component={ShiftCalendar} />
+          <Route path="/shift-management" component={ShiftCalendar} />
+          <Route path="/shifts" component={ShiftCalendar} />
           <Route path="/workflow-referrals" component={WorkflowReferralManagement} />
           <Route path="/implementor-workflow" component={ImplementorAssessmentWorkflow} />
           <Route path="/care-worker-allocation" component={CareWorkerAllocation} />
