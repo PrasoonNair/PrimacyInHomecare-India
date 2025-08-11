@@ -277,7 +277,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Manage work schedules and shift assignments',
       category: 'Scheduling',
       icon: <Calendar className="w-4 h-4" />,
-      route: '/shifts',
+      route: '/shift-management',
       keywords: ['shifts', 'schedules', 'roster', 'assignments', 'availability', 'coverage'],
       roles: ['general_manager', 'administrator', 'care_team_member'],
       priority: 6
