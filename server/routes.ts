@@ -4673,5 +4673,381 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Compliance & Quality Assurance Routes
+
+  // Regulatory Compliance Routes
+  app.get("/api/compliance/frameworks", isAuthenticated, async (req, res) => {
+    try {
+      const mockFrameworks = [
+        {
+          id: "1",
+          name: "Clinical Establishments Act 2010",
+          description: "Indian healthcare regulatory framework for clinical establishments",
+          category: "healthcare",
+          version: "2023.1",
+          lastUpdated: "2024-12-15",
+          requirements: 45,
+          complianceScore: 92,
+          status: "compliant",
+          nextReviewDate: "2025-06-15",
+          certificationBody: "State Health Authority",
+          region: "india"
+        }
+      ];
+      res.json(mockFrameworks);
+    } catch (error) {
+      console.error("Error fetching compliance frameworks:", error);
+      res.status(500).json({ error: "Failed to fetch compliance frameworks" });
+    }
+  });
+
+  app.get("/api/compliance/requirements", isAuthenticated, async (req, res) => {
+    try {
+      const mockRequirements = [
+        {
+          id: "1",
+          frameworkId: "1",
+          frameworkName: "Clinical Establishments Act 2010",
+          requirementId: "CEA-2010-01",
+          title: "Medical Waste Management",
+          description: "Proper segregation, collection, treatment and disposal of medical waste",
+          category: "Waste Management",
+          priority: "critical",
+          status: "compliant",
+          assignedTo: "Dr. Priya Sharma",
+          dueDate: "2025-03-31",
+          lastAssessment: "2024-12-15"
+        }
+      ];
+      res.json(mockRequirements);
+    } catch (error) {
+      console.error("Error fetching compliance requirements:", error);
+      res.status(500).json({ error: "Failed to fetch compliance requirements" });
+    }
+  });
+
+  app.get("/api/compliance/assessments", isAuthenticated, async (req, res) => {
+    try {
+      const mockAssessments = [
+        {
+          id: "1",
+          frameworkId: "1",
+          assessmentDate: "2024-12-15",
+          assessor: {
+            id: "1",
+            name: "Rajesh Kumar",
+            role: "Compliance Auditor"
+          },
+          overallScore: 92,
+          nextAssessmentDate: "2025-06-15"
+        }
+      ];
+      res.json(mockAssessments);
+    } catch (error) {
+      console.error("Error fetching compliance assessments:", error);
+      res.status(500).json({ error: "Failed to fetch compliance assessments" });
+    }
+  });
+
+  // Quality Assurance Routes
+  app.get("/api/qa/checklists", isAuthenticated, async (req, res) => {
+    try {
+      const mockChecklists = [
+        {
+          id: "1",
+          title: "Daily Patient Safety Rounds",
+          description: "Comprehensive safety assessment for patient care areas",
+          category: "patient_care",
+          department: "Nursing",
+          status: "active",
+          frequency: "daily",
+          completionRate: 95,
+          criticalItems: 2,
+          createdDate: "2024-11-15"
+        }
+      ];
+      res.json(mockChecklists);
+    } catch (error) {
+      console.error("Error fetching QA checklists:", error);
+      res.status(500).json({ error: "Failed to fetch QA checklists" });
+    }
+  });
+
+  app.get("/api/qa/executions", isAuthenticated, async (req, res) => {
+    try {
+      const mockExecutions = [
+        {
+          id: "1",
+          checklistId: "1",
+          checklistTitle: "Daily Patient Safety Rounds",
+          executedBy: "nurse_001",
+          executedByName: "Nurse Anita Desai",
+          executionDate: "2025-01-10T08:00:00Z",
+          status: "completed",
+          overallScore: 92
+        }
+      ];
+      res.json(mockExecutions);
+    } catch (error) {
+      console.error("Error fetching QA executions:", error);
+      res.status(500).json({ error: "Failed to fetch QA executions" });
+    }
+  });
+
+  app.get("/api/qa/templates", isAuthenticated, async (req, res) => {
+    try {
+      const mockTemplates = [
+        {
+          id: "1",
+          name: "Basic Patient Safety Checklist",
+          description: "Standard patient safety assessment template",
+          category: "patient_care",
+          usageCount: 25,
+          rating: 4.8,
+          isPublic: true
+        }
+      ];
+      res.json(mockTemplates);
+    } catch (error) {
+      console.error("Error fetching QA templates:", error);
+      res.status(500).json({ error: "Failed to fetch QA templates" });
+    }
+  });
+
+  // Incident Reporting Routes
+  app.get("/api/compliance/incidents", isAuthenticated, async (req, res) => {
+    try {
+      const mockIncidents = [
+        {
+          id: "1",
+          title: "Patient Fall in Room 204",
+          description: "Elderly patient slipped while getting up from bed without assistance",
+          type: "patient_safety",
+          severity: "medium",
+          status: "investigating",
+          priority: "high",
+          reportedBy: {
+            name: "Nurse Anita Desai",
+            role: "Registered Nurse"
+          },
+          reportedDate: "2025-01-10T14:30:00Z",
+          incidentDate: "2025-01-10T13:45:00Z"
+        }
+      ];
+      res.json(mockIncidents);
+    } catch (error) {
+      console.error("Error fetching incidents:", error);
+      res.status(500).json({ error: "Failed to fetch incidents" });
+    }
+  });
+
+  // Audit Trail Routes
+  app.get("/api/compliance/audit-logs", isAuthenticated, async (req, res) => {
+    try {
+      const mockLogs = [
+        {
+          id: "1",
+          timestamp: "2025-01-11T09:15:23Z",
+          userId: "user_001",
+          userName: "Dr. Priya Sharma",
+          userRole: "General Manager",
+          action: "Updated patient care plan",
+          actionType: "update",
+          resourceType: "care_plan",
+          success: true,
+          severity: "medium",
+          category: "data_access",
+          ipAddress: "192.168.1.100"
+        }
+      ];
+      res.json(mockLogs);
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      res.status(500).json({ error: "Failed to fetch audit logs" });
+    }
+  });
+
+  app.get("/api/compliance/data-access-logs", isAuthenticated, async (req, res) => {
+    try {
+      const mockDataAccessLogs = [
+        {
+          id: "1",
+          timestamp: "2025-01-11T09:15:23Z",
+          userId: "user_001",
+          userName: "Dr. Priya Sharma",
+          patientId: "patient_123",
+          patientName: "Ramesh Patel",
+          dataType: "medical_record",
+          accessType: "view",
+          purpose: "Care plan review",
+          duration: 25,
+          approved: true
+        }
+      ];
+      res.json(mockDataAccessLogs);
+    } catch (error) {
+      console.error("Error fetching data access logs:", error);
+      res.status(500).json({ error: "Failed to fetch data access logs" });
+    }
+  });
+
+  // HIPAA Compliance Routes
+  app.get("/api/compliance/hipaa-controls", isAuthenticated, async (req, res) => {
+    try {
+      const mockControls = [
+        {
+          id: "1",
+          section: "164.312(a)(1)",
+          requirement: "Access Control",
+          description: "Assign a unique name and/or number for identifying and tracking user identity",
+          implementationStatus: "implemented",
+          complianceScore: 95,
+          lastAssessment: "2024-12-01",
+          nextReview: "2025-06-01",
+          responsible: "IT Security Manager",
+          riskLevel: "low"
+        }
+      ];
+      res.json(mockControls);
+    } catch (error) {
+      console.error("Error fetching HIPAA controls:", error);
+      res.status(500).json({ error: "Failed to fetch HIPAA controls" });
+    }
+  });
+
+  app.get("/api/compliance/phi-controls", isAuthenticated, async (req, res) => {
+    try {
+      const mockPHIControls = [
+        {
+          id: "1",
+          dataType: "Patient Medical Records",
+          accessLevel: "restricted",
+          authorizedRoles: ["physician", "nurse", "care_coordinator"],
+          encryptionRequired: true,
+          auditRequired: true,
+          retentionPeriod: 7
+        }
+      ];
+      res.json(mockPHIControls);
+    } catch (error) {
+      console.error("Error fetching PHI controls:", error);
+      res.status(500).json({ error: "Failed to fetch PHI controls" });
+    }
+  });
+
+  app.get("/api/compliance/risk-assessments", isAuthenticated, async (req, res) => {
+    try {
+      const mockRiskAssessments = [
+        {
+          id: "1",
+          title: "Unauthorized PHI Access",
+          description: "Risk of unauthorized personnel accessing patient health information",
+          category: "technical",
+          riskLevel: "high",
+          likelihood: 3,
+          impact: 4,
+          inherentRisk: 12,
+          residualRisk: 6,
+          owner: "IT Security Manager",
+          lastReview: "2024-11-30"
+        }
+      ];
+      res.json(mockRiskAssessments);
+    } catch (error) {
+      console.error("Error fetching risk assessments:", error);
+      res.status(500).json({ error: "Failed to fetch risk assessments" });
+    }
+  });
+
+  // Data Privacy Controls Routes
+  app.get("/api/privacy/data-subjects", isAuthenticated, async (req, res) => {
+    try {
+      const mockSubjects = [
+        {
+          id: "1",
+          name: "Ramesh Patel",
+          email: "ramesh.patel@email.com",
+          phone: "+91 98765 43210",
+          status: "active",
+          consentStatus: "given",
+          dataCategories: ["medical_records", "contact_info", "billing_info"],
+          retentionPeriod: 7,
+          lastActivity: "2025-01-10T14:30:00Z"
+        }
+      ];
+      res.json(mockSubjects);
+    } catch (error) {
+      console.error("Error fetching data subjects:", error);
+      res.status(500).json({ error: "Failed to fetch data subjects" });
+    }
+  });
+
+  app.get("/api/privacy/consent-records", isAuthenticated, async (req, res) => {
+    try {
+      const mockConsent = [
+        {
+          id: "1",
+          subjectId: "1",
+          subjectName: "Ramesh Patel",
+          purpose: "Healthcare service delivery and care coordination",
+          dataCategories: ["medical_records", "contact_info", "billing_info"],
+          processingBasis: "consent",
+          consentGiven: true,
+          consentDate: "2024-01-15T10:00:00Z",
+          isActive: true
+        }
+      ];
+      res.json(mockConsent);
+    } catch (error) {
+      console.error("Error fetching consent records:", error);
+      res.status(500).json({ error: "Failed to fetch consent records" });
+    }
+  });
+
+  app.get("/api/privacy/requests", isAuthenticated, async (req, res) => {
+    try {
+      const mockRequests = [
+        {
+          id: "1",
+          type: "access",
+          subjectId: "1",
+          subjectName: "Ramesh Patel",
+          subjectEmail: "ramesh.patel@email.com",
+          requestDate: "2024-12-15T09:00:00Z",
+          dueDate: "2025-01-14T23:59:59Z",
+          status: "completed",
+          priority: "medium",
+          description: "Request for all personal data held by the organization"
+        }
+      ];
+      res.json(mockRequests);
+    } catch (error) {
+      console.error("Error fetching privacy requests:", error);
+      res.status(500).json({ error: "Failed to fetch privacy requests" });
+    }
+  });
+
+  app.get("/api/privacy/processing-activities", isAuthenticated, async (req, res) => {
+    try {
+      const mockActivities = [
+        {
+          id: "1",
+          name: "Patient Care Management",
+          description: "Processing of patient health information for care delivery",
+          category: "healthcare",
+          dataController: "MyCareTeam India Pvt Ltd",
+          dataCategories: ["health_data", "contact_info", "identification_data"],
+          processingBasis: "consent",
+          retentionPeriod: 7,
+          riskLevel: "high"
+        }
+      ];
+      res.json(mockActivities);
+    } catch (error) {
+      console.error("Error fetching processing activities:", error);
+      res.status(500).json({ error: "Failed to fetch processing activities" });
+    }
+  });
+
   return httpServer;
 }

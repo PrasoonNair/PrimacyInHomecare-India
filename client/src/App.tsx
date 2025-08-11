@@ -62,6 +62,7 @@ import AssessmentFormsPage from "@/pages/assessment-forms";
 import BillingInvoicingPage from "@/pages/billing-invoicing";
 import DocumentManagementPage from "@/pages/document-management";
 import CommunicationFeaturesPage from "@/pages/communication-features";
+import ComplianceQAPage from "@/pages/compliance-qa";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -157,6 +158,7 @@ function Router() {
           <Route path="/billing-invoicing" component={BillingInvoicingPage} />
           <Route path="/document-management" component={DocumentManagementPage} />
           <Route path="/communication-features" component={CommunicationFeaturesPage} />
+          <Route path="/compliance-qa" component={ComplianceQAPage} />
           <Route path="/care-package-selection" component={CarePackageSelection} />
           
           {/* General Manager Routes */}
