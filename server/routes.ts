@@ -5049,5 +5049,298 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mobile Features Routes
+
+  // PWA Support Routes
+  app.get("/api/mobile/pwa/installations", isAuthenticated, async (req, res) => {
+    try {
+      const mockInstallations = [
+        {
+          id: "1",
+          userId: "user_001",
+          userName: "Dr. Priya Sharma",
+          deviceType: "android",
+          browser: "Chrome",
+          installDate: "2025-01-10T09:15:00Z",
+          lastAccess: "2025-01-11T14:30:00Z",
+          isActive: true,
+          version: "1.2.0"
+        }
+      ];
+      res.json(mockInstallations);
+    } catch (error) {
+      console.error("Error fetching PWA installations:", error);
+      res.status(500).json({ error: "Failed to fetch PWA installations" });
+    }
+  });
+
+  app.get("/api/mobile/pwa/service-worker", isAuthenticated, async (req, res) => {
+    try {
+      const mockServiceWorker = {
+        isRegistered: true,
+        isActive: true,
+        version: "1.2.0",
+        lastUpdate: "2025-01-10T12:00:00Z",
+        cacheSize: 15.7,
+        updateAvailable: false,
+        scope: "/",
+        state: "active"
+      };
+      res.json(mockServiceWorker);
+    } catch (error) {
+      console.error("Error fetching service worker status:", error);
+      res.status(500).json({ error: "Failed to fetch service worker status" });
+    }
+  });
+
+  app.get("/api/mobile/pwa/manifest", isAuthenticated, async (req, res) => {
+    try {
+      const mockManifest = {
+        name: "MyCareTeam - Healthcare Management",
+        short_name: "MyCareTeam",
+        description: "Comprehensive healthcare management platform for in-home care",
+        theme_color: "#1f2937",
+        background_color: "#ffffff",
+        display: "standalone",
+        orientation: "portrait",
+        start_url: "/",
+        scope: "/"
+      };
+      res.json(mockManifest);
+    } catch (error) {
+      console.error("Error fetching PWA manifest:", error);
+      res.status(500).json({ error: "Failed to fetch PWA manifest" });
+    }
+  });
+
+  // Offline Mode Routes
+  app.get("/api/mobile/offline/data", isAuthenticated, async (req, res) => {
+    try {
+      const mockOfflineData = [
+        {
+          id: "1",
+          type: "patient",
+          entityId: "patient_123",
+          entityName: "Ramesh Patel",
+          size: 2048576,
+          lastSync: "2025-01-11T10:30:00Z",
+          isOutdated: false,
+          conflictStatus: "none",
+          priority: "high"
+        }
+      ];
+      res.json(mockOfflineData);
+    } catch (error) {
+      console.error("Error fetching offline data:", error);
+      res.status(500).json({ error: "Failed to fetch offline data" });
+    }
+  });
+
+  app.get("/api/mobile/offline/sync", isAuthenticated, async (req, res) => {
+    try {
+      const mockSyncOperations = [
+        {
+          id: "1",
+          type: "upload",
+          entityType: "patient",
+          entityId: "patient_123",
+          entityName: "Ramesh Patel - Care Notes",
+          status: "syncing",
+          progress: 65,
+          startTime: "2025-01-11T14:30:00Z"
+        }
+      ];
+      res.json(mockSyncOperations);
+    } catch (error) {
+      console.error("Error fetching sync operations:", error);
+      res.status(500).json({ error: "Failed to fetch sync operations" });
+    }
+  });
+
+  // Mobile UI Routes
+  app.get("/api/mobile/ui/components", isAuthenticated, async (req, res) => {
+    try {
+      const mockComponents = [
+        {
+          id: "1",
+          name: "Patient List",
+          category: "data_display",
+          mobileOptimized: true,
+          touchFriendly: true,
+          responsiveDesign: true,
+          accessibility: {
+            score: 95,
+            issues: []
+          }
+        }
+      ];
+      res.json(mockComponents);
+    } catch (error) {
+      console.error("Error fetching UI components:", error);
+      res.status(500).json({ error: "Failed to fetch UI components" });
+    }
+  });
+
+  app.get("/api/mobile/ui/gestures", isAuthenticated, async (req, res) => {
+    try {
+      const mockGestures = [
+        {
+          id: "1",
+          name: "Swipe to Navigate",
+          description: "Swipe left/right to navigate between pages",
+          component: "PageContainer",
+          enabled: true,
+          sensitivity: "medium",
+          customizable: true
+        }
+      ];
+      res.json(mockGestures);
+    } catch (error) {
+      console.error("Error fetching touch gestures:", error);
+      res.status(500).json({ error: "Failed to fetch touch gestures" });
+    }
+  });
+
+  // Push Notifications Routes
+  app.get("/api/mobile/notifications", isAuthenticated, async (req, res) => {
+    try {
+      const mockNotifications = [
+        {
+          id: "1",
+          title: "Appointment Reminder",
+          message: "You have an appointment with Dr. Priya Sharma at 2:00 PM today",
+          type: "appointment",
+          status: "delivered",
+          sentAt: "2025-01-11T13:30:00Z",
+          deliveryStats: {
+            sent: 1,
+            delivered: 1,
+            opened: 1,
+            clicked: 0
+          },
+          priority: "high"
+        }
+      ];
+      res.json(mockNotifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  app.get("/api/mobile/notification-templates", isAuthenticated, async (req, res) => {
+    try {
+      const mockTemplates = [
+        {
+          id: "1",
+          name: "Appointment Reminder",
+          title: "Appointment with {{doctor_name}}",
+          message: "You have an appointment with {{doctor_name}} at {{time}} on {{date}}",
+          type: "appointment",
+          category: "clinical",
+          usageCount: 145
+        }
+      ];
+      res.json(mockTemplates);
+    } catch (error) {
+      console.error("Error fetching notification templates:", error);
+      res.status(500).json({ error: "Failed to fetch notification templates" });
+    }
+  });
+
+  app.get("/api/mobile/push-subscriptions", isAuthenticated, async (req, res) => {
+    try {
+      const mockSubscriptions = [
+        {
+          id: "1",
+          userId: "user_001",
+          userName: "Ramesh Patel",
+          deviceType: "mobile",
+          platform: "android",
+          isActive: true,
+          lastSeen: "2025-01-11T14:30:00Z",
+          permissions: {
+            granted: true,
+            types: ["appointment", "medication", "care_update"]
+          }
+        }
+      ];
+      res.json(mockSubscriptions);
+    } catch (error) {
+      console.error("Error fetching push subscriptions:", error);
+      res.status(500).json({ error: "Failed to fetch push subscriptions" });
+    }
+  });
+
+  // Camera Integration Routes
+  app.get("/api/mobile/camera/media", isAuthenticated, async (req, res) => {
+    try {
+      const mockMedia = [
+        {
+          id: "1",
+          type: "photo",
+          filename: "patient_wound_photo.jpg",
+          size: 2048576,
+          url: "/uploads/patient_wound_photo.jpg",
+          captureDate: "2025-01-11T14:30:00Z",
+          capturedBy: "Nurse Anita Desai",
+          tags: ["wound", "progress", "treatment"]
+        }
+      ];
+      res.json(mockMedia);
+    } catch (error) {
+      console.error("Error fetching camera media:", error);
+      res.status(500).json({ error: "Failed to fetch camera media" });
+    }
+  });
+
+  app.get("/api/mobile/camera/document-scans", isAuthenticated, async (req, res) => {
+    try {
+      const mockScans = [
+        {
+          id: "1",
+          documentType: "prescription",
+          ocrText: "Patient: Ramesh Patel\nMedication: Metformin 500mg\nDosage: Twice daily with meals",
+          confidence: 0.95,
+          verified: true,
+          processingDate: "2025-01-11T10:20:00Z"
+        }
+      ];
+      res.json(mockScans);
+    } catch (error) {
+      console.error("Error fetching document scans:", error);
+      res.status(500).json({ error: "Failed to fetch document scans" });
+    }
+  });
+
+  // Voice Notes Routes
+  app.get("/api/mobile/voice-notes", isAuthenticated, async (req, res) => {
+    try {
+      const mockVoiceNotes = [
+        {
+          id: "1",
+          title: "Patient Assessment Notes - Ramesh Patel",
+          filename: "assessment_ramesh_2025_01_11.webm",
+          duration: 185,
+          size: 2048576,
+          url: "/uploads/voice/assessment_ramesh_2025_01_11.webm",
+          recordingDate: "2025-01-11T14:30:00Z",
+          recordedBy: "Dr. Priya Sharma",
+          transcription: {
+            text: "Patient Ramesh Patel, 65 years old, diabetes management follow-up...",
+            confidence: 0.92,
+            processingStatus: "completed",
+            keywords: ["diabetes", "blood glucose", "Metformin"]
+          },
+          tags: ["assessment", "diabetes", "follow-up"]
+        }
+      ];
+      res.json(mockVoiceNotes);
+    } catch (error) {
+      console.error("Error fetching voice notes:", error);
+      res.status(500).json({ error: "Failed to fetch voice notes" });
+    }
+  });
+
   return httpServer;
 }

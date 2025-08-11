@@ -30,7 +30,7 @@ import {
   Database,
   Monitor,
   UserCheck,
-  FileShield,
+  FileCheck,
   BarChart3
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -784,7 +784,7 @@ export default function HIPAACompliance() {
                         Update Assessment
                       </Button>
                       <Button variant="outline" size="sm">
-                        <FileShield className="h-3 w-3 mr-1" />
+                        <FileCheck className="h-3 w-3 mr-1" />
                         Mitigation Plan
                       </Button>
                       <Button variant="outline" size="sm">
