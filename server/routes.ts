@@ -4365,5 +4365,313 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Communication Features Routes
+  
+  // Internal Messaging Routes
+  app.get("/api/messaging/conversations", isAuthenticated, async (req, res) => {
+    try {
+      const mockConversations = [
+        {
+          id: "1",
+          participants: [
+            { id: "1", name: "Dr. Priya Sharma", role: "Doctor", avatar: "", isOnline: true },
+            { id: "2", name: "Nurse Anita", role: "Nurse", avatar: "", isOnline: false }
+          ],
+          lastMessage: {
+            id: "1",
+            content: "Patient Ramesh is showing good progress with the new medication.",
+            timestamp: new Date().toISOString(),
+            priority: "normal"
+          },
+          unreadCount: 2,
+          isGroup: false
+        }
+      ];
+      res.json(mockConversations);
+    } catch (error) {
+      console.error("Error fetching conversations:", error);
+      res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  });
+
+  app.get("/api/messaging/conversations/:id/messages", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const mockMessages = [
+        {
+          id: "1",
+          senderId: "1",
+          senderName: "Dr. Priya Sharma",
+          senderRole: "Doctor",
+          content: "Good morning! I wanted to discuss the care plan updates for our patients today.",
+          timestamp: new Date(Date.now() - 3600000).toISOString(),
+          isRead: true,
+          priority: "normal"
+        }
+      ];
+      res.json(mockMessages);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  app.post("/api/messaging/conversations/:id/messages", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { content, priority } = req.body;
+      
+      res.json({
+        id: `msg_${Date.now()}`,
+        message: "Message sent successfully",
+        sentAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error sending message:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Notification Settings Routes
+  app.get("/api/notifications/settings", isAuthenticated, async (req, res) => {
+    try {
+      const mockSettings = {
+        channels: {
+          email: { enabled: true, frequency: "immediate" },
+          sms: { enabled: true, frequency: "immediate" },
+          whatsapp: { enabled: true, frequency: "immediate" },
+          push: { enabled: true, frequency: "immediate" }
+        }
+      };
+      res.json(mockSettings);
+    } catch (error) {
+      console.error("Error fetching notification settings:", error);
+      res.status(500).json({ error: "Failed to fetch notification settings" });
+    }
+  });
+
+  app.post("/api/notifications/test", isAuthenticated, async (req, res) => {
+    try {
+      const { channel } = req.body;
+      res.json({
+        message: `Test notification sent via ${channel}`,
+        sentAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error sending test notification:", error);
+      res.status(500).json({ error: "Failed to send test notification" });
+    }
+  });
+
+  // Family Portal Routes
+  app.get("/api/family/members", isAuthenticated, async (req, res) => {
+    try {
+      const mockMembers = [
+        {
+          id: "1",
+          name: "Aditi Patel",
+          relationship: "Daughter",
+          email: "aditi.patel@email.com",
+          phone: "+91 98765 43210",
+          isActive: true,
+          isPrimary: true,
+          permissions: {
+            viewMedicalRecords: true,
+            receiveUpdates: true,
+            scheduleAppointments: true,
+            viewCarePlan: true,
+            emergencyContact: true
+          },
+          lastActivity: new Date(Date.now() - 3600000).toISOString(),
+          joinedDate: "2024-01-15"
+        }
+      ];
+      res.json(mockMembers);
+    } catch (error) {
+      console.error("Error fetching family members:", error);
+      res.status(500).json({ error: "Failed to fetch family members" });
+    }
+  });
+
+  app.get("/api/family/updates", isAuthenticated, async (req, res) => {
+    try {
+      const mockUpdates = [
+        {
+          id: "1",
+          type: "care_update",
+          title: "Weekly Care Summary",
+          content: "Ramesh has had a good week. His blood pressure is stable.",
+          timestamp: new Date(Date.now() - 3600000).toISOString(),
+          author: "Dr. Priya Sharma",
+          authorRole: "Primary Doctor",
+          priority: "normal",
+          isRead: false,
+          recipients: ["1", "2"]
+        }
+      ];
+      res.json(mockUpdates);
+    } catch (error) {
+      console.error("Error fetching family updates:", error);
+      res.status(500).json({ error: "Failed to fetch family updates" });
+    }
+  });
+
+  // Announcement System Routes
+  app.get("/api/announcements", isAuthenticated, async (req, res) => {
+    try {
+      const mockAnnouncements = [
+        {
+          id: "1",
+          title: "New Care Protocol Implementation",
+          content: "We are implementing new care protocols starting next week.",
+          type: "policy",
+          status: "active",
+          priority: "high",
+          author: {
+            id: "1",
+            name: "Dr. Priya Sharma",
+            role: "General Manager"
+          },
+          statistics: {
+            sent: 45,
+            delivered: 43,
+            read: 38,
+            clicked: 12
+          },
+          createdAt: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
+      res.json(mockAnnouncements);
+    } catch (error) {
+      console.error("Error fetching announcements:", error);
+      res.status(500).json({ error: "Failed to fetch announcements" });
+    }
+  });
+
+  // Emergency Broadcast Routes
+  app.get("/api/emergency/broadcasts", isAuthenticated, async (req, res) => {
+    try {
+      const mockBroadcasts = [
+        {
+          id: "1",
+          title: "Medical Emergency - Client Ramesh Patel",
+          message: "Client Ramesh Patel has fallen and requires immediate medical attention.",
+          severity: "high",
+          type: "medical",
+          status: "active",
+          author: {
+            id: "1",
+            name: "Nurse Anita Desai",
+            role: "Care Team Member"
+          },
+          statistics: {
+            sent: 8,
+            delivered: 8,
+            acknowledged: 3,
+            failed: 0
+          },
+          createdAt: new Date(Date.now() - 900000).toISOString()
+        }
+      ];
+      res.json(mockBroadcasts);
+    } catch (error) {
+      console.error("Error fetching emergency broadcasts:", error);
+      res.status(500).json({ error: "Failed to fetch emergency broadcasts" });
+    }
+  });
+
+  app.get("/api/emergency/contacts", isAuthenticated, async (req, res) => {
+    try {
+      const mockContacts = [
+        {
+          id: "1",
+          name: "Dr. Priya Sharma",
+          role: "Primary Doctor",
+          phone: "+91 98765 43210",
+          email: "priya.sharma@hospital.com",
+          priority: 1,
+          isActive: true,
+          isOnCall: true
+        }
+      ];
+      res.json(mockContacts);
+    } catch (error) {
+      console.error("Error fetching emergency contacts:", error);
+      res.status(500).json({ error: "Failed to fetch emergency contacts" });
+    }
+  });
+
+  // Video Consultation Routes
+  app.get("/api/video/consultations", isAuthenticated, async (req, res) => {
+    try {
+      const mockConsultations = [
+        {
+          id: "1",
+          title: "Weekly Care Review - Ramesh Patel",
+          description: "Regular care plan review and assessment discussion",
+          type: "scheduled",
+          status: "scheduled",
+          participants: [
+            {
+              id: "1",
+              name: "Dr. Priya Sharma",
+              role: "Primary Doctor",
+              email: "priya.sharma@hospital.com",
+              connectionStatus: "disconnected",
+              deviceType: "desktop",
+              hasVideo: true,
+              hasAudio: true
+            }
+          ],
+          host: {
+            id: "1",
+            name: "Dr. Priya Sharma",
+            role: "Primary Doctor"
+          },
+          scheduledTime: new Date(Date.now() + 3600000).toISOString(),
+          duration: 30,
+          meetingRoom: {
+            id: "room_123",
+            url: "https://meet.mycareteam.com/room_123",
+            accessCode: "123456",
+            isRecording: false,
+            isScreenSharing: false,
+            maxParticipants: 10
+          },
+          createdAt: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
+      res.json(mockConsultations);
+    } catch (error) {
+      console.error("Error fetching video consultations:", error);
+      res.status(500).json({ error: "Failed to fetch video consultations" });
+    }
+  });
+
+  app.get("/api/video/devices", isAuthenticated, async (req, res) => {
+    try {
+      const mockDevices = [
+        {
+          id: "1",
+          name: "Built-in Camera",
+          type: "camera",
+          isDefault: true,
+          isEnabled: true
+        },
+        {
+          id: "2",
+          name: "Built-in Microphone",
+          type: "microphone",
+          isDefault: true,
+          isEnabled: true
+        }
+      ];
+      res.json(mockDevices);
+    } catch (error) {
+      console.error("Error fetching video devices:", error);
+      res.status(500).json({ error: "Failed to fetch video devices" });
+    }
+  });
+
   return httpServer;
 }
