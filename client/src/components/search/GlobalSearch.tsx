@@ -147,7 +147,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Monitor client mental wellness and mood trends',
       category: 'Wellness',
       icon: <Brain className="w-4 h-4" />,
-      route: '/emotions',
+      route: '/emotion-tracking',
       keywords: ['emotions', 'mood', 'mental health', 'wellness', 'feelings', 'tracking', 'sentiment'],
       roles: ['client', 'care_team_member', 'implementor', 'family_member'],
       priority: 6
@@ -160,7 +160,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'View AI-powered analytics and recommendations',
       category: 'Analytics',
       icon: <Brain className="w-4 h-4" />,
-      route: '/ai-insights',
+      route: '/analytics',
       keywords: ['ai', 'artificial intelligence', 'insights', 'recommendations', 'analytics', 'smart', 'automation'],
       roles: ['general_manager', 'administrator'],
       priority: 6
@@ -173,7 +173,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Manage automated workflows and processes',
       category: 'Operations',
       icon: <Zap className="w-4 h-4" />,
-      route: '/workflows',
+      route: '/workflow-referrals',
       keywords: ['workflow', 'automation', 'processes', 'tasks', 'operations', 'sla', 'productivity'],
       roles: ['general_manager', 'administrator', 'implementor'],
       priority: 6
@@ -186,7 +186,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Manage team members and their assignments',
       category: 'HR',
       icon: <Users className="w-4 h-4" />,
-      route: '/staff',
+      route: '/staff-management',
       keywords: ['staff', 'team', 'employees', 'hr', 'human resources', 'management', 'roles', 'permissions'],
       roles: ['general_manager', 'administrator', 'hr'],
       priority: 5
@@ -290,7 +290,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Track and manage daily tasks and assignments',
       category: 'Operations',
       icon: <FileText className="w-4 h-4" />,
-      route: '/tasks',
+      route: '/task-management',
       keywords: ['tasks', 'assignments', 'todos', 'tracking', 'deadlines', 'priorities'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
       priority: 5
@@ -303,7 +303,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Access training materials and development programs',
       category: 'Learning',
       icon: <FileText className="w-4 h-4" />,
-      route: '/training',
+      route: '/document-management',
       keywords: ['training', 'development', 'learning', 'courses', 'certification', 'skills'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'hr'],
       priority: 4
@@ -316,7 +316,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Manage invoices, payments, and financial reports',
       category: 'Finance',
       icon: <BarChart3 className="w-4 h-4" />,
-      route: '/finance',
+      route: '/billing-invoicing',
       keywords: ['finance', 'invoices', 'payments', 'billing', 'revenue', 'financial', 'accounting'],
       roles: ['general_manager', 'administrator', 'finance'],
       priority: 4
@@ -329,7 +329,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Monitor regulatory compliance and standards',
       category: 'Compliance',
       icon: <Shield className="w-4 h-4" />,
-      route: '/compliance',
+      route: '/compliance-qa',
       keywords: ['compliance', 'regulatory', 'standards', 'audit', 'monitoring', 'requirements'],
       roles: ['general_manager', 'administrator'],
       priority: 5
@@ -342,7 +342,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Collect and analyze client feedback',
       category: 'Quality',
       icon: <MessageSquare className="w-4 h-4" />,
-      route: '/feedback',
+      route: '/quality-assurance',
       keywords: ['feedback', 'reviews', 'satisfaction', 'surveys', 'client input', 'nps'],
       roles: ['general_manager', 'administrator', 'implementor'],
       priority: 5
@@ -355,7 +355,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Forecast staffing and resource requirements',
       category: 'Planning',
       icon: <BarChart3 className="w-4 h-4" />,
-      route: '/forecasting',
+      route: '/reports',
       keywords: ['forecasting', 'planning', 'resources', 'staffing', 'capacity', 'prediction'],
       roles: ['general_manager', 'administrator'],
       priority: 5
@@ -368,7 +368,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Access emergency procedures and contacts',
       category: 'Safety',
       icon: <AlertTriangle className="w-4 h-4" />,
-      route: '/emergency',
+      route: '/emergency-management',
       keywords: ['emergency', 'protocols', 'procedures', 'safety', 'contacts', 'escalation'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member'],
       priority: 8
@@ -381,7 +381,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Manage multiple districts and locations',
       category: 'Geography',
       icon: <MapPin className="w-4 h-4" />,
-      route: '/districts',
+      route: '/staff-management',
       keywords: ['districts', 'locations', 'geography', 'regions', 'coverage', 'areas'],
       roles: ['general_manager'],
       priority: 6
@@ -394,7 +394,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Configure language preferences and translations',
       category: 'Localization',
       icon: <Globe className="w-4 h-4" />,
-      route: '/language',
+      route: '/settings',
       keywords: ['language', 'translation', 'localization', 'hindi', 'malayalam', 'english'],
       roles: ['general_manager', 'administrator', 'implementor', 'care_team_member', 'client', 'hr', 'finance', 'family_member'],
       priority: 3
@@ -407,7 +407,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ isOpen, onClose, onNavigate
       description: 'Monitor system performance and health',
       category: 'System',
       icon: <Activity className="w-4 h-4" />,
-      route: '/system-health',
+      route: '/system-dashboard',
       keywords: ['system', 'health', 'performance', 'monitoring', 'status', 'uptime'],
       roles: ['general_manager', 'administrator'],
       priority: 4

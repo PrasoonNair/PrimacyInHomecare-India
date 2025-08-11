@@ -206,6 +206,13 @@ function Router() {
           <Route path="/staff-allocation" component={StaffManagement} />
           <Route path="/operations-center" component={SystemDashboard} />
           <Route path="/emotion-tracking" component={ClientDashboard} />
+          
+          {/* Additional route aliases for GlobalSearch compatibility */}
+          <Route path="/training" component={DocumentManagementPage} />
+          <Route path="/feedback" component={QualityAssuranceDashboard} />
+          <Route path="/forecasting" component={Reports} />
+          <Route path="/districts" component={StaffManagement} />
+          <Route path="/language" component={SystemDashboard} />
 
           {/* Role-specific dashboards */}
           <Route path="/general-manager" component={GeneralManagerDashboard} />
