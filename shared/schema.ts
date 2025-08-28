@@ -564,6 +564,186 @@ export const trainingRecords = pgTable("training_records", {
 // Assessment status enum
 export const assessmentStatusEnum = pgEnum("assessment_status", ["draft", "in_progress", "completed", "reviewed", "approved"]);
 
+// HR Hiring Workflow Enums
+export const applicationStatusEnum = pgEnum("application_status", [
+  "submitted", "reviewing", "shortlisted", "interview_scheduled", 
+  "interviewed", "selected", "rejected", "hired"
+]);
+
+export const employmentTypeEnum = pgEnum("employment_type", [
+  "full_time", "part_time", "contract", "temporary", "internship"
+]);
+
+export const experienceLevelEnum = pgEnum("experience_level", [
+  "entry", "mid", "senior", "lead", "executive"
+]);
+
+export const interviewTypeEnum = pgEnum("interview_type", [
+  "phone", "video", "in_person", "panel", "technical"
+]);
+
+export const contractStatusEnum = pgEnum("contract_status", [
+  "draft", "sent", "signed", "rejected", "expired"
+]);
+
+export const staffStatusEnum = pgEnum("staff_status", [
+  "active", "probation", "suspended", "terminated", "resigned"
+]);
+
+// HR Hiring Workflow Tables
+export const jobPostings = pgTable("job_postings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  department: varchar("department").notNull(),
+  location: varchar("location").notNull(),
+  employmentType: employmentTypeEnum("employment_type").notNull(),
+  experienceLevel: experienceLevelEnum("experience_level").notNull(),
+  description: text("description").notNull(),
+  requirements: text("requirements").notNull(),
+  benefits: text("benefits"),
+  salaryRange: varchar("salary_range"),
+  urgency: varchar("urgency").default("standard"), // urgent, standard, low
+  status: varchar("status").default("active"), // active, paused, closed
+  maxApplications: integer("max_applications").default(100),
+  preInterviewQuestions: jsonb("pre_interview_questions"), // Custom questions
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const jobApplications = pgTable("job_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobPostingId: varchar("job_posting_id").references(() => jobPostings.id),
+  applicantName: varchar("applicant_name").notNull(),
+  email: varchar("email").notNull(),
+  phoneNumber: varchar("phone_number").notNull(),
+  resumeUrl: varchar("resume_url"),
+  coverLetter: text("cover_letter"),
+  experience: integer("experience"), // years of experience
+  currentLocation: varchar("current_location"),
+  availableStartDate: timestamp("available_start_date"),
+  expectedSalary: varchar("expected_salary"),
+  preInterviewAnswers: jsonb("pre_interview_answers"),
+  skillsAssessment: jsonb("skills_assessment"), // Technical/soft skills rating
+  educationLevel: varchar("education_level"),
+  certifications: text("certifications").array(),
+  references: jsonb("references"), // Contact details of references
+  portfolioUrl: varchar("portfolio_url"),
+  status: applicationStatusEnum("status").default("submitted"),
+  applicationDate: timestamp("application_date").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  hrNotes: text("hr_notes"), // Internal HR notes
+  rating: integer("rating"), // 1-10 rating by HR
+});
+
+export const interviewSchedules = pgTable("interview_schedules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: varchar("application_id").references(() => jobApplications.id),
+  interviewerIds: jsonb("interviewer_ids"), // Array of user IDs
+  scheduledDate: timestamp("scheduled_date").notNull(),
+  duration: integer("duration").default(60), // minutes
+  interviewType: interviewTypeEnum("interview_type").notNull(),
+  meetingLink: varchar("meeting_link"),
+  location: varchar("location"),
+  interviewRound: integer("interview_round").default(1), // 1st, 2nd round etc
+  notes: text("notes"),
+  reminderSent: boolean("reminder_sent").default(false),
+  status: varchar("status").default("scheduled"), // scheduled, completed, cancelled, rescheduled
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const interviewFeedback = pgTable("interview_feedback", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  interviewId: varchar("interview_id").references(() => interviewSchedules.id),
+  interviewerId: varchar("interviewer_id").references(() => users.id),
+  technicalSkills: integer("technical_skills"), // 1-10 rating
+  communicationSkills: integer("communication_skills"), // 1-10 rating
+  culturalFit: integer("cultural_fit"), // 1-10 rating
+  experience: integer("experience"), // 1-10 rating
+  problemSolving: integer("problem_solving"), // 1-10 rating
+  professionalism: integer("professionalism"), // 1-10 rating
+  overall: integer("overall"), // 1-10 rating
+  strengths: text("strengths"),
+  concerns: text("concerns"),
+  recommendation: varchar("recommendation"), // hire, no_hire, maybe, next_round
+  comments: text("comments"),
+  attendanceStatus: varchar("attendance_status").default("attended"), // attended, no_show, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const hiringContracts = pgTable("hiring_contracts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: varchar("application_id").references(() => jobApplications.id),
+  contractType: employmentTypeEnum("contract_type").notNull(),
+  position: varchar("position").notNull(),
+  department: varchar("department").notNull(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"), // For contract/temporary roles
+  salary: varchar("salary").notNull(),
+  benefits: text("benefits"),
+  workingHours: varchar("working_hours"), // e.g., "9 AM - 6 PM"
+  probationPeriod: integer("probation_period").default(90), // days
+  noticePeriod: integer("notice_period").default(30), // days
+  contractTerms: text("contract_terms").notNull(),
+  contractUrl: varchar("contract_url"), // PDF contract link
+  status: contractStatusEnum("status").default("draft"),
+  sentDate: timestamp("sent_date"),
+  signedDate: timestamp("signed_date"),
+  expiryDate: timestamp("expiry_date"),
+  digitalSignature: text("digital_signature"),
+  witnessSignature: text("witness_signature"),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const staffProfiles = pgTable("staff_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  applicationId: varchar("application_id").references(() => jobApplications.id),
+  contractId: varchar("contract_id").references(() => hiringContracts.id),
+  employeeId: varchar("employee_id").unique(),
+  department: varchar("department").notNull(),
+  position: varchar("position").notNull(),
+  directManager: varchar("direct_manager").references(() => users.id),
+  workLocation: varchar("work_location"), // office, remote, hybrid
+  startDate: timestamp("start_date").notNull(),
+  probationEndDate: timestamp("probation_end_date"),
+  terminationDate: timestamp("termination_date"),
+  certifications: jsonb("certifications"),
+  skills: jsonb("skills"),
+  performanceRating: integer("performance_rating"), // 1-10
+  documents: jsonb("documents"), // ID proofs, certificates etc
+  emergencyContact: jsonb("emergency_contact"),
+  bankDetails: jsonb("bank_details"),
+  medicalInfo: jsonb("medical_info"), // Allergies, medical conditions
+  backgroundCheckStatus: varchar("background_check_status").default("pending"), // pending, cleared, failed
+  onboardingStatus: varchar("onboarding_status").default("pending"), // pending, in_progress, completed
+  status: staffStatusEnum("status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const onboardingTasks = pgTable("onboarding_tasks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  staffProfileId: varchar("staff_profile_id").references(() => staffProfiles.id),
+  taskName: varchar("task_name").notNull(),
+  description: text("description"),
+  category: varchar("category"), // documentation, training, access, equipment
+  priority: varchar("priority").default("medium"), // high, medium, low
+  dueDate: timestamp("due_date"),
+  assignedTo: varchar("assigned_to").references(() => users.id), // HR/Manager responsible
+  status: varchar("status").default("pending"), // pending, in_progress, completed, overdue
+  completedDate: timestamp("completed_date"),
+  completedBy: varchar("completed_by").references(() => users.id),
+  notes: text("notes"),
+  attachments: jsonb("attachments"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Assessments table
 export const assessments = pgTable("assessments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -1123,6 +1303,65 @@ export type XeroSettings = typeof xeroSettings.$inferSelect;
 // Visit Management Types
 export type VisitVerification = typeof visitVerifications.$inferSelect;
 export type VisitAlert = typeof visitAlerts.$inferSelect;
+
+// HR Hiring Workflow Insert Schemas
+export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({
+  id: true,
+  applicationDate: true,
+  lastUpdated: true,
+});
+
+export const insertInterviewScheduleSchema = createInsertSchema(interviewSchedules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertInterviewFeedbackSchema = createInsertSchema(interviewFeedback).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertHiringContractSchema = createInsertSchema(hiringContracts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStaffProfileSchema = createInsertSchema(staffProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertOnboardingTaskSchema = createInsertSchema(onboardingTasks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// HR Hiring Workflow Types
+export type JobPosting = typeof jobPostings.$inferSelect;
+export type JobApplication = typeof jobApplications.$inferSelect;
+export type InterviewSchedule = typeof interviewSchedules.$inferSelect;
+export type InterviewFeedback = typeof interviewFeedback.$inferSelect;
+export type HiringContract = typeof hiringContracts.$inferSelect;
+export type StaffProfile = typeof staffProfiles.$inferSelect;
+export type OnboardingTask = typeof onboardingTasks.$inferSelect;
+
+export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
+export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
+export type InsertInterviewSchedule = z.infer<typeof insertInterviewScheduleSchema>;
+export type InsertInterviewFeedback = z.infer<typeof insertInterviewFeedbackSchema>;
+export type InsertHiringContract = z.infer<typeof insertHiringContractSchema>;
+export type InsertStaffProfile = z.infer<typeof insertStaffProfileSchema>;
+export type InsertOnboardingTask = z.infer<typeof insertOnboardingTaskSchema>;
 export type VisitSchedulePreference = typeof visitSchedulePreferences.$inferSelect;
 export type VisitDocumentationTemplate = typeof visitDocumentationTemplates.$inferSelect;
 
@@ -1199,25 +1438,7 @@ export const workflowStages = pgTable("workflow_stages", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Staff profiles for enhanced matching
-export const staffProfiles = pgTable("staff_profiles", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  specializations: text("specializations").array(),
-  languages: text("languages").array(),
-  certifications: jsonb("certifications"), // [{type, expiry, verified}]
-  workSchedule: jsonb("work_schedule"), // {monday: {start, end}, ...}
-  maxWeeklyHours: integer("max_weekly_hours").default(40),
-  currentUtilization: integer("current_utilization").default(0),
-  performanceRating: decimal("performance_rating", { precision: 3, scale: 2 }),
-  completedVisits: integer("completed_visits").default(0),
-  missedVisits: integer("missed_visits").default(0),
-  preferredDistance: integer("preferred_distance").default(10), // km
-  transportMode: varchar("transport_mode"), // own_vehicle, public_transport, walk
-  emergencyAvailable: boolean("emergency_available").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
+// Note: staffProfiles table is defined in HR hiring workflow section above
 
 // Automated assignment logs
 export const assignmentLogs = pgTable("assignment_logs", {
@@ -1268,11 +1489,7 @@ export const insertWorkflowStageSchema = createInsertSchema(workflowStages).omit
   updatedAt: true,
 });
 
-export const insertStaffProfileSchema = createInsertSchema(staffProfiles).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+// Note: insertStaffProfileSchema is defined in HR hiring workflow section above
 
 export const insertProductivityMetricSchema = createInsertSchema(productivityMetrics).omit({
   id: true,

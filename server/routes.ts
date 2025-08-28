@@ -58,6 +58,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.error("Warning: Failed to initialize authentication system:", error);
   }
 
+  // Initialize HR hiring sample data
+  try {
+    const { seedHRHiringData } = await import('./seedHRHiringData');
+    await seedHRHiringData();
+  } catch (error) {
+    console.error("Warning: Failed to seed HR hiring data:", error);
+  }
+
   // Intelligent Allocation Routes
   try {
     const intelligentAllocationRouter = (await import('./routes/intelligentAllocation')).default;
@@ -65,6 +73,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log('Intelligent allocation routes loaded successfully');
   } catch (error) {
     console.log('Intelligent allocation routes not available yet:', error);
+  }
+
+  // HR Hiring Workflow Routes
+  try {
+    const hrHiringRouter = (await import('./routes/hrHiringRoutes')).default;
+    app.use('/api/hr-hiring', hrHiringRouter);
+    console.log('HR hiring workflow routes loaded successfully');
+  } catch (error) {
+    console.log('HR hiring workflow routes not available yet:', error);
   }
 
   // Authentication API routes

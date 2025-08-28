@@ -36,6 +36,13 @@ import {
   hrMetrics,
   staffPerformance,
   emotionEntries,
+  jobPostings,
+  jobApplications,
+  interviewSchedules,
+  interviewFeedback,
+  hiringContracts,
+  staffProfiles,
+  onboardingTasks,
   type User,
   type UpsertUser,
   type Client,
@@ -73,6 +80,20 @@ import {
   type EmotionEntry,
   type InsertEmotionEntry,
   type InsertClient,
+  type JobPosting,
+  type InsertJobPosting,
+  type JobApplication,
+  type InsertJobApplication,
+  type InterviewSchedule,
+  type InsertInterviewSchedule,
+  type InterviewFeedback,
+  type InsertInterviewFeedback,
+  type HiringContract,
+  type InsertHiringContract,
+  type StaffProfile,
+  type InsertStaffProfile,
+  type OnboardingTask,
+  type InsertOnboardingTask,
   assessmentFormTemplates,
   assessmentFormResponses,
   assessmentScoringScales,
@@ -456,6 +477,41 @@ export interface IStorage {
     utilizationRate: number;
   }>;
   generateHiringRecommendations(district: string): Promise<HiringRecommendation[]>;
+  
+  // HR Hiring Workflow Operations
+  createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting>;
+  getAllJobPostings(): Promise<JobPosting[]>;
+  getJobPosting(id: string): Promise<JobPosting | undefined>;
+  updateJobPosting(id: string, updates: Partial<InsertJobPosting>): Promise<JobPosting>;
+  deleteJobPosting(id: string): Promise<boolean>;
+  
+  submitJobApplication(application: InsertJobApplication): Promise<JobApplication>;
+  getJobApplications(jobPostingId?: string, status?: string): Promise<JobApplication[]>;
+  getJobApplication(id: string): Promise<JobApplication | undefined>;
+  updateJobApplicationStatus(id: string, status: string, hrNotes?: string): Promise<JobApplication>;
+  updateJobApplicationRating(id: string, rating: number, hrNotes?: string): Promise<JobApplication>;
+  
+  scheduleInterview(interview: InsertInterviewSchedule): Promise<InterviewSchedule>;
+  getInterviewSchedules(applicationId?: string): Promise<InterviewSchedule[]>;
+  getInterviewSchedule(id: string): Promise<InterviewSchedule | undefined>;
+  updateInterviewSchedule(id: string, updates: Partial<InsertInterviewSchedule>): Promise<InterviewSchedule>;
+  
+  submitInterviewFeedback(feedback: InsertInterviewFeedback): Promise<InterviewFeedback>;
+  getInterviewFeedback(interviewId: string): Promise<InterviewFeedback[]>;
+  
+  createHiringContract(contract: InsertHiringContract): Promise<HiringContract>;
+  getHiringContracts(applicationId?: string): Promise<HiringContract[]>;
+  getHiringContract(id: string): Promise<HiringContract | undefined>;
+  updateHiringContractStatus(id: string, status: string, signedDate?: Date): Promise<HiringContract>;
+  
+  createStaffProfile(profile: InsertStaffProfile): Promise<StaffProfile>;
+  getStaffProfiles(): Promise<StaffProfile[]>;
+  getStaffProfile(id: string): Promise<StaffProfile | undefined>;
+  updateStaffProfile(id: string, updates: Partial<InsertStaffProfile>): Promise<StaffProfile>;
+  
+  createOnboardingTask(task: InsertOnboardingTask): Promise<OnboardingTask>;
+  getOnboardingTasks(staffProfileId: string): Promise<OnboardingTask[]>;
+  updateOnboardingTaskStatus(id: string, status: string, completedBy?: string): Promise<OnboardingTask>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2783,6 +2839,208 @@ export class DatabaseStorage implements IStorage {
       completedAt: new Date(),
       responseId: responseId,
     });
+  }
+
+  // HR Hiring Workflow Operations Implementation
+  async createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting> {
+    const [posting] = await db.insert(jobPostings).values(jobPosting).returning();
+    return posting;
+  }
+
+  async getAllJobPostings(): Promise<JobPosting[]> {
+    return await db.select().from(jobPostings).orderBy(desc(jobPostings.createdAt));
+  }
+
+  async getJobPosting(id: string): Promise<JobPosting | undefined> {
+    const [posting] = await db.select().from(jobPostings).where(eq(jobPostings.id, id));
+    return posting;
+  }
+
+  async updateJobPosting(id: string, updates: Partial<InsertJobPosting>): Promise<JobPosting> {
+    const [posting] = await db
+      .update(jobPostings)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(jobPostings.id, id))
+      .returning();
+    return posting;
+  }
+
+  async deleteJobPosting(id: string): Promise<boolean> {
+    const result = await db.delete(jobPostings).where(eq(jobPostings.id, id));
+    return result.rowCount! > 0;
+  }
+
+  async submitJobApplication(application: InsertJobApplication): Promise<JobApplication> {
+    const [app] = await db.insert(jobApplications).values(application).returning();
+    return app;
+  }
+
+  async getJobApplications(jobPostingId?: string, status?: string): Promise<JobApplication[]> {
+    let query = db.select().from(jobApplications);
+    
+    if (jobPostingId && status) {
+      query = query.where(and(eq(jobApplications.jobPostingId, jobPostingId), eq(jobApplications.status, status as any)));
+    } else if (jobPostingId) {
+      query = query.where(eq(jobApplications.jobPostingId, jobPostingId));
+    } else if (status) {
+      query = query.where(eq(jobApplications.status, status as any));
+    }
+    
+    return await query.orderBy(desc(jobApplications.applicationDate));
+  }
+
+  async getJobApplication(id: string): Promise<JobApplication | undefined> {
+    const [application] = await db.select().from(jobApplications).where(eq(jobApplications.id, id));
+    return application;
+  }
+
+  async updateJobApplicationStatus(id: string, status: string, hrNotes?: string): Promise<JobApplication> {
+    const updates: any = { status: status as any, lastUpdated: new Date() };
+    if (hrNotes) updates.hrNotes = hrNotes;
+    
+    const [application] = await db
+      .update(jobApplications)
+      .set(updates)
+      .where(eq(jobApplications.id, id))
+      .returning();
+    return application;
+  }
+
+  async updateJobApplicationRating(id: string, rating: number, hrNotes?: string): Promise<JobApplication> {
+    const updates: any = { rating, lastUpdated: new Date() };
+    if (hrNotes) updates.hrNotes = hrNotes;
+    
+    const [application] = await db
+      .update(jobApplications)
+      .set(updates)
+      .where(eq(jobApplications.id, id))
+      .returning();
+    return application;
+  }
+
+  async scheduleInterview(interview: InsertInterviewSchedule): Promise<InterviewSchedule> {
+    const [schedule] = await db.insert(interviewSchedules).values(interview).returning();
+    return schedule;
+  }
+
+  async getInterviewSchedules(applicationId?: string): Promise<InterviewSchedule[]> {
+    let query = db.select().from(interviewSchedules);
+    
+    if (applicationId) {
+      query = query.where(eq(interviewSchedules.applicationId, applicationId));
+    }
+    
+    return await query.orderBy(desc(interviewSchedules.scheduledDate));
+  }
+
+  async getInterviewSchedule(id: string): Promise<InterviewSchedule | undefined> {
+    const [schedule] = await db.select().from(interviewSchedules).where(eq(interviewSchedules.id, id));
+    return schedule;
+  }
+
+  async updateInterviewSchedule(id: string, updates: Partial<InsertInterviewSchedule>): Promise<InterviewSchedule> {
+    const [schedule] = await db
+      .update(interviewSchedules)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(interviewSchedules.id, id))
+      .returning();
+    return schedule;
+  }
+
+  async submitInterviewFeedback(feedback: InsertInterviewFeedback): Promise<InterviewFeedback> {
+    const [feedbackRecord] = await db.insert(interviewFeedback).values(feedback).returning();
+    return feedbackRecord;
+  }
+
+  async getInterviewFeedback(interviewId: string): Promise<InterviewFeedback[]> {
+    return await db
+      .select()
+      .from(interviewFeedback)
+      .where(eq(interviewFeedback.interviewId, interviewId))
+      .orderBy(desc(interviewFeedback.createdAt));
+  }
+
+  async createHiringContract(contract: InsertHiringContract): Promise<HiringContract> {
+    const [contractRecord] = await db.insert(hiringContracts).values(contract).returning();
+    return contractRecord;
+  }
+
+  async getHiringContracts(applicationId?: string): Promise<HiringContract[]> {
+    let query = db.select().from(hiringContracts);
+    
+    if (applicationId) {
+      query = query.where(eq(hiringContracts.applicationId, applicationId));
+    }
+    
+    return await query.orderBy(desc(hiringContracts.createdAt));
+  }
+
+  async getHiringContract(id: string): Promise<HiringContract | undefined> {
+    const [contract] = await db.select().from(hiringContracts).where(eq(hiringContracts.id, id));
+    return contract;
+  }
+
+  async updateHiringContractStatus(id: string, status: string, signedDate?: Date): Promise<HiringContract> {
+    const updates: any = { status: status as any, updatedAt: new Date() };
+    if (signedDate) updates.signedDate = signedDate;
+    
+    const [contract] = await db
+      .update(hiringContracts)
+      .set(updates)
+      .where(eq(hiringContracts.id, id))
+      .returning();
+    return contract;
+  }
+
+  async createStaffProfile(profile: InsertStaffProfile): Promise<StaffProfile> {
+    const [staffProfile] = await db.insert(staffProfiles).values(profile).returning();
+    return staffProfile;
+  }
+
+  async getStaffProfiles(): Promise<StaffProfile[]> {
+    return await db.select().from(staffProfiles).orderBy(desc(staffProfiles.createdAt));
+  }
+
+  async getStaffProfile(id: string): Promise<StaffProfile | undefined> {
+    const [profile] = await db.select().from(staffProfiles).where(eq(staffProfiles.id, id));
+    return profile;
+  }
+
+  async updateStaffProfile(id: string, updates: Partial<InsertStaffProfile>): Promise<StaffProfile> {
+    const [profile] = await db
+      .update(staffProfiles)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(staffProfiles.id, id))
+      .returning();
+    return profile;
+  }
+
+  async createOnboardingTask(task: InsertOnboardingTask): Promise<OnboardingTask> {
+    const [taskRecord] = await db.insert(onboardingTasks).values(task).returning();
+    return taskRecord;
+  }
+
+  async getOnboardingTasks(staffProfileId: string): Promise<OnboardingTask[]> {
+    return await db
+      .select()
+      .from(onboardingTasks)
+      .where(eq(onboardingTasks.staffProfileId, staffProfileId))
+      .orderBy(desc(onboardingTasks.createdAt));
+  }
+
+  async updateOnboardingTaskStatus(id: string, status: string, completedBy?: string): Promise<OnboardingTask> {
+    const updates: any = { status, updatedAt: new Date() };
+    if (status === 'completed') {
+      updates.completedDate = new Date();
+      if (completedBy) updates.completedBy = completedBy;
+    }
+    
+    const [task] = await db
+      .update(onboardingTasks)
+      .set(updates)
+      .where(eq(onboardingTasks.id, id))
+      .returning();
+    return task;
   }
 }
 
