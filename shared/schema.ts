@@ -1591,10 +1591,8 @@ export const insertProductivityMetricSchema = createInsertSchema(productivityMet
 });
 
 export type WorkflowStage = typeof workflowStages.$inferSelect;
-export type StaffProfile = typeof staffProfiles.$inferSelect;
 export type ProductivityMetric = typeof productivityMetrics.$inferSelect;
 export type InsertWorkflowStage = z.infer<typeof insertWorkflowStageSchema>;
-export type InsertStaffProfile = z.infer<typeof insertStaffProfileSchema>;
 export type InsertProductivityMetric = z.infer<typeof insertProductivityMetricSchema>;
 
 // Assessment form types enum for India-specific forms

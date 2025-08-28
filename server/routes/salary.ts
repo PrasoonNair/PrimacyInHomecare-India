@@ -236,7 +236,7 @@ router.post("/timesheet/submit", async (req, res) => {
     
     // Create timesheet entry
     const [timesheet] = await db.insert(timesheets).values({
-      userId,
+      employeeId: userId,
       shiftId,
       date: startTime.toISOString(),
       clockIn: startTime.toISOString(),
@@ -270,10 +270,13 @@ router.get("/timesheet/:userId", async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
     
-    let query = db.select().from(timesheets).where(eq(timesheets.userId, req.params.userId));
+    let query = db.select().from(timesheets).where(eq(timesheets.employeeId, req.params.userId));
     
     if (startDate && endDate) {
-      query = query.where(between(timesheets.date, new Date(startDate as string), new Date(endDate as string)));
+      query = query.where(and(
+        eq(timesheets.employeeId, req.params.userId),
+        between(timesheets.date, new Date(startDate as string), new Date(endDate as string))
+      ));
     }
     
     const entries = await query.orderBy(desc(timesheets.date));
@@ -294,7 +297,7 @@ router.post("/payroll/generate", async (req, res) => {
       .select()
       .from(timesheets)
       .where(and(
-        eq(timesheets.userId, userId),
+        eq(timesheets.employeeId, userId),
         eq(timesheets.status, "approved"),
         between(timesheets.date, new Date(payPeriodStart), new Date(payPeriodEnd))
       ));
@@ -316,7 +319,7 @@ router.post("/payroll/generate", async (req, res) => {
     
     // Create payroll summary
     const [summary] = await db.insert(payrollSummaries).values({
-      userId,
+      employeeId: userId,
       payPeriodStart: new Date(payPeriodStart).toISOString(),
       payPeriodEnd: new Date(payPeriodEnd).toISOString(),
       totalRegularHours: totals.regularHours.toFixed(2),
@@ -351,7 +354,6 @@ router.post("/billing/seed-rates", async (req, res) => {
         .insert(billingRates)
         .values({
           ...rate,
-          currency: "INR",
           description: `${rate.minHours}-${rate.maxHours} hour package`,
           isActive: true,
           effectiveFrom: new Date().toISOString(),
