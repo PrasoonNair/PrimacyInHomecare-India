@@ -156,15 +156,13 @@ function Router() {
         <Route path="/care-team-shifts" component={CareTeamShiftCalendar} />
         <Route path="/client-shifts" component={ClientShiftCalendar} />
         <Route path="/family-shifts" component={FamilyShiftCalendar} />
-          <Route path="/shift-management" component={ShiftCalendar} />
-          <Route path="/shifts" component={ShiftCalendar} />
           <Route path="/workflow-referrals" component={WorkflowReferralManagement} />
           <Route path="/implementor-workflow" component={ImplementorAssessmentWorkflow} />
           <Route path="/care-worker-allocation" component={CareWorkerAllocation} />
           <Route path="/task-management" component={TaskManagement} />
           
           {/* Implementor Routes */}
-          <Route path="/assessments/new" component={NewAssessment} />
+          <Route path="/new-assessment" component={NewAssessment} />
           <Route path="/care-plans/new" component={CarePlanCreation} />
           <Route path="/care-plans" component={CarePlanManagementPage} />
           <Route path="/visit-management" component={VisitManagementPage} />
