@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
 import { FileText, MapPin, Users, Heart, Shield, Award } from "lucide-react";
 import { z } from "zod";
+import primacyLogo from "@/assets/primacy-logo.svg";
 
 const applicationSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -98,14 +99,38 @@ export default function CareersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-primacy-blue bg-opacity-5 via-white to-primacy-orange bg-opacity-5 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      {/* Header with Logo */}
+      <header className="bg-white dark:bg-gray-900 shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-3">
+              <img 
+                src={primacyLogo} 
+                alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+                className="h-12 w-auto"
+              />
+            </div>
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="outline" 
+                onClick={() => window.location.href = '/'}
+                className="border-primacy-blue text-primacy-blue hover:bg-blue-50"
+              >
+                Back to Home
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
       <div className="container mx-auto px-4 py-8">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-4xl font-bold text-primacy-blue dark:text-white mb-4">
             Join Our Care Team
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p className="text-xl text-primacy-gray dark:text-gray-300 max-w-3xl mx-auto">
             Make a difference in people's lives by providing compassionate, professional in-home care services across India
           </p>
         </div>
@@ -114,7 +139,7 @@ export default function CareersPage() {
         <div className="grid md:grid-cols-3 gap-6 mb-12">
           <Card className="text-center">
             <CardHeader>
-              <Heart className="w-12 h-12 text-red-500 mx-auto mb-4" />
+              <Heart className="w-12 h-12 text-primacy-green mx-auto mb-4" />
               <CardTitle>Meaningful Work</CardTitle>
             </CardHeader>
             <CardContent>
@@ -126,7 +151,7 @@ export default function CareersPage() {
           
           <Card className="text-center">
             <CardHeader>
-              <Users className="w-12 h-12 text-blue-500 mx-auto mb-4" />
+              <Users className="w-12 h-12 text-primacy-blue mx-auto mb-4" />
               <CardTitle>Professional Growth</CardTitle>
             </CardHeader>
             <CardContent>
@@ -138,7 +163,7 @@ export default function CareersPage() {
           
           <Card className="text-center">
             <CardHeader>
-              <Shield className="w-12 h-12 text-green-500 mx-auto mb-4" />
+              <Shield className="w-12 h-12 text-primacy-purple mx-auto mb-4" />
               <CardTitle>Comprehensive Benefits</CardTitle>
             </CardHeader>
             <CardContent>
@@ -153,7 +178,7 @@ export default function CareersPage() {
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Award className="w-6 h-6 text-orange-500" />
+              <Award className="w-6 h-6 text-primacy-orange" />
               Open Positions
             </CardTitle>
             <CardDescription>

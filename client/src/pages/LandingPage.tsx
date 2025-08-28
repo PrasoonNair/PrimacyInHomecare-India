@@ -31,6 +31,7 @@ import {
   Clock,
   MapPin
 } from "lucide-react";
+import primacyLogo from "@/assets/primacy-logo.svg";
 
 interface Feature {
   id: string;
@@ -240,9 +241,9 @@ export default function LandingPage() {
   const getCategoryColor = (category: string) => {
     switch (category) {
       case 'care': return 'bg-red-100 text-red-700 border-red-200';
-      case 'management': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'analytics': return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'mobile': return 'bg-green-100 text-green-700 border-green-200';
+      case 'management': return 'bg-primacy-blue bg-opacity-10 text-primacy-blue border-primacy-blue';
+      case 'analytics': return 'bg-primacy-purple bg-opacity-10 text-primacy-purple border-primacy-purple';
+      case 'mobile': return 'bg-primacy-green bg-opacity-10 text-primacy-green border-primacy-green';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
   };
@@ -254,13 +255,11 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <Heart className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">Primacy In-Home Care</h1>
-                <p className="text-sm text-gray-600 dark:text-gray-300">Healthcare Management Platform</p>
-              </div>
+              <img 
+                src={primacyLogo} 
+                alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+                className="h-12 w-auto"
+              />
             </div>
             <div className="flex items-center gap-4">
               <Button 
@@ -286,14 +285,14 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
-          <Badge className="mb-6 bg-blue-100 text-blue-700 border-blue-200 px-4 py-2 text-sm">
+          <Badge className="mb-6 bg-primacy-blue bg-opacity-10 text-primacy-blue border-primacy-blue px-4 py-2 text-sm">
             <Globe className="w-4 h-4 mr-2" />
             Optimized for Indian Healthcare Market
           </Badge>
           
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
             Next-Generation
-            <span className="text-blue-600"> Healthcare Management</span>
+            <span className="text-primacy-blue"> Healthcare Management</span>
           </h1>
           
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">

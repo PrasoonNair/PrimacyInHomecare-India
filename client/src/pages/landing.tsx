@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Users, UserCheck, ArrowRight } from "lucide-react";
 import RoleLoginSelector from "@/components/auth/role-login-selector";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
-import primacyLogo from "@/assets/primacy-logo-new.jpeg";
+import primacyLogo from "@/assets/primacy-logo.svg";
 
 export default function Landing() {
   const [showRoleSelector, setShowRoleSelector] = useState(false);
@@ -38,7 +38,7 @@ export default function Landing() {
               <Button 
                 variant="outline"
                 onClick={() => window.location.href = '/careers'}
-                className="border-orange-500 text-orange-600 hover:bg-orange-50"
+                className="border-primacy-orange text-primacy-orange hover:bg-orange-50"
                 data-testid="button-join-team"
               >
                 <Users className="w-4 h-4 mr-2" />
@@ -46,7 +46,7 @@ export default function Landing() {
               </Button>
               <Button 
                 onClick={() => setShowRoleSelector(true)}
-                className="bg-primary-500 hover:bg-primary-600 text-white"
+                className="bg-primacy-blue hover:bg-blue-700 text-white"
                 data-testid="button-choose-role"
               >
                 <UserCheck className="w-4 h-4 mr-2" />
@@ -55,7 +55,7 @@ export default function Landing() {
               <Button 
                 variant="outline"
                 onClick={() => window.location.href = '/api/login'}
-                className="border-primary-500 text-primary-600 hover:bg-primary-50"
+                className="border-primacy-blue text-primacy-blue hover:bg-blue-50"
                 data-testid="button-quick-login"
               >
                 Quick Login
@@ -68,7 +68,7 @@ export default function Landing() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">
-          <h2 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-6 leading-tight">
+          <h2 className="text-5xl font-bold bg-gradient-to-r from-primacy-blue via-primacy-green to-primacy-purple bg-clip-text text-transparent mb-6 leading-tight">
             Comprehensive Healthcare Management
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">

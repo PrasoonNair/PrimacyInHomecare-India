@@ -15,23 +15,25 @@
   --card-foreground: hsl(0, 0%, 20%);
   --border: hsl(214.3, 31.8%, 91.4%);
   --input: hsl(214.3, 31.8%, 91.4%);
-  --primary: hsl(186, 47%, 42%);
+  --primary: #1e40af;
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(76, 29%, 49%);
+  --secondary: #059669;
   --secondary-foreground: hsl(0, 0%, 100%);
-  --accent: hsl(27, 100%, 58%);
+  --accent: #ea580c;
   --accent-foreground: hsl(0, 0%, 100%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(210, 40%, 98%);
-  --ring: hsl(186, 47%, 42%);
+  --ring: #1e40af;
   --radius: 0.5rem;
   
-  /* Brand Colors */
-  --brand-orange: #fe8e29;
-  --brand-green: #88af49;
-  --brand-teal: #389b8e;
-  --brand-text: #333333;
-  --brand-link: #1a73e8;
+  /* Primacy Brand Colors */
+  --primacy-blue: #1e40af;
+  --primacy-green: #059669;
+  --primacy-orange: #ea580c;
+  --primacy-purple: #7c3aed;
+  --primacy-gray: #374151;
+  --primacy-text: #111827;
+  --primacy-link: #1e40af;
   
   /* Typography */
   --font-montserrat: 'Montserrat', sans-serif;
@@ -59,10 +61,11 @@
   --warning: #fe8e29;
   --info: #389b8e;
   
-  /* Update primary, secondary, and accent to match exact brand colors */
-  --primary: #389b8e;
-  --secondary: #88af49;
-  --accent: #fe8e29;
+  /* Primacy brand color variables */
+  --success: #059669;
+  --error: hsl(0, 72%, 51%);
+  --warning: #ea580c;
+  --info: #1e40af;
   
   /* Material shadows */
   --shadow-material-1: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
@@ -101,25 +104,49 @@
   color: var(--brand-link);
 }
 
-/* Brand Colors */
-.bg-brand-orange {
-  background-color: var(--brand-orange);
+/* Primacy Brand Colors */
+.bg-primacy-blue {
+  background-color: var(--primacy-blue);
 }
 
-.bg-brand-green {
-  background-color: var(--brand-green);
+.bg-primacy-green {
+  background-color: var(--primacy-green);
 }
 
-.bg-brand-teal {
-  background-color: var(--brand-teal);
+.bg-primacy-orange {
+  background-color: var(--primacy-orange);
 }
 
-.text-brand-orange {
-  color: var(--brand-orange);
+.bg-primacy-purple {
+  background-color: var(--primacy-purple);
 }
 
-.text-brand-green {
-  color: var(--brand-green);
+.text-primacy-blue {
+  color: var(--primacy-blue);
+}
+
+.text-primacy-green {
+  color: var(--primacy-green);
+}
+
+.text-primacy-orange {
+  color: var(--primacy-orange);
+}
+
+.text-primacy-purple {
+  color: var(--primacy-purple);
+}
+
+.text-primacy-gray {
+  color: var(--primacy-gray);
+}
+
+.text-primacy-text {
+  color: var(--primacy-text);
+}
+
+.text-primacy-link {
+  color: var(--primacy-link);
 }
 
 .text-brand-teal {
