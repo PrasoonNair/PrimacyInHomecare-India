@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -53,16 +54,21 @@ export function DashboardHeader({
   return (
     <div className="bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white">
-                {roleIcon}
+        <div className="flex justify-between items-center py-6">
+          <div className="flex items-center gap-4">
+            <img 
+              src={primacyLogo} 
+              alt="Primacy In-Home Care" 
+              className="h-16 w-auto"
+            />
+            <div className="border-l border-gray-300 pl-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white">
+                  {roleIcon}
+                </div>
+                <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
               </div>
-              <div>
-                <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
-                <p className="text-sm text-gray-500">{subtitle}</p>
-              </div>
+              <p className="text-gray-600">{subtitle}</p>
             </div>
           </div>
           
