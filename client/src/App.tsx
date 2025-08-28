@@ -66,6 +66,7 @@ import ComplianceQAPage from "@/pages/compliance-qa";
 import MobileFeaturesPage from "@/pages/mobile-features";
 import IntegrationCapabilitiesPage from "@/pages/integration-capabilities";
 import EmergencyManagementPage from "@/pages/emergency-management";
+import ClientManagement from "@/pages/client-management";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -168,6 +169,7 @@ function Router() {
           <Route path="/integration-capabilities" component={IntegrationCapabilitiesPage} />
           <Route path="/emergency-management" component={EmergencyManagementPage} />
           <Route path="/care-package-selection" component={CarePackageSelection} />
+          <Route path="/client-management" component={ClientManagement} />
           
           {/* General Manager Routes */}
           <Route path="/staff-management" component={StaffManagement} />

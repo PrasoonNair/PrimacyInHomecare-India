@@ -37,6 +37,8 @@ PRIMACY IN-HOME CARE is a comprehensive healthcare management system for in-home
 # User Preferences
 Preferred communication style: Simple, everyday language.
 Default language: English (always start with English as default, user can change if needed).
+Market focus: India - optimize for Indian healthcare market with WhatsApp integration priority.
+Key priorities: Mobile-first design, regional language support, payment gateway integration.
 
 # System Architecture
 

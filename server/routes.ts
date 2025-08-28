@@ -1229,6 +1229,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Care Package Management Routes
+  app.get("/api/care-packages", isAuthenticated, async (req, res) => {
+    try {
+      const carePackages = await storage.getActiveCarePackages();
+      res.json(carePackages);
+    } catch (error) {
+      console.error("Error fetching care packages:", error);
+      res.status(500).json({ message: "Failed to fetch care packages" });
+    }
+  });
+
+  app.get("/api/care-packages/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const carePackage = await storage.getCarePackage(id);
+      if (!carePackage) {
+        return res.status(404).json({ message: "Care package not found" });
+      }
+      res.json(carePackage);
+    } catch (error) {
+      console.error("Error fetching care package:", error);
+      res.status(500).json({ message: "Failed to fetch care package" });
+    }
+  });
+
+  app.post("/api/clients/:clientId/assign-package", isAuthenticated, async (req: any, res) => {
+    try {
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      const allowedRoles = ["general_manager", "administrator", "implementor"];
+      
+      if (!userRole || !allowedRoles.includes(userRole)) {
+        return res.status(403).json({ message: "Insufficient permissions to assign care packages" });
+      }
+
+      const { clientId } = req.params;
+      const { packageId } = req.body;
+
+      if (!packageId) {
+        return res.status(400).json({ message: "Package ID is required" });
+      }
+
+      // Get the care package details
+      const carePackage = await storage.getCarePackage(packageId);
+      if (!carePackage) {
+        return res.status(404).json({ message: "Care package not found" });
+      }
+
+      // Find a referral for this client (required by schema)
+      const clientReferrals = await storage.getReferralsByClient(clientId);
+      const referralId = clientReferrals[0]?.id;
+      
+      if (!referralId) {
+        return res.status(400).json({ message: "Client must have an active referral to assign a care package" });
+      }
+
+      // Create service agreement
+      const serviceAgreement = {
+        referralId,
+        clientId,
+        packageId,
+        selectedOptionalServices: [],
+        totalHoursPerWeek: carePackage.baseHoursPerWeek,
+        totalCostPerWeek: Number(carePackage.baseCostPerHour) * carePackage.baseHoursPerWeek,
+        startDate: new Date(),
+        agreementTerms: `Care package: ${carePackage.name}`,
+        isSigned: false
+      };
+
+      const result = await storage.createServiceAgreement(serviceAgreement);
+      res.json({ 
+        message: "Care package assigned successfully", 
+        serviceAgreement: result 
+      });
+    } catch (error) {
+      console.error("Error assigning care package:", error);
+      res.status(500).json({ message: "Failed to assign care package" });
+    }
+  });
+
+  // Care packages seeding endpoint
+  app.post('/api/admin/seed-care-packages', isAuthenticated, async (req: any, res) => {
+    try {
+      const userRole = req.user?.userInfo?.role || req.user?.role;
+      
+      // Allow access for admin roles only
+      if (!userRole || !['administrator', 'general_manager'].includes(userRole)) {
+        return res.status(403).json({ message: "Only administrators can seed data" });
+      }
+      
+      const { seedCarePackages } = await import("./seedCarePackages");
+      const result = await seedCarePackages();
+      
+      res.json({ 
+        message: "Care packages seeded successfully",
+        timestamp: new Date().toISOString(),
+        result
+      });
+    } catch (error) {
+      console.error("Error seeding care packages:", error);
+      res.status(500).json({ 
+        message: "Failed to seed care packages", 
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Database seeding endpoint for testing
   app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
     try {

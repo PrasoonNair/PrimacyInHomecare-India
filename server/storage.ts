@@ -73,6 +73,8 @@ import {
   type EmotionEntry,
   type InsertEmotionEntry,
   type InsertClient,
+  type InsertCarePackage,
+  type InsertServiceAgreement,
   assessmentFormTemplates,
   assessmentFormResponses,
   assessmentScoringScales,
