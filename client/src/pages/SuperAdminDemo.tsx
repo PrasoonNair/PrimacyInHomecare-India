@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, Shield, CheckCircle, ArrowRight, LogIn } from "lucide-react";
 import { useLocation } from "wouter";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 export default function SuperAdminDemo() {
   const [, setLocation] = useLocation();
@@ -40,7 +41,7 @@ export default function SuperAdminDemo() {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
             <img 
-              src="/src/assets/primacy-logo-new.jpeg" 
+              src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
               className="h-12 w-auto mr-4"
             />

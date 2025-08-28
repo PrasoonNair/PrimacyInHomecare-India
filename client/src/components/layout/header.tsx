@@ -16,6 +16,7 @@ import GlobalSearch from "@/components/search/GlobalSearch";
 import { Heart, Bell, Contrast, Mic, Settings, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 export default function Header() {
   const { user } = useAuth();
@@ -34,8 +35,6 @@ export default function Header() {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance('Text-to-speech activated for accessibility');
       speechSynthesis.speak(utterance);
-    } else {
-      console.log('Text-to-speech not supported in this browser');
     }
   };
 
@@ -68,7 +67,7 @@ export default function Header() {
           <div className="flex items-center space-x-8">
             <div className="flex items-center space-x-3">
               <img 
-                src="/src/assets/primacy-logo-new.jpeg" 
+                src={primacyLogo} 
                 alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
                 className="h-12 w-auto"
               />

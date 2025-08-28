@@ -12,6 +12,7 @@ import {
   Crown,
   Key
 } from "lucide-react";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 interface UserRole {
   id: string;
@@ -141,7 +142,7 @@ export default function RoleLoginSelector() {
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-6">
             <img 
-              src="/src/assets/primacy-logo-new.jpeg" 
+              src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
               className="h-16 w-auto"
             />

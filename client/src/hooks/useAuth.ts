@@ -10,8 +10,6 @@ export function useAuth() {
   });
 
   const isAuthenticated = !!user && !error;
-  
-  console.log('useAuth debug:', { user, isLoading, error, isAuthenticated });
 
   return {
     user,
