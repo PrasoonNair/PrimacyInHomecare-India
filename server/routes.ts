@@ -79,6 +79,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.error("Warning: Failed to seed HR hiring data:", error);
   }
 
+  // Comprehensive data seeding endpoint (100 clients, 50 staff)
+  app.post('/api/seed-comprehensive-data', async (req, res) => {
+    try {
+      const seedComprehensiveData = (await import('./seedComprehensiveData')).default;
+      const result = await seedComprehensiveData();
+      res.json({ 
+        message: 'Comprehensive data seeded successfully',
+        summary: result
+      });
+    } catch (error: any) {
+      console.error('Error seeding comprehensive data:', error);
+      res.status(500).json({ 
+        message: 'Failed to seed comprehensive data', 
+        error: error.message 
+      });
+    }
+  });
+
   // Intelligent Allocation Routes
   try {
     const intelligentAllocationRouter = (await import('./routes/intelligentAllocation')).default;
