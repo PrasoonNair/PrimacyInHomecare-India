@@ -307,7 +307,6 @@ export const visits = pgTable("visits", {
   caregiverId: varchar("caregiver_id").notNull().references(() => users.id),
   clientId: varchar("client_id").notNull().references(() => clients.id),
   scheduledDate: timestamp("scheduled_date").notNull(),
-  scheduledEndTime: timestamp("scheduled_end_time"),
   checkInTime: timestamp("check_in_time"),
   checkOutTime: timestamp("check_out_time"),
   status: visitStatusEnum("status").notNull().default("scheduled"),
