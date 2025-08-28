@@ -79,8 +79,6 @@ import CareersPage from "@/pages/careers";
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
-  console.log('Router state:', { isAuthenticated, isLoading, userRole: user?.role });
-
   return (
     <Switch>
       <Route path="/login" component={LoginPage} />
@@ -109,8 +107,6 @@ function Router() {
         <>
           {/* Role-based dashboard routing */}
           <Route path="/" component={() => {
-            console.log('Rendering dashboard for user role:', user?.role);
-            
             // Check if quick access is requested
             const urlParams = new URLSearchParams(window.location.search);
             const quickAccess = urlParams.get('quick');
@@ -120,7 +116,6 @@ function Router() {
             
             // Ensure user and role exist before routing
             if (!user || !user.role) {
-              console.log('No user or role found, redirecting to QuickAccessDashboard');
               return <QuickAccessDashboard />;
             }
             
@@ -142,7 +137,6 @@ function Router() {
               case 'finance':
                 return <AdministratorDashboard />; // Finance uses admin dashboard
               default:
-                console.log('Unknown role:', user.role, 'falling back to QuickAccessDashboard');
                 return <QuickAccessDashboard />;
             }
           }} />
