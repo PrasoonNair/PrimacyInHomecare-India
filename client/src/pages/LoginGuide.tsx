@@ -44,7 +44,7 @@ const credentials: LoginCredential[] = [
   {
     role: "General Manager",
     username: "gm_admin",
-    password: "SecureGM@2025",
+    password: "PIC_GM_2025!",
     description: "Full system access with strategic oversight capabilities",
     features: [
       "Strategic Dashboard",
@@ -56,13 +56,13 @@ const credentials: LoginCredential[] = [
     ],
     icon: <Shield className="w-5 h-5" />,
     color: "bg-purple-100 dark:bg-purple-900",
-    email: "gm@primacyinhomecare.in"
+    email: "gm@primacykeralahealthcare.in"
   },
   // Administrators
   {
     role: "Administrator - Thiruvananthapuram",
     username: "admin_tvm",
-    password: "AdminTvm@2025",
+    password: "PIC_Admin_TVM_2025!",
     description: "District-level administration for Thiruvananthapuram region",
     features: [
       "Referral Management",
@@ -79,7 +79,7 @@ const credentials: LoginCredential[] = [
   {
     role: "Administrator - Kochi",
     username: "admin_kochi",
-    password: "AdminKoc@2025",
+    password: "PIC_Admin_Kochi_2025!",
     description: "District-level administration for Ernakulam/Kochi region",
     features: [
       "Referral Management",
@@ -97,7 +97,7 @@ const credentials: LoginCredential[] = [
   {
     role: "Implementor - Thiruvananthapuram",
     username: "impl_tvm_01",
-    password: "ImplTvm@2025",
+    password: "PIC_Impl_TVM_01_2025!",
     description: "Assessment specialist and care plan creator for Thiruvananthapuram",
     features: [
       "Client Assessments",
@@ -114,7 +114,7 @@ const credentials: LoginCredential[] = [
   {
     role: "Implementor - Kozhikode",
     username: "impl_kozhikode_01",
-    password: "ImplKoz@2025",
+    password: "PIC_Impl_Kozhikode_01_2025!",
     description: "Assessment specialist and care plan creator for Kozhikode",
     features: [
       "Client Assessments",
