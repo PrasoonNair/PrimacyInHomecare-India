@@ -189,7 +189,7 @@ export default function RoleLoginSelector() {
                 </div>
                 
                 <Button
-                  className={`w-full ${role.color.replace('text-', 'bg-').replace('-600', '-500')} text-white hover:${role.color.replace('text-', 'bg-').replace('-600', '-600')}`}
+                  className="w-full bg-primacy-blue text-white hover:bg-primacy-blue/90 transform hover:scale-105 transition-all duration-200"
                   disabled={selectedRole === role.id}
                   data-testid={`login-button-${role.id}`}
                 >
@@ -201,7 +201,7 @@ export default function RoleLoginSelector() {
                   ) : (
                     <>
                       Sign In as {role.title}
-                      <ArrowRight className="w-4 h-4 ml-2" />
+                      <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
                     </>
                   )}
                 </Button>

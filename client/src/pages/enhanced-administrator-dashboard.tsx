@@ -28,6 +28,10 @@ import UnifiedWorkflowEngine from "@/components/workflow/UnifiedWorkflowEngine";
 import EmotionDashboard from "@/components/emotion/EmotionDashboard";
 import StaffListView from "@/components/admin/StaffListView";
 import ClientListView from "@/components/admin/ClientListView";
+import { QuickActions } from "@/components/ui/quick-actions";
+import { OnboardingGuide } from "@/components/ui/onboarding-guide";
+import { LoadingOverlay } from "@/components/ui/loading-overlay";
+import { SmoothTransition } from "@/components/ui/smooth-transition";
 import { 
   Shield, 
   Users, 

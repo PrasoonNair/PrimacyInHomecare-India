@@ -293,44 +293,57 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      {/* Hero Section with Animation */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-800">
         <div className="max-w-7xl mx-auto text-center">
-          <Badge className="mb-6 bg-primacy-blue bg-opacity-10 text-primacy-blue border-primacy-blue px-4 py-2 text-sm">
+          <Badge className="mb-6 bg-primacy-blue bg-opacity-10 text-primacy-blue border-primacy-blue px-4 py-2 text-sm animate-pulse-gentle">
             <Globe className="w-4 h-4 mr-2" />
             Optimized for Indian Healthcare Market
           </Badge>
           
-          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6 animate-fade-in">
             Next-Generation
             <span className="text-primacy-blue"> Healthcare Management</span>
           </h1>
           
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">
-            Comprehensive in-home care platform with AI-powered automation, mobile optimization, 
-            and intelligent workflow management tailored for the Indian healthcare ecosystem.
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto animate-fade-in-up">
+            Streamline your in-home care operations with our intuitive platform. Manage care teams, 
+            track visits, and ensure quality care delivery - all in one place.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up">
             <Button 
               size="lg" 
-              className="px-8 py-3"
-              onClick={() => navigate('/user-friendly-dashboard')}
-              data-testid="explore-platform"
+              className="px-8 py-6 text-lg bg-primacy-blue hover:bg-primacy-blue/90 transform hover:scale-105 transition-all duration-200 shadow-lg"
+              onClick={() => navigate('/role-selection')}
+              data-testid="get-started-main"
             >
-              <Activity className="w-5 h-5 mr-2" />
-              Explore Platform
+              <Activity className="w-6 h-6 mr-2" />
+              Get Started Now
             </Button>
             <Button 
               size="lg" 
               variant="outline" 
-              className="px-8 py-3"
+              className="px-8 py-6 text-lg border-2 hover:bg-gray-50 transform hover:scale-105 transition-all duration-200"
               onClick={() => navigate('/system-dashboard')}
               data-testid="view-demo"
             >
-              <Play className="w-5 h-5 mr-2" />
-              View Demo
+              <Play className="w-6 h-6 mr-2" />
+              Watch Demo
             </Button>
+          </div>
+          
+          {/* Quick Access Pills */}
+          <div className="mt-8 flex flex-wrap gap-3 justify-center">
+            <Badge variant="secondary" className="px-4 py-2 cursor-pointer hover:bg-gray-200 transition-colors" onClick={() => navigate('/login')}>
+              🔐 Test Login
+            </Badge>
+            <Badge variant="secondary" className="px-4 py-2 cursor-pointer hover:bg-gray-200 transition-colors" onClick={() => navigate('/careers')}>
+              💼 Careers
+            </Badge>
+            <Badge variant="secondary" className="px-4 py-2 cursor-pointer hover:bg-gray-200 transition-colors" onClick={() => navigate('/productivity-dashboard')}>
+              📊 Features Overview
+            </Badge>
           </div>
         </div>
       </section>
