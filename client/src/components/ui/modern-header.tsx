@@ -27,7 +27,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
-// import PrimacyLogo from "@/assets/primacy-logo.svg";
+import PrimacyLogo from "@/assets/primacy-logo.svg";
 
 interface ModernHeaderProps {
   role?: string;
@@ -113,17 +113,12 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                <div className="w-6 h-6 bg-white rounded-sm flex items-center justify-center">
-                  <div className="w-4 h-4 bg-blue-600 rounded-sm"></div>
-                </div>
-              </div>
-              <div>
-                <div className="text-lg font-bold text-gray-900 dark:text-gray-100">PRIMACY</div>
-                <div className="text-xs text-green-600 font-medium">IN-HOME CARE</div>
-              </div>
-            </div>
+            <img 
+              src={PrimacyLogo} 
+              alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+              className="h-12 w-auto"
+              data-testid="primacy-logo"
+            />
           </Link>
 
           {/* Role badge - hidden on mobile */}

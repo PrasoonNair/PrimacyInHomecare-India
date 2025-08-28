@@ -1,5 +1,5 @@
-<svg width="200" height="80" viewBox="0 0 200 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Modern gradient background -->
+<svg width="240" height="60" viewBox="0 0 240 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Modern gradient definitions -->
   <defs>
     <linearGradient id="primaryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
@@ -9,35 +9,53 @@
       <stop offset="0%" style="stop-color:#059669;stop-opacity:1" />
       <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
     </linearGradient>
+    <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#fbbf24;stop-opacity:1" />
+    </linearGradient>
   </defs>
   
-  <!-- Main logo container -->
-  <rect width="200" height="80" rx="12" fill="white" stroke="#e5e7eb" stroke-width="1"/>
-  
-  <!-- Healthcare cross symbol -->
-  <g transform="translate(15,20)">
-    <circle cx="20" cy="20" r="18" fill="url(#primaryGradient)"/>
-    <rect x="15" y="10" width="10" height="20" rx="2" fill="white"/>
-    <rect x="10" y="15" width="20" height="10" rx="2" fill="white"/>
+  <!-- Healthcare symbol with Indian cultural elements -->
+  <g transform="translate(10,10)">
+    <!-- Outer lotus-inspired circle -->
+    <circle cx="20" cy="20" r="18" fill="url(#primaryGradient)" opacity="0.1"/>
+    <circle cx="20" cy="20" r="15" fill="url(#primaryGradient)"/>
+    
+    <!-- Healthcare cross -->
+    <rect x="16" y="8" width="8" height="24" rx="2" fill="white"/>
+    <rect x="8" y="16" width="24" height="8" rx="2" fill="white"/>
+    
+    <!-- Heart symbol in center -->
+    <path d="M20 26 C17 23, 12 21, 12 17 C12 15, 14 13, 16 13 C18 13, 20 15, 20 15 C20 15, 22 13, 24 13 C26 13, 28 15, 28 17 C28 21, 23 23, 20 26 Z" fill="url(#accentGradient)" opacity="0.8"/>
   </g>
   
-  <!-- Company name -->
-  <text x="55" y="25" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1f2937">
+  <!-- Company name with enhanced typography -->
+  <text x="55" y="22" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="800" fill="#1f2937">
     PRIMACY
   </text>
-  <text x="55" y="42" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="500" fill="url(#accentGradient)">
+  <text x="55" y="38" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="url(#accentGradient)">
     IN-HOME CARE
   </text>
   
-  <!-- Partnership text -->
-  <text x="55" y="55" font-family="Inter, system-ui, sans-serif" font-size="8" font-weight="400" fill="#6b7280">
+  <!-- Partnership text with better spacing -->
+  <text x="55" y="48" font-family="Inter, system-ui, sans-serif" font-size="7" font-weight="400" fill="#6b7280">
     IN PARTNERSHIP WITH PRIMACY GROUP AUSTRALIA
   </text>
-  <text x="55" y="65" font-family="Inter, system-ui, sans-serif" font-size="8" font-weight="400" fill="#9ca3af">
+  <text x="55" y="56" font-family="Inter, system-ui, sans-serif" font-size="7" font-weight="500" fill="url(#orangeGradient)">
     POWERED BY MyCareTeam.online
   </text>
   
-  <!-- Decorative element -->
-  <circle cx="180" cy="15" r="3" fill="url(#accentGradient)" opacity="0.6"/>
-  <circle cx="185" cy="25" r="2" fill="url(#primaryGradient)" opacity="0.4"/>
+  <!-- Cultural decorative elements -->
+  <g transform="translate(210,5)">
+    <!-- Indian pattern inspired dots -->
+    <circle cx="5" cy="5" r="2" fill="url(#accentGradient)" opacity="0.7"/>
+    <circle cx="15" cy="8" r="1.5" fill="url(#primaryGradient)" opacity="0.5"/>
+    <circle cx="10" cy="15" r="1" fill="url(#orangeGradient)" opacity="0.8"/>
+  </g>
+  
+  <!-- Subtle Indian design motif -->
+  <g transform="translate(200,25)">
+    <path d="M5 5 Q10 0, 15 5 Q10 10, 5 5" fill="url(#accentGradient)" opacity="0.3"/>
+    <path d="M8 15 Q12 12, 16 15 Q12 18, 8 15" fill="url(#orangeGradient)" opacity="0.4"/>
+  </g>
 </svg>
