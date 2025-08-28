@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 interface GeneralManagerStats {
   crossDistrictMetrics: {
@@ -330,10 +331,17 @@ function OldGeneralManagerDashboard() {
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
-            <div className="flex items-center gap-3">
-              <Crown className="w-8 h-8 text-purple-600" />
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">General Manager Dashboard</h1>
+            <div className="flex items-center gap-4">
+              <img 
+                src={primacyLogo} 
+                alt="Primacy In-Home Care" 
+                className="h-12 w-auto"
+              />
+              <div className="border-l border-gray-300 pl-4">
+                <div className="flex items-center gap-2">
+                  <Crown className="w-6 h-6 text-purple-600" />
+                  <h1 className="text-2xl font-bold text-gray-900">General Manager Dashboard</h1>
+                </div>
                 <p className="text-gray-600">Cross-District Performance & System Oversight</p>
               </div>
             </div>
