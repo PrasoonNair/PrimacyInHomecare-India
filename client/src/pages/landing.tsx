@@ -242,10 +242,7 @@ export default function Landing() {
       <footer className="bg-gray-50 border-t mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
-            <p className="text-sm text-gray-600">
-              MyCareTeam CMS v1.1 - Secure Healthcare Management Platform
-            </p>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-gray-500">
               © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia. All rights reserved.
             </p>
             <p className="text-xs text-gray-400 mt-1">
