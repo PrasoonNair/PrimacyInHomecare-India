@@ -1322,8 +1322,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Find a referral for this client (required by schema)
-      const clientReferrals = await storage.getReferralsByClient(clientId);
-      const referralId = clientReferrals[0]?.id;
+      const clientReferrals = await storage.getReferrals();
+      const clientReferral = clientReferrals.find(r => r.clientId === clientId);
+      const referralId = clientReferral?.id;
       
       if (!referralId) {
         return res.status(400).json({ message: "Client must have an active referral to assign a care package" });
@@ -1336,7 +1337,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         packageId,
         selectedOptionalServices: [],
         totalHoursPerWeek: carePackage.baseHoursPerWeek,
-        totalCostPerWeek: Number(carePackage.baseCostPerHour) * carePackage.baseHoursPerWeek,
+        totalCostPerWeek: String(Number(carePackage.baseCostPerHour) * carePackage.baseHoursPerWeek),
         startDate: new Date(),
         agreementTerms: `Care package: ${carePackage.name}`,
         isSigned: false
