@@ -13,7 +13,7 @@ export function CopyrightFooter({ className = "" }: CopyrightFooterProps) {
           Comprehensive Healthcare Management Platform • Version 2.0 • Powered by AI
         </p>
         <p className="text-xs text-gray-400 dark:text-gray-600">
-          Built with ❤️ for the Indian Healthcare Community
+          Built with ❤️ for Kerala's Healthcare Community
         </p>
       </div>
     </footer>

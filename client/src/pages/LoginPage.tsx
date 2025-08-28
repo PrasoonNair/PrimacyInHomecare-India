@@ -312,7 +312,7 @@ export default function LoginPage() {
             © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia and MyCareTeam.online. All rights reserved.
           </p>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-            Built with ❤️ for the Indian Healthcare Community
+            Built with ❤️ for Kerala's Healthcare Community
           </p>
         </div>
       </div>

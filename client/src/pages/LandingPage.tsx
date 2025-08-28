@@ -298,7 +298,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto text-center">
           <Badge className="mb-6 bg-primacy-blue bg-opacity-10 text-primacy-blue border-primacy-blue px-4 py-2 text-sm animate-pulse-gentle">
             <Globe className="w-4 h-4 mr-2" />
-            Optimized for Indian Healthcare Market
+            Optimized for Kerala's Healthcare Needs
           </Badge>
           
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6 animate-fade-in">
@@ -393,7 +393,7 @@ export default function LandingPage() {
               Comprehensive Healthcare Management
             </h2>
             <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              All the tools you need for efficient healthcare operations in one integrated platform
+              Tailored for Kerala's healthcare landscape - serving all 14 districts with multilingual support
             </p>
           </div>
 

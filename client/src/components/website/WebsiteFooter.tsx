@@ -93,15 +93,15 @@ export default function WebsiteFooter() {
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-sm text-gray-300">
                 <Mail className="w-4 h-4 text-primacy-green" />
-                <span>contact@primacyinhomecare.in</span>
+                <span>contact@primacykeralahealthcare.in</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-gray-300">
                 <Phone className="w-4 h-4 text-primacy-green" />
-                <span>+91 98765 43210</span>
+                <span>+91 471 2345678</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-gray-300">
                 <MapPin className="w-4 h-4 text-primacy-green" />
-                <span>Mumbai, Delhi, Bangalore, Pune, Chennai</span>
+                <span>Thiruvananthapuram, Kochi, Kozhikode, Thrissur, Kottayam</span>
               </div>
             </div>
           </div>

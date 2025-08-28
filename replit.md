@@ -1,14 +1,16 @@
 # Overview
-PRIMACY IN-HOME CARE is a comprehensive healthcare management system designed to streamline in-home care delivery in India. It offers integrated referral management, care coordination, and compliance tracking with role-based access for various stakeholders including general managers, administrators, care team members, clients, and family members. The system aims to enhance healthcare operations, improve patient outcomes, boost operational efficiency, and provide real-time insights into care delivery. Key capabilities include AI-powered allocation, smart scheduling, comprehensive care plan management, visit documentation, and robust billing & invoicing.
+PRIMACY IN-HOME CARE is a comprehensive healthcare management system designed to streamline in-home care delivery in Kerala, India. Optimized for Kerala's healthcare landscape, it serves all 14 districts with multilingual support (English, Malayalam, Hindi). It offers integrated referral management, care coordination, and compliance tracking with role-based access for various stakeholders including general managers, administrators, care team members, clients, and family members. The system aims to enhance healthcare operations, improve patient outcomes, boost operational efficiency, and provide real-time insights into care delivery. Key capabilities include AI-powered allocation, smart scheduling, comprehensive care plan management, visit documentation, and robust billing & invoicing.
 
 - **Production-Ready Deployment Configuration**: Completed comprehensive deployment preparation with production build optimization (4.11MB bundle), security hardening, environment validation, and deployment readiness verification. Created deployment checklist, automated validation script, and production configuration. All 27 critical deployment checks passed with only 7 optional warnings for enhanced features. Platform ready for immediate deployment to Replit or any cloud platform with comprehensive documentation and monitoring setup (Aug 28, 2025)
 
 - **Primacy Brand Integration**: Implemented comprehensive Primacy In-Home Care branding throughout the platform including new logo design featuring partnership with Primacy Group Australia and MyCareTeam.online. Updated color palette to Primacy professional colors (blue #1e40af, green #059669, orange #ea580c, purple #7c3aed). Applied consistent branding across landing pages, careers page, and all user interfaces. Removed salary suggestions from careers page as requested. (Aug 28, 2025)
 
+- **Kerala State Localization**: Fully localized the platform for Kerala state operations. Updated all location references from multiple Indian cities to Kerala districts (Thiruvananthapuram, Kochi, Kozhikode, Thrissur, Kottayam). Updated credentials, contact information, and seed data with Kerala-specific districts and culturally appropriate names. Changed email domains to primacykeralahealthcare.in. Platform now serves all 14 Kerala districts with focused healthcare delivery. (Jan 25, 2025)
+
 # User Preferences
 Preferred communication style: Simple, everyday language.
 Default language: English (always start with English as default, user can change if needed).
-Market focus: India - optimize for Indian healthcare market with WhatsApp integration priority.
+Market focus: Kerala, India - optimize for Kerala's healthcare market with WhatsApp integration priority and Malayalam language support.
 Key priorities: Mobile-first design, regional language support, payment gateway integration.
 
 # System Architecture

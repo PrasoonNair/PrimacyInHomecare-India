@@ -60,10 +60,10 @@ const credentials: LoginCredential[] = [
   },
   // Administrators
   {
-    role: "Administrator - Mumbai",
-    username: "admin_mumbai",
-    password: "AdminMum@2025",
-    description: "District-level administration for Mumbai region",
+    role: "Administrator - Thiruvananthapuram",
+    username: "admin_tvm",
+    password: "AdminTvm@2025",
+    description: "District-level administration for Thiruvananthapuram region",
     features: [
       "Referral Management",
       "Care Team Coordination",
@@ -73,14 +73,14 @@ const credentials: LoginCredential[] = [
     ],
     icon: <UserCheck className="w-5 h-5" />,
     color: "bg-blue-100 dark:bg-blue-900",
-    district: "Mumbai",
-    email: "admin.mumbai@primacyinhomecare.in"
+    district: "Thiruvananthapuram",
+    email: "admin.tvm@primacyinhomecare.in"
   },
   {
-    role: "Administrator - Delhi",
-    username: "admin_delhi",
-    password: "AdminDel@2025",
-    description: "District-level administration for Delhi region",
+    role: "Administrator - Kochi",
+    username: "admin_kochi",
+    password: "AdminKoc@2025",
+    description: "District-level administration for Ernakulam/Kochi region",
     features: [
       "Referral Management",
       "Care Team Coordination",
@@ -90,15 +90,15 @@ const credentials: LoginCredential[] = [
     ],
     icon: <UserCheck className="w-5 h-5" />,
     color: "bg-blue-100 dark:bg-blue-900",
-    district: "Delhi",
-    email: "admin.delhi@primacyinhomecare.in"
+    district: "Kochi",
+    email: "admin.kochi@primacyinhomecare.in"
   },
   // Implementors
   {
-    role: "Implementor - Mumbai",
-    username: "impl_mumbai_01",
-    password: "ImplMum@2025",
-    description: "Assessment specialist and care plan creator for Mumbai",
+    role: "Implementor - Thiruvananthapuram",
+    username: "impl_tvm_01",
+    password: "ImplTvm@2025",
+    description: "Assessment specialist and care plan creator for Thiruvananthapuram",
     features: [
       "Client Assessments",
       "Care Plan Creation",
@@ -108,14 +108,14 @@ const credentials: LoginCredential[] = [
     ],
     icon: <UserPlus className="w-5 h-5" />,
     color: "bg-green-100 dark:bg-green-900",
-    district: "Mumbai",
-    email: "impl.mumbai.01@primacyinhomecare.in"
+    district: "Thiruvananthapuram",
+    email: "impl.tvm.01@primacyinhomecare.in"
   },
   {
-    role: "Implementor - Delhi",
-    username: "impl_delhi_01",
-    password: "ImplDel@2025",
-    description: "Assessment specialist and care plan creator for Delhi",
+    role: "Implementor - Kozhikode",
+    username: "impl_kozhikode_01",
+    password: "ImplKoz@2025",
+    description: "Assessment specialist and care plan creator for Kozhikode",
     features: [
       "Client Assessments",
       "Care Plan Creation",
@@ -125,15 +125,15 @@ const credentials: LoginCredential[] = [
     ],
     icon: <UserPlus className="w-5 h-5" />,
     color: "bg-green-100 dark:bg-green-900",
-    district: "Delhi",
-    email: "impl.delhi.01@primacyinhomecare.in"
+    district: "Kozhikode",
+    email: "impl.kozhikode.01@primacyinhomecare.in"
   },
   // Care Team Members
   {
     role: "Care Team Member - Nurse",
-    username: "care_mumbai_nurse01",
+    username: "care_tvm_nurse01",
     password: "CareNurse@2025",
-    description: "Registered Nurse providing direct patient care in Mumbai",
+    description: "Registered Nurse providing direct patient care in Thiruvananthapuram",
     features: [
       "Visit Documentation",
       "Medication Management",
@@ -144,14 +144,14 @@ const credentials: LoginCredential[] = [
     ],
     icon: <Heart className="w-5 h-5" />,
     color: "bg-pink-100 dark:bg-pink-900",
-    district: "Mumbai",
-    phone: "+91 98765 43210"
+    district: "Thiruvananthapuram",
+    phone: "+91 94470 12345"
   },
   {
     role: "Care Team Member - Attendant",
-    username: "care_delhi_att01",
+    username: "care_kochi_att01",
     password: "CareAtt@2025",
-    description: "Care Attendant providing daily living assistance in Delhi",
+    description: "Care Attendant providing daily living assistance in Kochi",
     features: [
       "Task Management",
       "Visit Notes",
@@ -161,14 +161,14 @@ const credentials: LoginCredential[] = [
     ],
     icon: <Heart className="w-5 h-5" />,
     color: "bg-pink-100 dark:bg-pink-900",
-    district: "Delhi",
-    phone: "+91 98765 43211"
+    district: "Kochi",
+    phone: "+91 94960 54321"
   },
   // Clients
   {
     role: "Client",
-    username: "client_rajesh",
-    password: "ClientRaj@2025",
+    username: "client_krishnan",
+    password: "ClientKri@2025",
     description: "Client portal access for care receivers",
     features: [
       "Care Plan View",
@@ -180,12 +180,12 @@ const credentials: LoginCredential[] = [
     ],
     icon: <User className="w-5 h-5" />,
     color: "bg-orange-100 dark:bg-orange-900",
-    district: "Mumbai"
+    district: "Thiruvananthapuram"
   },
   {
     role: "Family Member",
-    username: "family_kumar",
-    password: "FamilyKum@2025",
+    username: "family_menon",
+    password: "FamilyMen@2025",
     description: "Family portal for monitoring loved one's care",
     features: [
       "Care Updates",
@@ -197,7 +197,7 @@ const credentials: LoginCredential[] = [
     ],
     icon: <Home className="w-5 h-5" />,
     color: "bg-yellow-100 dark:bg-yellow-900",
-    district: "Mumbai"
+    district: "Kochi"
   },
   // HR Role
   {
@@ -290,8 +290,8 @@ export default function LoginGuide() {
               <div className="flex items-center gap-3">
                 <MapPin className="w-8 h-8 text-green-500" />
                 <div>
-                  <p className="text-2xl font-bold">2</p>
-                  <p className="text-sm text-gray-600">Districts</p>
+                  <p className="text-2xl font-bold">14</p>
+                  <p className="text-sm text-gray-600">Kerala Districts</p>
                 </div>
               </div>
             </CardContent>
