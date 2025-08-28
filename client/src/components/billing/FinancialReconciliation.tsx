@@ -10,6 +10,24 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+// Type definitions for reconciliation data
+interface ReconciliationData {
+  totalTransactions: number;
+  matchedTransactions: number;
+  unmatchedTransactions: number;
+  totalVariance: number;
+  variancePercentage: number;
+}
+
+interface Discrepancy {
+  id: string;
+  type: string;
+  description: string;
+  amount: number;
+  status: string;
+  date: string;
+}
+
 export function FinancialReconciliation() {
   const [reconciliationPeriod, setReconciliationPeriod] = useState("monthly");
   const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -18,12 +36,12 @@ export function FinancialReconciliation() {
   const queryClient = useQueryClient();
 
   // Fetch reconciliation data
-  const { data: reconciliationData = {}, isLoading } = useQuery({
+  const { data: reconciliationData = {} as ReconciliationData, isLoading } = useQuery<ReconciliationData>({
     queryKey: ["/api/financial/reconciliation", { period: reconciliationPeriod, month: selectedMonth }],
   });
 
   // Fetch discrepancies
-  const { data: discrepancies = [], isLoading: isLoadingDiscrepancies } = useQuery({
+  const { data: discrepancies = [] as Discrepancy[], isLoading: isLoadingDiscrepancies } = useQuery<Discrepancy[]>({
     queryKey: ["/api/financial/discrepancies", { month: selectedMonth }],
   });
 

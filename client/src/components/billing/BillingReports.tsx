@@ -7,21 +7,52 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BarChart3, TrendingUp, Download, Calendar, IndianRupee, Users, FileText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
+// Type definitions for billing data
+interface BillingReportData {
+  totalRevenue: number;
+  revenueGrowth: number;
+  totalInvoices: number;
+  averageInvoiceValue: number;
+  collectionRate: number;
+  collectedAmount: number;
+  activeClients: number;
+  paidOnTime: number;
+  avgRevenuePerClient: number;
+  totalGST: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+}
+
+interface MonthlyTrend {
+  month: string;
+  revenue: number;
+  invoices: number;
+  collections: number;
+}
+
+interface ClientBreakdown {
+  clientName: string;
+  revenue: number;
+  invoices: number;
+  percentage: number;
+}
+
 export function BillingReports() {
   const [reportPeriod, setReportPeriod] = useState("monthly");
   const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
 
   // Fetch billing report data
-  const { data: reportData = {}, isLoading } = useQuery({
+  const { data: reportData = {} as BillingReportData, isLoading } = useQuery<BillingReportData>({
     queryKey: ["/api/billing/reports", { period: reportPeriod, month: selectedMonth, year: selectedYear }],
   });
 
-  const { data: monthlyTrends = [] } = useQuery({
+  const { data: monthlyTrends = [] as MonthlyTrend[] } = useQuery<MonthlyTrend[]>({
     queryKey: ["/api/billing/monthly-trends"],
   });
 
-  const { data: clientBreakdown = [] } = useQuery({
+  const { data: clientBreakdown = [] as ClientBreakdown[] } = useQuery<ClientBreakdown[]>({
     queryKey: ["/api/billing/client-breakdown"],
   });
 
