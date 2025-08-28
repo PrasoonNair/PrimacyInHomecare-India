@@ -12,7 +12,7 @@ export function LogoHeader({ className = "", size = "md" }: LogoHeaderProps) {
 
   return (
     <img 
-      src="/src/assets/primacy-logo.svg" 
+      src="/src/assets/primacy-logo-new.jpeg" 
       alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
       className={`w-auto ${sizeClasses[size]} ${className}`}
       data-testid="primacy-logo"

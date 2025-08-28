@@ -114,7 +114,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3">
             <img 
-              src="/src/assets/primacy-logo.svg" 
+              src="/src/assets/primacy-logo-new.jpeg" 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
               className="h-12 w-auto"
               data-testid="primacy-logo"

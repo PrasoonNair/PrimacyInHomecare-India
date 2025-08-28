@@ -126,7 +126,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
             <img 
-              src="/src/assets/primacy-logo.svg" 
+              src="/src/assets/primacy-logo-new.jpeg" 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
               className="h-16 w-auto mr-4"
             />
