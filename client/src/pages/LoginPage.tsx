@@ -281,7 +281,22 @@ export default function LoginPage() {
               </TabsContent>
             </Tabs>
 
-            <div className="mt-6 text-center">
+            <div className="mt-6 text-center space-y-3">
+              <Button
+                variant="link"
+                onClick={() => navigate("/login-guide")}
+                className="text-blue-600 hover:text-blue-800 font-medium flex items-center justify-center gap-2 mx-auto"
+                data-testid="button-login-guide"
+              >
+                📖 View All Login Credentials & Guide
+              </Button>
+              <Button
+                variant="link"
+                onClick={() => navigate("/role-testing-portal")}
+                className="text-gray-600 hover:text-gray-800 text-sm"
+              >
+                Access Testing Portal →
+              </Button>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Need help? Contact your system administrator
               </p>
@@ -291,10 +306,13 @@ export default function LoginPage() {
 
         <div className="mt-6 text-center">
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            MyCareTeam CMS v1.1 - Secure Healthcare Management Platform
+            Comprehensive Healthcare Management Platform • Version 2.0 • Powered by AI
           </p>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-            © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia. All rights reserved.
+            © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia and MyCareTeam.online. All rights reserved.
+          </p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+            Built with ❤️ for the Indian Healthcare Community
           </p>
         </div>
       </div>

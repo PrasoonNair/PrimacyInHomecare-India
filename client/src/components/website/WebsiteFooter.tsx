@@ -172,7 +172,7 @@ export default function WebsiteFooter() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-6">
               <p className="text-sm text-gray-400">
-                © 2025 Primacy In-Home Care. All rights reserved.
+                © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia and MyCareTeam.online. All rights reserved.
               </p>
               <div className="flex items-center gap-4 text-xs text-gray-500">
                 <button 

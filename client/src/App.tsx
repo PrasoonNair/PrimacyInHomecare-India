@@ -35,6 +35,7 @@ import CareWorkerAllocation from "@/pages/care-worker-allocation";
 import TaskManagement from "@/pages/task-management";
 import AdminTestingPortal from "@/pages/admin-testing-portal";
 import LoginPage from "@/pages/LoginPage";
+import LoginGuide from "@/pages/LoginGuide";
 import SuperAdminDemo from "@/pages/SuperAdminDemo";
 import RoleTestingPortal from "@/pages/RoleTestingPortal";
 import CredentialsPreFilled from "@/pages/CredentialsPreFilled";
@@ -89,6 +90,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={LoginPage} />
+      <Route path="/login-guide" component={LoginGuide} />
       <Route path="/login-success" component={LoginSuccess} />
       <Route path="/quick-dashboard" component={QuickDashboard} />
       <Route path="/quick-access" component={QuickAccessDashboard} />
