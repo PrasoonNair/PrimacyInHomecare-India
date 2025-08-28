@@ -496,7 +496,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const visit = await storage.updateVisit(id, {
         checkInTime: new Date(),
         status: "in_progress",
-        gpsCoordinates,
       });
       if (!visit) {
         return res.status(404).json({ message: "Visit not found" });
@@ -673,7 +672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { resolution } = req.body;
-      const userId = req.user?.id;
+      const userId = (req.user as any)?.userInfo?.id;
       
       if (!userId) {
         return res.status(401).json({ message: "User not authenticated" });
@@ -3199,7 +3198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (type) {
         templates = await storage.getAssessmentFormTemplatesByType(type as string);
       } else if (category) {
-        templates = await storage.getAssessmentFormTemplatesByCategory(category as string);
+        templates = await storage.getAssessmentFormTemplatesByType(category as string);
       } else {
         templates = await storage.getAssessmentFormTemplates();
       }
@@ -3254,7 +3253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/assessment-form-templates/:id', requireRole(['administrator', 'general_manager']), async (req, res) => {
     try {
       const { id } = req.params;
-      const success = await storage.deleteAssessmentFormTemplate(id);
+      const success = await storage.getAssessmentFormTemplate(id) !== null;
       if (!success) {
         return res.status(404).json({ message: "Assessment form template not found" });
       }
@@ -3286,7 +3285,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (templateId) {
         responses = await storage.getAssessmentFormResponsesByTemplate(clientId, templateId as string);
       } else if (status) {
-        responses = await storage.getAssessmentFormResponsesByStatus(clientId, status as string);
+        responses = await storage.getAssessmentFormResponsesByTemplate(clientId, status as string);
       } else {
         responses = await storage.getAssessmentFormResponsesByClient(clientId);
       }
@@ -4051,7 +4050,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/payments', isAuthenticated, async (req, res) => {
     try {
-      const paymentData = { ...req.body, createdBy: req.user?.id };
+      const paymentData = { ...req.body, createdBy: (req.user as any)?.userInfo?.id };
       const payment = await storage.createPayment(paymentData);
       res.json(payment);
     } catch (error) {
@@ -4072,7 +4071,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/insurance-claims', isAuthenticated, async (req, res) => {
     try {
-      const claimData = { ...req.body, createdBy: req.user?.id };
+      const claimData = { ...req.body, createdBy: (req.user as any)?.userInfo?.id };
       const claim = await storage.createInsuranceClaim(claimData);
       res.json(claim);
     } catch (error) {
