@@ -13,6 +13,10 @@ import CareTeams from "@/pages/care-teams";
 import Reports from "@/pages/reports";
 import ShiftReports from "@/pages/shift-reports";
 import ShiftCalendar from "@/pages/shift-calendar";
+import AdminShiftCalendar from "@/pages/AdminShiftCalendar";
+import CareTeamShiftCalendar from "@/pages/CareTeamShiftCalendar";
+import ClientShiftCalendar from "@/pages/ClientShiftCalendar";
+import FamilyShiftCalendar from "@/pages/FamilyShiftCalendar";
 import CreateReferral from "@/pages/create-referral";
 import CreateAssessment from "@/pages/create-assessment";
 import AdminDashboard from "@/pages/admin-dashboard";
@@ -148,6 +152,12 @@ function Router() {
           <Route path="/reports" component={Reports} />
           <Route path="/shift-reports" component={ShiftReports} />
           <Route path="/shift-calendar" component={ShiftCalendar} />
+        <Route path="/shift-management" component={AdminShiftCalendar} />
+        <Route path="/shifts" component={AdminShiftCalendar} />
+        <Route path="/admin-shifts" component={AdminShiftCalendar} />
+        <Route path="/care-team-shifts" component={CareTeamShiftCalendar} />
+        <Route path="/client-shifts" component={ClientShiftCalendar} />
+        <Route path="/family-shifts" component={FamilyShiftCalendar} />
           <Route path="/shift-management" component={ShiftCalendar} />
           <Route path="/shifts" component={ShiftCalendar} />
           <Route path="/workflow-referrals" component={WorkflowReferralManagement} />
