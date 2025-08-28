@@ -40,6 +40,8 @@ import {
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import primacyLogo from "@/assets/primacy-logo-new.jpg";
+import WidgetSystem from "@/components/dashboard/WidgetSystem";
+import { availableWidgets } from "@/components/dashboard/widgets";
 
 interface GeneralManagerStats {
   crossDistrictMetrics: {
@@ -101,7 +103,58 @@ type TeamMemberForm = z.infer<typeof teamMemberSchema>;
 type DistrictForm = z.infer<typeof districtSchema>;
 
 export default function GeneralManagerDashboard() {
-  return <EnhancedGeneralManagerDashboard />;
+  const { user } = useAuth();
+  const [showEnhanced, setShowEnhanced] = useState(false);
+  
+  // Toggle between enhanced dashboard and widget dashboard
+  if (showEnhanced) {
+    return <EnhancedGeneralManagerDashboard />;
+  }
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <img 
+              src={primacyLogo} 
+              alt="Primacy Logo" 
+              className="h-24 object-contain animate-float"
+            />
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800">
+                General Manager Dashboard
+              </h1>
+              <p className="text-gray-600 mt-1">
+                Welcome back, {user?.firstName || 'Manager'}!
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setShowEnhanced(!showEnhanced)}
+              variant="outline"
+              size="sm"
+              data-testid="toggle-dashboard-view"
+            >
+              {showEnhanced ? 'Widget View' : 'Classic View'}
+            </Button>
+          </div>
+        </div>
+
+        {/* Widget System */}
+        <WidgetSystem
+          userId={user?.id || 'default'}
+          role="general_manager"
+          availableWidgets={availableWidgets}
+        />
+      </div>
+      
+      {/* Footer */}
+      <CopyrightFooter />
+    </div>
+  );
 }
 
 function OldGeneralManagerDashboard() {

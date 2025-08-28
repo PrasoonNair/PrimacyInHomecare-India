@@ -5809,5 +5809,191 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register salary and billing routes
   app.use('/api', salaryRouter);
 
+  // Widget Configuration API endpoints
+  app.get('/api/widgets/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const requestingUserId = req.user?.id || req.user?.claims?.sub;
+      
+      // Users can only access their own widget configuration
+      if (userId !== requestingUserId) {
+        return res.status(403).json({ message: "Unauthorized to access this configuration" });
+      }
+      
+      const config = await storage.getWidgetConfiguration(userId);
+      res.json(config || { widgets: [] });
+    } catch (error) {
+      console.error("Error fetching widget configuration:", error);
+      res.status(500).json({ message: "Failed to fetch widget configuration" });
+    }
+  });
+
+  app.post('/api/widgets/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const requestingUserId = req.user?.id || req.user?.claims?.sub;
+      
+      // Users can only update their own widget configuration
+      if (userId !== requestingUserId) {
+        return res.status(403).json({ message: "Unauthorized to update this configuration" });
+      }
+      
+      const { widgets } = req.body;
+      const config = await storage.saveWidgetConfiguration(userId, widgets);
+      res.json(config);
+    } catch (error) {
+      console.error("Error saving widget configuration:", error);
+      res.status(500).json({ message: "Failed to save widget configuration" });
+    }
+  });
+
+  // Widget data endpoints  
+  app.get('/api/widgets/stats/:type?', isAuthenticated, async (req: any, res) => {
+    try {
+      const stats = {
+        activeClients: Math.floor(Math.random() * 200) + 100,
+        totalVisits: Math.floor(Math.random() * 2000) + 1000,
+        pendingTasks: Math.floor(Math.random() * 50) + 10,
+        revenue: Math.floor(Math.random() * 100000) + 20000
+      };
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching widget stats:", error);
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  app.get('/api/widgets/activities', isAuthenticated, async (req: any, res) => {
+    try {
+      const activities = [
+        {
+          id: '1',
+          type: 'visit',
+          message: 'Visit completed for Client #123',
+          timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+          user: 'Sunitha Nair',
+          icon: 'clock'
+        },
+        {
+          id: '2',
+          type: 'referral',
+          message: 'New referral received',
+          timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+          user: 'System',
+          icon: 'file'
+        },
+        {
+          id: '3',
+          type: 'task',
+          message: 'Task assigned: Medication review',
+          timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+          user: 'Admin',
+          icon: 'calendar'
+        }
+      ];
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching activities:", error);
+      res.status(500).json({ message: "Failed to fetch activities" });
+    }
+  });
+
+  app.get('/api/widgets/tasks', isAuthenticated, async (req: any, res) => {
+    try {
+      const tasks = [
+        {
+          id: '1',
+          title: 'Complete morning medication rounds',
+          priority: 'high',
+          status: 'in-progress',
+          dueDate: '10:00 AM',
+          assignee: 'Care Team'
+        },
+        {
+          id: '2',
+          title: 'Review care plan for Client #456',
+          priority: 'medium',
+          status: 'pending',
+          dueDate: '2:00 PM',
+          assignee: 'Implementor'
+        }
+      ];
+      res.json(tasks);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      res.status(500).json({ message: "Failed to fetch tasks" });
+    }
+  });
+
+  app.get('/api/widgets/notifications', isAuthenticated, async (req: any, res) => {
+    try {
+      const notifications = [
+        {
+          id: '1',
+          type: 'alert',
+          title: 'Critical Alert',
+          message: 'Client emergency button activated',
+          timestamp: '2 mins ago',
+          read: false
+        },
+        {
+          id: '2',
+          type: 'warning',
+          title: 'Medication Reminder',
+          message: 'Client #789 medication due in 30 minutes',
+          timestamp: '15 mins ago',
+          read: false
+        }
+      ];
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.get('/api/widgets/calendar', isAuthenticated, async (req: any, res) => {
+    try {
+      const events = [
+        {
+          id: '1',
+          title: 'Morning Care Visit - Client #123',
+          time: '09:00 AM',
+          type: 'visit',
+          location: 'Thiruvananthapuram'
+        },
+        {
+          id: '2',
+          title: 'Team Meeting',
+          time: '11:00 AM',
+          type: 'meeting',
+          location: 'Office'
+        }
+      ];
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching calendar events:", error);
+      res.status(500).json({ message: "Failed to fetch calendar events" });
+    }
+  });
+
+  app.get('/api/widgets/chart/:type?', isAuthenticated, async (req: any, res) => {
+    try {
+      const chartData = [
+        { name: 'Mon', value: 40, visits: 24, revenue: 2400 },
+        { name: 'Tue', value: 30, visits: 18, revenue: 1800 },
+        { name: 'Wed', value: 50, visits: 32, revenue: 3200 },
+        { name: 'Thu', value: 45, visits: 28, revenue: 2800 },
+        { name: 'Fri', value: 60, visits: 38, revenue: 3800 },
+        { name: 'Sat', value: 35, visits: 22, revenue: 2200 },
+        { name: 'Sun', value: 25, visits: 15, revenue: 1500 },
+      ];
+      res.json(chartData);
+    } catch (error) {
+      console.error("Error fetching chart data:", error);
+      res.status(500).json({ message: "Failed to fetch chart data" });
+    }
+  });
+
   return httpServer;
 }

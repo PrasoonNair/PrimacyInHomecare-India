@@ -2318,3 +2318,16 @@ export type InsertPayment = z.infer<typeof insertPaymentSchema>;
 export type InsertInsuranceClaim = z.infer<typeof insertInsuranceClaimSchema>;
 export type InsertPaymentReminder = z.infer<typeof insertPaymentReminderSchema>;
 export type InsertXeroSettings = z.infer<typeof insertXeroSettingsSchema>;
+
+// Widget Configuration Table
+export const widgetConfigurations = pgTable("widget_configurations", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  widgets: jsonb("widgets").notNull().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWidgetConfigurationSchema = createInsertSchema(widgetConfigurations);
+export type InsertWidgetConfiguration = z.infer<typeof insertWidgetConfigurationSchema>;
+export type WidgetConfiguration = typeof widgetConfigurations.$inferSelect;

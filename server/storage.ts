@@ -73,6 +73,8 @@ import {
   type CareWorkerAllocation,
   type Notification,
   type StaffCapacity,
+  widgetConfigurations,
+  type WidgetConfiguration,
   type ReferralDemand,
   type HiringRecommendation,
   type HrMetric,
@@ -2179,6 +2181,40 @@ export class DatabaseStorage implements IStorage {
       return { clientId: 'mock-client-id', ...user }; // In real implementation, this would be properly linked
     }
     return null;
+  }
+
+  // Widget Configuration operations
+  async getWidgetConfiguration(userId: string): Promise<WidgetConfiguration | undefined> {
+    const [config] = await db
+      .select()
+      .from(widgetConfigurations)
+      .where(eq(widgetConfigurations.userId, userId));
+    return config;
+  }
+
+  async saveWidgetConfiguration(userId: string, widgets: any[]): Promise<WidgetConfiguration> {
+    const existing = await this.getWidgetConfiguration(userId);
+    
+    if (existing) {
+      const [updated] = await db
+        .update(widgetConfigurations)
+        .set({ 
+          widgets, 
+          updatedAt: new Date() 
+        })
+        .where(eq(widgetConfigurations.userId, userId))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(widgetConfigurations)
+        .values({
+          userId,
+          widgets
+        })
+        .returning();
+      return created;
+    }
   }
 
 
