@@ -12,6 +12,7 @@ import {
   Facebook,
   ArrowRight
 } from "lucide-react";
+import primacyLogo from "@/assets/primacy-logo.svg";
 
 interface FooterLink {
   label: string;
@@ -70,20 +71,18 @@ export default function WebsiteFooter() {
   };
 
   return (
-    <footer className="bg-gray-900 text-white">
+    <footer className="bg-primacy-blue text-white">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
           {/* Brand Section */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <Heart className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold">Primacy In-Home Care</h3>
-                <p className="text-sm text-gray-400">Healthcare Management Platform</p>
-              </div>
+              <img 
+                src={primacyLogo}
+                alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+                className="h-16 w-auto"
+              />
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
               Comprehensive healthcare management platform designed for the Indian healthcare ecosystem. 
@@ -93,15 +92,15 @@ export default function WebsiteFooter() {
             {/* Contact Info */}
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-sm text-gray-300">
-                <Mail className="w-4 h-4 text-blue-400" />
+                <Mail className="w-4 h-4 text-primacy-green" />
                 <span>contact@primacyinhomecare.in</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-gray-300">
-                <Phone className="w-4 h-4 text-blue-400" />
+                <Phone className="w-4 h-4 text-primacy-green" />
                 <span>+91 98765 43210</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-gray-300">
-                <MapPin className="w-4 h-4 text-blue-400" />
+                <MapPin className="w-4 h-4 text-primacy-green" />
                 <span>Mumbai, Delhi, Bangalore, Pune, Chennai</span>
               </div>
             </div>

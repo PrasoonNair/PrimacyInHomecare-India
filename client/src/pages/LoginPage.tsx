@@ -223,7 +223,7 @@ export default function LoginPage() {
                         key={role} 
                         className="flex flex-col items-center p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                       >
-                        <Icon className="h-6 w-6 text-blue-600 mb-2" />
+                        <Icon className="h-6 w-6 text-primacy-blue mb-2" />
                         <span className="text-xs font-medium capitalize">
                           {role.replace('_', ' ')}
                         </span>

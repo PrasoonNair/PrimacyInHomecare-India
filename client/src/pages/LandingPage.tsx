@@ -352,7 +352,7 @@ export default function LandingPage() {
               <Card key={index} className="text-center hover:shadow-lg transition-shadow">
                 <CardContent className="p-6">
                   <div className="w-12 h-12 bg-blue-100 dark:bg-blue-950/20 rounded-lg flex items-center justify-center mx-auto mb-4">
-                    <div className="text-blue-600">
+                    <div className="text-primacy-blue">
                       {stat.icon}
                     </div>
                   </div>
@@ -438,7 +438,7 @@ export default function LandingPage() {
                 <CardHeader>
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-12 h-12 bg-blue-100 dark:bg-blue-950/20 rounded-lg flex items-center justify-center">
-                      <div className="text-blue-600">
+                      <div className="text-primacy-blue">
                         {feature.icon}
                       </div>
                     </div>
@@ -446,7 +446,7 @@ export default function LandingPage() {
                       {feature.category}
                     </Badge>
                   </div>
-                  <CardTitle className="text-lg group-hover:text-blue-600 transition-colors">
+                  <CardTitle className="text-lg group-hover:text-primacy-blue transition-colors">
                     {feature.title}
                   </CardTitle>
                   <CardDescription>
@@ -464,7 +464,7 @@ export default function LandingPage() {
                   </div>
                   <Button 
                     variant="outline" 
-                    className="w-full group-hover:bg-blue-600 group-hover:text-white transition-colors"
+                    className="w-full group-hover:bg-primacy-blue group-hover:text-white transition-colors"
                     onClick={() => navigate(feature.route)}
                     data-testid={`explore-${feature.id}`}
                   >
@@ -496,7 +496,7 @@ export default function LandingPage() {
                 <CardHeader>
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-10 h-10 bg-blue-100 dark:bg-blue-950/20 rounded-lg flex items-center justify-center">
-                      <div className="text-blue-600">
+                      <div className="text-primacy-blue">
                         {role.icon}
                       </div>
                     </div>
@@ -530,7 +530,7 @@ export default function LandingPage() {
       </section>
 
       {/* Call to Action */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-blue-600">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-primacy-blue">
         <div className="max-w-4xl mx-auto text-center text-white">
           <h2 className="text-3xl font-bold mb-4">
             Ready to Transform Your Healthcare Operations?
@@ -552,7 +552,7 @@ export default function LandingPage() {
             <Button 
               size="lg" 
               variant="outline"
-              className="px-8 py-3 border-white text-white hover:bg-white hover:text-blue-600"
+              className="px-8 py-3 border-white text-white hover:bg-white hover:text-primacy-blue"
               onClick={() => navigate('/productivity-dashboard')}
               data-testid="learn-more"
             >

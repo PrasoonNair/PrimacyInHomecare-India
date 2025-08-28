@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { Menu, X, Home, Calendar, Users, Bell, User } from "lucide-react";
+import primacyLogo from "@/assets/primacy-logo.svg";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import LanguageToggle from "@/components/common/LanguageToggle";
+import { LanguageSelector } from "@/components/common/language-selector";
 
 export default function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   
   const menuItems = [
     { icon: Home, label: "Dashboard", path: "/dashboard", badge: null },
@@ -71,15 +72,15 @@ export default function MobileHeader() {
               <Menu className="h-6 w-6" />
             </Button>
             <img 
-              src="/src/assets/primacy-logo-new.jpeg" 
-              alt="Primacy" 
+              src={primacyLogo} 
+              alt="Primacy In-Home Care" 
               className="h-8"
             />
           </div>
           
           {/* Quick Actions */}
           <div className="flex items-center gap-2">
-            <LanguageToggle />
+            <LanguageSelector />
             <Button
               variant="ghost"
               size="icon"
@@ -186,7 +187,7 @@ export default function MobileHeader() {
                 variant="ghost"
                 className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
                 onClick={() => {
-                  logout();
+                  window.location.href = '/api/logout';
                   setIsOpen(false);
                 }}
               >

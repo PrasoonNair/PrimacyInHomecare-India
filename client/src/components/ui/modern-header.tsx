@@ -27,7 +27,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
-import primacyLogo from "@/assets/primacy-logo-new.jpeg";
+import primacyLogo from "@/assets/primacy-logo.svg";
 
 
 interface ModernHeaderProps {

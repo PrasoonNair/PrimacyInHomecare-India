@@ -12,7 +12,7 @@ import {
   Crown,
   Key
 } from "lucide-react";
-import primacyLogo from "@/assets/primacy-logo-new.jpeg";
+import primacyLogo from "@/assets/primacy-logo.svg";
 
 interface UserRole {
   id: string;
@@ -32,9 +32,9 @@ const userRoles: UserRole[] = [
     title: "General Manager",
     description: "Cross-district performance oversight and strategic management",
     icon: <Crown className="w-6 h-6" />,
-    color: "text-purple-600",
-    bgColor: "bg-purple-50",
-    borderColor: "border-purple-200 hover:border-purple-300",
+    color: "text-primacy-purple",
+    bgColor: "bg-primacy-purple bg-opacity-10",
+    borderColor: "border-primacy-purple hover:border-primacy-purple",
     features: [
       "Cross-district KPI monitoring",
       "SLA compliance tracking",
@@ -48,9 +48,9 @@ const userRoles: UserRole[] = [
     title: "Administrator",
     description: "District-level operations and end-to-end workflow management",
     icon: <Shield className="w-6 h-6" />,
-    color: "text-blue-600",
-    bgColor: "bg-blue-50",
-    borderColor: "border-blue-200 hover:border-blue-300",
+    color: "text-primacy-blue",
+    bgColor: "bg-primacy-blue bg-opacity-10",
+    borderColor: "border-primacy-blue hover:border-primacy-blue",
     features: [
       "Referral management & triage",
       "Care team allocation",
@@ -64,9 +64,9 @@ const userRoles: UserRole[] = [
     title: "Implementor (Support Coordinator)",
     description: "In-home assessments, care planning, and service coordination",
     icon: <Briefcase className="w-6 h-6" />,
-    color: "text-green-600",
-    bgColor: "bg-green-50",
-    borderColor: "border-green-200 hover:border-green-300",
+    color: "text-primacy-green",
+    bgColor: "bg-primacy-green bg-opacity-10",
+    borderColor: "border-primacy-green hover:border-primacy-green",
     features: [
       "Comprehensive needs assessments",
       "Care package recommendations",
@@ -80,9 +80,9 @@ const userRoles: UserRole[] = [
     title: "Care Team Member",
     description: "Direct in-home care delivery with mobile app access",
     icon: <User className="w-6 h-6" />,
-    color: "text-indigo-600",
-    bgColor: "bg-indigo-50",
-    borderColor: "border-indigo-200 hover:border-indigo-300",
+    color: "text-primacy-purple",
+    bgColor: "bg-primacy-purple bg-opacity-10",
+    borderColor: "border-primacy-purple hover:border-primacy-purple",
     features: [
       "GPS-based check-in/check-out",
       "Task checklists from care plans",
@@ -96,9 +96,9 @@ const userRoles: UserRole[] = [
     title: "Client",
     description: "Care recipient portal with schedule tracking and feedback",
     icon: <User className="w-6 h-6" />,
-    color: "text-orange-600",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-200 hover:border-orange-300",
+    color: "text-primacy-orange",
+    bgColor: "bg-primacy-orange bg-opacity-10",
+    borderColor: "border-primacy-orange hover:border-primacy-orange",
     features: [
       "Care schedule & team assignments",
       "Digital service agreements",
@@ -112,9 +112,9 @@ const userRoles: UserRole[] = [
     title: "Family Member / Responsible Person",
     description: "Care oversight, approvals, and communication with care teams",
     icon: <Users className="w-6 h-6" />,
-    color: "text-teal-600",
-    bgColor: "bg-teal-50",
-    borderColor: "border-teal-200 hover:border-teal-300",
+    color: "text-primacy-green",
+    bgColor: "bg-primacy-green bg-opacity-10",
+    borderColor: "border-primacy-green hover:border-primacy-green",
     features: [
       "Service agreement approvals",
       "Real-time visit alerts & updates",
@@ -136,7 +136,7 @@ export default function RoleLoginSelector() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primacy-blue/10 via-white to-primacy-purple/10 flex items-center justify-center p-4">
       <div className="w-full max-w-6xl">
         {/* Header */}
         <div className="text-center mb-12">

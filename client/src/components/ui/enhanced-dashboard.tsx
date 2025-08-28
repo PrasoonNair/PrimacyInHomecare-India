@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import primacyLogo from "@/assets/primacy-logo-new.jpeg";
+import primacyLogo from "@/assets/primacy-logo.svg";
 import { 
   TrendingUp, 
   TrendingDown, 

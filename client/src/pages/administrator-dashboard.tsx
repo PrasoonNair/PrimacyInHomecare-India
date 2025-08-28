@@ -17,7 +17,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
-import primacyLogo from "@/assets/primacy-logo-new.jpeg";
+import primacyLogo from "@/assets/primacy-logo.svg";
 import { 
   Shield, 
   Users, 
