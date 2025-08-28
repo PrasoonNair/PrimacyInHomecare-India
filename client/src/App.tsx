@@ -97,6 +97,9 @@ function Router() {
       <Route path="/e2e-test" component={E2ETest} />
       <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
       
+      {/* Public Routes - Available without authentication */}
+      <Route path="/careers" component={CareersPage} />
+      
       {/* Show loading state while authentication is being checked */}
       {isLoading ? (
         <Route path="/" component={() => <FullPageLoader message="Loading your dashboard..." />} />
@@ -200,9 +203,6 @@ function Router() {
           <Route path="/hr-dashboard" component={HRDashboard} />
           <Route path="/hr-matrix" component={HRMatrix} />
           <Route path="/hr-hiring-workflow" component={HRHiringWorkflow} />
-          
-          {/* Public Careers Route */}
-          <Route path="/careers" component={CareersPage} />
           
           {/* Enhanced Role-specific dashboards */}
           <Route path="/enhanced-general-manager" component={EnhancedGeneralManagerDashboard} />
