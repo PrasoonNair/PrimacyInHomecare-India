@@ -1,7 +1,500 @@
 {
   "totalUsers": 18,
-  "successfulLogins": 0,
-  "failedLogins": 18,
-  "endpointTests": {},
-  "rolesSummary": {}
+  "successfulLogins": 18,
+  "failedLogins": 0,
+  "endpointTests": {
+    "gm_admin": [
+      {
+        "endpoint": "/api/dashboard/gm",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/staff",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/reports",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/analytics",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/forecast",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "gm_mumbai": [
+      {
+        "endpoint": "/api/dashboard/gm",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/staff",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/reports",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/analytics",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/forecast",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "admin_mumbai": [
+      {
+        "endpoint": "/api/dashboard/admin",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-teams",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/tasks",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/shifts",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/operations",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "admin_delhi": [
+      {
+        "endpoint": "/api/dashboard/admin",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-teams",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/tasks",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/shifts",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/operations",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "admin_bangalore": [
+      {
+        "endpoint": "/api/dashboard/admin",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-teams",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/tasks",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/shifts",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/operations",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "impl_mumbai_01": [
+      {
+        "endpoint": "/api/dashboard/implementor",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/assessments",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/referrals",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-plans",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/clients",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "impl_mumbai_02": [
+      {
+        "endpoint": "/api/dashboard/implementor",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/assessments",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/referrals",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-plans",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/clients",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "impl_delhi_01": [
+      {
+        "endpoint": "/api/dashboard/implementor",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/assessments",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/referrals",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-plans",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/clients",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "care_mumbai_01": [
+      {
+        "endpoint": "/api/dashboard/care-team",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/visits",
+        "status": 500,
+        "success": false
+      },
+      {
+        "endpoint": "/api/schedule",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/documentation",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/today-schedule",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "care_mumbai_02": [
+      {
+        "endpoint": "/api/dashboard/care-team",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/visits",
+        "status": 500,
+        "success": false
+      },
+      {
+        "endpoint": "/api/schedule",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/documentation",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/today-schedule",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "care_delhi_01": [
+      {
+        "endpoint": "/api/dashboard/care-team",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/visits",
+        "status": 500,
+        "success": false
+      },
+      {
+        "endpoint": "/api/schedule",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/documentation",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/today-schedule",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "hr_central": [
+      {
+        "endpoint": "/api/dashboard/hr",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/staff/hr",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/recruitment",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/training",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "hr_mumbai": [
+      {
+        "endpoint": "/api/dashboard/hr",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/staff/hr",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/recruitment",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/training",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "finance_central": [
+      {
+        "endpoint": "/api/dashboard/finance",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/invoices",
+        "status": 500,
+        "success": false
+      },
+      {
+        "endpoint": "/api/payments",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/financial-reports",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "client_demo_01": [
+      {
+        "endpoint": "/api/dashboard/client",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/my-care-plan",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/appointments",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/emotions",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "client_demo_02": [
+      {
+        "endpoint": "/api/dashboard/client",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/my-care-plan",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/appointments",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/emotions",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "family_demo_01": [
+      {
+        "endpoint": "/api/dashboard/family",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/family-updates",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-team-info",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/family-reports",
+        "status": 200,
+        "success": true
+      }
+    ],
+    "family_demo_02": [
+      {
+        "endpoint": "/api/dashboard/family",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/family-updates",
+        "status": 200,
+        "success": true
+      },
+      {
+        "endpoint": "/api/care-team-info",
+        "status": 429,
+        "success": false
+      },
+      {
+        "endpoint": "/api/family-reports",
+        "status": 429,
+        "success": false
+      }
+    ]
+  },
+  "rolesSummary": {
+    "general_manager": {
+      "tested": 2,
+      "successful": 2,
+      "endpoints": {}
+    },
+    "administrator": {
+      "tested": 3,
+      "successful": 3,
+      "endpoints": {}
+    },
+    "implementor": {
+      "tested": 3,
+      "successful": 3,
+      "endpoints": {}
+    },
+    "care_team_member": {
+      "tested": 3,
+      "successful": 0,
+      "endpoints": {}
+    },
+    "hr": {
+      "tested": 2,
+      "successful": 2,
+      "endpoints": {}
+    },
+    "finance": {
+      "tested": 1,
+      "successful": 0,
+      "endpoints": {}
+    },
+    "client": {
+      "tested": 2,
+      "successful": 2,
+      "endpoints": {}
+    },
+    "family_member": {
+      "tested": 2,
+      "successful": 1,
+      "endpoints": {}
+    }
+  }
 }
