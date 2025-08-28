@@ -367,7 +367,7 @@ export default function QuickActions() {
                   <div className="flex items-center justify-between w-full mb-2">
                     <div className="flex items-center gap-2">
                       {action.icon}
-                      <Badge className={getPriorityColor(action.priority)} size="sm">
+                      <Badge className={getPriorityColor(action.priority)}>
                         {action.priority}
                       </Badge>
                     </div>
@@ -387,7 +387,7 @@ export default function QuickActions() {
                   <div className="flex items-center justify-between w-full mb-2">
                     <div className="flex items-center gap-2">
                       {action.icon}
-                      <Badge className={getPriorityColor(action.priority)} size="sm">
+                      <Badge className={getPriorityColor(action.priority)}>
                         {action.priority}
                       </Badge>
                     </div>

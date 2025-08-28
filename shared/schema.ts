@@ -462,6 +462,7 @@ export const invoices = pgTable("invoices", {
 });
 
 // Payment tracking table
+// Payments table for billing system
 export const payments = pgTable("payments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   invoiceId: varchar("invoice_id").notNull().references(() => invoices.id),

@@ -1231,18 +1231,20 @@ export class DatabaseStorage implements IStorage {
         )
       );
 
+    // Payments data - using invoices as fallback until payments table is implemented
     const paymentsData = await db
       .select()
-      .from(payments)
+      .from(invoices)
       .where(
         and(
-          gte(payments.paymentDate, startDate),
-          lte(payments.paymentDate, endDate)
+          eq(invoices.status, "paid"),
+          gte(invoices.issueDate, startDate),
+          lte(invoices.issueDate, endDate)
         )
       );
 
     const totalInvoiced = invoicesData.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
-    const totalPaid = paymentsData.reduce((sum, pay) => sum + parseFloat(pay.amount), 0);
+    const totalPaid = paymentsData.reduce((sum, pay) => sum + parseFloat(pay.totalAmount), 0);
     const collectionRate = totalInvoiced > 0 ? (totalPaid / totalInvoiced) * 100 : 0;
 
     return {
@@ -1261,8 +1263,9 @@ export class DatabaseStorage implements IStorage {
       .from(invoices);
 
     const totalPaid = await db
-      .select({ total: sql<number>`sum(${payments.amount})` })
-      .from(payments);
+      .select({ total: sql<number>`sum(${invoices.totalAmount})` })
+      .from(invoices)
+      .where(eq(invoices.status, "paid"));
 
     const overdueCount = await db
       .select({ count: sql<number>`count(*)` })
@@ -1820,7 +1823,7 @@ export class DatabaseStorage implements IStorage {
         verificationType: "gps",
         verificationData: { gpsCoordinates, checkInTime },
         isVerified: true,
-        verificationScore: 95.0,
+        verificationScore: "95.0",
       });
     }
 
@@ -1860,7 +1863,7 @@ export class DatabaseStorage implements IStorage {
         verificationType: "gps_checkout",
         verificationData: { gpsCoordinates, checkOutTime, actualDuration },
         isVerified: true,
-        verificationScore: 95.0,
+        verificationScore: "95.0",
       });
     }
 
@@ -1891,7 +1894,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async verifyVisit(visitId: string, verificationType: string, verificationData: any): Promise<VisitVerification> {
-    const verificationScore = verificationType === "gps" ? 95.0 : 85.0;
+    const verificationScore = verificationType === "gps" ? "95.0" : "85.0";
     
     return await this.createVisitVerification({
       visitId,

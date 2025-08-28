@@ -304,7 +304,7 @@ export default function WorkflowOptimizer() {
                     <div className="flex items-center gap-2 mb-2">
                       {getCategoryIcon(suggestion.category)}
                       <h3 className="font-medium">{suggestion.title}</h3>
-                      <Badge className={getImpactColor(suggestion.impact)} size="sm">
+                      <Badge className={getImpactColor(suggestion.impact)}>
                         {suggestion.impact} impact
                       </Badge>
                     </div>
