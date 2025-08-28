@@ -47,7 +47,7 @@ interface SalaryRecommendation {
   createdAt: string;
 }
 
-export default function SalaryManagement() {
+function SalaryManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -624,3 +624,5 @@ export default function SalaryManagement() {
     </div>
   );
 }
+
+export default SalaryManagement;

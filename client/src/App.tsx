@@ -98,6 +98,7 @@ function Router() {
       
       {/* Public Routes - Available without authentication */}
       <Route path="/careers" component={CareersPage} />
+      <Route path="/salary-management" component={SalaryManagement} />
       
       {/* Show loading state while authentication is being checked */}
       {isLoading ? (
