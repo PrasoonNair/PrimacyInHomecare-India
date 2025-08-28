@@ -75,7 +75,7 @@ export default function SalaryManagement() {
   const wageCalculatorMutation = useMutation({
     mutationFn: async (data: typeof wageForm) => {
       const response = await apiRequest("POST", "/api/wage/compute", data);
-      return response as WageCalculation;
+      return (response as any) as WageCalculation;
     },
     onSuccess: (data) => {
       toast({
@@ -96,7 +96,7 @@ export default function SalaryManagement() {
   const pricingCalculatorMutation = useMutation({
     mutationFn: async (data: typeof pricingForm) => {
       const response = await apiRequest("POST", "/api/pricing/quote", data);
-      return response as PricingQuote;
+      return (response as any) as PricingQuote;
     },
     onSuccess: (data) => {
       toast({
@@ -117,7 +117,7 @@ export default function SalaryManagement() {
   const recommendationMutation = useMutation({
     mutationFn: async (data: typeof recommendationForm) => {
       const response = await apiRequest("POST", "/api/salary/recommend", data);
-      return response as SalaryRecommendation;
+      return (response as any) as SalaryRecommendation;
     },
     onSuccess: () => {
       toast({
@@ -424,7 +424,7 @@ export default function SalaryManagement() {
                         <SelectValue placeholder="Select staff member" />
                       </SelectTrigger>
                       <SelectContent>
-                        {staff.map((member: any) => (
+                        {(staff as any[]).map((member: any) => (
                           <SelectItem key={member.id} value={member.id}>
                             {member.firstName} {member.lastName} - {member.role}
                           </SelectItem>
