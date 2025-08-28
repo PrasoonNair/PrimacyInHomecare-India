@@ -29,7 +29,8 @@ import {
   Award,
   Brain,
   Clock,
-  MapPin
+  MapPin,
+  User
 } from "lucide-react";
 import primacyLogo from "@/assets/primacy-logo.svg";
 
@@ -264,6 +265,15 @@ export default function LandingPage() {
             <div className="flex items-center gap-4">
               <Button 
                 variant="outline" 
+                onClick={() => navigate('/login')}
+                data-testid="test-login"
+                className="border-primacy-green text-primacy-green hover:bg-green-50"
+              >
+                <User className="w-4 h-4 mr-2" />
+                Test Login
+              </Button>
+              <Button 
+                variant="outline" 
                 onClick={() => navigate('/productivity-dashboard')}
                 data-testid="view-features"
               >
@@ -273,6 +283,7 @@ export default function LandingPage() {
               <Button 
                 onClick={() => navigate('/role-selection')}
                 data-testid="get-started"
+                className="bg-primacy-blue hover:bg-primacy-blue/90"
               >
                 <Play className="w-4 h-4 mr-2" />
                 Get Started
