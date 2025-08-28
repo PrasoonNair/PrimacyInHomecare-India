@@ -1,519 +1,376 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
 import { 
   AlertTriangle, 
-  Shield, 
-  Activity, 
   Bell, 
+  CheckCircle2, 
   Clock, 
-  Users,
-  MapPin,
-  Phone,
-  AlertCircle,
-  CheckCircle,
-  XCircle,
-  Eye,
-  Filter,
-  Search,
-  RefreshCw,
-  Settings,
-  TrendingUp,
-  TrendingDown,
-  Zap,
   Heart,
-  AlertOctagon
+  Phone,
+  MapPin,
+  User,
+  Siren,
+  Activity,
+  Shield,
+  ChevronRight
 } from "lucide-react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 
 interface CriticalAlert {
   id: string;
-  type: "medical" | "security" | "system" | "safety" | "environmental";
-  severity: "critical" | "high" | "medium" | "low";
+  type: 'medical' | 'safety' | 'system' | 'staff' | 'client';
+  severity: 'critical' | 'high' | 'medium';
   title: string;
   description: string;
-  location: string;
-  clientId?: string;
+  location?: string;
   clientName?: string;
-  staffId?: string;
-  staffName?: string;
-  timestamp: string;
-  status: "active" | "acknowledged" | "resolved" | "escalated";
+  assignedTo?: string;
+  timestamp: Date;
+  status: 'active' | 'acknowledged' | 'resolved';
+  responseTime?: number;
   escalationLevel: number;
-  responseTime?: number; // minutes
-  acknowledgedBy?: string;
-  acknowledgedAt?: string;
-  resolvedBy?: string;
-  resolvedAt?: string;
-  actions: Array<{
-    id: string;
-    action: string;
-    timestamp: string;
-    user: string;
-    notes?: string;
-  }>;
-  priority: number;
-  tags: string[];
 }
 
-interface AlertMetrics {
-  totalAlerts: number;
-  activeAlerts: number;
-  criticalAlerts: number;
-  averageResponseTime: number;
-  resolutionRate: number;
-  alertsLast24h: number;
-  trending: "up" | "down" | "stable";
-}
-
-export default function CriticalAlertsDashboard() {
+const CriticalAlertsDashboard = () => {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const [alerts, setAlerts] = useState<CriticalAlert[]>([]);
   const [selectedAlert, setSelectedAlert] = useState<CriticalAlert | null>(null);
-  const [filterType, setFilterType] = useState("all");
-  const [filterStatus, setFilterStatus] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'acknowledged' | 'resolved'>('active');
 
-  // Fetch critical alerts
-  const { data: alerts = [], isLoading: alertsLoading } = useQuery({
-    queryKey: ["/api/emergency/critical-alerts"],
-    queryFn: () => apiRequest("GET", "/api/emergency/critical-alerts").then(res => res.json())
+  // Mock data for demonstration
+  useEffect(() => {
+    const mockAlerts: CriticalAlert[] = [
+      {
+        id: '1',
+        type: 'medical',
+        severity: 'critical',
+        title: 'Fall Detection - Urgent Response Required',
+        description: 'Client has fallen in bathroom. Immediate medical attention required.',
+        location: 'Mumbai - Andheri West',
+        clientName: 'Ramesh Patel',
+        assignedTo: 'Dr. Sharma',
+        timestamp: new Date(Date.now() - 5 * 60000),
+        status: 'active',
+        escalationLevel: 2
+      },
+      {
+        id: '2',
+        type: 'safety',
+        severity: 'high',
+        title: 'Medication Missed - Critical Dose',
+        description: 'Client missed insulin dose. Care worker unable to reach location.',
+        location: 'Delhi - Vasant Kunj',
+        clientName: 'Sushma Singh',
+        assignedTo: 'Nurse Gupta',
+        timestamp: new Date(Date.now() - 15 * 60000),
+        status: 'acknowledged',
+        responseTime: 8,
+        escalationLevel: 1
+      },
+      {
+        id: '3',
+        type: 'staff',
+        severity: 'high',
+        title: 'Care Worker No-Show',
+        description: 'Assigned care worker has not arrived for scheduled visit.',
+        location: 'Bangalore - Koramangala',
+        clientName: 'Meera Krishnan',
+        timestamp: new Date(Date.now() - 30 * 60000),
+        status: 'active',
+        escalationLevel: 1
+      },
+      {
+        id: '4',
+        type: 'client',
+        severity: 'medium',
+        title: 'Client Unresponsive to Calls',
+        description: 'Unable to reach client for scheduled check-in.',
+        location: 'Chennai - T Nagar',
+        clientName: 'Venkat Rao',
+        timestamp: new Date(Date.now() - 45 * 60000),
+        status: 'resolved',
+        responseTime: 25,
+        escalationLevel: 0
+      }
+    ];
+    setAlerts(mockAlerts);
+  }, []);
+
+  const filteredAlerts = alerts.filter(alert => {
+    if (filterStatus === 'all') return true;
+    return alert.status === filterStatus;
   });
 
-  // Fetch alert metrics
-  const { data: metrics, isLoading: metricsLoading } = useQuery({
-    queryKey: ["/api/emergency/alert-metrics"],
-    queryFn: () => apiRequest("GET", "/api/emergency/alert-metrics").then(res => res.json())
-  });
-
-  const mockAlerts: CriticalAlert[] = [
-    {
-      id: "1",
-      type: "medical",
-      severity: "critical",
-      title: "Patient Cardiac Emergency",
-      description: "Patient ID 12345 experiencing cardiac distress, vitals critical",
-      location: "Room 204, District Hospital",
-      clientId: "12345",
-      clientName: "Rajesh Kumar",
-      staffId: "staff1",
-      staffName: "Nurse Priya",
-      timestamp: "2025-01-11T14:30:00Z",
-      status: "active",
-      escalationLevel: 2,
-      responseTime: 3,
-      actions: [
-        {
-          id: "1",
-          action: "Alert triggered by monitoring system",
-          timestamp: "2025-01-11T14:30:00Z",
-          user: "System"
-        },
-        {
-          id: "2",
-          action: "Emergency team notified",
-          timestamp: "2025-01-11T14:31:00Z",
-          user: "Auto-Escalation"
-        }
-      ],
-      priority: 1,
-      tags: ["cardiac", "emergency", "critical"]
-    },
-    {
-      id: "2",
-      type: "security",
-      severity: "high",
-      title: "Unauthorized Access Detected",
-      description: "Multiple failed login attempts detected from unusual location",
-      location: "System Access - Mumbai Region",
-      timestamp: "2025-01-11T14:15:00Z",
-      status: "acknowledged",
-      escalationLevel: 1,
-      responseTime: 8,
-      acknowledgedBy: "Security Team",
-      acknowledgedAt: "2025-01-11T14:23:00Z",
-      actions: [
-        {
-          id: "1",
-          action: "Security breach detected",
-          timestamp: "2025-01-11T14:15:00Z",
-          user: "Security System"
-        },
-        {
-          id: "2",
-          action: "Alert acknowledged by security team",
-          timestamp: "2025-01-11T14:23:00Z",
-          user: "Amit Security"
-        }
-      ],
-      priority: 2,
-      tags: ["security", "access", "breach"]
-    },
-    {
-      id: "3",
-      type: "system",
-      severity: "medium",
-      title: "Database Connection Warning",
-      description: "Database response time exceeding thresholds",
-      location: "Primary Database Server",
-      timestamp: "2025-01-11T14:00:00Z",
-      status: "resolved",
-      escalationLevel: 1,
-      responseTime: 15,
-      acknowledgedBy: "IT Team",
-      acknowledgedAt: "2025-01-11T14:05:00Z",
-      resolvedBy: "IT Team",
-      resolvedAt: "2025-01-11T14:15:00Z",
-      actions: [
-        {
-          id: "1",
-          action: "Performance threshold exceeded",
-          timestamp: "2025-01-11T14:00:00Z",
-          user: "Monitoring System"
-        },
-        {
-          id: "2",
-          action: "Issue investigated and resolved",
-          timestamp: "2025-01-11T14:15:00Z",
-          user: "IT Team",
-          notes: "Database queries optimized, performance restored"
-        }
-      ],
-      priority: 3,
-      tags: ["system", "database", "performance"]
+  const getAlertIcon = (type: string) => {
+    switch (type) {
+      case 'medical': return <Heart className="h-5 w-5" />;
+      case 'safety': return <Shield className="h-5 w-5" />;
+      case 'system': return <Activity className="h-5 w-5" />;
+      case 'staff': return <User className="h-5 w-5" />;
+      case 'client': return <User className="h-5 w-5" />;
+      default: return <AlertTriangle className="h-5 w-5" />;
     }
-  ];
-
-  const mockMetrics: AlertMetrics = {
-    totalAlerts: 47,
-    activeAlerts: 3,
-    criticalAlerts: 1,
-    averageResponseTime: 5.2,
-    resolutionRate: 94.5,
-    alertsLast24h: 12,
-    trending: "down"
   };
-
-  const displayAlerts = alerts.length > 0 ? alerts : mockAlerts;
-  const displayMetrics = metrics || mockMetrics;
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case "critical": return "bg-red-100 text-red-800 border-red-200";
-      case "high": return "bg-orange-100 text-orange-800 border-orange-200";
-      case "medium": return "bg-yellow-100 text-yellow-800 border-yellow-200";
-      case "low": return "bg-blue-100 text-blue-800 border-blue-200";
-      default: return "bg-gray-100 text-gray-800 border-gray-200";
+      case 'critical': return 'bg-red-600 text-white';
+      case 'high': return 'bg-orange-500 text-white';
+      case 'medium': return 'bg-yellow-500 text-white';
+      default: return 'bg-gray-500 text-white';
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "active": return "bg-red-100 text-red-800";
-      case "acknowledged": return "bg-yellow-100 text-yellow-800";
-      case "resolved": return "bg-green-100 text-green-800";
-      case "escalated": return "bg-purple-100 text-purple-800";
-      default: return "bg-gray-100 text-gray-800";
+      case 'active': return 'text-red-600 bg-red-50';
+      case 'acknowledged': return 'text-yellow-600 bg-yellow-50';
+      case 'resolved': return 'text-green-600 bg-green-50';
+      default: return 'text-gray-600 bg-gray-50';
     }
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "medical": return <Heart className="h-4 w-4" />;
-      case "security": return <Shield className="h-4 w-4" />;
-      case "system": return <Activity className="h-4 w-4" />;
-      case "safety": return <AlertTriangle className="h-4 w-4" />;
-      case "environmental": return <AlertOctagon className="h-4 w-4" />;
-      default: return <Bell className="h-4 w-4" />;
-    }
-  };
-
-  const filteredAlerts = displayAlerts.filter(alert => {
-    const matchesType = filterType === "all" || alert.type === filterType;
-    const matchesStatus = filterStatus === "all" || alert.status === filterStatus;
-    const matchesSearch = searchTerm === "" || 
-      alert.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      alert.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (alert.clientName && alert.clientName.toLowerCase().includes(searchTerm.toLowerCase()));
-    
-    return matchesType && matchesStatus && matchesSearch;
-  });
-
-  const acknowledgeAlert = (alertId: string) => {
+  const handleAcknowledge = (alertId: string) => {
+    setAlerts(prev => prev.map(alert => 
+      alert.id === alertId 
+        ? { ...alert, status: 'acknowledged' as const, responseTime: Math.floor(Math.random() * 10) + 1 }
+        : alert
+    ));
     toast({
       title: "Alert Acknowledged",
-      description: "Alert has been acknowledged and assigned for resolution",
+      description: "Response team has been notified",
     });
   };
 
-  const resolveAlert = (alertId: string) => {
+  const handleResolve = (alertId: string) => {
+    setAlerts(prev => prev.map(alert => 
+      alert.id === alertId 
+        ? { ...alert, status: 'resolved' as const }
+        : alert
+    ));
     toast({
       title: "Alert Resolved",
-      description: "Alert has been marked as resolved",
+      description: "Issue has been successfully resolved",
     });
   };
 
-  const escalateAlert = (alertId: string) => {
+  const handleEscalate = (alertId: string) => {
+    setAlerts(prev => prev.map(alert => 
+      alert.id === alertId 
+        ? { ...alert, escalationLevel: alert.escalationLevel + 1 }
+        : alert
+    ));
     toast({
       title: "Alert Escalated",
-      description: "Alert has been escalated to higher level",
+      description: "Alert has been escalated to higher management",
+      variant: "destructive"
     });
   };
+
+  // Statistics
+  const activeCount = alerts.filter(a => a.status === 'active').length;
+  const criticalCount = alerts.filter(a => a.severity === 'critical' && a.status === 'active').length;
+  const avgResponseTime = alerts
+    .filter(a => a.responseTime)
+    .reduce((acc, a) => acc + (a.responseTime || 0), 0) / 
+    alerts.filter(a => a.responseTime).length || 0;
 
   return (
     <div className="space-y-6">
+      {/* Header Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="border-red-200 bg-red-50">
+          <CardHeader className="pb-2">
+            <CardDescription>Active Alerts</CardDescription>
+            <CardTitle className="text-3xl text-red-600">{activeCount}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card className="border-orange-200 bg-orange-50">
+          <CardHeader className="pb-2">
+            <CardDescription>Critical</CardDescription>
+            <CardTitle className="text-3xl text-orange-600">{criticalCount}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Avg Response Time</CardDescription>
+            <CardTitle className="text-3xl">{avgResponseTime.toFixed(1)} min</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Resolution Rate</CardDescription>
+            <CardTitle className="text-3xl">87%</CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+
       {/* Critical Alert Banner */}
-      {displayAlerts.filter(a => a.severity === 'critical' && a.status === 'active').length > 0 && (
-        <Alert className="border-red-500 bg-red-50 dark:bg-red-950">
-          <AlertTriangle className="h-4 w-4 text-red-600" />
-          <AlertTitle className="text-red-800">Critical Alerts Active</AlertTitle>
-          <AlertDescription className="text-red-700">
-            {displayAlerts.filter(a => a.severity === 'critical' && a.status === 'active').length} critical alert(s) require immediate attention
+      {criticalCount > 0 && (
+        <Alert className="border-red-600 bg-red-50">
+          <Siren className="h-4 w-4 text-red-600" />
+          <AlertTitle className="text-red-900">Critical Alerts Active</AlertTitle>
+          <AlertDescription className="text-red-800">
+            {criticalCount} critical alert{criticalCount > 1 ? 's' : ''} require immediate attention
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Critical Alerts Dashboard</h3>
-          <p className="text-gray-600 dark:text-gray-300">Monitor and respond to critical system alerts and emergencies</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline">
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
-          <Button variant="outline">
-            <Settings className="h-4 w-4 mr-2" />
-            Settings
-          </Button>
-          <Button>
-            <Bell className="h-4 w-4 mr-2" />
-            Test Alert
-          </Button>
-        </div>
-      </div>
+      {/* Main Dashboard */}
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="text-2xl">Critical Alerts Dashboard</CardTitle>
+              <CardDescription>Real-time emergency and critical incident monitoring</CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm">
+                <Bell className="h-4 w-4 mr-2" />
+                Test Alert
+              </Button>
+              <Button size="sm" className="bg-red-600 hover:bg-red-700">
+                <Phone className="h-4 w-4 mr-2" />
+                Emergency Line
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Tabs value={filterStatus} onValueChange={(v) => setFilterStatus(v as any)}>
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="all">All Alerts</TabsTrigger>
+              <TabsTrigger value="active">Active</TabsTrigger>
+              <TabsTrigger value="acknowledged">Acknowledged</TabsTrigger>
+              <TabsTrigger value="resolved">Resolved</TabsTrigger>
+            </TabsList>
 
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Bell className="h-8 w-8 mx-auto mb-2 text-blue-500" />
-            <div className="text-2xl font-bold text-blue-600">{displayMetrics.totalAlerts}</div>
-            <div className="text-sm text-gray-600">Total Alerts</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Activity className="h-8 w-8 mx-auto mb-2 text-orange-500" />
-            <div className="text-2xl font-bold text-orange-600">{displayMetrics.activeAlerts}</div>
-            <div className="text-sm text-gray-600">Active</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <AlertTriangle className="h-8 w-8 mx-auto mb-2 text-red-500" />
-            <div className="text-2xl font-bold text-red-600">{displayMetrics.criticalAlerts}</div>
-            <div className="text-sm text-gray-600">Critical</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Clock className="h-8 w-8 mx-auto mb-2 text-green-500" />
-            <div className="text-2xl font-bold text-green-600">{displayMetrics.averageResponseTime}m</div>
-            <div className="text-sm text-gray-600">Avg Response</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <CheckCircle className="h-8 w-8 mx-auto mb-2 text-purple-500" />
-            <div className="text-2xl font-bold text-purple-600">{displayMetrics.resolutionRate}%</div>
-            <div className="text-sm text-gray-600">Resolution Rate</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            {displayMetrics.trending === "down" ? 
-              <TrendingDown className="h-8 w-8 mx-auto mb-2 text-green-500" /> :
-              <TrendingUp className="h-8 w-8 mx-auto mb-2 text-red-500" />
-            }
-            <div className="text-2xl font-bold text-indigo-600">{displayMetrics.alertsLast24h}</div>
-            <div className="text-sm text-gray-600">Last 24h</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <Input 
-            placeholder="Search alerts..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-48">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="medical">Medical</SelectItem>
-            <SelectItem value="security">Security</SelectItem>
-            <SelectItem value="system">System</SelectItem>
-            <SelectItem value="safety">Safety</SelectItem>
-            <SelectItem value="environmental">Environmental</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-48">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="acknowledged">Acknowledged</SelectItem>
-            <SelectItem value="resolved">Resolved</SelectItem>
-            <SelectItem value="escalated">Escalated</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Alerts List */}
-      <div className="space-y-4">
-        {alertsLoading ? (
-          <div className="text-center py-8">Loading critical alerts...</div>
-        ) : filteredAlerts.length === 0 ? (
-          <Card>
-            <CardContent className="text-center py-8">
-              <Shield className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-              <h3 className="text-lg font-medium mb-2">No alerts found</h3>
-              <p className="text-gray-500">
-                {searchTerm || filterType !== "all" || filterStatus !== "all" 
-                  ? "Try adjusting your search or filter criteria"
-                  : "All systems are operating normally"
-                }
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          filteredAlerts.map((alert) => (
-            <Card key={alert.id} className={`border-l-4 ${
-              alert.severity === 'critical' ? 'border-l-red-500' :
-              alert.severity === 'high' ? 'border-l-orange-500' :
-              alert.severity === 'medium' ? 'border-l-yellow-500' :
-              'border-l-blue-500'
-            }`}>
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-start gap-3 flex-1">
-                    <div className="mt-1">
-                      {getTypeIcon(alert.type)}
+            <TabsContent value={filterStatus} className="mt-4">
+              <ScrollArea className="h-[500px]">
+                <div className="space-y-4">
+                  {filteredAlerts.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <CheckCircle2 className="h-12 w-12 mx-auto mb-4 text-green-500" />
+                      <p>No {filterStatus !== 'all' ? filterStatus : ''} alerts at this time</p>
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <h4 className="font-semibold text-lg">{alert.title}</h4>
-                        <Badge className={getSeverityColor(alert.severity)}>
-                          {alert.severity}
-                        </Badge>
-                        <Badge className={getStatusColor(alert.status)}>
-                          {alert.status}
-                        </Badge>
-                        {alert.escalationLevel > 1 && (
-                          <Badge variant="outline">
-                            Level {alert.escalationLevel}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-gray-700 dark:text-gray-300 mb-2">{alert.description}</p>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <div className="flex items-center gap-1">
-                          <MapPin className="h-3 w-3" />
-                          {alert.location}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          {new Date(alert.timestamp).toLocaleString()}
-                        </div>
-                        {alert.clientName && (
-                          <div className="flex items-center gap-1">
-                            <Users className="h-3 w-3" />
-                            {alert.clientName}
+                  ) : (
+                    filteredAlerts.map(alert => (
+                      <Card 
+                        key={alert.id} 
+                        className={`cursor-pointer hover:shadow-lg transition-shadow ${
+                          alert.status === 'active' ? 'border-red-300' : ''
+                        }`}
+                        onClick={() => setSelectedAlert(alert)}
+                      >
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Badge className={getSeverityColor(alert.severity)}>
+                                  {alert.severity.toUpperCase()}
+                                </Badge>
+                                <Badge className={getStatusColor(alert.status)}>
+                                  {alert.status}
+                                </Badge>
+                                {alert.escalationLevel > 0 && (
+                                  <Badge variant="outline">
+                                    Escalation Level {alert.escalationLevel}
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              <div className="flex items-start gap-2">
+                                {getAlertIcon(alert.type)}
+                                <div className="flex-1">
+                                  <h4 className="font-semibold text-lg">{alert.title}</h4>
+                                  <p className="text-gray-600 mt-1">{alert.description}</p>
+                                  
+                                  <div className="flex flex-wrap gap-4 mt-3 text-sm text-gray-500">
+                                    {alert.clientName && (
+                                      <span className="flex items-center gap-1">
+                                        <User className="h-3 w-3" />
+                                        {alert.clientName}
+                                      </span>
+                                    )}
+                                    {alert.location && (
+                                      <span className="flex items-center gap-1">
+                                        <MapPin className="h-3 w-3" />
+                                        {alert.location}
+                                      </span>
+                                    )}
+                                    <span className="flex items-center gap-1">
+                                      <Clock className="h-3 w-3" />
+                                      {new Date(alert.timestamp).toLocaleTimeString()}
+                                    </span>
+                                    {alert.responseTime && (
+                                      <span className="flex items-center gap-1 text-green-600">
+                                        <CheckCircle2 className="h-3 w-3" />
+                                        Response: {alert.responseTime} min
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="flex flex-col gap-2 ml-4">
+                              {alert.status === 'active' && (
+                                <>
+                                  <Button 
+                                    size="sm" 
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleAcknowledge(alert.id);
+                                    }}
+                                  >
+                                    Acknowledge
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="destructive"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleEscalate(alert.id);
+                                    }}
+                                  >
+                                    Escalate
+                                  </Button>
+                                </>
+                              )}
+                              {alert.status === 'acknowledged' && (
+                                <Button 
+                                  size="sm" 
+                                  variant="success"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleResolve(alert.id);
+                                  }}
+                                >
+                                  Resolve
+                                </Button>
+                              )}
+                              <Button size="sm" variant="outline">
+                                <ChevronRight className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </div>
-                        )}
-                        {alert.responseTime && (
-                          <div className="flex items-center gap-1">
-                            <Zap className="h-3 w-3" />
-                            Response: {alert.responseTime}m
-                          </div>
-                        )}
-                      </div>
-                      {alert.tags.length > 0 && (
-                        <div className="flex gap-1 mt-2">
-                          {alert.tags.map((tag, index) => (
-                            <Badge key={index} variant="secondary" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
                 </div>
-                
-                <div className="flex gap-2 mt-4 pt-4 border-t">
-                  {alert.status === 'active' && (
-                    <Button 
-                      size="sm"
-                      onClick={() => acknowledgeAlert(alert.id)}
-                    >
-                      <Eye className="h-3 w-3 mr-1" />
-                      Acknowledge
-                    </Button>
-                  )}
-                  {(alert.status === 'active' || alert.status === 'acknowledged') && (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => resolveAlert(alert.id)}
-                    >
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                      Resolve
-                    </Button>
-                  )}
-                  {alert.status !== 'resolved' && (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => escalateAlert(alert.id)}
-                    >
-                      <TrendingUp className="h-3 w-3 mr-1" />
-                      Escalate
-                    </Button>
-                  )}
-                  <Button size="sm" variant="outline">
-                    <Users className="h-3 w-3 mr-1" />
-                    Assign
-                  </Button>
-                  <Button size="sm" variant="outline">
-                    View Details
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
     </div>
   );
-}
+};
+
+export default CriticalAlertsDashboard;
