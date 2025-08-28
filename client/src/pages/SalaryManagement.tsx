@@ -301,7 +301,10 @@ export default function SalaryManagement() {
                       }))}
                       data-testid="input-care-hours"
                     />
-                    <p className="text-xs text-gray-500">2-6 hrs: ₹300/hr | 8 hrs: ₹250/hr | 12 hrs: ₹180/hr | 24 hrs: ₹80/hr</p>
+                    <div className="text-xs text-gray-500 space-y-1">
+                      <div>2-6 hrs: ₹300/hr | 8 hrs: ₹250/hr | 12 hrs: ₹180/hr | 24 hrs: ₹80/hr</div>
+                      <div>Interpolation between 6-24 hrs: rate = 300 - ((300-80)/(24-6)) × (hours-6)</div>
+                    </div>
                   </div>
 
                   <Button 
@@ -384,6 +387,10 @@ export default function SalaryManagement() {
                         <span>Annual Working Hours:</span>
                         <span className="font-semibold">2,496 hours</span>
                       </div>
+                      <div className="flex justify-between">
+                        <span>Formula:</span>
+                        <span className="font-mono text-xs">₹24,000 ÷ 2,496 hrs</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -399,7 +406,7 @@ export default function SalaryManagement() {
                   Generate Salary Recommendation
                 </CardTitle>
                 <CardDescription>
-                  Create salary recommendations based on role, experience, and performance
+                  Calculate salary recommendations using Primacy wage logic (₹24,000 annual cap)
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -504,6 +511,35 @@ export default function SalaryManagement() {
                 >
                   {recommendationMutation.isPending ? "Generating..." : "Generate Recommendation"}
                 </Button>
+
+                {/* Salary Calculation Guide */}
+                <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                  <h4 className="font-semibold text-amber-900 dark:text-amber-100 mb-2">
+                    Salary Calculation Logic (Based on Primacy Wage Document)
+                  </h4>
+                  <div className="text-sm space-y-2 text-amber-800 dark:text-amber-200">
+                    <div><strong>Base Salaries:</strong></div>
+                    <div className="ml-4 space-y-1">
+                      <div>• Care Team Members: ₹18,000/year</div>
+                      <div>• Nurses: ₹50,000/year (capped at ₹24,000)</div>
+                      <div>• Supervisors: ₹35,000/year (capped at ₹24,000)</div>
+                    </div>
+                    <div><strong>Adjustments:</strong></div>
+                    <div className="ml-4 space-y-1">
+                      <div>• Experience: +₹1,000 per year</div>
+                      <div>• Performance: ±5% per point from baseline (5)</div>
+                      <div>• Annual salary capped at ₹24,000</div>
+                    </div>
+                    <div><strong>Hourly Rate Formula:</strong></div>
+                    <div className="ml-4 font-mono text-xs space-y-1">
+                      <div>hourly_wage = min(annual_salary, 24000) / (weekly_hours × 52)</div>
+                      <div><strong>Examples:</strong></div>
+                      <div>• ₹18,000 @ 48 hrs/week = ₹7.21/hr</div>
+                      <div>• ₹24,000 @ 48 hrs/week = ₹9.62/hr</div>
+                      <div>• ₹24,000 @ 36 hrs/week = ₹12.82/hr</div>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

@@ -113,7 +113,7 @@ export function WageCalculator({
             data-testid="input-weekly-hours"
           />
           <p className="text-xs text-gray-500">
-            Standard: 48 hours/week (₹9.62/hr at salary cap)
+            Standard: 48 hours/week (₹9.62/hr at ₹24,000 cap)
           </p>
         </div>
 
