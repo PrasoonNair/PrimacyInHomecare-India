@@ -1,15 +1,17 @@
 {
   "name": "Primacy In-Home Care",
-  "short_name": "PIC Care",
-  "description": "Comprehensive healthcare management platform for in-home care delivery in India",
+  "short_name": "MyCareTeam",
+  "description": "Comprehensive healthcare management platform for in-home care delivery across India",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "theme_color": "#389b8e",
   "background_color": "#ffffff",
-  "orientation": "any",
-  "categories": ["medical", "health", "business"],
   "lang": "en",
   "dir": "ltr",
+  "categories": ["health", "medical", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/src/assets/primacy-logo.svg",
@@ -18,45 +20,124 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/src/assets/primacy-logo-new.jpeg",
+      "src": "/src/assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/src/assets/primacy-logo-new.jpeg",
+      "src": "/src/assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/dashboard.png",
-      "sizes": "1280x720",
       "type": "image/png",
-      "label": "Dashboard View"
+      "purpose": "any"
     },
     {
-      "src": "/screenshots/mobile.png",
-      "sizes": "750x1334",
+      "src": "/src/assets/icon-maskable.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "label": "Mobile View"
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "New Assessment",
-      "short_name": "Assessment",
-      "description": "Create a new client assessment",
-      "url": "/create-assessment",
-      "icons": [{ "src": "/src/assets/primacy-logo.svg", "sizes": "96x96" }]
+      "name": "My Schedule",
+      "short_name": "Schedule",
+      "description": "View today's care visits and appointments",
+      "url": "/care-team-member-dashboard?tab=schedule",
+      "icons": [
+        {
+          "src": "/src/assets/icon-schedule.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "Today's Schedule",
-      "short_name": "Schedule",
-      "description": "View today's schedule",
-      "url": "/shift-calendar",
-      "icons": [{ "src": "/src/assets/primacy-logo.svg", "sizes": "96x96" }]
+      "name": "Emergency Contact",
+      "short_name": "Emergency",
+      "description": "Quick access to emergency contacts and protocols",
+      "url": "/emergency",
+      "icons": [
+        {
+          "src": "/src/assets/icon-emergency.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Care Plans",
+      "short_name": "Care Plans",
+      "description": "Access client care plans and assessments",
+      "url": "/implementor-dashboard?tab=care-plans",
+      "icons": [
+        {
+          "src": "/src/assets/icon-care.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ],
-  "prefer_related_applications": false
+  "screenshots": [
+    {
+      "src": "/src/assets/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "platform": "mobile",
+      "label": "Mobile dashboard view showing daily schedule and care visits"
+    },
+    {
+      "src": "/src/assets/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "platform": "wide",
+      "label": "Desktop dashboard with comprehensive analytics and management tools"
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": ["image/*", ".pdf", ".doc", ".docx"]
+        }
+      ]
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "tel",
+      "url": "/call?number=%s"
+    },
+    {
+      "protocol": "mailto",
+      "url": "/email?to=%s"
+    }
+  ],
+  "related_applications": [],
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "file_handlers": [
+    {
+      "action": "/handle-file",
+      "accept": {
+        "application/pdf": [".pdf"],
+        "image/*": [".jpg", ".jpeg", ".png", ".gif"],
+        "text/csv": [".csv"]
+      }
+    }
+  ],
+  "id": "mycareapp",
+  "handle_links": "preferred"
 }

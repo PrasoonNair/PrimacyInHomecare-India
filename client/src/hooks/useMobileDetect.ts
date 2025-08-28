@@ -1,122 +1,167 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface MobileDetection {
   isMobile: boolean;
   isTablet: boolean;
   isDesktop: boolean;
-  isIOS: boolean;
-  isAndroid: boolean;
-  isSafari: boolean;
-  isChrome: boolean;
-  screenSize: 'mobile' | 'tablet' | 'desktop';
+  isTouchDevice: boolean;
   orientation: 'portrait' | 'landscape';
-  touchEnabled: boolean;
+  screenSize: {
+    width: number;
+    height: number;
+  };
+  deviceType: 'mobile' | 'tablet' | 'desktop';
+  browser: {
+    name: string;
+    version: string;
+    isChrome: boolean;
+    isSafari: boolean;
+    isFirefox: boolean;
+    isEdge: boolean;
+  };
 }
 
-export const useMobileDetect = (): MobileDetection => {
+export function useMobileDetect(): MobileDetection {
   const [detection, setDetection] = useState<MobileDetection>(() => {
-    const userAgent = navigator.userAgent || '';
-    const screenWidth = window.innerWidth;
-    
-    // Device detection
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent) || screenWidth <= 768;
-    const isTablet = /iPad|Android/i.test(userAgent) && screenWidth > 768 && screenWidth <= 1024;
-    const isDesktop = !isMobile && !isTablet;
-    
-    // OS detection
-    const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
-    const isAndroid = /Android/.test(userAgent);
-    
-    // Browser detection
-    const isSafari = /^((?!chrome|android).)*safari/i.test(userAgent);
-    const isChrome = /Chrome/.test(userAgent) && /Google Inc/.test(navigator.vendor);
-    
-    // Screen size
-    const screenSize = screenWidth <= 768 ? 'mobile' : screenWidth <= 1024 ? 'tablet' : 'desktop';
-    
-    // Orientation
-    const orientation = window.innerHeight > window.innerWidth ? 'portrait' : 'landscape';
-    
-    // Touch capability
-    const touchEnabled = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    
-    return {
-      isMobile,
-      isTablet,
-      isDesktop,
-      isIOS,
-      isAndroid,
-      isSafari,
-      isChrome,
-      screenSize,
-      orientation,
-      touchEnabled
-    };
+    // Initial detection on mount
+    return detectDevice();
   });
-  
+
   useEffect(() => {
     const handleResize = () => {
-      const screenWidth = window.innerWidth;
-      const userAgent = navigator.userAgent || '';
-      
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent) || screenWidth <= 768;
-      const isTablet = /iPad|Android/i.test(userAgent) && screenWidth > 768 && screenWidth <= 1024;
-      const screenSize = screenWidth <= 768 ? 'mobile' : screenWidth <= 1024 ? 'tablet' : 'desktop';
-      const orientation = window.innerHeight > window.innerWidth ? 'portrait' : 'landscape';
-      
-      setDetection(prev => ({
-        ...prev,
-        isMobile,
-        isTablet,
-        isDesktop: !isMobile && !isTablet,
-        screenSize,
-        orientation
-      }));
+      setDetection(detectDevice());
     };
-    
+
+    const handleOrientationChange = () => {
+      // Delay to ensure viewport has updated
+      setTimeout(() => {
+        setDetection(detectDevice());
+      }, 100);
+    };
+
     window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleResize);
-    
+    window.addEventListener('orientationchange', handleOrientationChange);
+
     return () => {
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleResize);
+      window.removeEventListener('orientationchange', handleOrientationChange);
     };
   }, []);
-  
-  return detection;
-};
 
-// Responsive breakpoint hook
-export const useResponsive = () => {
-  const [breakpoint, setBreakpoint] = useState<'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'>(() => {
-    const width = window.innerWidth;
-    if (width < 640) return 'xs';
-    if (width < 768) return 'sm';
-    if (width < 1024) return 'md';
-    if (width < 1280) return 'lg';
-    if (width < 1536) return 'xl';
-    return '2xl';
-  });
+  return detection;
+}
+
+function detectDevice(): MobileDetection {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
   
-  useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      if (width < 640) setBreakpoint('xs');
-      else if (width < 768) setBreakpoint('sm');
-      else if (width < 1024) setBreakpoint('md');
-      else if (width < 1280) setBreakpoint('lg');
-      else if (width < 1536) setBreakpoint('xl');
-      else setBreakpoint('2xl');
-    };
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  // Device type detection
+  const isMobile = width < 768;
+  const isTablet = width >= 768 && width < 1024;
+  const isDesktop = width >= 1024;
+  
+  // Touch device detection
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  
+  // Orientation detection
+  const orientation = height > width ? 'portrait' : 'landscape';
+  
+  // Device type priority
+  let deviceType: 'mobile' | 'tablet' | 'desktop';
+  if (isMobile) deviceType = 'mobile';
+  else if (isTablet) deviceType = 'tablet';
+  else deviceType = 'desktop';
+
+  // Browser detection
+  const userAgent = navigator.userAgent;
+  const browser = {
+    name: getBrowserName(userAgent),
+    version: getBrowserVersion(userAgent),
+    isChrome: /Chrome/i.test(userAgent) && !/Edge/i.test(userAgent),
+    isSafari: /Safari/i.test(userAgent) && !/Chrome/i.test(userAgent),
+    isFirefox: /Firefox/i.test(userAgent),
+    isEdge: /Edge/i.test(userAgent)
+  };
+
+  return {
+    isMobile,
+    isTablet,
+    isDesktop,
+    isTouchDevice,
+    orientation,
+    screenSize: { width, height },
+    deviceType,
+    browser
+  };
+}
+
+function getBrowserName(userAgent: string): string {
+  if (/Chrome/i.test(userAgent) && !/Edge/i.test(userAgent)) return 'Chrome';
+  if (/Safari/i.test(userAgent) && !/Chrome/i.test(userAgent)) return 'Safari';
+  if (/Firefox/i.test(userAgent)) return 'Firefox';
+  if (/Edge/i.test(userAgent)) return 'Edge';
+  if (/Opera/i.test(userAgent)) return 'Opera';
+  return 'Unknown';
+}
+
+function getBrowserVersion(userAgent: string): string {
+  const match = userAgent.match(/(Chrome|Safari|Firefox|Edge|Opera)\/(\d+)/i);
+  return match ? match[2] : 'Unknown';
+}
+
+// Hook for Chrome-specific features
+export function useChromeFeatures() {
+  const { browser } = useMobileDetect();
   
   return {
-    breakpoint,
-    isMobile: breakpoint === 'xs' || breakpoint === 'sm',
-    isTablet: breakpoint === 'md',
-    isDesktop: breakpoint === 'lg' || breakpoint === 'xl' || breakpoint === '2xl'
+    isChrome: browser.isChrome,
+    supportsWebShare: 'share' in navigator,
+    supportsInstallPrompt: 'BeforeInstallPromptEvent' in window,
+    supportsPushNotifications: 'PushManager' in window,
+    supportsServiceWorker: 'serviceWorker' in navigator,
+    supportsWebP: checkWebPSupport(),
+    supportsCustomTabs: browser.isChrome && 'AndroidInterface' in window
   };
-};
+}
+
+function checkWebPSupport(): boolean {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return false;
+  
+  const dataURL = canvas.toDataURL('image/webp');
+  return dataURL.indexOf('data:image/webp') === 0;
+}
+
+// Hook for iOS Safari specific features
+export function useIOSFeatures() {
+  const { browser, isTouchDevice } = useMobileDetect();
+  
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+  const isSafari = browser.isSafari;
+  
+  return {
+    isIOS,
+    isSafari,
+    supportsAddToHomeScreen: isIOS && isSafari,
+    supportsSafeArea: CSS.supports('padding: env(safe-area-inset-top)'),
+    supportsHapticFeedback: 'vibrate' in navigator,
+    isStandalone: window.matchMedia('(display-mode: standalone)').matches,
+    canInstallPWA: isIOS && isSafari && !window.matchMedia('(display-mode: standalone)').matches
+  };
+}
+
+// Hook for touch gestures
+export function useTouchGestures() {
+  const { isTouchDevice } = useMobileDetect();
+  
+  return {
+    isTouchDevice,
+    enableSwipeGestures: isTouchDevice,
+    enablePinchZoom: isTouchDevice,
+    enableTouchCallouts: isTouchDevice,
+    optimizeForTouch: isTouchDevice
+  };
+}
