@@ -26,31 +26,31 @@ const roleIcons = {
   finance: DollarSign
 };
 
-const testCredentials: CredentialInfo[] = [
+const roleInformation: CredentialInfo[] = [
   // General Manager
-  { username: "gm_admin", password: "PIC_GM_2025!", role: "general_manager", fullName: "Priya Sharma" },
-  { username: "gm_mumbai", password: "PIC_GM_Mumbai_2025!", role: "general_manager", fullName: "Rajesh Kumar", district: "Mumbai" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "general_manager", fullName: "Priya Sharma" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "general_manager", fullName: "Rajesh Kumar", district: "Mumbai" },
   
   // Administrator
-  { username: "admin_mumbai", password: "PIC_Admin_Mumbai_2025!", role: "administrator", fullName: "Anita Desai", district: "Mumbai" },
-  { username: "admin_delhi", password: "PIC_Admin_Delhi_2025!", role: "administrator", fullName: "Vikram Singh", district: "Delhi" },
-  { username: "admin_bangalore", password: "PIC_Admin_Bangalore_2025!", role: "administrator", fullName: "Kavya Nair", district: "Bangalore" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "administrator", fullName: "Anita Desai", district: "Mumbai" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "administrator", fullName: "Vikram Singh", district: "Delhi" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "administrator", fullName: "Kavya Nair", district: "Bangalore" },
   
   // Implementor
-  { username: "impl_mumbai_01", password: "PIC_Impl_Mumbai_01_2025!", role: "implementor", fullName: "Sneha Joshi", district: "Mumbai" },
-  { username: "impl_delhi_01", password: "PIC_Impl_Delhi_01_2025!", role: "implementor", fullName: "Neha Gupta", district: "Delhi" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "implementor", fullName: "Sneha Joshi", district: "Mumbai" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "implementor", fullName: "Neha Gupta", district: "Delhi" },
   
   // Care Team Member
-  { username: "care_mumbai_01", password: "PIC_Care_Mumbai_01_2025!", role: "care_team_member", fullName: "Sunita Yadav", district: "Mumbai" },
-  { username: "care_bangalore_01", password: "PIC_Care_Bangalore_01_2025!", role: "care_team_member", fullName: "Suresh Reddy", district: "Bangalore" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "care_team_member", fullName: "Sunita Yadav", district: "Mumbai" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "care_team_member", fullName: "Suresh Reddy", district: "Bangalore" },
   
   // HR & Finance
-  { username: "hr_central", password: "PIC_HR_Central_2025!", role: "hr", fullName: "Lakshmi Iyer" },
-  { username: "finance_central", password: "PIC_Finance_Central_2025!", role: "finance", fullName: "Deepak Agarwal" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "hr", fullName: "Lakshmi Iyer" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "finance", fullName: "Deepak Agarwal" },
   
   // Client & Family
-  { username: "client_demo_01", password: "PIC_Client_Demo_01_2025!", role: "client", fullName: "Ramesh Patel", district: "Mumbai" },
-  { username: "family_demo_01", password: "PIC_Family_Demo_01_2025!", role: "family_member", fullName: "Aditi Patel", district: "Mumbai" }
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "client", fullName: "Ramesh Patel", district: "Mumbai" },
+  { username: "[Contact Admin]", password: "[Contact Admin]", role: "family_member", fullName: "Aditi Patel", district: "Mumbai" }
 ];
 
 interface CredentialCardProps {
@@ -147,7 +147,7 @@ export default function CredentialsDisplay() {
     setVisiblePasswords(newVisible);
   };
 
-  const groupedCredentials = testCredentials.reduce((acc, credential) => {
+  const groupedCredentials = roleInformation.reduce((acc: Record<string, CredentialInfo[]>, credential: CredentialInfo) => {
     const role = credential.role;
     if (!acc[role]) {
       acc[role] = [];
@@ -182,7 +182,7 @@ export default function CredentialsDisplay() {
         <TabsContent value="all" className="space-y-6">
           <ScrollArea className="h-[600px] pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {testCredentials.map((credential) => (
+              {roleInformation.map((credential: CredentialInfo) => (
                 <CredentialCard
                   key={credential.username}
                   credential={credential}
@@ -198,7 +198,7 @@ export default function CredentialsDisplay() {
           <ScrollArea className="h-[600px] pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {['general_manager', 'administrator'].flatMap(role => 
-                groupedCredentials[role]?.map((credential) => (
+                groupedCredentials[role]?.map((credential: CredentialInfo) => (
                   <CredentialCard
                     key={credential.username}
                     credential={credential}
@@ -215,7 +215,7 @@ export default function CredentialsDisplay() {
           <ScrollArea className="h-[600px] pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {['implementor', 'hr', 'finance'].flatMap(role => 
-                groupedCredentials[role]?.map((credential) => (
+                groupedCredentials[role]?.map((credential: CredentialInfo) => (
                   <CredentialCard
                     key={credential.username}
                     credential={credential}
@@ -231,7 +231,7 @@ export default function CredentialsDisplay() {
         <TabsContent value="care" className="space-y-6">
           <ScrollArea className="h-[600px] pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {groupedCredentials['care_team_member']?.map((credential) => (
+              {groupedCredentials['care_team_member']?.map((credential: CredentialInfo) => (
                 <CredentialCard
                   key={credential.username}
                   credential={credential}
@@ -247,7 +247,7 @@ export default function CredentialsDisplay() {
           <ScrollArea className="h-[600px] pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {['client', 'family_member'].flatMap(role => 
-                groupedCredentials[role]?.map((credential) => (
+                groupedCredentials[role]?.map((credential: CredentialInfo) => (
                   <CredentialCard
                     key={credential.username}
                     credential={credential}

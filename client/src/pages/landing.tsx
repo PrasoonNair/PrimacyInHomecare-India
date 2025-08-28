@@ -112,15 +112,7 @@ export default function Landing() {
               <Users className="mr-2 w-5 h-5" />
               Join Our Care Team
             </Button>
-            <Button 
-              size="lg" 
-              variant="outline"
-              className="border-primary-500 text-primary-600 hover:bg-primary-50 px-8 py-3 text-lg"
-              onClick={() => window.location.href = '/credentials-filled'}
-              data-testid="button-credentials-filled"
-            >
-              Pre-Filled Credentials
-            </Button>
+
             <Button 
               size="lg" 
               variant="outline"

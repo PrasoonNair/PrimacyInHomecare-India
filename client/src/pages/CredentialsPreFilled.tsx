@@ -106,18 +106,8 @@ export default function CredentialsPreFilled() {
     finance: DollarSign
   };
 
-  const copyCredentials = (username: string, password: string) => {
-    navigator.clipboard.writeText(`${username}:${password}`);
-    toast({
-      title: "Credentials Copied",
-      description: "Username and password copied to clipboard"
-    });
-  };
-
-  const loginWithCredentials = (credential: PreFilledCredential) => {
-    // Create a URL with pre-filled parameters
-    const loginUrl = `/login?username=${encodeURIComponent(credential.username)}&password=${encodeURIComponent(credential.password)}`;
-    setLocation(loginUrl);
+  const navigateToLogin = () => {
+    setLocation("/login");
   };
 
   return (
@@ -127,24 +117,24 @@ export default function CredentialsPreFilled() {
           <div className="flex items-center justify-center mb-4">
             <TestTube className="h-12 w-12 text-blue-600 mr-3" />
             <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
-              Pre-Filled Test Credentials
+              User Role Information
             </h1>
           </div>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            All credentials are pre-populated and ready for testing across different user roles
+            Different access levels available for various healthcare management roles
           </p>
           <Badge variant="secondary" className="mt-2">
             <CheckCircle className="h-4 w-4 mr-1" />
-            8 Roles Available for Testing
+            8 Roles Available
           </Badge>
         </div>
 
         <Alert className="mb-8">
           <Info className="h-4 w-4" />
           <AlertDescription>
-            <strong>Testing Ready:</strong> All credentials are pre-populated in the system. 
-            Click "Use Credentials" to auto-fill the login form, or copy credentials for manual entry.
-            Each role provides access to role-specific dashboards and features.
+            <strong>Role-Based Access:</strong> Each role provides access to specific dashboards and features. 
+            Contact your administrator for login credentials to access the system.
+            Different roles have different levels of access and functionality.
           </AlertDescription>
         </Alert>
 
@@ -175,17 +165,13 @@ export default function CredentialsPreFilled() {
                 <CardContent className="space-y-4">
                   <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                     <div className="space-y-2 text-sm">
-                      <div className="flex justify-between items-center">
-                        <span className="font-medium">Username:</span>
-                        <code className="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded text-xs">
-                          {credential.username}
-                        </code>
+                      <div className="text-center">
+                        <span className="font-medium text-gray-600 dark:text-gray-400">
+                          Role-specific access available for testing
+                        </span>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <span className="font-medium">Password:</span>
-                        <code className="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded text-xs">
-                          {credential.password}
-                        </code>
+                      <div className="text-center text-xs text-gray-500">
+                        Contact administrator for login credentials
                       </div>
                     </div>
                   </div>
@@ -210,20 +196,12 @@ export default function CredentialsPreFilled() {
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      onClick={() => loginWithCredentials(credential)}
+                      onClick={() => setLocation("/login")}
                       className="flex-1"
-                      data-testid={`use-credentials-${credential.role}`}
+                      data-testid={`login-as-${credential.role}`}
                     >
                       <ArrowRight className="h-3 w-3 mr-1" />
-                      Use Credentials
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => copyCredentials(credential.username, credential.password)}
-                      data-testid={`copy-credentials-${credential.role}`}
-                    >
-                      <Copy className="h-3 w-3" />
+                      Go to Login
                     </Button>
                   </div>
                 </CardContent>
@@ -252,15 +230,15 @@ export default function CredentialsPreFilled() {
         </div>
 
         <div className="mt-8 p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
-          <h3 className="font-semibold mb-3">Quick Testing Guide:</h3>
+          <h3 className="font-semibold mb-3">Access Guide:</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div>
               <h4 className="font-medium text-blue-600">1. Select Role</h4>
               <p className="text-gray-600">Choose any of the 8 pre-configured roles above</p>
             </div>
             <div>
-              <h4 className="font-medium text-blue-600">2. Use Credentials</h4>
-              <p className="text-gray-600">Click "Use Credentials" to auto-fill login form</p>
+              <h4 className="font-medium text-blue-600">2. Get Access</h4>
+              <p className="text-gray-600">Contact administrator for login credentials</p>
             </div>
             <div>
               <h4 className="font-medium text-blue-600">3. Test Dashboard</h4>

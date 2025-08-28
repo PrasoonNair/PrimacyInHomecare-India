@@ -91,7 +91,7 @@ function Router() {
       <Route path="/demo-tour" component={DemoTourPage} />
       <Route path="/super-admin-demo" component={SuperAdminDemo} />
       <Route path="/role-testing-portal" component={RoleTestingPortal} />
-      <Route path="/credentials-prefilled" component={CredentialsPreFilled} />
+      <Route path="/role-information" component={CredentialsPreFilled} />
       <Route path="/direct-login" component={DirectLogin} />
       <Route path="/e2e-test" component={E2ETest} />
       <Route path="/role-dashboard-tester" component={RoleDashboardTester} />
