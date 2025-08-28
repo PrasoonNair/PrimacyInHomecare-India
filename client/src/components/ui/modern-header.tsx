@@ -145,8 +145,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
             <input
               type="text"
               placeholder="Search patients, care plans, staff..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white font-montserrat focus:outline-none focus:ring-2 transition-all"
-              style={{ focusBorderColor: '#389b8e', focusRingColor: '#389b8e' }}
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white font-montserrat focus:outline-none focus:ring-2 transition-all focus:border-[#389b8e] focus:ring-[#389b8e]"
               data-testid="global-search"
             />
           </div>

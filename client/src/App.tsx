@@ -5,8 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/contexts/LanguageContext";
-import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { LoadingPage } from "@/components/ui/loading-spinner";
+import { EnhancedErrorBoundary } from "@/components/ui/enhanced-error-boundary";
+import { FullPageLoader } from "@/components/ui/loading-spinner";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -99,11 +99,7 @@ function Router() {
       
       {/* Show loading state while authentication is being checked */}
       {isLoading ? (
-        <Route path="/" component={() => (
-          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-          </div>
-        )} />
+        <Route path="/" component={() => <FullPageLoader message="Loading your dashboard..." />} />
       ) : !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
@@ -253,7 +249,7 @@ function Router() {
 
 function App() {
   return (
-    <ErrorBoundary>
+    <EnhancedErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>
           <TooltipProvider>
@@ -262,7 +258,7 @@ function App() {
           </TooltipProvider>
         </LanguageProvider>
       </QueryClientProvider>
-    </ErrorBoundary>
+    </EnhancedErrorBoundary>
   );
 }
 

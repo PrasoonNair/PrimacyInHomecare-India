@@ -1,45 +1,53 @@
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LoadingSpinnerProps {
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
-  children?: React.ReactNode;
+  message?: string;
 }
 
 const sizeClasses = {
-  sm: "w-4 h-4",
-  md: "w-6 h-6", 
-  lg: "w-8 h-8",
-  xl: "w-12 h-12"
+  sm: "h-4 w-4 border-2",
+  md: "h-8 w-8 border-3",
+  lg: "h-12 w-12 border-4",
+  xl: "h-16 w-16 border-4"
 };
 
-export function LoadingSpinner({ size = "md", className, children }: LoadingSpinnerProps) {
+export function LoadingSpinner({ size = "md", className, message }: LoadingSpinnerProps) {
   return (
-    <div className="flex items-center justify-center gap-2">
-      <Loader2 className={cn("animate-spin", sizeClasses[size], className)} />
-      {children && <span className="text-sm text-gray-600 dark:text-gray-400">{children}</span>}
+    <div className="flex flex-col items-center justify-center gap-3">
+      <div 
+        className={cn(
+          "animate-spin rounded-full border-solid border-primary-200 border-t-primary-500",
+          sizeClasses[size],
+          className
+        )}
+        role="status"
+        aria-label="Loading"
+        data-testid="loading-spinner"
+      />
+      {message && (
+        <p className="text-sm text-muted-foreground font-montserrat">{message}</p>
+      )}
     </div>
   );
 }
 
-export function LoadingPage({ message = "Loading..." }: { message?: string }) {
+export function FullPageLoader({ message = "Loading..." }: { message?: string }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-      <div className="text-center space-y-4">
-        <LoadingSpinner size="xl" />
-        <p className="text-gray-600 dark:text-gray-400 text-lg">{message}</p>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50">
+      <div className="bg-white p-8 rounded-lg shadow-material-2">
+        <LoadingSpinner size="lg" message={message} />
       </div>
     </div>
   );
 }
 
-export function LoadingCard({ message = "Loading..." }: { message?: string }) {
+export function InlineLoader({ message }: { message?: string }) {
   return (
-    <div className="flex items-center justify-center p-8 bg-white dark:bg-gray-800 rounded-lg border">
-      <LoadingSpinner className="mr-3">
-        {message}
-      </LoadingSpinner>
+    <div className="inline-flex items-center gap-2">
+      <LoadingSpinner size="sm" />
+      {message && <span className="text-sm text-muted-foreground">{message}</span>}
     </div>
   );
 }
