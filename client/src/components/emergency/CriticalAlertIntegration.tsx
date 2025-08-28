@@ -151,7 +151,6 @@ export default function CriticalAlertIntegration() {
           body: alert.message,
           icon: '/src/assets/primacy-logo-new.jpg',
           badge: '/src/assets/primacy-logo-new.jpg',
-          vibrate: [200, 100, 200],
           requireInteraction: true
         });
       }
@@ -350,7 +349,7 @@ export default function CriticalAlertIntegration() {
                   <Badge
                     variant={
                       alert.severity === 'critical' ? 'destructive' :
-                      alert.severity === 'high' ? 'warning' : 'secondary'
+                      alert.severity === 'high' ? 'outline' : 'secondary'
                     }
                   >
                     {alert.severity}
