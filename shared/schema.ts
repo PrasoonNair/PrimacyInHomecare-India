@@ -11,6 +11,7 @@ import {
   pgEnum,
   jsonb,
   index,
+  date,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -1384,8 +1385,6 @@ export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type InsertShift = z.infer<typeof insertShiftSchema>;
 export type InsertDailyShiftReport = z.infer<typeof insertDailyShiftReportSchema>;
-export type Assessment = typeof assessments.$inferSelect;
-export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 
 // Payment types (using existing payment tables)
@@ -2331,3 +2330,225 @@ export const widgetConfigurations = pgTable("widget_configurations", {
 export const insertWidgetConfigurationSchema = createInsertSchema(widgetConfigurations);
 export type InsertWidgetConfiguration = z.infer<typeof insertWidgetConfigurationSchema>;
 export type WidgetConfiguration = typeof widgetConfigurations.$inferSelect;
+
+// India-Specific Compliance Tables
+
+// DPDP Act 2023 Compliance - Consent Management
+export const consentArtifacts = pgTable("consent_artifacts", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  subjectId: text("subject_id").notNull(), // Client or User ID
+  consentType: text("consent_type").notNull(), // 'data_processing', 'telemedicine', 'abha_link'
+  purpose: text("purpose").notNull(), // Purpose of data processing
+  locale: text("locale").notNull().default('en'), // 'en', 'ml', 'hi'
+  consentText: text("consent_text").notNull(), // Full consent text shown to user
+  textHash: text("text_hash").notNull(), // SHA-256 hash for integrity
+  grantedBy: text("granted_by").notNull(), // User who granted consent
+  onBehalfOf: text("on_behalf_of"), // For guardians/caregivers
+  signedBlob: text("signed_blob"), // Digital signature or attestation
+  grantedAt: timestamp("granted_at").defaultNow(),
+  revokedAt: timestamp("revoked_at"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  deviceFingerprint: text("device_fingerprint"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ABDM (Ayushman Bharat Digital Mission) Integration
+export const abhaLinks = pgTable("abha_links", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: text("client_id").notNull().references(() => clients.id, { onDelete: 'cascade' }),
+  abhaNumber: text("abha_number").notNull().unique(), // 14-digit ABHA number
+  abhaAddress: text("abha_address"), // username@abdm format
+  verifiedAt: timestamp("verified_at"),
+  verificationMethod: text("verification_method"), // 'otp', 'biometric', 'aadhaar'
+  consentArtifactId: text("consent_artifact_id").references(() => consentArtifacts.id),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Health Professional Registry (HPR) for clinicians
+export const providerHpr = pgTable("provider_hpr", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  hprId: text("hpr_id").notNull().unique(), // HPR registry ID
+  registrationNumber: text("registration_number"), // Professional license number
+  profession: text("profession").notNull(), // 'doctor', 'nurse', 'physiotherapist'
+  qualifications: jsonb("qualifications").default([]), // Array of qualification objects
+  specializations: jsonb("specializations").default([]), // Array of specialization codes
+  verifiedAt: timestamp("verified_at"),
+  expiresAt: timestamp("expires_at"), // License expiry
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Health Facility Registry (HFR) for facilities
+export const facilityHfr = pgTable("facility_hfr", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  facilityName: text("facility_name").notNull(),
+  hfrId: text("hfr_id").notNull().unique(), // HFR registry ID
+  facilityType: text("facility_type").notNull(), // 'hospital', 'clinic', 'home_care'
+  address: text("address").notNull(),
+  district: text("district").notNull(),
+  state: text("state").default('Kerala'),
+  pincode: text("pincode"),
+  contactNumber: text("contact_number"),
+  email: text("email"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Care Episodes - Linking referrals to visits to discharge
+export const episodes = pgTable("episodes", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: text("client_id").notNull().references(() => clients.id, { onDelete: 'cascade' }),
+  abhaNumber: text("abha_number").references(() => abhaLinks.abhaNumber),
+  episodeType: text("episode_type").notNull(), // 'acute', 'chronic', 'rehabilitation', 'palliative'
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date"),
+  diagnosisCodes: jsonb("diagnosis_codes").default([]), // ICD-10 codes array
+  snomedCodes: jsonb("snomed_codes").default([]), // SNOMED CT codes array
+  riskLevel: text("risk_level").default('medium'), // 'low', 'medium', 'high', 'critical'
+  status: text("status").default('active'), // 'active', 'completed', 'discharged', 'transferred'
+  assignedTo: text("assigned_to").references(() => users.id),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Clinical Assessments with standardized tools
+export const clinicalAssessments = pgTable("clinical_assessments", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  episodeId: text("episode_id").references(() => episodes.id, { onDelete: 'cascade' }),
+  clientId: text("client_id").notNull().references(() => clients.id, { onDelete: 'cascade' }),
+  assessmentType: text("assessment_type").notNull(), // 'barthel', 'berg', 'tug', 'gds_15', 'moca', 'mmse', 'mna', 'braden'
+  score: integer("score"),
+  maxScore: integer("max_score"),
+  interpretation: text("interpretation"), // 'independent', 'minimal_help', 'moderate_help', 'severe_dependency'
+  rawData: jsonb("raw_data").notNull(), // Complete assessment responses
+  clinicianId: text("clinician_id").notNull().references(() => users.id),
+  locale: text("locale").default('en'),
+  completedAt: timestamp("completed_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Medication Reconciliation for safety
+export const medicationReconciliation = pgTable("medication_reconciliation", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: text("client_id").notNull().references(() => clients.id, { onDelete: 'cascade' }),
+  episodeId: text("episode_id").references(() => episodes.id),
+  reconciliationType: text("reconciliation_type").notNull(), // 'admission', 'transfer', 'discharge', 'routine'
+  previousMedications: jsonb("previous_medications").default([]),
+  currentMedications: jsonb("current_medications").default([]),
+  changesApproved: jsonb("changes_approved").default([]),
+  discrepancies: jsonb("discrepancies").default([]),
+  clinicianId: text("clinician_id").notNull().references(() => users.id),
+  reviewedAt: timestamp("reviewed_at").defaultNow(),
+  nextReviewDue: timestamp("next_review_due"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Vitals streaming from home monitoring devices
+export const vitalsStream = pgTable("vitals_stream", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: text("client_id").notNull().references(() => clients.id, { onDelete: 'cascade' }),
+  deviceId: text("device_id"), // BLE device identifier
+  vitalType: text("vital_type").notNull(), // 'blood_pressure', 'spo2', 'glucose', 'weight', 'temperature'
+  value: text("value").notNull(), // JSON string for complex values like BP
+  unit: text("unit").notNull(),
+  isManualEntry: boolean("is_manual_entry").default(false),
+  recordedBy: text("recorded_by"), // User ID if manual entry
+  deviceTimestamp: timestamp("device_timestamp"),
+  flags: jsonb("flags").default([]), // Alert flags: 'high', 'low', 'critical'
+  receivedAt: timestamp("received_at").defaultNow(),
+});
+
+// Inventory kits for home care supplies
+export const inventoryKits = pgTable("inventory_kits", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  kitName: text("kit_name").notNull(),
+  kitType: text("kit_type").notNull(), // 'wound_care', 'diabetes_management', 'mobility_aids'
+  items: jsonb("items").notNull(), // Array of items with quantities and costs
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }),
+  assignedTo: text("assigned_to").references(() => clients.id),
+  deployedAt: timestamp("deployed_at"),
+  expectedReturn: timestamp("expected_return"),
+  status: text("status").default('available'), // 'available', 'deployed', 'returned', 'maintenance'
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// GST e-Invoice compliance
+export const einvoiceIrn = pgTable("einvoice_irn", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: text("invoice_id").notNull().references(() => invoices.id, { onDelete: 'cascade' }),
+  irn: text("irn").notNull().unique(), // Invoice Reference Number
+  ackNo: text("ack_no"), // Acknowledgment number from IRP
+  ackDt: timestamp("ack_dt"), // Acknowledgment date-time
+  qrCodeData: text("qr_code_data"), // QR code JSON data
+  signedInvoice: text("signed_invoice"), // Digitally signed invoice
+  cancelledDate: timestamp("cancelled_date"),
+  status: text("status").default('active'), // 'active', 'cancelled'
+  irpResponse: jsonb("irp_response"), // Full IRP response for audit
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// UPI Autopay mandates for recurring payments
+export const upiMandates = pgTable("upi_mandates", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: text("client_id").notNull().references(() => clients.id, { onDelete: 'cascade' }),
+  umn: text("umn").notNull().unique(), // Unique Mandate Number
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  frequency: text("frequency").notNull(), // 'monthly', 'quarterly', 'yearly'
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date"),
+  maxAmount: decimal("max_amount", { precision: 10, scale: 2 }),
+  status: text("status").default('created'), // 'created', 'approved', 'active', 'paused', 'cancelled', 'expired'
+  npciPayload: jsonb("npci_payload"), // Full NPCI mandate payload
+  lastDebitAt: timestamp("last_debit_at"),
+  nextDebitDue: timestamp("next_debit_due"),
+  failureCount: integer("failure_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// India-specific insert schemas
+export const insertConsentArtifactSchema = createInsertSchema(consentArtifacts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAbhaLinkSchema = createInsertSchema(abhaLinks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertEpisodeSchema = createInsertSchema(episodes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertClinicalAssessmentSchema = createInsertSchema(clinicalAssessments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUpiMandateSchema = createInsertSchema(upiMandates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// India-specific types
+export type ConsentArtifact = typeof consentArtifacts.$inferSelect;
+export type InsertConsentArtifact = z.infer<typeof insertConsentArtifactSchema>;
+export type AbhaLink = typeof abhaLinks.$inferSelect;
+export type InsertAbhaLink = z.infer<typeof insertAbhaLinkSchema>;
+export type Episode = typeof episodes.$inferSelect;
+export type InsertEpisode = z.infer<typeof insertEpisodeSchema>;
+export type ClinicalAssessment = typeof clinicalAssessments.$inferSelect;
+export type InsertClinicalAssessment = z.infer<typeof insertClinicalAssessmentSchema>;
+export type UpiMandate = typeof upiMandates.$inferSelect;
+export type InsertUpiMandate = z.infer<typeof insertUpiMandateSchema>;

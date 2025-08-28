@@ -82,6 +82,7 @@ import UserFriendlyOverview from "@/pages/UserFriendlyOverview";
 import ProductivityDashboard from "@/pages/ProductivityDashboard";
 import LandingPage from "@/pages/LandingPage";
 import AppShowcase from "@/pages/AppShowcase";
+import IndiaCompliance from "@/pages/IndiaCompliance";
 import RoleSelector from "@/components/auth/role-login-selector";
 
 function Router() {
@@ -183,6 +184,7 @@ function Router() {
           <Route path="/document-management" component={DocumentManagementPage} />
           <Route path="/communication-features" component={CommunicationFeaturesPage} />
           <Route path="/compliance-qa" component={ComplianceQAPage} />
+          <Route path="/india-compliance" component={IndiaCompliance} />
           <Route path="/mobile-features" component={MobileFeaturesPage} />
           <Route path="/integration-capabilities" component={IntegrationCapabilitiesPage} />
           <Route path="/emergency-management" component={EmergencyManagementPage} />

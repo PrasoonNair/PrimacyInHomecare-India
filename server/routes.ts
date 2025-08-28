@@ -9,6 +9,7 @@ import * as aiInsightsService from "./aiInsightsSimple";
 import salaryRouter from "./routes/salary";
 import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@shared/schema";
 import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertVisitVerificationSchema, insertVisitAlertSchema, insertVisitSchedulePreferenceSchema, insertVisitDocumentationTemplateSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, insertAssessmentFormTemplateSchema, insertAssessmentFormResponseSchema, insertAssessmentScoringScaleSchema, insertFormBuilderElementSchema, insertAssessmentHistorySchema, insertAssessmentScheduleSchema, type UpsertUser } from "@shared/schema";
+import { registerIndiaComplianceRoutes } from "./routes/india-compliance";
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
@@ -110,6 +111,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     setupCareersRoutes(app);
   } catch (error) {
     console.error("Warning: Failed to load careers routes:", error);
+  }
+
+  // India Compliance Routes
+  try {
+    registerIndiaComplianceRoutes(app);
+    console.log('✅ India compliance routes loaded successfully');
+  } catch (error) {
+    console.error("Warning: Failed to load India compliance routes:", error);
   }
 
   // Authentication API routes
