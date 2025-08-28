@@ -27,6 +27,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 
 interface ModernHeaderProps {
@@ -114,7 +115,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3">
             <img 
-              src="/src/assets/primacy-logo-new.jpeg" 
+              src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
               className="h-12 w-auto"
               data-testid="primacy-logo"

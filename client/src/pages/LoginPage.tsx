@@ -13,6 +13,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import CredentialSelector from "@/components/auth/CredentialSelector";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 interface LoginCredentials {
   username: string;
@@ -126,11 +127,14 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
             <img 
-              src="/src/assets/primacy-logo-new.jpeg" 
+              src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
-              className="h-16 w-auto mr-4"
+              className="h-20 w-auto mr-4"
             />
           </div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            Primacy In-Home Care
+          </h1>
           <p className="text-lg text-gray-600 dark:text-gray-300">
             Comprehensive Healthcare CMS Platform for India
           </p>
@@ -288,6 +292,9 @@ export default function LoginPage() {
         <div className="mt-6 text-center">
           <p className="text-xs text-gray-500 dark:text-gray-400">
             MyCareTeam CMS v1.1 - Secure Healthcare Management Platform
+          </p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+            © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia. All rights reserved.
           </p>
         </div>
       </div>

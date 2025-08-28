@@ -28,6 +28,7 @@ import {
   BarChart3
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
 interface ImplementorStats {
   scheduledAssessments: {
@@ -494,6 +495,8 @@ function OldImplementorDashboard() {
             </div>
           </CardContent>
         </Card>
+        
+        <CopyrightFooter />
       </main>
     </div>
   );

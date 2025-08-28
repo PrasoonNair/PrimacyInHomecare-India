@@ -30,6 +30,7 @@ import {
   Award
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
 interface CareTeamMemberStats {
   todaySchedule: {
@@ -511,6 +512,8 @@ function OldCareTeamMemberDashboard() {
             </div>
           </CardContent>
         </Card>
+        
+        <CopyrightFooter />
       </main>
     </div>
   );

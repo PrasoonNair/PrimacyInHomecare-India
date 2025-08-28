@@ -38,6 +38,7 @@ import {
   Plus
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
 interface GeneralManagerStats {
   crossDistrictMetrics: {
@@ -1052,6 +1053,8 @@ function OldGeneralManagerDashboard() {
             )}
           </CardContent>
         </Card>
+        
+        <CopyrightFooter />
       </main>
     </div>
   );

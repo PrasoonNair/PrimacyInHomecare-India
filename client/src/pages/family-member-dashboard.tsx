@@ -31,6 +31,7 @@ import {
   Upload
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
 interface FamilyMemberStats {
   clientInfo: {
@@ -547,6 +548,8 @@ function OldFamilyMemberDashboard() {
             </CardContent>
           </Card>
         </div>
+        
+        <CopyrightFooter />
       </main>
     </div>
   );

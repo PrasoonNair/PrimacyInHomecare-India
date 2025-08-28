@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Users, UserCheck, ArrowRight } from "lucide-react";
 import RoleLoginSelector from "@/components/auth/role-login-selector";
+import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 export default function Landing() {
   const [showRoleSelector, setShowRoleSelector] = useState(false);
@@ -20,10 +21,16 @@ export default function Landing() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
               <img 
-                src="/src/assets/primacy-logo-new.jpeg" 
+                src={primacyLogo} 
                 alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
                 className="h-12 w-auto"
               />
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">
+                  Primacy In-Home Care
+                </h1>
+                <p className="text-xs text-gray-600">Healthcare Management System</p>
+              </div>
             </div>
             
             <div className="flex gap-3">
@@ -235,8 +242,14 @@ export default function Landing() {
       <footer className="bg-gray-50 border-t mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
-            <p className="text-gray-500">
-              © 2024 MyCareTeam. Transforming healthcare delivery across India.
+            <p className="text-sm text-gray-600">
+              MyCareTeam CMS v1.1 - Secure Healthcare Management Platform
+            </p>
+            <p className="text-xs text-gray-500 mt-2">
+              © 2025 Primacy In-Home Care. In Partnership with Primacy Group Australia. All rights reserved.
+            </p>
+            <p className="text-xs text-gray-400 mt-1">
+              Powered by MyCareTeam.online - Comprehensive Healthcare Management System
             </p>
           </div>
         </div>

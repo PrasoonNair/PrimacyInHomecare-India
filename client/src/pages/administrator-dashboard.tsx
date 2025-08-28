@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { 
   Shield, 
   Users, 
@@ -625,6 +626,8 @@ function OldAdministratorDashboard() {
             </div>
           </CardContent>
         </Card>
+        
+        <CopyrightFooter />
       </main>
     </div>
   );

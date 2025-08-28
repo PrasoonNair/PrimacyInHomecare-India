@@ -29,6 +29,7 @@ import {
   Upload
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
 interface ClientStats {
   careSchedule: {
@@ -546,6 +547,8 @@ function OldClientDashboard() {
             </CardContent>
           </Card>
         </div>
+        
+        <CopyrightFooter />
       </main>
     </div>
   );
