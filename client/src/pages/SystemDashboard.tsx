@@ -1,245 +1,453 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useLocation } from "wouter";
-import { useAuth } from "@/hooks/useAuth";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import UserFriendlyWrapper from "@/components/management/UserFriendlyWrapper";
+import SystemOverview from "@/components/management/SystemOverview";
+import UnifiedNavigation from "@/components/navigation/UnifiedNavigation";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { 
   Activity, 
+  Settings, 
+  BarChart3, 
+  Users, 
   Shield, 
-  FileText, 
-  Bell,
-  BarChart3,
-  Settings,
-  ArrowLeft,
-  Users,
+  Zap, 
+  Bell, 
+  Database,
   TrendingUp,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  Target,
+  Building2,
+  DollarSign,
+  FileText,
   Calendar,
-  Clock
+  Heart,
+  Plus,
+  Eye,
+  RefreshCw
 } from "lucide-react";
-import { ServiceQualityDashboard } from "@/components/qa/ServiceQualityDashboard";
-import { ClientFeedbackSystem } from "@/components/qa/ClientFeedbackSystem";
-import { ComplianceMonitoring } from "@/components/qa/ComplianceMonitoring";
-import { PerformanceAnalytics } from "@/components/analytics/PerformanceAnalytics";
-import { NotificationCenter } from "@/components/notifications/NotificationCenter";
-import { DocumentManagement } from "@/components/documents/DocumentManagement";
+
+interface SystemHealthMetric {
+  id: string;
+  name: string;
+  status: 'healthy' | 'warning' | 'error';
+  value: string;
+  description: string;
+  lastUpdated: string;
+}
+
+const systemHealthMetrics: SystemHealthMetric[] = [
+  {
+    id: 'database',
+    name: 'Database Performance',
+    status: 'healthy',
+    value: '99.8%',
+    description: 'Database uptime and response time',
+    lastUpdated: '2 minutes ago'
+  },
+  {
+    id: 'api',
+    name: 'API Response Time',
+    status: 'healthy',
+    value: '145ms',
+    description: 'Average API response time',
+    lastUpdated: '1 minute ago'
+  },
+  {
+    id: 'auth',
+    name: 'Authentication System',
+    status: 'healthy',
+    value: '100%',
+    description: 'User authentication success rate',
+    lastUpdated: '3 minutes ago'
+  },
+  {
+    id: 'workflows',
+    name: 'Workflow Automation',
+    status: 'warning',
+    value: '87%',
+    description: 'Automated workflow success rate',
+    lastUpdated: '5 minutes ago'
+  },
+  {
+    id: 'notifications',
+    name: 'Notification Delivery',
+    status: 'healthy',
+    value: '96%',
+    description: 'Notification delivery success rate',
+    lastUpdated: '4 minutes ago'
+  },
+  {
+    id: 'integrations',
+    name: 'External Integrations',
+    status: 'warning',
+    value: '82%',
+    description: 'Third-party integration status',
+    lastUpdated: '7 minutes ago'
+  }
+];
+
+interface QuickSystemAction {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  route: string;
+  category: string;
+  priority: 'high' | 'medium' | 'low';
+}
+
+const quickSystemActions: QuickSystemAction[] = [
+  {
+    id: 'new-referral',
+    label: 'Create Referral',
+    description: 'Start a new client referral',
+    icon: <Plus className="w-4 h-4" />,
+    route: '/referrals/new',
+    category: 'Operations',
+    priority: 'high'
+  },
+  {
+    id: 'staff-management',
+    label: 'Manage Staff',
+    description: 'View and manage team members',
+    icon: <Users className="w-4 h-4" />,
+    route: '/staff-management',
+    category: 'Management',
+    priority: 'high'
+  },
+  {
+    id: 'quality-review',
+    label: 'Quality Review',
+    description: 'Monitor service quality',
+    icon: <Shield className="w-4 h-4" />,
+    route: '/quality-assurance',
+    category: 'Quality',
+    priority: 'medium'
+  },
+  {
+    id: 'billing-center',
+    label: 'Billing Center',
+    description: 'Invoice and payment management',
+    icon: <DollarSign className="w-4 h-4" />,
+    route: '/billing-invoicing',
+    category: 'Financial',
+    priority: 'medium'
+  },
+  {
+    id: 'schedule-management',
+    label: 'Schedule Management',
+    description: 'Manage shifts and appointments',
+    icon: <Calendar className="w-4 h-4" />,
+    route: '/shift-management',
+    category: 'Operations',
+    priority: 'high'
+  },
+  {
+    id: 'analytics-reports',
+    label: 'Analytics & Reports',
+    description: 'View comprehensive reports',
+    icon: <BarChart3 className="w-4 h-4" />,
+    route: '/reports',
+    category: 'Analytics',
+    priority: 'low'
+  },
+  {
+    id: 'care-plans',
+    label: 'Care Plans',
+    description: 'Create and manage care plans',
+    icon: <Heart className="w-4 h-4" />,
+    route: '/care-plans',
+    category: 'Care',
+    priority: 'medium'
+  },
+  {
+    id: 'emergency-management',
+    label: 'Emergency Management',
+    description: 'Handle critical alerts',
+    icon: <AlertTriangle className="w-4 h-4" />,
+    route: '/emergency-management',
+    category: 'Emergency',
+    priority: 'high'
+  }
+];
 
 export default function SystemDashboard() {
-  const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const [, navigate] = useLocation();
+  const [refreshing, setRefreshing] = useState(false);
 
-  // System metrics
-  const systemMetrics = {
-    activeUsers: 156,
-    totalClients: 342,
-    todayVisits: 48,
-    pendingTasks: 12,
-    systemHealth: 98,
-    uptime: "99.9%"
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    // Simulate refresh
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setRefreshing(false);
   };
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'healthy': return 'text-green-600 bg-green-100 dark:bg-green-950/20';
+      case 'warning': return 'text-orange-600 bg-orange-100 dark:bg-orange-950/20';
+      case 'error': return 'text-red-600 bg-red-100 dark:bg-red-950/20';
+      default: return 'text-gray-600 bg-gray-100 dark:bg-gray-950/20';
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'healthy': return <CheckCircle className="w-4 h-4" />;
+      case 'warning': return <AlertTriangle className="w-4 h-4" />;
+      case 'error': return <AlertTriangle className="w-4 h-4" />;
+      default: return <Activity className="w-4 h-4" />;
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'border-l-red-500';
+      case 'medium': return 'border-l-orange-500';
+      case 'low': return 'border-l-green-500';
+      default: return 'border-l-gray-500';
+    }
+  };
+
+  const healthyMetrics = systemHealthMetrics.filter(m => m.status === 'healthy').length;
+  const warningMetrics = systemHealthMetrics.filter(m => m.status === 'warning').length;
+  const errorMetrics = systemHealthMetrics.filter(m => m.status === 'error').length;
+
+  const breadcrumbs = [
+    { label: 'System Management', route: '/system-dashboard' }
+  ];
+
+  const actions = [
+    <Button 
+      key="refresh" 
+      variant="outline" 
+      onClick={handleRefresh}
+      disabled={refreshing}
+      data-testid="refresh-system"
+    >
+      <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+      Refresh
+    </Button>,
+    <Button 
+      key="settings" 
+      onClick={() => navigate('/settings')}
+      data-testid="system-settings"
+    >
+      <Settings className="w-4 h-4 mr-2" />
+      Settings
+    </Button>
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={() => setLocation("/")}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-3xl font-bold">System Management Center</h1>
-              <p className="text-gray-600">Comprehensive system oversight and management</p>
-            </div>
+    <UserFriendlyWrapper
+      title="System Dashboard"
+      description="Comprehensive overview of all management systems and quick access to key features"
+      breadcrumbs={breadcrumbs}
+      actions={actions}
+    >
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="overview" data-testid="tab-system-overview">
+            <Activity className="w-4 h-4 mr-2" />
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="systems" data-testid="tab-management-systems">
+            <Database className="w-4 h-4 mr-2" />
+            Management Systems
+          </TabsTrigger>
+          <TabsTrigger value="quick-actions" data-testid="tab-quick-actions">
+            <Zap className="w-4 h-4 mr-2" />
+            Quick Actions
+          </TabsTrigger>
+          <TabsTrigger value="health" data-testid="tab-system-health">
+            <Shield className="w-4 h-4 mr-2" />
+            System Health
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Overview Tab */}
+        <TabsContent value="overview" className="space-y-6">
+          {/* System Health Summary */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-2xl font-bold text-green-600">{healthyMetrics}</p>
+                    <p className="text-sm text-gray-600">Healthy Systems</p>
+                  </div>
+                  <CheckCircle className="w-8 h-8 text-green-600" />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-2xl font-bold text-orange-600">{warningMetrics}</p>
+                    <p className="text-sm text-gray-600">Need Attention</p>
+                  </div>
+                  <AlertTriangle className="w-8 h-8 text-orange-600" />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-2xl font-bold text-red-600">{errorMetrics}</p>
+                    <p className="text-sm text-gray-600">Critical Issues</p>
+                  </div>
+                  <AlertTriangle className="w-8 h-8 text-red-600" />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-2xl font-bold text-blue-600">98.5%</p>
+                    <p className="text-sm text-gray-600">Overall Health</p>
+                  </div>
+                  <TrendingUp className="w-8 h-8 text-blue-600" />
+                </div>
+              </CardContent>
+            </Card>
           </div>
-          <div className="flex items-center gap-3">
-            <Badge variant="outline" className="px-3 py-1">
-              <Clock className="h-4 w-4 mr-2" />
-              {new Date().toLocaleDateString()}
-            </Badge>
-            <Button variant="outline">
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
-            </Button>
+
+          {/* Quick Access Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {quickSystemActions.slice(0, 8).map(action => (
+              <Card 
+                key={action.id} 
+                className={`cursor-pointer hover:shadow-md transition-all border-l-4 ${getPriorityColor(action.priority)}`}
+                onClick={() => navigate(action.route)}
+                data-testid={`quick-action-${action.id}`}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
+                      {action.icon}
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-sm">{action.label}</h4>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        {action.description}
+                      </p>
+                      <Badge variant="outline" className="mt-2 text-xs">
+                        {action.category}
+                      </Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
-        </div>
 
-        {/* Quick Metrics */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {/* Navigation Component */}
+          <UnifiedNavigation />
+        </TabsContent>
+
+        {/* Management Systems Tab */}
+        <TabsContent value="systems">
+          <SystemOverview userRole={user?.role} />
+        </TabsContent>
+
+        {/* Quick Actions Tab */}
+        <TabsContent value="quick-actions" className="space-y-6">
           <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Active Users</p>
-                  <p className="text-2xl font-bold">{systemMetrics.activeUsers}</p>
-                </div>
-                <Users className="h-8 w-8 text-blue-500 opacity-50" />
+            <CardHeader>
+              <CardTitle>Quick Actions by Category</CardTitle>
+              <CardDescription>
+                Fast access to frequently used features organized by category
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {['Operations', 'Management', 'Quality', 'Financial', 'Care', 'Analytics', 'Emergency'].map(category => (
+                  <div key={category} className="space-y-3">
+                    <h4 className="font-semibold text-sm text-gray-900 dark:text-white">
+                      {category}
+                    </h4>
+                    <div className="space-y-2">
+                      {quickSystemActions
+                        .filter(action => action.category === category)
+                        .map(action => (
+                          <Button
+                            key={action.id}
+                            variant="outline"
+                            size="sm"
+                            className="w-full justify-start"
+                            onClick={() => navigate(action.route)}
+                            data-testid={`category-action-${action.id}`}
+                          >
+                            {action.icon}
+                            <span className="ml-2">{action.label}</span>
+                          </Button>
+                        ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
-          
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Total Clients</p>
-                  <p className="text-2xl font-bold">{systemMetrics.totalClients}</p>
-                </div>
-                <Users className="h-8 w-8 text-green-500 opacity-50" />
-              </div>
-            </CardContent>
-          </Card>
+        </TabsContent>
 
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Today's Visits</p>
-                  <p className="text-2xl font-bold">{systemMetrics.todayVisits}</p>
-                </div>
-                <Calendar className="h-8 w-8 text-purple-500 opacity-50" />
-              </div>
-            </CardContent>
-          </Card>
+        {/* System Health Tab */}
+        <TabsContent value="health" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {systemHealthMetrics.map(metric => (
+              <Card key={metric.id}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg">{metric.name}</CardTitle>
+                    <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs ${getStatusColor(metric.status)}`}>
+                      {getStatusIcon(metric.status)}
+                      {metric.status}
+                    </div>
+                  </div>
+                  <CardDescription>{metric.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl font-bold">{metric.value}</span>
+                      <span className="text-sm text-gray-500">
+                        Updated {metric.lastUpdated}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div 
+                        className={`h-2 rounded-full ${
+                          metric.status === 'healthy' ? 'bg-green-600' :
+                          metric.status === 'warning' ? 'bg-orange-600' : 'bg-red-600'
+                        }`} 
+                        style={{ 
+                          width: metric.status === 'healthy' ? '95%' : 
+                                 metric.status === 'warning' ? '75%' : '45%' 
+                        }}
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
 
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Pending Tasks</p>
-                  <p className="text-2xl font-bold">{systemMetrics.pendingTasks}</p>
-                </div>
-                <Clock className="h-8 w-8 text-orange-500 opacity-50" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">System Health</p>
-                  <p className="text-2xl font-bold">{systemMetrics.systemHealth}%</p>
-                </div>
-                <Activity className="h-8 w-8 text-green-500 opacity-50" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600">Uptime</p>
-                  <p className="text-2xl font-bold">{systemMetrics.uptime}</p>
-                </div>
-                <TrendingUp className="h-8 w-8 text-indigo-500 opacity-50" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Main Content Tabs */}
-        <Tabs defaultValue="quality" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="quality" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Quality
-            </TabsTrigger>
-            <TabsTrigger value="feedback" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Feedback
-            </TabsTrigger>
-            <TabsTrigger value="compliance" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Compliance
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Analytics
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="flex items-center gap-2">
-              <Bell className="h-4 w-4" />
-              Notifications
-            </TabsTrigger>
-            <TabsTrigger value="documents" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              Documents
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="quality" className="bg-white rounded-lg p-6">
-            <ServiceQualityDashboard />
-          </TabsContent>
-
-          <TabsContent value="feedback" className="bg-white rounded-lg p-6">
-            <ClientFeedbackSystem />
-          </TabsContent>
-
-          <TabsContent value="compliance" className="bg-white rounded-lg p-6">
-            <ComplianceMonitoring />
-          </TabsContent>
-
-          <TabsContent value="analytics" className="bg-white rounded-lg p-6">
-            <PerformanceAnalytics />
-          </TabsContent>
-
-          <TabsContent value="notifications" className="bg-white rounded-lg p-6">
-            <NotificationCenter />
-          </TabsContent>
-
-          <TabsContent value="documents" className="bg-white rounded-lg p-6">
-            <DocumentManagement />
-          </TabsContent>
-        </Tabs>
-
-        {/* Quick Actions */}
-        <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-          <CardHeader>
-            <CardTitle className="text-blue-900">System Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Button 
-                variant="outline" 
-                className="bg-white"
-                onClick={() => setLocation("/quality-assurance")}
-              >
-                Quality Dashboard
-              </Button>
-              <Button 
-                variant="outline" 
-                className="bg-white"
-                onClick={() => setLocation("/reports")}
-              >
-                Generate Reports
-              </Button>
-              <Button 
-                variant="outline" 
-                className="bg-white"
-                onClick={() => setLocation("/staff-management")}
-              >
-                Staff Management
-              </Button>
-              <Button 
-                variant="outline" 
-                className="bg-white"
-                onClick={() => setLocation("/care-teams")}
-              >
-                Care Teams
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <CopyrightFooter className="px-4 py-8" />
-    </div>
+      <CopyrightFooter />
+    </UserFriendlyWrapper>
   );
 }

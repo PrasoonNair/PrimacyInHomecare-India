@@ -76,6 +76,8 @@ import ClientManagement from "@/pages/client-management";
 import HRHiringWorkflow from "@/pages/hr-hiring-workflow";
 import CareersPage from "@/pages/careers";
 import SalaryManagement from "@/pages/SalaryManagement";
+import UserFriendlyDashboard from "@/components/dashboard/UserFriendlyDashboard";
+import UserFriendlyOverview from "@/pages/UserFriendlyOverview";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -197,6 +199,12 @@ function Router() {
           <Route path="/hr-matrix" component={HRMatrix} />
           <Route path="/hr-hiring-workflow" component={HRHiringWorkflow} />
           <Route path="/salary-management" component={SalaryManagement} />
+          
+          {/* User-Friendly Dashboard Routes */}
+          <Route path="/user-friendly-dashboard" component={UserFriendlyDashboard} />
+          <Route path="/user-friendly-overview" component={UserFriendlyOverview} />
+          <Route path="/app-overview" component={UserFriendlyOverview} />
+          <Route path="/app-dashboard" component={UserFriendlyDashboard} />
           
           {/* Enhanced Role-specific dashboards */}
           <Route path="/enhanced-general-manager" component={EnhancedGeneralManagerDashboard} />
