@@ -55,6 +55,17 @@ export class AuthService {
     return credential;
   }
 
+  async getRoleCredentialByUsernameAndRole(username: string, role: string): Promise<RoleCredential | null> {
+    const [credential] = await db.select()
+      .from(roleCredentials)
+      .where(and(
+        eq(roleCredentials.username, username),
+        eq(roleCredentials.role, role as any),
+        eq(roleCredentials.isActive, true)
+      ));
+    return credential || null;
+  }
+
   async authenticateWithPassword(loginData: LoginRequest, ipAddress?: string, userAgent?: string): Promise<User | null> {
     try {
       // Find credential by username and role

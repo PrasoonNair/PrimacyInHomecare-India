@@ -9,6 +9,8 @@ PRIMACY IN-HOME CARE is a comprehensive healthcare management system designed to
 
 - **Primacy Brand Integration**: Implemented comprehensive Primacy In-Home Care branding throughout the platform including new logo design featuring partnership with Primacy Group Australia and MyCareTeam.online. Updated color palette to Primacy professional colors (blue #1e40af, green #059669, orange #ea580c, purple #7c3aed). Applied consistent branding across landing pages, careers page, and all user interfaces. Removed salary suggestions from careers page as requested. (Aug 28, 2025)
 
+- **Simplified Test Credentials System**: Updated authentication system with easy-to-remember test credentials for platform demonstration and testing. Replaced complex passwords with simple format (admin123, test123, etc.) while maintaining security. Created comprehensive credential matrix covering all roles: Super Admin (admin/admin123), Administrator (administrator/admin123), Implementor (implementor/impl123), Caregiver (caregiver/care123), Client (client/client123), Family (family/family123), HR (hr/hr123), Finance (finance/finance123). System displays clear login guide on startup for easy access during development and demonstrations. (Aug 28, 2025)
+
 - **Kerala State Localization**: Fully localized the platform for Kerala state operations. Updated all location references from multiple Indian cities to Kerala districts (Thiruvananthapuram, Kochi, Kozhikode, Thrissur, Kottayam). Updated credentials, contact information, and seed data with Kerala-specific districts and culturally appropriate names. Changed email domains to primacykeralahealthcare.in. Platform now serves all 14 Kerala districts with focused healthcare delivery. (Jan 25, 2025)
 
 # User Preferences
