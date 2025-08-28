@@ -72,6 +72,7 @@ import IntegrationCapabilitiesPage from "@/pages/integration-capabilities";
 import EmergencyManagementPage from "@/pages/emergency-management";
 import ClientManagement from "@/pages/client-management";
 import HRHiringWorkflow from "@/pages/hr-hiring-workflow";
+import CareersPage from "@/pages/careers";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -201,6 +202,9 @@ function Router() {
           <Route path="/hr-dashboard" component={HRDashboard} />
           <Route path="/hr-matrix" component={HRMatrix} />
           <Route path="/hr-hiring-workflow" component={HRHiringWorkflow} />
+          
+          {/* Public Careers Route */}
+          <Route path="/careers" component={CareersPage} />
           
           {/* Enhanced Role-specific dashboards */}
           <Route path="/enhanced-general-manager" component={EnhancedGeneralManagerDashboard} />

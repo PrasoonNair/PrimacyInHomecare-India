@@ -36,6 +36,15 @@ export default function Landing() {
             
             <div className="flex gap-3">
               <Button 
+                variant="outline"
+                onClick={() => window.location.href = '/careers'}
+                className="border-orange-500 text-orange-600 hover:bg-orange-50"
+                data-testid="button-join-team"
+              >
+                <Users className="w-4 h-4 mr-2" />
+                Join Our Team
+              </Button>
+              <Button 
                 onClick={() => setShowRoleSelector(true)}
                 className="bg-primary-500 hover:bg-primary-600 text-white"
                 data-testid="button-choose-role"
@@ -83,7 +92,7 @@ export default function Landing() {
             </Badge>
           </div>
           
-          {/* Role-based Access CTA */}
+          {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <Button 
               size="lg" 
@@ -93,6 +102,15 @@ export default function Landing() {
             >
               <UserCheck className="mr-2 w-5 h-5" />
               Multi-Authentication Login
+            </Button>
+            <Button 
+              size="lg" 
+              className="bg-orange-500 text-white hover:bg-orange-600 px-8 py-3 text-lg"
+              onClick={() => window.location.href = '/careers'}
+              data-testid="button-main-careers"
+            >
+              <Users className="mr-2 w-5 h-5" />
+              Join Our Care Team
             </Button>
             <Button 
               size="lg" 
@@ -220,6 +238,65 @@ export default function Landing() {
                 <span className="text-gray-700">Secure family member access</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Career Opportunities Section */}
+        <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg shadow-material-2 p-8 mt-12">
+          <div className="text-center mb-8">
+            <h3 className="text-3xl font-bold text-gray-900 mb-4">
+              Join India's Leading In-Home Care Network
+            </h3>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+              Be part of a mission-driven team providing compassionate care to elderly citizens across India. 
+              Competitive salaries, comprehensive benefits, and meaningful work await.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div className="text-center p-4">
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Users className="w-6 h-6 text-orange-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-1">Care Workers</h4>
+              <p className="text-sm text-gray-600">₹25,000 - ₹45,000</p>
+            </div>
+            
+            <div className="text-center p-4">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <UserCheck className="w-6 h-6 text-blue-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-1">Care Coordinators</h4>
+              <p className="text-sm text-gray-600">₹40,000 - ₹65,000</p>
+            </div>
+            
+            <div className="text-center p-4">
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Shield className="w-6 h-6 text-green-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-1">Nurse Practitioners</h4>
+              <p className="text-sm text-gray-600">₹50,000 - ₹80,000</p>
+            </div>
+            
+            <div className="text-center p-4">
+              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Heart className="w-6 h-6 text-purple-600" />
+              </div>
+              <h4 className="font-semibold text-gray-900 mb-1">Administrative</h4>
+              <p className="text-sm text-gray-600">₹30,000 - ₹60,000</p>
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <Button 
+              size="lg" 
+              className="bg-orange-500 text-white hover:bg-orange-600 px-8 py-3 text-lg"
+              onClick={() => window.location.href = '/careers'}
+              data-testid="button-view-positions"
+            >
+              View Open Positions & Apply
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
           </div>
         </div>
 

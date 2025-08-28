@@ -84,6 +84,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log('HR hiring workflow routes not available yet:', error);
   }
 
+  // Careers/Job Application Routes
+  try {
+    const { setupCareersRoutes } = await import('./routes/careersRoutes');
+    setupCareersRoutes(app);
+  } catch (error) {
+    console.error("Warning: Failed to load careers routes:", error);
+  }
+
   // Authentication API routes
   app.post('/api/auth/password-reset-request', async (req, res) => {
     try {
