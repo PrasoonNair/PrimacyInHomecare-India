@@ -72,7 +72,6 @@ export default function Header() {
                 alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
                 className="h-12 w-auto"
               />
-              </div>
             </div>
             
             {/* Main Navigation */}

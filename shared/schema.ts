@@ -1414,7 +1414,7 @@ export const assessmentHistory = pgTable("assessment_history", {
   interventionsRecommended: text("interventions_recommended"),
   followUpScheduled: timestamp("follow_up_scheduled"),
   status: varchar("status").notNull(), // completed, reviewed, archived
-  previousAssessmentId: varchar("previous_assessment_id").references(() => assessmentHistory.id),
+  previousAssessmentId: varchar("previous_assessment_id"),
   metadata: jsonb("metadata"), // additional tracking data
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -1950,22 +1950,31 @@ export type LoginRequest = z.infer<typeof loginSchema>;
 export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
 export type PasswordReset = z.infer<typeof passwordResetSchema>;
 
-// Payment insert schema
-export const insertPaymentSchema = createInsertSchema(payments);
+// Payment-related insert schemas
+export const insertPaymentSchema = createInsertSchema(payments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertInsuranceClaimSchema = createInsertSchema(insuranceClaims).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPaymentReminderSchema = createInsertSchema(paymentReminders).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertXeroSettingsSchema = createInsertSchema(xeroSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Payment-related insert types
 export type InsertPayment = z.infer<typeof insertPaymentSchema>;
-export type Payment = typeof payments.$inferSelect;
-
-// Insurance claim insert schema
-export const insertInsuranceClaimSchema = createInsertSchema(insuranceClaims);
 export type InsertInsuranceClaim = z.infer<typeof insertInsuranceClaimSchema>;
-export type InsuranceClaim = typeof insuranceClaims.$inferSelect;
-
-// Payment reminder insert schema
-export const insertPaymentReminderSchema = createInsertSchema(paymentReminders);
 export type InsertPaymentReminder = z.infer<typeof insertPaymentReminderSchema>;
-export type PaymentReminder = typeof paymentReminders.$inferSelect;
-
-// XERO settings insert schema
-export const insertXeroSettingsSchema = createInsertSchema(xeroSettings);
 export type InsertXeroSettings = z.infer<typeof insertXeroSettingsSchema>;
-export type XeroSettings = typeof xeroSettings.$inferSelect;

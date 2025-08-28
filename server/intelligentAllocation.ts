@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { users, careWorkerAvailability, careWorkerAllocations, clients, shifts, visits } from "@/shared/schema";
+import { users, careWorkerAvailability, careWorkerAllocations, clients, shifts, visits, visitSchedulePreferences } from "../shared/schema";
 import { eq, and, gte, lte, desc, count, sql } from "drizzle-orm";
 
 export interface AllocationCriteria {
@@ -235,20 +235,22 @@ export class IntelligentAllocationEngine {
 
   private async calculateClientPreference(workerId: string, request: AllocationRequest): Promise<number> {
     try {
-      // Check client preferences from database
-      const [client] = await db
-        .select()
-        .from(clients)
-        .where(eq(clients.id, request.clientId));
-
-      if (!client) return 0.5; // Neutral if no client data
-
-      const preferences = client.caregiverPreferences as any || {};
-      
+      // Check request-level preferences first
       if (request.preferredCaregivers?.includes(workerId)) return 1.0;
       if (request.blacklistedCaregivers?.includes(workerId)) return 0.0;
-      if (preferences.preferred?.includes(workerId)) return 0.9;
-      if (preferences.blacklisted?.includes(workerId)) return 0.1;
+
+      // Check client preferences from database
+      const [preferences] = await db
+        .select()
+        .from(visitSchedulePreferences)
+        .where(eq(visitSchedulePreferences.clientId, request.clientId));
+
+      if (!preferences) return 0.5; // Neutral if no client data
+
+      const caregiverPrefs = preferences.caregiverPreferences as any || {};
+      
+      if (caregiverPrefs.preferred?.includes(workerId)) return 0.9;
+      if (caregiverPrefs.blacklisted?.includes(workerId)) return 0.1;
 
       return 0.5; // Neutral preference
     } catch (error) {
