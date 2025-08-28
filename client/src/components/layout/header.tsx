@@ -17,7 +17,7 @@ import { QuickSearchModal } from "@/components/search/QuickSearchModal";
 import { Heart, Bell, Contrast, Mic, Settings, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 export default function Header() {
   const { user } = useAuth();

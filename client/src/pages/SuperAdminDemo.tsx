@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, Shield, CheckCircle, ArrowRight, LogIn } from "lucide-react";
 import { useLocation } from "wouter";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 export default function SuperAdminDemo() {
   const [, setLocation] = useLocation();

@@ -1,4 +1,4 @@
-import primacyLogo from "@/assets/primacy-logo-new.jpeg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 interface LogoHeaderProps {
   className?: string;

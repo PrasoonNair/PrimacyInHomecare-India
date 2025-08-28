@@ -22,7 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 interface NavigationItem {
   label: string;

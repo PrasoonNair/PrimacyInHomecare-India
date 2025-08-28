@@ -13,7 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
 import { FileText, MapPin, Users, Heart, Shield, Award } from "lucide-react";
 import { z } from "zod";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 const applicationSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),

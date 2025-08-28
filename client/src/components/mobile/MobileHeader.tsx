@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Menu, X, Home, Calendar, Users, Bell, User } from "lucide-react";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";

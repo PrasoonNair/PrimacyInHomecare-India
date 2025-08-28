@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Users, UserCheck, ArrowRight } from "lucide-react";
 import RoleLoginSelector from "@/components/auth/role-login-selector";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 export default function Landing() {
   const [showRoleSelector, setShowRoleSelector] = useState(false);

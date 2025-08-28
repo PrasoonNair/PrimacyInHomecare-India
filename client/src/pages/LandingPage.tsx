@@ -32,7 +32,7 @@ import {
   MapPin,
   User
 } from "lucide-react";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 interface Feature {
   id: string;

@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 interface CareTeamMemberStats {
   todaySchedule: {

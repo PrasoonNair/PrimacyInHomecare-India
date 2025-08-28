@@ -149,8 +149,8 @@ export default function CriticalAlertIntegration() {
       if (permission === 'granted') {
         new Notification(alert.title, {
           body: alert.message,
-          icon: '/src/assets/primacy-logo.svg',
-          badge: '/src/assets/primacy-logo.svg',
+          icon: '/src/assets/primacy-logo-new.jpg',
+          badge: '/src/assets/primacy-logo-new.jpg',
           vibrate: [200, 100, 200],
           requireInteraction: true
         });

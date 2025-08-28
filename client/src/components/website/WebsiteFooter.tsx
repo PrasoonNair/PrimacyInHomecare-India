@@ -12,7 +12,7 @@ import {
   Facebook,
   ArrowRight
 } from "lucide-react";
-import primacyLogo from "@/assets/primacy-logo.svg";
+import primacyLogo from "@/assets/primacy-logo-new.jpg";
 
 interface FooterLink {
   label: string;
