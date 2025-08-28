@@ -78,6 +78,7 @@ import CareersPage from "@/pages/careers";
 import SalaryManagement from "@/pages/SalaryManagement";
 import UserFriendlyDashboard from "@/components/dashboard/UserFriendlyDashboard";
 import UserFriendlyOverview from "@/pages/UserFriendlyOverview";
+import ProductivityDashboard from "@/pages/ProductivityDashboard";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -205,6 +206,8 @@ function Router() {
           <Route path="/user-friendly-overview" component={UserFriendlyOverview} />
           <Route path="/app-overview" component={UserFriendlyOverview} />
           <Route path="/app-dashboard" component={UserFriendlyDashboard} />
+          <Route path="/productivity-dashboard" component={ProductivityDashboard} />
+          <Route path="/productivity-center" component={ProductivityDashboard} />
           
           {/* Enhanced Role-specific dashboards */}
           <Route path="/enhanced-general-manager" component={EnhancedGeneralManagerDashboard} />
