@@ -79,6 +79,8 @@ import SalaryManagement from "@/pages/SalaryManagement";
 import UserFriendlyDashboard from "@/components/dashboard/UserFriendlyDashboard";
 import UserFriendlyOverview from "@/pages/UserFriendlyOverview";
 import ProductivityDashboard from "@/pages/ProductivityDashboard";
+import LandingPage from "@/pages/LandingPage";
+import AppShowcase from "@/pages/AppShowcase";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -106,7 +108,10 @@ function Router() {
       {isLoading ? (
         <Route path="/" component={() => <FullPageLoader message="Loading your dashboard..." />} />
       ) : !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={LandingPage} />
+          <Route path="/landing" component={Landing} />
+        </>
       ) : (
         <>
           {/* Role-based dashboard routing */}
@@ -208,6 +213,9 @@ function Router() {
           <Route path="/app-dashboard" component={UserFriendlyDashboard} />
           <Route path="/productivity-dashboard" component={ProductivityDashboard} />
           <Route path="/productivity-center" component={ProductivityDashboard} />
+          <Route path="/app-showcase" component={AppShowcase} />
+          <Route path="/app-website" component={AppShowcase} />
+          <Route path="/mobile-app" component={AppShowcase} />
           
           {/* Enhanced Role-specific dashboards */}
           <Route path="/enhanced-general-manager" component={EnhancedGeneralManagerDashboard} />
