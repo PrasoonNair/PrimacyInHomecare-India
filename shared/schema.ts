@@ -853,6 +853,100 @@ export const dailyShiftReports = pgTable("daily_shift_reports", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Salary recommendation table
+export const salaryRecommendations = pgTable("salary_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  role: varchar("role").notNull(),
+  experienceYears: integer("experience_years"),
+  currentSalary: decimal("current_salary", { precision: 10, scale: 2 }),
+  recommendedSalary: decimal("recommended_salary", { precision: 10, scale: 2 }).notNull(),
+  minSalary: decimal("min_salary", { precision: 10, scale: 2 }).notNull(),
+  maxSalary: decimal("max_salary", { precision: 10, scale: 2 }).notNull(),
+  hourlyRate: decimal("hourly_rate", { precision: 8, scale: 2 }).notNull(),
+  weeklyHours: integer("weekly_hours").notNull().default(48),
+  calculationMethod: varchar("calculation_method"), // market_based, performance_based, experience_based
+  performanceScore: decimal("performance_score", { precision: 3, scale: 2 }), // 0-10
+  marketFactor: decimal("market_factor", { precision: 3, scale: 2 }).default('1.00'), // Adjustment factor
+  notes: text("notes"),
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvalStatus: varchar("approval_status").default("pending"), // pending, approved, rejected
+  effectiveDate: timestamp("effective_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Timesheet entries for tracking actual work hours
+export const timesheets = pgTable("timesheets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  shiftId: varchar("shift_id").references(() => shifts.id),
+  date: timestamp("date").notNull(),
+  clockIn: timestamp("clock_in").notNull(),
+  clockOut: timestamp("clock_out"),
+  breakMinutes: integer("break_minutes").default(0),
+  totalHours: decimal("total_hours", { precision: 4, scale: 2 }),
+  hourlyRate: decimal("hourly_rate", { precision: 8, scale: 2 }).notNull(),
+  regularHours: decimal("regular_hours", { precision: 4, scale: 2 }).default('0'),
+  overtimeHours: decimal("overtime_hours", { precision: 4, scale: 2 }).default('0'),
+  holidayHours: decimal("holiday_hours", { precision: 4, scale: 2 }).default('0'),
+  nightShiftHours: decimal("night_shift_hours", { precision: 4, scale: 2 }).default('0'),
+  totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }),
+  status: varchar("status").default("draft"), // draft, submitted, approved, paid, disputed
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvalDate: timestamp("approval_date"),
+  notes: text("notes"),
+  clientId: varchar("client_id").references(() => clients.id),
+  packageType: varchar("package_type"), // 2-6hrs, 8hrs, 12hrs, 24hrs, custom
+  billingRate: decimal("billing_rate", { precision: 8, scale: 2 }), // Client billing rate
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payroll summaries
+export const payrollSummaries = pgTable("payroll_summaries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  payPeriodStart: timestamp("pay_period_start").notNull(),
+  payPeriodEnd: timestamp("pay_period_end").notNull(),
+  totalRegularHours: decimal("total_regular_hours", { precision: 6, scale: 2 }).default('0'),
+  totalOvertimeHours: decimal("total_overtime_hours", { precision: 6, scale: 2 }).default('0'),
+  totalHolidayHours: decimal("total_holiday_hours", { precision: 6, scale: 2 }).default('0'),
+  totalNightHours: decimal("total_night_hours", { precision: 6, scale: 2 }).default('0'),
+  regularPay: decimal("regular_pay", { precision: 10, scale: 2 }).default('0'),
+  overtimePay: decimal("overtime_pay", { precision: 10, scale: 2 }).default('0'),
+  holidayPay: decimal("holiday_pay", { precision: 10, scale: 2 }).default('0'),
+  nightShiftPay: decimal("night_shift_pay", { precision: 10, scale: 2 }).default('0'),
+  bonuses: decimal("bonuses", { precision: 10, scale: 2 }).default('0'),
+  deductions: decimal("deductions", { precision: 10, scale: 2 }).default('0'),
+  netPay: decimal("net_pay", { precision: 10, scale: 2 }).notNull(),
+  grossPay: decimal("gross_pay", { precision: 10, scale: 2 }).notNull(),
+  paymentMethod: varchar("payment_method"), // bank_transfer, cash, check
+  paymentStatus: varchar("payment_status").default("pending"), // pending, processing, paid, failed
+  paymentDate: timestamp("payment_date"),
+  processedBy: varchar("processed_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Package billing rates configuration
+export const billingRates = pgTable("billing_rates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  packageType: varchar("package_type").notNull().unique(), // 2-6hrs, 8hrs, 12hrs, 24hrs
+  minHours: integer("min_hours").notNull(),
+  maxHours: integer("max_hours").notNull(),
+  baseRate: decimal("base_rate", { precision: 8, scale: 2 }).notNull(),
+  discountPercentage: decimal("discount_percentage", { precision: 5, scale: 2 }).default('0'),
+  finalRate: decimal("final_rate", { precision: 8, scale: 2 }).notNull(),
+  currency: varchar("currency").default("INR"),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  effectiveFrom: timestamp("effective_from").notNull(),
+  effectiveTo: timestamp("effective_to"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   client: one(clients, { fields: [users.id], references: [clients.userId] }),
@@ -2162,6 +2256,41 @@ export type InsertLoginAuditLog = z.infer<typeof insertLoginAuditLogSchema>;
 export type LoginRequest = z.infer<typeof loginSchema>;
 export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
 export type PasswordReset = z.infer<typeof passwordResetSchema>;
+
+// Salary and timesheet schemas
+export const insertSalaryRecommendationSchema = createInsertSchema(salaryRecommendations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTimesheetSchema = createInsertSchema(timesheets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPayrollSummarySchema = createInsertSchema(payrollSummaries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertBillingRateSchema = createInsertSchema(billingRates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Salary and timesheet types
+export type SalaryRecommendation = typeof salaryRecommendations.$inferSelect;
+export type InsertSalaryRecommendation = z.infer<typeof insertSalaryRecommendationSchema>;
+export type Timesheet = typeof timesheets.$inferSelect;
+export type InsertTimesheet = z.infer<typeof insertTimesheetSchema>;
+export type PayrollSummary = typeof payrollSummaries.$inferSelect;
+export type InsertPayrollSummary = z.infer<typeof insertPayrollSummarySchema>;
+export type BillingRate = typeof billingRates.$inferSelect;
+export type InsertBillingRate = z.infer<typeof insertBillingRateSchema>;
 
 // Payment-related insert schemas
 export const insertPaymentSchema = createInsertSchema(payments).omit({

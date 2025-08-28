@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { ArrowLeft, FileText, Send, CheckCircle, User, Activity } from "lucide-react";
 import { CarePackageSelector } from "@/components/care-packages/CarePackageSelector";
 import { ServiceAgreement } from "@/components/care-packages/ServiceAgreement";
+import { PackageBillingIntegration } from "@/components/care-packages/PackageBillingIntegration";
 
 export default function CarePackageSelection() {
   const [, setLocation] = useLocation();

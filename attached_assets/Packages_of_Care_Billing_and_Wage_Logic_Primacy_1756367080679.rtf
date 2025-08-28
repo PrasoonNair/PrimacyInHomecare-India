@@ -1,0 +1,91 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Arial;}{\f1 Courier New;}}
+\fs36\b Packages of Care – Billing & Wage Logic (Developer Document)\b0\par
+\fs22 Generated: August 28, 2025\par\par
+\fs28\b 1. Billing Logic (Packages of Care)\b0\fs22\par
+\b Business Rules:\b0\par
+• Base rate ₹300/hr applies to 2–6 hours (1:1 care). No discount.\par
+• Tiered discounts apply from 8 hours, reaching ₹80/hr at 24 hours.\par
+• Rates configurable via data mapping; see Section 4.\par\par
+\b Tiered Rates (default):\b0\par
+• 2–6 hours (1:1 care): ₹300/hr\par
+• 8 hours: ₹250/hr\par
+• 12 hours: ₹180/hr\par
+• 24 hours: ₹80/hr\par
+\par
+\b Interpolation (for non-standard hours between 6 and 24):\b0\par
+{\f1 rate(h) = 300 - \{(300 - 80) / (24 - 6)\} * (h - 6)}\par
+{\f1 where 6 < h < 24}\par\par
+\b Pseudocode:\b0\par
+{\f1
+INPUT: requested_hours\par
+IF 2 <= requested_hours <= 6: rate_per_hour = 300\par
+ELSE IF requested_hours == 8: rate_per_hour = 250\par
+ELSE IF requested_hours == 12: rate_per_hour = 180\par
+ELSE IF requested_hours == 24: rate_per_hour = 80\par
+ELSE: rate_per_hour = 300 - ((300-80)/(24-6)) * (requested_hours - 6)\par
+TOTAL_COST = requested_hours * rate_per_hour\par
+}\par\par
+\b Worked Billing Examples:\b0\par
+• 4 hours: ₹300/hr × 4 = ₹1200\par
+• 8 hours: ₹250/hr × 8 = ₹2000\par
+• 12 hours: ₹180/hr × 12 = ₹2160\par
+• 24 hours: ₹80/hr × 24 = ₹1920\par
+\par
+\fs28\b 2. Wage Logic (Care Staff)\b0\fs22\par
+\b Assumptions:\b0\par
+• Max annual salary: ₹24000\par
+• Workload: 48 hrs/week, 52 weeks/year → 2496 hrs/year\par\par
+\b Formulas:\b0\par
+{\f1 total_annual_hours = weekly_hours * 52}\par
+{\f1 hourly_wage = min(annual_salary, 24000) / total_annual_hours}\par\par
+\b Derived Hourly Wage at Cap:\b0\par
+• Exact: ₹9.62/hr\par
+• Rounded operational rate: ₹9.62/hr\par\par
+\b Pseudocode:\b0\par
+{\f1
+INPUT: annual_salary, weekly_hours\par
+annual_salary_capped = min(annual_salary, 24000)\par
+total_annual_hours = weekly_hours * 52\par
+hourly_wage = annual_salary_capped / total_annual_hours\par
+}\par\par
+\b Wage Examples:\b0\par
+• At cap (₹24000 p.a., 48 hrs/week): hourly ≈ ₹9.62/hr\par
+• If annual salary = ₹18,000 (48 hrs/week): 18,000 / 2,496 ≈ ₹7.21/hr\par
+• If weekly hours drop to 36 (cap): 24,000 / 1,872 ≈ ₹12.82/hr\par\par
+\fs28\b 3. Margin Illustration (Revenue − Wage Cost)\b0\fs22\par
+(Using rounded hourly wage at cap: ₹9.62/hr)\par
+• 4 hours: Revenue ₹1200 − Wage ₹38.48 = Gross Margin ₹1161.52\par
+• 8 hours: Revenue ₹2000 − Wage ₹76.96 = Gross Margin ₹1923.04\par
+• 12 hours: Revenue ₹2160 − Wage ₹115.44 = Gross Margin ₹2044.56\par
+• 24 hours: Revenue ₹1920 − Wage ₹230.88 = Gross Margin ₹1689.12\par
+\par
+\fs28\b 4. Config & API Contract (Reference)\b0\fs22\par
+\b Config (JSON):\b0\par
+{\f1
+{\par
+  "billing": {\par
+    "base_rate": 300,\par
+    "packages": {"2-6": 300, "8": 250, "12": 180, "24": 80},\par
+    "interpolate_between_6_and_24": true\par
+  },\par
+  "wages": {\par
+    "max_annual_salary": 24000,\par
+    "default_weekly_hours": 48\par
+  }\par
+}\par
+}\par\par
+\b REST Sketch:\b0\par
+{\f1
+POST /v1/pricing/quote  →  {hours} → {hourly_rate, total_cost}\par
+POST /v1/wage/compute   →  {annual_salary, weekly_hours} → {hourly_wage}\par
+}\par\par
+\b Validation & Rounding:\b0\par
+• Validate hours: integer between 2 and 24; reject <2.\par
+• Round displayed currency to 2 decimals; keep internal precision (>= 4 decimals).\par
+• Keep rate tables configurable and auditable.\par\par
+\b Notes:\b0\par
+• Align this document with your 'reynold-demo-1' service layer for deterministic testing.\par
+• Add feature flags to enable/disable interpolation.\par
+• Consider future support for multi-staff, travel time, and public holiday loadings.\par
+}
