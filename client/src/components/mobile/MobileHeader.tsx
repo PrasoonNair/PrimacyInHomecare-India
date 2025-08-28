@@ -74,7 +74,7 @@ export default function MobileHeader() {
             <img 
               src={primacyLogo} 
               alt="Primacy In-Home Care" 
-              className="h-8"
+              className="h-16"
             />
           </div>
           

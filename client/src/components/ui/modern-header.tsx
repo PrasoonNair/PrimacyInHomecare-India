@@ -94,7 +94,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:bg-slate-900/95 dark:supports-[backdrop-filter]:bg-slate-900/60">
-      <div className="container flex h-16 items-center justify-between px-4">
+      <div className="container flex h-24 items-center justify-between px-4">
         {/* Left side - Logo and Mobile Menu */}
         <div className="flex items-center gap-4">
           {/* Mobile menu button */}
@@ -117,7 +117,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
             <img 
               src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
-              className="h-16 w-auto"
+              className="h-20 w-auto"
               data-testid="primacy-logo"
             />
             <span className="text-xl font-montserrat font-bold ml-3" style={{ color: '#333333' }}>

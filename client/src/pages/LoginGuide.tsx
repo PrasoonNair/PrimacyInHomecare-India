@@ -252,7 +252,7 @@ export default function LoginGuide() {
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <img src={primacyLogo} alt="Primacy In-Home Care" className="h-12" />
+              <img src={primacyLogo} alt="Primacy In-Home Care" className="h-20" />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                   Login Guide & Credentials

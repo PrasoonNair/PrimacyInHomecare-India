@@ -104,7 +104,7 @@ export function UserFriendlyNavigation() {
             <img 
               src={primacyLogo} 
               alt="Primacy In-Home Care" 
-              className="h-10 w-auto mb-2"
+              className="h-16 w-auto mb-2"
             />
             <SheetTitle>Navigation Menu</SheetTitle>
           </SheetHeader>
@@ -150,7 +150,7 @@ export function UserFriendlyNavigation() {
           <img 
             src={primacyLogo} 
             alt="Primacy In-Home Care" 
-            className="h-12 w-auto"
+            className="h-20 w-auto"
           />
           {user && (
             <div className="mt-4">

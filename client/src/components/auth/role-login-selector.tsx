@@ -144,7 +144,7 @@ export default function RoleLoginSelector() {
             <img 
               src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
-              className="h-16 w-auto"
+              className="h-20 w-auto"
             />
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">

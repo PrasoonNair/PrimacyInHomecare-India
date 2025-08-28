@@ -7,9 +7,9 @@ interface LogoHeaderProps {
 
 export function LogoHeader({ className = "", size = "md" }: LogoHeaderProps) {
   const sizeClasses = {
-    sm: "h-8",
-    md: "h-12", 
-    lg: "h-16"
+    sm: "h-12",
+    md: "h-20", 
+    lg: "h-24"
   };
 
   return (

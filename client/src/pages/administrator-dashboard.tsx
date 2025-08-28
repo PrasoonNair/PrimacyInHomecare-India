@@ -194,7 +194,7 @@ function OldAdministratorDashboard() {
               <img 
                 src={primacyLogo} 
                 alt="Primacy In-Home Care" 
-                className="h-16 w-auto"
+                className="h-20 w-auto"
               />
               <div className="border-l border-gray-300 pl-4">
                 <div className="flex items-center gap-2">

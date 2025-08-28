@@ -43,7 +43,7 @@ export default function SuperAdminDemo() {
             <img 
               src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
-              className="h-12 w-auto mr-4"
+              className="h-20 w-auto mr-4"
             />
             <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
               Super Admin Login Demo
