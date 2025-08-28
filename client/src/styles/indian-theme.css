@@ -448,36 +448,40 @@
   }
 }
 
-/* Updated Healthcare Color Palette */
-/* Primary Colors - Blue-Teal (#399B8E) */
-.bg-primary-50 { background-color: hsl(186, 47%, 98%); }
-.bg-primary-100 { background-color: hsl(186, 47%, 95%); }
-.bg-primary-500 { background-color: hsl(186, 47%, 42%); }
-.bg-primary-600 { background-color: hsl(186, 47%, 35%); }
-.bg-primary-700 { background-color: hsl(186, 47%, 28%); }
+/* New Brand Color Palette */
+/* Primary Colors - Brand Teal (#389b8e) */
+.bg-primary-50 { background-color: #f0f9f8; }
+.bg-primary-100 { background-color: #ccf2ee; }
+.bg-primary-500 { background-color: #389b8e; }
+.bg-primary-600 { background-color: #2d7a70; }
+.bg-primary-700 { background-color: #235a52; }
 
-.text-primary-500 { color: hsl(186, 47%, 42%); }
-.text-primary-600 { color: hsl(186, 47%, 35%); }
-.text-primary-700 { color: hsl(186, 47%, 28%); }
+.text-primary-500 { color: #389b8e; }
+.text-primary-600 { color: #2d7a70; }
+.text-primary-700 { color: #235a52; }
 
-/* Secondary Colors - Fresh Green (#8AB04B) */
-.bg-secondary-50 { background-color: hsl(76, 29%, 97%); }
-.bg-secondary-100 { background-color: hsl(76, 29%, 92%); }
-.bg-secondary-500 { background-color: hsl(76, 29%, 49%); }
-.bg-secondary-600 { background-color: hsl(76, 29%, 42%); }
-.bg-secondary-700 { background-color: hsl(76, 29%, 35%); }
+/* Secondary Colors - Brand Green (#88af49) */
+.bg-secondary-50 { background-color: #f4f8ed; }
+.bg-secondary-100 { background-color: #e4efd1; }
+.bg-secondary-500 { background-color: #88af49; }
+.bg-secondary-600 { background-color: #6d8c3a; }
+.bg-secondary-700 { background-color: #52692c; }
 
-.text-secondary-500 { color: hsl(76, 29%, 49%); }
-.text-secondary-600 { color: hsl(76, 29%, 42%); }
-.text-secondary-700 { color: hsl(76, 29%, 35%); }
+.text-secondary-500 { color: #88af49; }
+.text-secondary-600 { color: #6d8c3a; }
+.text-secondary-700 { color: #52692c; }
 
-/* Accent Colors - Warm Orange (#FF8E28) */
-.bg-accent-500 { background-color: hsl(27, 100%, 56%); }
-.bg-accent-600 { background-color: hsl(27, 100%, 49%); }
+/* Accent Colors - Brand Orange (#fe8e29) */
+.bg-accent-500 { background-color: #fe8e29; }
+.bg-accent-600 { background-color: #e67e24; }
 
-.text-accent-500 { color: hsl(27, 100%, 56%); }
-.text-accent-600 { color: hsl(27, 100%, 49%); }
+.text-accent-500 { color: #fe8e29; }
+.text-accent-600 { color: #e67e24; }
 
-/* Background Utilities - Off-white shades */
-.bg-off-white { background-color: hsl(60, 100%, 98.6%); }
-.bg-off-white-2 { background-color: hsl(60, 100%, 99.2%); }
+/* Typography Utilities */
+.font-montserrat { font-family: 'Montserrat', sans-serif; }
+.font-montserrat-bold { font-family: 'Montserrat', sans-serif; font-weight: 700; }
+
+/* Text Colors */
+.text-brand { color: #333333; }
+.text-brand-link { color: #1a73e8; }

@@ -73,6 +73,16 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+        brand: {
+          orange: "#fe8e29",
+          green: "#88af49",
+          teal: "#389b8e",
+          text: "#333333",
+          link: "#1a73e8",
+        },
+      },
+      fontFamily: {
+        montserrat: ["Montserrat", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

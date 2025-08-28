@@ -120,13 +120,17 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
               className="h-16 w-auto"
               data-testid="primacy-logo"
             />
+            <span className="text-xl font-montserrat font-bold ml-3" style={{ color: '#333333' }}>
+              <span className="font-montserrat font-bold">Primacy</span> In-Home Care
+            </span>
           </Link>
 
           {/* Role badge - hidden on mobile */}
           {user?.role && (
             <Badge 
               variant="secondary" 
-              className="hidden md:inline-flex bg-blue-50 text-blue-700 border-blue-200"
+              className="hidden md:inline-flex font-montserrat"
+              style={{ backgroundColor: '#f0f9f8', color: '#389b8e', borderColor: '#ccf2ee' }}
               data-testid="role-badge"
             >
               {roleDisplayNames[user.role as keyof typeof roleDisplayNames] || user.role}
@@ -141,7 +145,8 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
             <input
               type="text"
               placeholder="Search patients, care plans, staff..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white font-montserrat focus:outline-none focus:ring-2 transition-all"
+              style={{ focusBorderColor: '#389b8e', focusRingColor: '#389b8e' }}
               data-testid="global-search"
             />
           </div>
