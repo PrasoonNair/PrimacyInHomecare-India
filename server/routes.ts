@@ -58,6 +58,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.error("Warning: Failed to initialize authentication system:", error);
   }
 
+  // Intelligent Allocation Routes
+  try {
+    const intelligentAllocationRouter = (await import('./routes/intelligentAllocation')).default;
+    app.use('/api/allocation', intelligentAllocationRouter);
+    console.log('Intelligent allocation routes loaded successfully');
+  } catch (error) {
+    console.log('Intelligent allocation routes not available yet:', error);
+  }
+
   // Authentication API routes
   app.post('/api/auth/password-reset-request', async (req, res) => {
     try {
