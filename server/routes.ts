@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
+import compression from "compression";
 import { storage } from "./storage";
 import { setupMultiAuth, isAuthenticated, requireRole } from "./multiAuth";
 import { authService } from "./authService";
@@ -10,6 +11,18 @@ import { loginSchema, passwordResetRequestSchema, passwordResetSchema } from "@s
 import { insertReferralSchema, insertClientSchema, insertVisitSchema, insertVisitVerificationSchema, insertVisitAlertSchema, insertVisitSchedulePreferenceSchema, insertVisitDocumentationTemplateSchema, insertAlertSchema, insertShiftSchema, insertDailyShiftReportSchema, insertTaskSchema, insertDistrictSchema, insertUserSchema, insertDistrictAccessPermissionSchema, insertDistrictAuditLogSchema, insertEmotionEntrySchema, insertCarePlanTemplateSchema, insertCarePlanGoalSchema, insertMedicationSchema, insertTreatmentScheduleSchema, insertCarePlanApprovalSchema, insertAssessmentFormTemplateSchema, insertAssessmentFormResponseSchema, insertAssessmentScoringScaleSchema, insertFormBuilderElementSchema, insertAssessmentHistorySchema, insertAssessmentScheduleSchema, type UpsertUser } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Enable compression middleware for better performance
+  app.use(compression({
+    filter: (req, res) => {
+      if (req.headers['x-no-compression']) {
+        return false;
+      }
+      return compression.filter(req, res);
+    },
+    level: 6, // Balance between compression ratio and speed
+    threshold: 1024, // Only compress responses > 1KB
+  }));
+
   // Test login page for debugging
   app.get('/test-login', (req, res) => {
     res.sendFile('test-login.html', { root: '.' });

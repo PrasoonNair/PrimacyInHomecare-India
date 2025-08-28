@@ -37,6 +37,7 @@ export function setupCareersRoutes(app: Express) {
       const application = {
         ...validatedData,
         fullName: `${validatedData.firstName} ${validatedData.lastName}`,
+        applicantName: `${validatedData.firstName} ${validatedData.lastName}`, // Add missing field
         status: "submitted" as const,
         submittedAt: new Date(),
       };
@@ -45,7 +46,7 @@ export function setupCareersRoutes(app: Express) {
         // Try to insert into database if jobApplications table exists
         const [newApplication] = await db
           .insert(jobApplications)
-          .values(application)
+          .values([application])
           .returning();
 
         console.log(`✅ Job application submitted: ${application.fullName} for ${application.position}`);
