@@ -1,0 +1,571 @@
+{
+  "title": "Primacy In-Home Care API Reference",
+  "version": "1.0",
+  "baseUrl": "http://localhost:5000",
+  "authentication": {
+    "type": "session",
+    "description": "Session-based authentication with cookies"
+  },
+  "endpoints": {
+    "authentication": {
+      "login": {
+        "method": "POST",
+        "path": "/api/auth/manual-login",
+        "description": "Authenticate user with username/password",
+        "body": {
+          "username": "string",
+          "password": "string"
+        },
+        "responses": {
+          "200": "Success - Sets session cookie",
+          "401": "Invalid credentials"
+        }
+      },
+      "getCurrentUser": {
+        "method": "GET",
+        "path": "/api/auth/user",
+        "description": "Get current authenticated user",
+        "requiresAuth": true,
+        "responses": {
+          "200": "User object",
+          "401": "Not authenticated"
+        }
+      },
+      "logout": {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "description": "Logout current user",
+        "requiresAuth": true
+      }
+    },
+    "referrals": {
+      "list": {
+        "method": "GET",
+        "path": "/api/referrals",
+        "description": "Get list of referrals",
+        "requiresAuth": true,
+        "queryParams": {
+          "status": "string (optional)",
+          "district": "string (optional)",
+          "page": "number (optional)",
+          "limit": "number (optional)"
+        }
+      },
+      "create": {
+        "method": "POST",
+        "path": "/api/referrals",
+        "description": "Create new referral",
+        "requiresAuth": true,
+        "requiredRoles": ["administrator", "implementor"],
+        "body": {
+          "clientId": "string",
+          "referralSource": "string",
+          "priority": "string",
+          "serviceType": "string",
+          "notes": "string (optional)"
+        }
+      },
+      "get": {
+        "method": "GET",
+        "path": "/api/referrals/:id",
+        "description": "Get referral by ID",
+        "requiresAuth": true
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/api/referrals/:id",
+        "description": "Update referral",
+        "requiresAuth": true,
+        "requiredRoles": ["administrator", "implementor"]
+      },
+      "assign": {
+        "method": "POST",
+        "path": "/api/referrals/:id/assign",
+        "description": "Assign referral to care worker",
+        "requiresAuth": true,
+        "requiredRoles": ["administrator", "implementor"],
+        "body": {
+          "careWorkerId": "string",
+          "scheduledDate": "string (ISO date)"
+        }
+      }
+    },
+    "carePlans": {
+      "list": {
+        "method": "GET",
+        "path": "/api/care-plans",
+        "description": "Get list of care plans",
+        "requiresAuth": true
+      },
+      "create": {
+        "method": "POST",
+        "path": "/api/care-plans",
+        "description": "Create new care plan",
+        "requiresAuth": true,
+        "requiredRoles": ["implementor", "administrator"],
+        "body": {
+          "clientId": "string",
+          "title": "string",
+          "description": "string",
+          "templateId": "string (optional)",
+          "goals": "array (optional)"
+        }
+      },
+      "get": {
+        "method": "GET",
+        "path": "/api/care-plans/:id",
+        "description": "Get care plan by ID",
+        "requiresAuth": true
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/api/care-plans/:id",
+        "description": "Update care plan",
+        "requiresAuth": true,
+        "requiredRoles": ["implementor", "administrator"]
+      },
+      "getGoals": {
+        "method": "GET",
+        "path": "/api/care-plans/:id/goals",
+        "description": "Get care plan goals",
+        "requiresAuth": true
+      },
+      "addMedication": {
+        "method": "POST",
+        "path": "/api/care-plans/:id/medications",
+        "description": "Add medication to care plan",
+        "requiresAuth": true,
+        "requiredRoles": ["implementor", "administrator"]
+      },
+      "getSchedules": {
+        "method": "GET",
+        "path": "/api/care-plans/:id/schedules",
+        "description": "Get treatment schedules",
+        "requiresAuth": true
+      }
+    },
+    "visits": {
+      "list": {
+        "method": "GET",
+        "path": "/api/visits",
+        "description": "Get list of visits",
+        "requiresAuth": true,
+        "queryParams": {
+          "date": "string (YYYY-MM-DD, optional)",
+          "careWorkerId": "string (optional)",
+          "clientId": "string (optional)",
+          "status": "string (optional)"
+        }
+      },
+      "create": {
+        "method": "POST",
+        "path": "/api/visits",
+        "description": "Create new visit",
+        "requiresAuth": true,
+        "body": {
+          "clientId": "string",
+          "careWorkerId": "string",
+          "scheduledDate": "string (ISO date)",
+          "visitType": "string",
+          "duration": "number (minutes)"
+        }
+      },
+      "get": {
+        "method": "GET",
+        "path": "/api/visits/:id",
+        "description": "Get visit by ID",
+        "requiresAuth": true
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/api/visits/:id",
+        "description": "Update visit",
+        "requiresAuth": true
+      },
+      "verify": {
+        "method": "POST",
+        "path": "/api/visits/:id/verify",
+        "description": "Verify visit completion",
+        "requiresAuth": true,
+        "requiredRoles": ["care_team_member", "administrator"],
+        "body": {
+          "verificationMethod": "string",
+          "location": "object (optional)",
+          "notes": "string (optional)"
+        }
+      },
+      "documentation": {
+        "method": "GET",
+        "path": "/api/visits/:id/documentation",
+        "description": "Get visit documentation",
+        "requiresAuth": true
+      }
+    },
+    "clients": {
+      "list": {
+        "method": "GET",
+        "path": "/api/clients",
+        "description": "Get list of clients",
+        "requiresAuth": true
+      },
+      "create": {
+        "method": "POST",
+        "path": "/api/clients",
+        "description": "Create new client",
+        "requiresAuth": true,
+        "requiredRoles": ["administrator", "implementor"],
+        "body": {
+          "firstName": "string",
+          "lastName": "string",
+          "email": "string (optional)",
+          "phoneNumber": "string",
+          "address": "string",
+          "district": "string",
+          "emergencyContact": "object"
+        }
+      },
+      "get": {
+        "method": "GET",
+        "path": "/api/clients/:id",
+        "description": "Get client by ID",
+        "requiresAuth": true
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/api/clients/:id",
+        "description": "Update client",
+        "requiresAuth": true,
+        "requiredRoles": ["administrator", "implementor"]
+      }
+    },
+    "users": {
+      "list": {
+        "method": "GET",
+        "path": "/api/users",
+        "description": "Get list of users",
+        "requiresAuth": true,
+        "requiredRoles": ["general_manager", "administrator"]
+      },
+      "create": {
+        "method": "POST",
+        "path": "/api/users",
+        "description": "Create new user",
+        "requiresAuth": true,
+        "requiredRoles": ["general_manager", "administrator"],
+        "body": {
+          "username": "string",
+          "email": "string",
+          "firstName": "string",
+          "lastName": "string",
+          "role": "string",
+          "district": "string (optional)",
+          "phoneNumber": "string (optional)"
+        }
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/api/users/:id",
+        "description": "Update user",
+        "requiresAuth": true,
+        "requiredRoles": ["general_manager", "administrator"]
+      }
+    },
+    "invoices": {
+      "list": {
+        "method": "GET",
+        "path": "/api/invoices",
+        "description": "Get list of invoices",
+        "requiresAuth": true,
+        "requiredRoles": ["finance", "administrator", "general_manager"]
+      },
+      "create": {
+        "method": "POST",
+        "path": "/api/invoices",
+        "description": "Create new invoice",
+        "requiresAuth": true,
+        "requiredRoles": ["finance", "administrator"]
+      },
+      "get": {
+        "method": "GET",
+        "path": "/api/invoices/:id",
+        "description": "Get invoice by ID",
+        "requiresAuth": true
+      },
+      "update": {
+        "method": "PUT",
+        "path": "/api/invoices/:id",
+        "description": "Update invoice",
+        "requiresAuth": true,
+        "requiredRoles": ["finance", "administrator"]
+      }
+    },
+    "salary": {
+      "calculate": {
+        "method": "POST",
+        "path": "/api/salary/calculate",
+        "description": "Calculate salary for care worker",
+        "requiresAuth": true,
+        "requiredRoles": ["finance", "administrator", "hr"],
+        "body": {
+          "careWorkerId": "string",
+          "startDate": "string (ISO date)",
+          "endDate": "string (ISO date)",
+          "hoursWorked": "number",
+          "baseRate": "number (default: 300)"
+        }
+      },
+      "getPayroll": {
+        "method": "GET",
+        "path": "/api/salary/payroll",
+        "description": "Get payroll data",
+        "requiresAuth": true,
+        "requiredRoles": ["finance", "administrator", "hr"]
+      }
+    },
+    "widgets": {
+      "getConfig": {
+        "method": "GET",
+        "path": "/api/widgets/:userId",
+        "description": "Get user widget configuration",
+        "requiresAuth": true,
+        "note": "Users can only access their own configuration"
+      },
+      "saveConfig": {
+        "method": "POST",
+        "path": "/api/widgets/:userId",
+        "description": "Save user widget configuration",
+        "requiresAuth": true,
+        "body": {
+          "widgets": "array of widget objects"
+        }
+      },
+      "getStats": {
+        "method": "GET",
+        "path": "/api/widgets/stats",
+        "description": "Get statistics data for stats widget",
+        "requiresAuth": true
+      },
+      "getActivities": {
+        "method": "GET",
+        "path": "/api/widgets/activities",
+        "description": "Get recent activities data",
+        "requiresAuth": true
+      },
+      "getTasks": {
+        "method": "GET",
+        "path": "/api/widgets/tasks",
+        "description": "Get task list data",
+        "requiresAuth": true
+      },
+      "getNotifications": {
+        "method": "GET",
+        "path": "/api/widgets/notifications",
+        "description": "Get notifications data",
+        "requiresAuth": true
+      },
+      "getCalendar": {
+        "method": "GET",
+        "path": "/api/widgets/calendar",
+        "description": "Get calendar events data",
+        "requiresAuth": true
+      },
+      "getChart": {
+        "method": "GET",
+        "path": "/api/widgets/chart/:type",
+        "description": "Get chart data by type",
+        "requiresAuth": true,
+        "pathParams": {
+          "type": "string (optional chart type)"
+        }
+      }
+    },
+    "hr": {
+      "getJobPostings": {
+        "method": "GET",
+        "path": "/api/hr/job-postings",
+        "description": "Get job postings",
+        "requiresAuth": true
+      },
+      "createJobPosting": {
+        "method": "POST",
+        "path": "/api/hr/job-postings",
+        "description": "Create job posting",
+        "requiresAuth": true,
+        "requiredRoles": ["hr", "administrator"]
+      },
+      "getApplications": {
+        "method": "GET",
+        "path": "/api/hr/applications",
+        "description": "Get job applications",
+        "requiresAuth": true,
+        "requiredRoles": ["hr", "administrator"]
+      },
+      "getStaffPerformance": {
+        "method": "GET",
+        "path": "/api/hr/performance/:userId",
+        "description": "Get staff performance data",
+        "requiresAuth": true,
+        "requiredRoles": ["hr", "administrator", "general_manager"]
+      }
+    },
+    "analytics": {
+      "getDashboardMetrics": {
+        "method": "GET",
+        "path": "/api/analytics/dashboard",
+        "description": "Get dashboard metrics",
+        "requiresAuth": true,
+        "queryParams": {
+          "period": "string (7d, 30d, 90d)",
+          "district": "string (optional)"
+        }
+      },
+      "getComplianceReport": {
+        "method": "GET",
+        "path": "/api/analytics/compliance",
+        "description": "Get compliance report",
+        "requiresAuth": true,
+        "requiredRoles": ["administrator", "general_manager"]
+      },
+      "getFinancialReport": {
+        "method": "GET",
+        "path": "/api/analytics/financial",
+        "description": "Get financial report",
+        "requiresAuth": true,
+        "requiredRoles": ["finance", "administrator", "general_manager"]
+      }
+    }
+  },
+  "commonResponses": {
+    "200": {
+      "description": "Success",
+      "example": { "success": true, "data": {} }
+    },
+    "400": {
+      "description": "Bad Request",
+      "example": { "error": "Invalid request data" }
+    },
+    "401": {
+      "description": "Unauthorized",
+      "example": { "message": "Unauthorized" }
+    },
+    "403": {
+      "description": "Forbidden",
+      "example": { "error": "Insufficient permissions" }
+    },
+    "404": {
+      "description": "Not Found",
+      "example": { "error": "Resource not found" }
+    },
+    "500": {
+      "description": "Internal Server Error",
+      "example": { "error": "Internal server error" }
+    }
+  },
+  "dataModels": {
+    "User": {
+      "id": "string (UUID)",
+      "username": "string",
+      "email": "string",
+      "firstName": "string",
+      "lastName": "string",
+      "role": "string",
+      "district": "string",
+      "status": "string",
+      "createdAt": "string (ISO date)",
+      "lastLogin": "string (ISO date)"
+    },
+    "Client": {
+      "id": "string (UUID)",
+      "firstName": "string",
+      "lastName": "string",
+      "email": "string",
+      "phoneNumber": "string",
+      "address": "string",
+      "district": "string",
+      "emergencyContact": "object",
+      "createdAt": "string (ISO date)"
+    },
+    "Referral": {
+      "id": "string (UUID)",
+      "clientId": "string",
+      "referralSource": "string",
+      "priority": "string",
+      "status": "string",
+      "serviceType": "string",
+      "assignedTo": "string",
+      "createdAt": "string (ISO date)",
+      "scheduledDate": "string (ISO date)"
+    },
+    "CarePlan": {
+      "id": "string (UUID)",
+      "clientId": "string",
+      "title": "string",
+      "description": "string",
+      "status": "string",
+      "createdBy": "string",
+      "createdAt": "string (ISO date)",
+      "goals": "array"
+    },
+    "Visit": {
+      "id": "string (UUID)",
+      "clientId": "string",
+      "careWorkerId": "string",
+      "visitType": "string",
+      "status": "string",
+      "scheduledDate": "string (ISO date)",
+      "completedDate": "string (ISO date)",
+      "duration": "number",
+      "notes": "string"
+    },
+    "Widget": {
+      "id": "string",
+      "type": "string",
+      "title": "string",
+      "position": "number",
+      "size": "string (small|medium|large|full)",
+      "visible": "boolean",
+      "settings": "object (optional)"
+    }
+  },
+  "authentication": {
+    "sessionCookie": {
+      "name": "connect.sid",
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "lax",
+      "maxAge": "7 days"
+    },
+    "roles": [
+      "general_manager",
+      "administrator", 
+      "implementor",
+      "care_team_member",
+      "hr",
+      "finance",
+      "client",
+      "family_member"
+    ]
+  },
+  "errors": {
+    "validationError": {
+      "status": 400,
+      "format": { "error": "Validation failed", "details": [] }
+    },
+    "authenticationError": {
+      "status": 401,
+      "format": { "message": "Unauthorized" }
+    },
+    "authorizationError": {
+      "status": 403,
+      "format": { "error": "Insufficient permissions" }
+    },
+    "notFoundError": {
+      "status": 404,
+      "format": { "error": "Resource not found" }
+    },
+    "serverError": {
+      "status": 500,
+      "format": { "error": "Internal server error" }
+    }
+  }
+}
