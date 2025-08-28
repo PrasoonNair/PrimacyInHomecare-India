@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { 
   DashboardHeader, 
   MetricCard, 
@@ -370,6 +371,7 @@ export default function EnhancedCareTeamMemberDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import { 
   Users, 
@@ -377,6 +378,8 @@ export default function EnhancedFamilyMemberDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

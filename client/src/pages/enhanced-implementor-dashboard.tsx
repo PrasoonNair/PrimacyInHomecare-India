@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { useLocation } from "wouter";
 import { 
   DashboardHeader, 
@@ -457,6 +458,7 @@ export default function EnhancedImplementorDashboard() {
           }}
         />
       )}
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
@@ -677,6 +678,7 @@ export default function EnhancedHRDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

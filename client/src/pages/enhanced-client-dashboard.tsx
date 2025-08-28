@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { useI18n } from "@/lib/i18n";
 import LanguageSelector from "@/components/common/language-selector";
 import { 
@@ -410,6 +411,7 @@ export default function EnhancedClientDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

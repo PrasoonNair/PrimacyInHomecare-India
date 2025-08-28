@@ -60,6 +60,7 @@ import {
   UserCog,
   Database
 } from "lucide-react";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
 interface SystemMetrics {
   crossDistrictMetrics: {
@@ -715,6 +716,8 @@ export default function EnhancedGeneralManagerDashboard() {
           }}
         />
       )}
+      
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

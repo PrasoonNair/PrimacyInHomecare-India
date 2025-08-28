@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import DemoVideoModal from "@/components/demo/DemoVideoModal";
 import KPIDashboard from "@/components/kpi/kpi-dashboard";
 import KPIOverview from "@/components/kpi/kpi-overview";
@@ -481,6 +482,8 @@ export default function EnhancedAdministratorDashboard() {
           }}
         />
       )}
+      
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

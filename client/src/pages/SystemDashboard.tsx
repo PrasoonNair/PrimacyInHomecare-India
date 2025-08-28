@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import { 
   Activity, 
   Shield, 
@@ -237,6 +238,8 @@ export default function SystemDashboard() {
           </CardContent>
         </Card>
       </div>
+      
+      <CopyrightFooter className="px-4 py-8" />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Shield, Users, UserCheck, ArrowRight } from "lucide-react";
 import RoleLoginSelector from "@/components/auth/role-login-selector";
+import { CopyrightFooter } from "@/components/ui/copyright-footer";
 import primacyLogo from "@/assets/primacy-logo-new.jpeg";
 
 export default function Landing() {
