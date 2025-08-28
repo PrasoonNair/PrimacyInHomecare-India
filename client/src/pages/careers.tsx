@@ -170,7 +170,6 @@ export default function CareersPage() {
                 <div className="flex flex-wrap gap-2 mb-2">
                   <Badge variant="secondary">Full-time</Badge>
                   <Badge variant="secondary">Part-time</Badge>
-                  <Badge variant="outline">₹25,000 - ₹45,000</Badge>
                 </div>
                 <p className="text-sm text-gray-500 flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
@@ -185,7 +184,6 @@ export default function CareersPage() {
                 </p>
                 <div className="flex flex-wrap gap-2 mb-2">
                   <Badge variant="secondary">Full-time</Badge>
-                  <Badge variant="outline">₹40,000 - ₹65,000</Badge>
                 </div>
                 <p className="text-sm text-gray-500 flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
@@ -200,7 +198,6 @@ export default function CareersPage() {
                 </p>
                 <div className="flex flex-wrap gap-2 mb-2">
                   <Badge variant="secondary">Full-time</Badge>
-                  <Badge variant="outline">₹50,000 - ₹80,000</Badge>
                 </div>
                 <p className="text-sm text-gray-500 flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
@@ -215,7 +212,6 @@ export default function CareersPage() {
                 </p>
                 <div className="flex flex-wrap gap-2 mb-2">
                   <Badge variant="secondary">Full-time</Badge>
-                  <Badge variant="outline">₹30,000 - ₹60,000</Badge>
                 </div>
                 <p className="text-sm text-gray-500 flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
