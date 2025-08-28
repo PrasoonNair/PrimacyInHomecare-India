@@ -1,0 +1,62 @@
+{
+  "name": "Primacy In-Home Care",
+  "short_name": "PIC Care",
+  "description": "Comprehensive healthcare management platform for in-home care delivery in India",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#389b8e",
+  "background_color": "#ffffff",
+  "orientation": "any",
+  "categories": ["medical", "health", "business"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/src/assets/primacy-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/src/assets/primacy-logo-new.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/src/assets/primacy-logo-new.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "label": "Dashboard View"
+    },
+    {
+      "src": "/screenshots/mobile.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "label": "Mobile View"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Assessment",
+      "short_name": "Assessment",
+      "description": "Create a new client assessment",
+      "url": "/create-assessment",
+      "icons": [{ "src": "/src/assets/primacy-logo.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Today's Schedule",
+      "short_name": "Schedule",
+      "description": "View today's schedule",
+      "url": "/shift-calendar",
+      "icons": [{ "src": "/src/assets/primacy-logo.svg", "sizes": "96x96" }]
+    }
+  ],
+  "prefer_related_applications": false
+}
