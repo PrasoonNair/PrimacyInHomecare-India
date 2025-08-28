@@ -17,7 +17,7 @@ const StatsWidget: React.FC<WidgetProps> = ({ widget }) => {
     revenue: 45678
   };
 
-  const displayStats = stats || defaultStats;
+  const displayStats = (stats && typeof stats === 'object') ? stats : defaultStats;
 
   return (
     <>
@@ -31,21 +31,21 @@ const StatsWidget: React.FC<WidgetProps> = ({ widget }) => {
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500">Active Clients</span>
             <div className="flex items-center gap-1">
-              <span className="text-lg font-bold">{displayStats.activeClients}</span>
+              <span className="text-lg font-bold">{displayStats.activeClients || 0}</span>
               <TrendingUp className="h-4 w-4 text-green-500" />
             </div>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500">Total Visits</span>
             <div className="flex items-center gap-1">
-              <span className="text-lg font-bold">{displayStats.totalVisits}</span>
+              <span className="text-lg font-bold">{displayStats.totalVisits || 0}</span>
               <Activity className="h-4 w-4 text-blue-500" />
             </div>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500">Pending Tasks</span>
             <div className="flex items-center gap-1">
-              <span className="text-lg font-bold">{displayStats.pendingTasks}</span>
+              <span className="text-lg font-bold">{displayStats.pendingTasks || 0}</span>
               <TrendingDown className="h-4 w-4 text-orange-500" />
             </div>
           </div>

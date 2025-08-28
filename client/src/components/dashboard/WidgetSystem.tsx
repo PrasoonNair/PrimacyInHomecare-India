@@ -91,7 +91,7 @@ const WidgetSystem: React.FC<WidgetSystemProps> = ({
 
   // Initialize widgets from saved config or defaults
   useEffect(() => {
-    if (savedConfig?.widgets) {
+    if (savedConfig && savedConfig.widgets && Array.isArray(savedConfig.widgets)) {
       setWidgets(savedConfig.widgets);
     } else {
       // Create default widgets based on role
