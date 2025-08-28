@@ -139,8 +139,12 @@ export default function RoleLoginSelector() {
       <div className="w-full max-w-6xl">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-100 rounded-full mb-6">
-            <Key className="w-8 h-8 text-primary-600" />
+          <div className="flex items-center justify-center mb-6">
+            <img 
+              src="/src/assets/primacy-logo.svg" 
+              alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+              className="h-16 w-auto"
+            />
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
             Welcome to MyCareTeam

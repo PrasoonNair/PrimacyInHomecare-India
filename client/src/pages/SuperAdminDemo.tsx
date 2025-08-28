@@ -39,7 +39,11 @@ export default function SuperAdminDemo() {
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <Building2 className="h-12 w-12 text-blue-600 mr-3" />
+            <img 
+              src="/src/assets/primacy-logo.svg" 
+              alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+              className="h-12 w-auto mr-4"
+            />
             <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
               Super Admin Login Demo
             </h1>

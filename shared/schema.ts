@@ -1119,10 +1119,6 @@ export type Payment = typeof payments.$inferSelect;
 export type InsuranceClaim = typeof insuranceClaims.$inferSelect;
 export type PaymentReminder = typeof paymentReminders.$inferSelect;
 export type XeroSettings = typeof xeroSettings.$inferSelect;
-export type InsertPayment = z.infer<typeof insertPaymentSchema>;
-export type InsertInsuranceClaim = z.infer<typeof insertInsuranceClaimSchema>;
-export type InsertPaymentReminder = z.infer<typeof insertPaymentReminderSchema>;
-export type InsertXeroSettings = z.infer<typeof insertXeroSettingsSchema>;
 
 // Visit Management Types
 export type VisitVerification = typeof visitVerifications.$inferSelect;

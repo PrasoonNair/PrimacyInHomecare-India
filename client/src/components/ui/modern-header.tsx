@@ -27,7 +27,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "next-themes";
-import PrimacyLogo from "@/assets/primacy-logo.svg";
+
 
 interface ModernHeaderProps {
   role?: string;
@@ -58,7 +58,7 @@ const languages = [
 
 export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: ModernHeaderProps) {
   const [location] = useLocation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [currentLanguage, setCurrentLanguage] = useState('en');
@@ -67,14 +67,14 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
   const handleLogout = async () => {
     try {
       await apiRequest("POST", "/api/auth/logout");
-      logout();
+      window.location.href = '/api/logout';
       toast({
         title: "Logged out successfully",
         description: "You have been securely logged out.",
       });
     } catch (error) {
       console.error("Logout error:", error);
-      logout(); // Force logout even if request fails
+      window.location.href = '/api/logout'; // Force logout even if request fails
     }
   };
 
@@ -114,7 +114,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3">
             <img 
-              src={PrimacyLogo} 
+              src="/src/assets/primacy-logo.svg" 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
               className="h-12 w-auto"
               data-testid="primacy-logo"

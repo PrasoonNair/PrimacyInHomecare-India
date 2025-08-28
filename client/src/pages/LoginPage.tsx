@@ -125,11 +125,14 @@ export default function LoginPage() {
       <div className="w-full max-w-6xl">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <Heart className="h-10 w-10 text-blue-600 mr-3" />
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">PRIMACY IN-HOME CARE</h1>
+            <img 
+              src="/src/assets/primacy-logo.svg" 
+              alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
+              className="h-16 w-auto mr-4"
+            />
           </div>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            Comprehensive Healthcare CMS Platform
+            Comprehensive Healthcare CMS Platform for India
           </p>
           <Badge variant="secondary" className="mt-2">
             Multi-Role Authentication System
