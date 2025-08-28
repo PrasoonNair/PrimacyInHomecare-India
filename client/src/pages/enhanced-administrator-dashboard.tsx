@@ -45,7 +45,9 @@ import {
   Search,
   BarChart3,
   Calendar,
-  AlertTriangle
+  AlertTriangle,
+  DollarSign,
+  Calculator
 } from "lucide-react";
 
 interface AdministratorMetrics {
@@ -217,7 +219,7 @@ export default function EnhancedAdministratorDashboard() {
             <TabsTrigger value="kanban">Kanban</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
-            <TabsTrigger value="staff">Staff</TabsTrigger>
+            <TabsTrigger value="staff">Staff & Salary</TabsTrigger>
             <TabsTrigger value="clients">Clients</TabsTrigger>
             <TabsTrigger value="care-teams">Teams</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
@@ -380,9 +382,113 @@ export default function EnhancedAdministratorDashboard() {
             </div>
           </TabsContent>
 
-          {/* Staff Tab */}
+          {/* Staff & Salary Tab */}
           <TabsContent value="staff" className="space-y-6">
-            <StaffListView userRole="administrator" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    Staff Management
+                  </CardTitle>
+                  <CardDescription>
+                    Manage team members and assignments in your district
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      className="w-full" 
+                      onClick={() => navigate('/staff-management')}
+                      data-testid="button-staff-directory"
+                    >
+                      <Users className="w-4 h-4 mr-2" />
+                      Staff Directory
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => navigate('/team-management')}
+                      data-testid="button-add-team-member"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Member
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="w-5 h-5" />
+                    Salary Management
+                  </CardTitle>
+                  <CardDescription>
+                    Review and approve salary recommendations for your district
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-lg">
+                    <div className="text-sm font-medium text-blue-700 dark:text-blue-300 mb-1">
+                      3 Pending Reviews
+                    </div>
+                    <div className="text-xs text-blue-600 dark:text-blue-400">
+                      District salary recommendations awaiting approval
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <Button 
+                      className="w-full" 
+                      onClick={() => navigate('/hr-dashboard')}
+                      data-testid="button-hr-salary-dashboard"
+                    >
+                      <DollarSign className="w-4 h-4 mr-2" />
+                      HR Salary Dashboard
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => window.open('/salary-management', '_blank')}
+                      data-testid="button-full-salary-system"
+                    >
+                      <Calculator className="w-4 h-4 mr-2" />
+                      Full Salary System
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            {/* District Staff Overview */}
+            <Card>
+              <CardHeader>
+                <CardTitle>District Staff Overview</CardTitle>
+                <CardDescription>
+                  Current staffing levels and salary compliance in your district
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">{mockMetrics.careTeamOverview.totalCareStaff}</div>
+                    <div className="text-sm text-blue-700">Total Staff</div>
+                  </div>
+                  <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">{mockMetrics.careTeamOverview.activeToday}</div>
+                    <div className="text-sm text-green-700">Active Today</div>
+                  </div>
+                  <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-orange-600">₹18,500</div>
+                    <div className="text-sm text-orange-700">Avg Salary</div>
+                  </div>
+                  <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">96%</div>
+                    <div className="text-sm text-purple-700">Compliance</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Clients Tab */}

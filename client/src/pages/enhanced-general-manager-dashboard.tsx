@@ -58,7 +58,8 @@ import {
   UserPlus,
   FileText,
   UserCog,
-  Database
+  Database,
+  Calculator
 } from "lucide-react";
 import { CopyrightFooter } from "@/components/ui/copyright-footer";
 
@@ -237,7 +238,7 @@ export default function EnhancedGeneralManagerDashboard() {
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="kpis">KPIs</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
-            <TabsTrigger value="staff">Staff</TabsTrigger>
+            <TabsTrigger value="staff">Staff & Salary</TabsTrigger>
             <TabsTrigger value="clients">Clients</TabsTrigger>
             <TabsTrigger value="referrals">Referrals</TabsTrigger>
             <TabsTrigger value="districts">Districts</TabsTrigger>
@@ -425,7 +426,110 @@ export default function EnhancedGeneralManagerDashboard() {
 
           {/* Staff Management Tab */}
           <TabsContent value="staff" className="space-y-6">
-            <StaffListView userRole="general_manager" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    Cross-District Staff
+                  </CardTitle>
+                  <CardDescription>
+                    Manage staff across all districts and regions
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Button 
+                    className="w-full" 
+                    onClick={() => navigate('/staff-management')}
+                    data-testid="button-cross-district-staff"
+                  >
+                    <Users className="w-4 h-4 mr-2" />
+                    All Staff Directory
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => navigate('/team-management')}
+                    data-testid="button-manage-districts"
+                  >
+                    <Building2 className="w-4 h-4 mr-2" />
+                    District Management
+                  </Button>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="w-5 h-5" />
+                    Salary Oversight
+                  </CardTitle>
+                  <CardDescription>
+                    Company-wide salary management and approvals
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg">
+                    <div className="text-sm font-medium text-orange-700 dark:text-orange-300 mb-1">
+                      8 Approvals Needed
+                    </div>
+                    <div className="text-xs text-orange-600 dark:text-orange-400">
+                      Cross-district salary recommendations
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full" 
+                    onClick={() => navigate('/hr-dashboard')}
+                    data-testid="button-gm-salary-dashboard"
+                  >
+                    <DollarSign className="w-4 h-4 mr-2" />
+                    HR Salary Center
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => window.open('/salary-management', '_blank')}
+                    data-testid="button-gm-full-salary-system"
+                  >
+                    <Calculator className="w-4 h-4 mr-2" />
+                    Complete System
+                  </Button>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building2 className="w-5 h-5" />
+                    Cross-District Metrics
+                  </CardTitle>
+                  <CardDescription>
+                    Staff performance across all regions
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">Total Staff</span>
+                      <span className="font-semibold">{mockMetrics.crossDistrictMetrics.totalRevenue ? '127' : '0'}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">Active Districts</span>
+                      <span className="font-semibold">{mockMetrics.crossDistrictMetrics.totalDistricts}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">Avg Salary</span>
+                      <span className="font-semibold">₹19,200</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">Compliance</span>
+                      <span className="font-semibold text-green-600">{mockMetrics.crossDistrictMetrics.staffCompliance}%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <StaffManagement />
               <AdvancedRolePermissions />

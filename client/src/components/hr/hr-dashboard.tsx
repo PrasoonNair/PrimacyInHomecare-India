@@ -22,7 +22,10 @@ import {
   CheckCircle,
   XCircle,
   Zap,
-  Eye
+  Eye,
+  DollarSign,
+  Calculator,
+  FileText
 } from "lucide-react";
 
 interface StaffUtilization {
@@ -190,7 +193,7 @@ export default function HRDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="matrix-test" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="matrix-test" data-testid="tab-matrix-test">
               <Eye className="w-4 h-4 mr-2" />
               Matrix Test
@@ -198,6 +201,10 @@ export default function HRDashboard() {
             <TabsTrigger value="quick-view" data-testid="tab-quick-view">
               <Zap className="w-4 h-4 mr-2" />
               Quick View
+            </TabsTrigger>
+            <TabsTrigger value="salary-management" data-testid="tab-salary-management">
+              <DollarSign className="w-4 h-4 mr-2" />
+              Salary
             </TabsTrigger>
             <TabsTrigger value="recommendations" data-testid="tab-recommendations">
               <AlertTriangle className="w-4 h-4 mr-2" />
@@ -220,6 +227,139 @@ export default function HRDashboard() {
           {/* Matrix Test Tab - Shows working matrix without API dependency */}
           <TabsContent value="matrix-test">
             <HRMatrixTest />
+          </TabsContent>
+
+          {/* Salary Management Tab - Embedded workflow */}
+          <TabsContent value="salary-management" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Quick Salary Actions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calculator className="w-5 h-5" />
+                    Quick Salary Calculator
+                  </CardTitle>
+                  <CardDescription>
+                    Calculate wages based on Primacy's ₹24,000 annual cap policy
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="bg-blue-50 dark:bg-blue-950/20 p-4 rounded-lg">
+                    <h4 className="font-semibold text-blue-700 dark:text-blue-300 mb-2">Standard Rates</h4>
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div>Care Worker: ₹9.62/hr</div>
+                      <div>Nurse: ₹19.23/hr</div>
+                      <div>Supervisor: ₹13.46/hr</div>
+                      <div>Weekly Cap: 48 hours</div>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <Button 
+                      className="w-full" 
+                      onClick={() => window.open('/salary-management', '_blank')}
+                      data-testid="button-full-salary-management"
+                    >
+                      <DollarSign className="w-4 h-4 mr-2" />
+                      Open Full Salary Management
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      data-testid="button-wage-calculator"
+                    >
+                      <Calculator className="w-4 h-4 mr-2" />
+                      Quick Wage Calculator
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Recent Salary Recommendations */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    Recent Recommendations
+                  </CardTitle>
+                  <CardDescription>
+                    Latest salary adjustments and approvals
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div>
+                        <div className="font-medium">Sunita Yadav</div>
+                        <div className="text-sm text-gray-600">Care Team Member</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-green-600">₹20,000</div>
+                        <Badge variant="default">Approved</Badge>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div>
+                        <div className="font-medium">Ravi Sharma</div>
+                        <div className="text-sm text-gray-600">Care Team Member</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-orange-600">₹22,000</div>
+                        <Badge variant="secondary">Pending</Badge>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div>
+                        <div className="font-medium">Neha Gupta</div>
+                        <div className="text-sm text-gray-600">Implementor</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-blue-600">₹35,000</div>
+                        <Badge variant="outline">Review</Badge>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-4 pt-4 border-t">
+                    <Button 
+                      variant="outline" 
+                      className="w-full" 
+                      data-testid="button-view-all-recommendations"
+                    >
+                      View All Recommendations
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Salary Overview Statistics */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Salary Management Overview</CardTitle>
+                <CardDescription>
+                  Current salary distribution and compliance metrics
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">₹18,500</div>
+                    <div className="text-sm text-blue-700">Average Salary</div>
+                  </div>
+                  <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">95%</div>
+                    <div className="text-sm text-green-700">Compliance Rate</div>
+                  </div>
+                  <div className="text-center p-4 bg-orange-50 dark:bg-orange-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-orange-600">3</div>
+                    <div className="text-sm text-orange-700">Pending Reviews</div>
+                  </div>
+                  <div className="text-center p-4 bg-purple-50 dark:bg-purple-950/20 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">₹24,000</div>
+                    <div className="text-sm text-purple-700">Annual Cap</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Quick View Tab - Metrics Matrix */}
