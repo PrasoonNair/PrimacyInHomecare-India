@@ -13,6 +13,7 @@ import {
 import { LanguageSelector } from "@/components/common/language-selector";
 import SearchTrigger from "@/components/search/SearchTrigger";
 import GlobalSearch from "@/components/search/GlobalSearch";
+import { QuickSearchModal } from "@/components/search/QuickSearchModal";
 import { Heart, Bell, Contrast, Mic, Settings, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
@@ -24,6 +25,7 @@ export default function Header() {
   const [location, navigate] = useLocation();
   const [highContrast, setHighContrast] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
 
   const toggleHighContrast = () => {
     setHighContrast(!highContrast);
@@ -215,10 +217,9 @@ export default function Header() {
       </div>
       
       {/* Global Search Dialog */}
-      <GlobalSearch 
+      <QuickSearchModal 
         isOpen={isSearchOpen} 
-        onClose={() => setIsSearchOpen(false)} 
-        onNavigate={(route) => navigate(route)} 
+        onClose={() => setIsSearchOpen(false)}
       />
     </header>
   );
