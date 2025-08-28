@@ -1,0 +1,192 @@
+spring:
+  application:
+    name: primacy-care-platform
+  
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/primacycare}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+        jdbc:
+          batch_size: 25
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+    schemas: public
+    
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/primacy-care}
+          jwk-set-uri: ${KEYCLOAK_JWK_URI:http://localhost:8180/realms/primacy-care/protocol/openid-connect/certs}
+          
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+      cache-null-values: false
+      
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    timeout: 2000ms
+    
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:admin}
+    password: ${RABBITMQ_PASSWORD:admin}
+    virtual-host: /
+    
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 25MB
+      
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+      
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+  http2:
+    enabled: true
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on_param
+    
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers,cache
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active}
+      
+logging:
+  level:
+    root: INFO
+    com.primacycare: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/primacy-care.log
+    max-size: 10MB
+    max-history: 30
+    
+application:
+  security:
+    cors:
+      allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+      allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+      allowed-headers: "*"
+      expose-headers: X-Total-Count
+      allow-credentials: true
+      max-age: 3600
+      
+  keycloak:
+    realm: primacy-care
+    resource: primacy-backend
+    bearer-only: true
+    ssl-required: external
+    confidential-port: 0
+    
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:admin}
+    secret-key: ${MINIO_SECRET_KEY:admin123}
+    bucket: primacy-files
+    
+  india-compliance:
+    dpdp:
+      enabled: true
+      data-retention-days: 1825
+    abdm:
+      enabled: true
+      sandbox: true
+      client-id: ${ABDM_CLIENT_ID:}
+      client-secret: ${ABDM_CLIENT_SECRET:}
+    nabh:
+      enabled: true
+      audit-level: comprehensive
+      
+  districts:
+    - Thiruvananthapuram
+    - Kollam
+    - Pathanamthitta
+    - Alappuzha
+    - Kottayam
+    - Idukki
+    - Ernakulam
+    - Thrissur
+    - Palakkad
+    - Malappuram
+    - Kozhikode
+    - Wayanad
+    - Kannur
+    - Kasaragod
+    
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+  packages-to-scan: com.primacycare
+  paths-to-match: /api/**

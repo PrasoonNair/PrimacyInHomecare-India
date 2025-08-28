@@ -1,0 +1,460 @@
+openapi: 3.1.0
+info:
+  title: Primacy In-Home Care API
+  version: 1.0.0
+  description: |
+    Comprehensive Healthcare Management Platform API
+    Kerala, India - Enterprise Edition
+    
+    This API provides complete healthcare management functionality including:
+    - Multi-role authentication and authorization
+    - Client and staff management
+    - Care plan creation and management
+    - Visit scheduling and documentation
+    - Intelligent resource allocation
+    - Billing and invoicing
+    - HR management
+    - India compliance (DPDP, ABDM, NABH)
+    
+  contact:
+    name: Primacy Care Technical Team
+    email: tech@primacykeralahealthcare.in
+    url: https://primacykeralahealthcare.in
+  license:
+    name: Proprietary
+    url: https://primacykeralahealthcare.in/license
+
+servers:
+  - url: http://localhost:8080
+    description: Development Server
+  - url: https://staging-api.primacykeralahealthcare.in
+    description: Staging Server
+  - url: https://api.primacykeralahealthcare.in
+    description: Production Server
+
+tags:
+  - name: Authentication
+    description: Authentication and authorization endpoints
+  - name: Users
+    description: User management operations
+  - name: Clients
+    description: Client management and profiles
+  - name: Staff
+    description: Staff management and scheduling
+  - name: Care Plans
+    description: Care plan creation and management
+  - name: Visits
+    description: Visit scheduling and documentation
+  - name: Shifts
+    description: Shift management
+  - name: Referrals
+    description: Referral processing
+  - name: Billing
+    description: Invoicing and payments
+  - name: HR
+    description: Human resources management
+  - name: Analytics
+    description: Reports and analytics
+  - name: Compliance
+    description: India compliance features
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login with role-based authentication
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: User logout
+      operationId: logout
+      responses:
+        '200':
+          description: Successfully logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logged out successfully
+
+  /api/auth/user:
+    get:
+      tags:
+        - Authentication
+      summary: Get current authenticated user
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Current user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/clients:
+    get:
+      tags:
+        - Clients
+      summary: List all clients
+      operationId: listClients
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, discharged]
+        - name: district
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of clients
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - Clients
+      summary: Create new client
+      operationId: createClient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientCreate'
+      responses:
+        '201':
+          description: Client created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/visits:
+    get:
+      tags:
+        - Visits
+      summary: List visits
+      operationId: listVisits
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: staffId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: clientId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [scheduled, completed, cancelled]
+      responses:
+        '200':
+          description: List of visits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitList'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      description: Page number (0-indexed)
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+
+    SizeParam:
+      name: size
+      in: query
+      description: Page size
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+
+    SortParam:
+      name: sort
+      in: query
+      description: Sort field and direction (e.g., name,asc)
+      schema:
+        type: string
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+        - role
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: admin123
+        role:
+          type: string
+          enum:
+            - general_manager
+            - administrator
+            - implementor
+            - care_team_member
+            - client
+            - family_member
+            - hr
+            - finance
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+        district:
+          type: string
+        status:
+          type: string
+        lastLogin:
+          type: string
+          format: date-time
+
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        district:
+          type: string
+        status:
+          type: string
+        careRequirements:
+          type: string
+        riskLevel:
+          type: string
+
+    ClientCreate:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - district
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum: [male, female, other]
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        address:
+          type: string
+        district:
+          type: string
+        careRequirements:
+          type: string
+
+    ClientPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Client'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+
+    VisitList:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+            format: uuid
+          visitCode:
+            type: string
+          clientId:
+            type: string
+            format: uuid
+          staffId:
+            type: string
+            format: uuid
+          scheduledDate:
+            type: string
+            format: date
+          scheduledStartTime:
+            type: string
+            format: time
+          scheduledEndTime:
+            type: string
+            format: time
+          status:
+            type: string
+          visitType:
+            type: string
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        status:
+          type: integer
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
