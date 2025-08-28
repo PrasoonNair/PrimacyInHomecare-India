@@ -117,7 +117,7 @@ export function ModernHeader({ role, onMobileMenuToggle, isMobileMenuOpen }: Mod
             <img 
               src={primacyLogo} 
               alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
-              className="h-20 w-auto"
+              className="h-24 w-auto animate-float"
               data-testid="primacy-logo"
             />
             <span className="text-xl font-montserrat font-bold ml-3" style={{ color: '#333333' }}>

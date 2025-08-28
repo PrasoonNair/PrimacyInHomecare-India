@@ -415,7 +415,7 @@ function OldGeneralManagerDashboard() {
 
         {/* Cross-District KPI Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="shadow-lg">
+          <Card className="shadow-xl hover-lift transition-all duration-300 glass-effect">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -433,8 +433,8 @@ function OldGeneralManagerDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-lg">
-            <CardContent className="p-6">
+          <Card className="shadow-xl hover-lift transition-all duration-300 glass-effect">
+            <CardContent className="p-8">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Active Referrals</p>
@@ -451,8 +451,8 @@ function OldGeneralManagerDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-lg">
-            <CardContent className="p-6">
+          <Card className="shadow-xl hover-lift transition-all duration-300 glass-effect">
+            <CardContent className="p-8">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Total Revenue</p>

@@ -259,7 +259,7 @@ export default function LandingPage() {
               <img 
                 src={primacyLogo} 
                 alt="Primacy In-Home Care - In Partnership with Primacy Group Australia, Powered by MyCareTeam.online" 
-                className="h-12 w-auto"
+                className="h-24 w-auto animate-float"
               />
             </div>
             <div className="flex items-center gap-4">
@@ -362,8 +362,8 @@ export default function LandingPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {statistics.map((stat, index) => (
-              <Card key={index} className="text-center hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
+              <Card key={index} className="text-center hover-lift transition-all duration-300 glass-effect">
+                <CardContent className="p-8">
                   <div className="w-12 h-12 bg-blue-100 dark:bg-blue-950/20 rounded-lg flex items-center justify-center mx-auto mb-4">
                     <div className="text-primacy-blue">
                       {stat.icon}
@@ -447,7 +447,8 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredFeatures.map((feature) => (
-              <Card key={feature.id} className="hover:shadow-lg transition-all cursor-pointer group">
+              <Card key={feature.id} className="hover-lift transition-all duration-300 cursor-pointer group overflow-hidden relative">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-100/50 to-purple-100/50 rounded-full -translate-y-16 translate-x-16"></div>
                 <CardHeader>
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-12 h-12 bg-blue-100 dark:bg-blue-950/20 rounded-lg flex items-center justify-center">
@@ -505,7 +506,7 @@ export default function LandingPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {userRoles.map((role, index) => (
-              <Card key={index} className="hover:shadow-lg transition-shadow cursor-pointer">
+              <Card key={index} className="hover-lift transition-all duration-300 cursor-pointer glass-effect">
                 <CardHeader>
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-10 h-10 bg-blue-100 dark:bg-blue-950/20 rounded-lg flex items-center justify-center">
