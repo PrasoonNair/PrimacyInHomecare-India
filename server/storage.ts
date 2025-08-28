@@ -2138,9 +2138,7 @@ export class DatabaseStorage implements IStorage {
     return null;
   }
 
-  async getVisitsByClient(clientId: string): Promise<Visit[]> {
-    return await db.select().from(visits).where(eq(visits.clientId, clientId)).orderBy(desc(visits.scheduledDate));
-  }
+
 
   // Staff performance operations
   async createStaffPerformance(performanceData: InsertStaffPerformance): Promise<StaffPerformance> {
