@@ -73,8 +73,6 @@ import {
   type EmotionEntry,
   type InsertEmotionEntry,
   type InsertClient,
-  type InsertCarePackage,
-  type InsertServiceAgreement,
   assessmentFormTemplates,
   assessmentFormResponses,
   assessmentScoringScales,
@@ -378,24 +376,24 @@ export interface IStorage {
   getOverdueInvoices(): Promise<Invoice[]>;
   updateInvoice(id: string, updates: Partial<Invoice>): Promise<Invoice | undefined>;
   
-  // Payment operations
-  createPayment(payment: InsertPayment): Promise<Payment>;
-  getPayment(id: string): Promise<Payment | undefined>;
-  getPaymentsByInvoice(invoiceId: string): Promise<Payment[]>;
+  // Payment operations - to be implemented with payment gateway integration
+  // createPayment(payment: any): Promise<any>;
+  // getPayment(id: string): Promise<any>;
+  // getPaymentsByInvoice(invoiceId: string): Promise<any[]>;
   
-  // Insurance claim operations
-  createInsuranceClaim(claim: InsertInsuranceClaim): Promise<InsuranceClaim>;
-  getInsuranceClaim(id: string): Promise<InsuranceClaim | undefined>;
-  getInsuranceClaimsByClient(clientId: string): Promise<InsuranceClaim[]>;
-  updateInsuranceClaim(id: string, updates: Partial<InsuranceClaim>): Promise<InsuranceClaim | undefined>;
+  // Insurance claim operations - to be implemented with insurance module
+  // createInsuranceClaim(claim: any): Promise<any>;
+  // getInsuranceClaim(id: string): Promise<any>;
+  // getInsuranceClaimsByClient(clientId: string): Promise<any[]>;
+  // updateInsuranceClaim(id: string, updates: any): Promise<any>;
   
-  // Payment reminder operations
-  createPaymentReminder(reminder: InsertPaymentReminder): Promise<PaymentReminder>;
-  getPaymentRemindersByInvoice(invoiceId: string): Promise<PaymentReminder[]>;
+  // Payment reminder operations - to be implemented with notification system
+  // createPaymentReminder(reminder: any): Promise<any>;
+  // getPaymentRemindersByInvoice(invoiceId: string): Promise<any[]>;
   
-  // XERO settings operations
-  getXeroSettings(): Promise<XeroSettings | undefined>;
-  updateXeroSettings(settings: Partial<InsertXeroSettings>): Promise<XeroSettings | undefined>;
+  // XERO settings operations - to be implemented with XERO integration
+  // getXeroSettings(): Promise<any>;
+  // updateXeroSettings(settings: any): Promise<any>;
   
   // Billing reports
   getBillingReport(startDate: Date, endDate: Date): Promise<any>;
@@ -1154,88 +1152,72 @@ export class DatabaseStorage implements IStorage {
     return invoice;
   }
 
-  // Payment operations
-  async createPayment(paymentData: InsertPayment): Promise<Payment> {
-    const [payment] = await db.insert(payments).values(paymentData).returning();
-    return payment;
+  // Payment operations - temporarily commented until payment tables are created
+  /*
+  async createPayment(paymentData: any): Promise<any> {
+    // To be implemented with payment gateway integration
+    return {} as any;
   }
 
-  async getPayment(id: string): Promise<Payment | undefined> {
-    const [payment] = await db.select().from(payments).where(eq(payments.id, id));
-    return payment;
+  async getPayment(id: string): Promise<any> {
+    // To be implemented with payment gateway integration
+    return undefined;
   }
 
-  async getPaymentsByInvoice(invoiceId: string): Promise<Payment[]> {
-    return await db
-      .select()
-      .from(payments)
-      .where(eq(payments.invoiceId, invoiceId))
-      .orderBy(desc(payments.createdAt));
+  async getPaymentsByInvoice(invoiceId: string): Promise<any[]> {
+    // To be implemented with payment gateway integration
+    return [];
+  }
+  */
+
+  // Insurance claim operations - temporarily commented until insurance tables are created
+  /*
+  async createInsuranceClaim(claimData: any): Promise<any> {
+    // To be implemented with insurance module
+    return {} as any;
   }
 
-  // Insurance claim operations
-  async createInsuranceClaim(claimData: InsertInsuranceClaim): Promise<InsuranceClaim> {
-    const [claim] = await db.insert(insuranceClaims).values(claimData).returning();
-    return claim;
+  async getInsuranceClaim(id: string): Promise<any> {
+    // To be implemented with insurance module
+    return undefined;
   }
 
-  async getInsuranceClaim(id: string): Promise<InsuranceClaim | undefined> {
-    const [claim] = await db.select().from(insuranceClaims).where(eq(insuranceClaims.id, id));
-    return claim;
+  async getInsuranceClaimsByClient(clientId: string): Promise<any[]> {
+    // To be implemented with insurance module
+    return [];
   }
 
-  async getInsuranceClaimsByClient(clientId: string): Promise<InsuranceClaim[]> {
-    return await db
-      .select()
-      .from(insuranceClaims)
-      .where(eq(insuranceClaims.clientId, clientId))
-      .orderBy(desc(insuranceClaims.createdAt));
+  async updateInsuranceClaim(id: string, updates: any): Promise<any> {
+    // To be implemented with insurance module
+    return undefined;
+  }
+  */
+
+  // Payment reminder operations - temporarily commented until reminder tables are created
+  /*
+  async createPaymentReminder(reminderData: any): Promise<any> {
+    // To be implemented with notification system
+    return {} as any;
   }
 
-  async updateInsuranceClaim(id: string, updates: Partial<InsuranceClaim>): Promise<InsuranceClaim | undefined> {
-    const [claim] = await db
-      .update(insuranceClaims)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(insuranceClaims.id, id))
-      .returning();
-    return claim;
+  async getPaymentRemindersByInvoice(invoiceId: string): Promise<any[]> {
+    // To be implemented with notification system
+    return [];
+  }
+  */
+
+  // XERO settings operations - temporarily commented until XERO tables are created
+  /*
+  async getXeroSettings(): Promise<any> {
+    // To be implemented with XERO integration
+    return undefined;
   }
 
-  // Payment reminder operations
-  async createPaymentReminder(reminderData: InsertPaymentReminder): Promise<PaymentReminder> {
-    const [reminder] = await db.insert(paymentReminders).values(reminderData).returning();
-    return reminder;
+  async updateXeroSettings(settingsData: any): Promise<any> {
+    // To be implemented with XERO integration
+    return undefined;
   }
-
-  async getPaymentRemindersByInvoice(invoiceId: string): Promise<PaymentReminder[]> {
-    return await db
-      .select()
-      .from(paymentReminders)
-      .where(eq(paymentReminders.invoiceId, invoiceId))
-      .orderBy(desc(paymentReminders.createdAt));
-  }
-
-  // XERO settings operations
-  async getXeroSettings(): Promise<XeroSettings | undefined> {
-    const [settings] = await db.select().from(xeroSettings).limit(1);
-    return settings;
-  }
-
-  async updateXeroSettings(settingsData: Partial<InsertXeroSettings>): Promise<XeroSettings | undefined> {
-    const existing = await this.getXeroSettings();
-    
-    if (existing) {
-      const [updated] = await db
-        .update(xeroSettings)
-        .set({ ...settingsData, updatedAt: new Date() })
-        .where(eq(xeroSettings.id, existing.id))
-        .returning();
-      return updated;
-    } else {
-      const [created] = await db.insert(xeroSettings).values(settingsData).returning();
-      return created;
-    }
-  }
+  */
 
   // Billing reports
   async getBillingReport(startDate: Date, endDate: Date): Promise<any> {
