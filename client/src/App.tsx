@@ -81,6 +81,7 @@ import UserFriendlyOverview from "@/pages/UserFriendlyOverview";
 import ProductivityDashboard from "@/pages/ProductivityDashboard";
 import LandingPage from "@/pages/LandingPage";
 import AppShowcase from "@/pages/AppShowcase";
+import RoleSelector from "@/components/auth/role-login-selector";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -103,6 +104,7 @@ function Router() {
       
       {/* Public Routes - Available without authentication */}
       <Route path="/careers" component={CareersPage} />
+      <Route path="/role-selection" component={RoleSelector} />
       
       {/* Show loading state while authentication is being checked */}
       {isLoading ? (
