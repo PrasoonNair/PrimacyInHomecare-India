@@ -1,0 +1,150 @@
+import { useQuery } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
+import { apiRequest } from "@/lib/api";
+
+interface SidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const { data: metrics } = useQuery({
+    queryKey: ["/api/dashboard/metrics"],
+    refetchInterval: 30000 // Refresh every 30 seconds
+  });
+
+  return (
+    <aside 
+      className={cn(
+        "bg-card border-r border-border w-64 flex-shrink-0 transition-transform duration-300 fixed lg:relative z-40 h-full",
+        isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+      )}
+      data-testid="sidebar"
+    >
+      <div className="p-4">
+        {/* Role-based Quick Stats */}
+        <div className="mb-6">
+          <h3 className="text-sm font-medium text-muted-foreground mb-3">Today's Overview</h3>
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>Active Clients</span>
+              <span className="font-medium text-primary" data-testid="stat-active-clients">
+                {metrics?.activeClients || 0}
+              </span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span>Scheduled Visits</span>
+              <span className="font-medium text-secondary" data-testid="stat-scheduled-visits">
+                {metrics?.todaysVisits || 0}
+              </span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span>Pending Approvals</span>
+              <span className="font-medium text-accent" data-testid="stat-pending-approvals">
+                {metrics?.pendingApprovals || 0}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Menu */}
+        <nav className="space-y-2">
+          <a 
+            href="#dashboard" 
+            className="flex items-center space-x-3 text-primary bg-primary/10 px-3 py-2 rounded-md font-medium"
+            data-testid="nav-dashboard"
+          >
+            <i className="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </a>
+          
+          <a 
+            href="#clients" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-clients"
+          >
+            <i className="fas fa-users"></i>
+            <span>Client Management</span>
+          </a>
+          
+          <a 
+            href="#staff" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-staff"
+          >
+            <i className="fas fa-user-nurse"></i>
+            <span>Staff & Rostering</span>
+          </a>
+          
+          <a 
+            href="#assessments" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-assessments"
+          >
+            <i className="fas fa-clipboard-check"></i>
+            <span>Assessments</span>
+          </a>
+          
+          <a 
+            href="#care-plans" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-care-plans"
+          >
+            <i className="fas fa-file-medical"></i>
+            <span>Care Plans</span>
+          </a>
+          
+          <a 
+            href="#finance" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-finance"
+          >
+            <i className="fas fa-rupee-sign"></i>
+            <span>Finance & Billing</span>
+          </a>
+          
+          <a 
+            href="#compliance" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-compliance"
+          >
+            <i className="fas fa-shield-alt"></i>
+            <span>Compliance</span>
+          </a>
+          
+          <a 
+            href="#reports" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-reports"
+          >
+            <i className="fas fa-chart-bar"></i>
+            <span>Reports</span>
+          </a>
+
+          {/* Territory Management */}
+          <div className="pt-4 border-t border-border">
+            <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              Territory
+            </h4>
+            <a 
+              href="#territory" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-territory"
+            >
+              <i className="fas fa-map-marked-alt"></i>
+              <span>Territory Management</span>
+            </a>
+            <a 
+              href="#branches" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-branches"
+            >
+              <i className="fas fa-building"></i>
+              <span>Branch Operations</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </aside>
+  );
+}

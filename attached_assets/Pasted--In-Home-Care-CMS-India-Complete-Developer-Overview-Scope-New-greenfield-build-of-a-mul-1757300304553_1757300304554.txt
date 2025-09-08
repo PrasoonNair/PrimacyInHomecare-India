@@ -1,0 +1,430 @@
+# In‑Home Care CMS (India) – Complete Developer Overview
+
+**Scope:** New greenfield build of a multi‑tenant, franchise‑enabled Case & Business Management System for In‑Home Care in India. Incorporates full role hierarchy, deep role functionalities, end‑to‑end Client Journey, compliance, reporting, integrations, DevOps, and now **efficiency + automation enhancements**.
+
+---
+
+## 1) System Goals & Non‑Goals
+
+**Goals**
+
+* Deliver efficient, compliant in‑home care operations across India with a **Franchise** layer mapped to **postcodes**.
+* Provide end‑to‑end **Client Journey** from enquiry → referral → assessment → care plan → approval → agreement → deposit → rostering → service delivery → notes → live visibility → review.
+* Enforce **RBAC** with geo‑scoped access (franchise/postcode → district → branch) and auditability.
+* Automate billing, payroll, compliance alerts, and communications to maximize service quality and margin.
+
+**Non‑Goals**
+
+* EMR/EHR replacement for hospitals (we store essential care notes, not full EMR).
+* Offline‑first beyond basic cached forms. (Future: offline packs for carers.)
+
+---
+
+## 2) Organisation Model & Roles
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 3) Client Journey – End‑to‑End Workflow
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 4) Data Model (Core Entities)
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 5) RBAC & Data Access Rules
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 6) API Surface (Representative)
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 7) Workflow Engines & Automation
+
+* **Guardrails:** Block roster until: `consent_signed ∧ agreement_signed ∧ deposit_paid ∧ staff_compliant`.
+* **Escalation:** Auto‑escalate incidents ≥ severity 3 to District Manager + Family.
+* **Schedulers:** Expiry reminders, care reviews, unpaid invoices.
+* **Auto‑matching:** Skills, proximity, preferences, compliance freshness, cost.
+
+---
+
+## 8) Dashboards & UI (Key Widgets)
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 9) Compliance (India)
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 10) Non‑Functional Requirements
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 11) Integrations
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 12) Dev Architecture & Tech Stack
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 13) CI/CD & Environments
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 14) Testing Strategy & Seed Accounts
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 15) Acceptance Criteria (MVP)
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 16) Phased Delivery Plan
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 17) Risk Register (Initial)
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 18) Open Questions
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 19) Appendices
+
+(… *unchanged content from previous sections* …)
+
+---
+
+## 20) Efficiency & Automation Enhancements
+
+### 20.1 Intake & Client Journey
+
+* **Smart triage & postcode routing** → auto‑assign referrals to nearest branch based on postcode & capacity.
+* **Duplicate detection & merge** → prevent multiple records via Aadhaar/phone/email match.
+* **Consent & KYC automation** → auto‑request docs + reminders.
+* **Care plan auto‑drafts** → templates + AI hints.
+* **Approval chase sequences** → automated reminders/escalation for family e‑sign.
+* **Payment‑gated scheduling** → block rostering until deposit paid.
+
+### 20.2 Rostering, Capacity & Dispatch
+
+* **Auto‑matching engine** → staff assignment by skills, compliance, location.
+* **Predictive capacity alerts** → forecast shortages; trigger HR requisitions.
+* **No‑show & late‑start automation** → alerts + one‑tap backfill broadcasts.
+* **Travel optimisation** → cluster visits; reduce km per shift.
+
+### 20.3 Service Delivery & Field App
+
+* **Dynamic task checklists** from care plan goals.
+* **Vitals threshold alarms** → alert SC + family.
+* **Photo/proof with consent** for flagged tasks.
+
+### 20.4 Finance, Billing & Collections
+
+* **Zero‑touch billing** → timesheet → GST e‑invoice.
+* **Dunning workflows** → automated reminders; suspend after threshold.
+* **Royalty auto‑calculation** → monthly franchise ledger.
+* **Auto‑reconciliation** → payment webhook match.
+
+### 20.5 HR, Compliance & Workforce
+
+* **Compliance hard‑stops** → block expired PCC/license staff from allocation.
+* **License & training cadences** → reminders + suspension on expiry.
+* **ATS automations** → auto‑screen applicants, interview scheduling.
+
+### 20.6 Communication & Emergency
+
+* **Client‑centric chat channels** → auto‑create secure group per client.
+* **One‑tap emergency workflow** → SOS → notify team + family; create Incident.
+
+### 20.7 Quality & Audit
+
+* **Incident lifecycle automation** → severity‑based closure tasks.
+* **Outcome review packs** → monthly auto‑compiles for family review.
+
+### 20.8 AI/Analytics & Governance
+
+* **Exception dashboards** → daily surfacing of problems.
+* **Fraud/anomaly detection** → travel/time anomalies, duplicate notes.
+* **Forecasting** → staffing, revenue, cash, royalties.
+
+### 20.9 Platform & DevOps Automation
+
+* **Central Rules Engine** for guardrails.
+* **Provisioning as code** → auto‑create franchise/district scaffolds.
+* **Data retention jobs** → archive/redact PII as per policy.
+
+### 20.10 Data Hygiene & UX Accelerators
+
+* **Form intelligence** → pre‑fill via PIN, validate IDs.
+* **Document OCR & tagging** → auto‑extract PCC/licence fields.
+* **Template libraries** → standardised care plans, agreements.
+
+---
+
+## 21) Fast‑Track MVP Automation Picks
+
+1. Payment‑gated scheduling.
+2. Auto‑matching & no‑show backfill.
+3. Zero‑touch billing + reconciliation.
+4. Compliance hard‑stops + expiry cadences.
+5. Client chat + SOS workflow.
+6. Exception dashboard.
+7. Care plan auto‑draft + approval chase.
+8. Travel optimisation + geo clock‑in.
+9. Incident lifecycle automation.
+10. Duplicate detection + consent automation.
+
+---
+
+## 20) Efficiency & Automation Enhancements (Build Map)
+
+> High‑impact automations with **Triggers → API Events → DB Touchpoints → UI Widgets → Owner → KPI**. Use these to create tickets.
+
+### E1) Smart Triage & Postcode Routing
+
+* **Trigger:** `enquiry.created`
+* **API Events:** `POST /enquiries` → `POST /routing/assign`
+* **DB:** `enquiry`, `branch`, `district`, `franchise` (by `postcode`); write `assigned_branch_id`
+* **Logic:** Nearest branch by postcode + current capacity (open shifts in next 7 days)
+* **UI:** Admin Intake Queue (badge: auto‑assigned), map tooltip with branch fit score
+* **Owner:** Admin
+* **KPI:** ≤2 min assignment; >90% auto‑assigned
+
+### E2) Duplicate Detection & Merge
+
+* **Trigger:** `referral.saved`
+* **API Events:** `POST /referrals` → `GET /search?q=` → `POST /clients/:id/merge`
+* **DB:** `client`, `referral`, `communication`
+* **Logic:** Fuzzy match (name+DOB+phone+Aadhaar), human confirm
+* **UI:** Merge banner with side‑by‑side diff
+* **Owner:** Admin
+* **KPI:** Duplicate rate <1%
+
+### E3) Consent & KYC Auto‑Collection
+
+* **Trigger:** referral → **Assessment**
+* **API Events:** `POST /consents/request`, `POST /communications`
+* **DB:** `consent`, `client`, `document_store`
+* **UI:** Family Portal “Pending consents”; progress ring on Client Timeline
+* **Owner:** Admin
+* **KPI:** Avg. time to consent <24h
+
+### E4) Care Plan Auto‑Drafts
+
+* **Trigger:** `assessment.completed`
+* **API Events:** `POST /care-plans (draft)`, `POST /ai/care-plan/hints`
+* **DB:** `assessment`, `care_plan`, `price_book`
+* **UI:** Plan Builder with suggested goals/interventions/costs
+* **Owner:** Support Coordinator
+* **KPI:** First draft TAT <2h; edits <20%
+
+### E5) Approval Chase Sequences
+
+* **Trigger:** `care_plan.submitted`
+* **API Events:** `POST /care-plans/:id/submit`, `POST /notifications/schedule`
+* **DB:** `care_plan` (status timeline), `communication`
+* **UI:** Family approval screen w/ e‑sign, SC “Awaiting approvals” list
+* **Owner:** Support Coordinator
+* **KPI:** 48h approval rate >80%
+
+### E6) Payment‑Gated Scheduling
+
+* **Trigger:** `invoice(created:deposit)` & `payment.webhook`
+* **API Events:** `POST /invoices`, `POST /payments/webhook`
+* **Guardrail Rule:** `can_roster = consent && agreement && deposit_paid && staff_compliant`
+* **DB:** `invoice`, `payment`, `service_agreement`, `staff_compliance`
+* **UI:** Roster button disabled with unmet‑guardrail chips; Finance “Deposit pending” tile
+* **Owner:** Finance
+* **KPI:** Pre‑deposit scheduling = 0%
+
+### E7) Auto‑Matching Engine
+
+* **Trigger:** `care_plan.approved`
+* **API Events:** `POST /rosters/auto-allocate`
+* **DB:** `roster`, `availability`, `staff`, `staff_compliance`
+* **Logic:** Score(skills, proximity, language, gender pref, compliance freshness, cost)
+* **UI:** District “Suggested roster” with match scores; one‑tap accept
+* **Owner:** District Manager
+* **KPI:** >70% shifts auto‑filled; avg. match ≥80/100
+
+### E8) Predictive Capacity Alerts
+
+* **Trigger:** nightly scheduler
+* **API Events:** `GET /reports/capacity`, `POST /notifications`
+* **DB:** `roster`, `availability`, `care_plan`
+* **UI:** Capacity gauge + “Hire/OT/Backfill” recommendations
+* **Owner:** District/HR
+* **KPI:** Capacity shortfalls avoided >90%
+
+### E9) No‑Show & Late‑Start Automation
+
+* **Trigger:** `timesheet.clock_in_missing (X min)`
+* **API Events:** `POST /broadcast/backfill`, `POST /notifications`
+* **DB:** `timesheet`, `availability`
+* **UI:** Admin alert; backfill broadcast panel (eligible staff list)
+* **Owner:** Admin
+* **KPI:** Missed visits −40%
+
+### E10) Travel Optimisation + Geofence
+
+* **Trigger:** daily roster build
+* **API Events:** `POST /rosters/optimise-routes`
+* **DB:** `roster`, `travel_log`
+* **UI:** Map view, ETA chips, km prediction per shift
+* **Owner:** District Manager
+* **KPI:** km/visit −15%
+
+### E11) Dynamic Task Checklists
+
+* **Trigger:** shift start
+* **API Events:** `GET /care-plans/:id/tasks`
+* **DB:** `care_plan`, `care_note`
+* **UI (Mobile):** Checklist with quick ticks; voice‑to‑text notes
+* **Owner:** Carer/AHP
+* **KPI:** >95% task completion logged
+
+### E12) Vitals Threshold Alarms
+
+* **Trigger:** note captured with out‑of‑range vital
+* **API Events:** `POST /alerts/vitals`
+* **DB:** `care_note`, `communication`
+* **UI:** SC & Family channel alert banner; acknowledge/resolve buttons
+* **Owner:** Support Coordinator
+* **KPI:** Critical response <10 min
+
+### E13) Evidence on Sensitive Tasks
+
+* **Trigger:** task type requires evidence
+* **API Events:** `POST /care-notes` (attachment), consent check
+* **DB:** `care_note`, `document_store`
+* **UI:** Photo capture with consent reminder
+* **Owner:** Allied Health
+* **KPI:** Evidence rate >90%
+
+### E14) Zero‑Touch Billing & Auto‑Reconciliation
+
+* **Trigger:** `timesheet.approved` and `payment.webhook`
+* **API Events:** `POST /invoices`, `POST /gst/einvoice`, `POST /payments/webhook`
+* **DB:** `invoice`, `payment`, `royalty_ledger`
+* **UI:** Finance run state; exceptions tray
+* **Owner:** Finance
+* **KPI:** Billing <24h; >98% auto‑matched
+
+### E15) Dunning Workflows
+
+* **Trigger:** `invoice.overdue`
+* **API Events:** `POST /notifications/dunning`, optional `PATCH /rosters/hold`
+* **DB:** `invoice`, `communication`
+* **UI:** Ageing buckets; hold toggle with reason
+* **Owner:** Finance
+* **KPI:** DSO −20%
+
+### E16) Compliance Hard‑Stops & Cadences
+
+* **Trigger:** doc expiry or missing compliance
+* **API Events:** `POST /hr/staff/:id/compliance`, `POST /notifications`
+* **DB:** `staff_compliance`
+* **UI:** Allocation blockers with override+reason modal; expiry countdowns
+* **Owner:** HR/District
+* **KPI:** Non‑compliant shifts = 0; expired docs <1%
+
+### E17) ATS Automations
+
+* **Trigger:** applicant submits form
+* **API Events:** `POST /hr/applicants`, `POST /hr/interviews/schedule`, `POST /hr/offers`
+* **DB:** `staff` (pipeline), `document_store`
+* **UI:** Kanban pipeline; auto‑email templates
+* **Owner:** HR
+* **KPI:** Time‑to‑hire −25%
+
+### E18) Client‑Centric Chat & SOS
+
+* **Trigger:** plan approved / SOS pressed
+* **API Events:** `POST /communications/threads`, `POST /incidents`
+* **DB:** `communication`, `incident`
+* **UI:** Per‑client team channel; emergency banner + runbook
+* **Owner:** SC
+* **KPI:** Median response <15 min; SOS initiation <2 min
+
+### E19) Incident Lifecycle Automation
+
+* **Trigger:** `incident.created`
+* **API Events:** `POST /incidents/actions`, `POST /notifications`
+* **DB:** `incident`
+* **UI:** SLA timer, action checklist, closure gate
+* **Owner:** District/Quality
+* **KPI:** SLA closure >95%
+
+### E20) Exception Dashboard (Daily)
+
+* **Trigger:** 06:00 daily job
+* **API Events:** `GET /reports/exceptions`
+* **DB:** derive from `roster`, `care_note`, `invoice`, `staff_compliance`
+* **UI:** Tiles: Roster Gaps, Overdue Notes, Overdue Invoices, Expiring Docs; drill‑downs
+* **Owner:** All managers
+* **KPI:** 24h clearance >85%
+
+### E21) Forecasting & Royalty Close
+
+* **Trigger:** weekly & month‑end
+* **API Events:** `GET /reports/forecast`, `POST /royalties/close`
+* **DB:** `royalty_ledger`, `invoice`, `payment`
+* **UI:** CEO/Finance forecast charts; royalty statement
+* **Owner:** CEO/Finance
+* **KPI:** Forecast MAPE <15%; books closed ≤ T+3
+
+### E22) Governance: Rules Engine & Retention
+
+* **Trigger:** on relevant actions; nightly jobs
+* **API Events:** `POST /rules/evaluate`, `POST /retention/run`
+* **DB:** `audit_log`, `org_setting`
+* **UI:** Rules admin; retention policy logs
+* **Owner:** Super Admin
+* **KPI:** 100% policy enforcement; override rate tracked
+
+---
+
+### Ticket Seeds (Example User Stories)
+
+1. *As an Admin*, when an enquiry is created, the system shall auto‑assign a branch by postcode and capacity and display the fit score, so that intake SLA ≤2 min.
+2. *As a District Manager*, when a care plan is approved, I want an auto‑generated roster with match scores so I can one‑tap approve ≥70% shifts.
+3. *As Finance*, when a timesheet is approved, the system shall issue a GST e‑invoice and reconcile payment webhooks automatically with ≥98% match rate.
+4. *As HR*, if any staff compliance document expires, allocations must be blocked and reminders sent 30/14/7 days prior; override requires reason and audit.
+5. *As a Family Member*, I want to receive reminders and a one‑tap e‑sign link for plan approvals, so that 48h approval rate exceeds 80%.

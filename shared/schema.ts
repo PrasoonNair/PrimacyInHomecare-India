@@ -1,0 +1,578 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, uuid, timestamp, integer, decimal, boolean, jsonb, index } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Organizations and Geographic Structure
+export const organizations = pgTable("organizations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  settings: jsonb("settings"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const franchises = pgTable("franchises", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  postcodeRanges: jsonb("postcode_ranges").$type<string[]>(),
+  royaltyRate: decimal("royalty_rate", { precision: 5, scale: 2 }),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  orgIdx: index("franchise_org_idx").on(table.organizationId)
+}));
+
+export const districts = pgTable("districts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  franchiseIdx: index("district_franchise_idx").on(table.franchiseId)
+}));
+
+export const branches = pgTable("branches", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  districtId: uuid("district_id").references(() => districts.id),
+  address: text("address"),
+  postcodes: jsonb("postcodes").$type<string[]>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  districtIdx: index("branch_district_idx").on(table.districtId)
+}));
+
+// User Management and RBAC
+export const roles = pgTable("roles", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  permissions: jsonb("permissions").$type<string[]>(),
+  level: integer("level").notNull() // Hierarchy level
+});
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  name: text("name").notNull(),
+  phone: text("phone"),
+  roleId: uuid("role_id").references(() => roles.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  isActive: boolean("is_active").default(true),
+  lastLoginAt: timestamp("last_login_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  roleIdx: index("user_role_idx").on(table.roleId),
+  franchiseIdx: index("user_franchise_idx").on(table.franchiseId)
+}));
+
+// Client Lifecycle
+export const enquiries = pgTable("enquiries", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  source: text("source").notNull(),
+  postcode: text("postcode").notNull(),
+  contactName: text("contact_name").notNull(),
+  contactPhone: text("contact_phone").notNull(),
+  contactEmail: text("contact_email"),
+  careType: text("care_type"),
+  priority: text("priority").default("standard"),
+  status: text("status").default("pending"),
+  notes: text("notes"),
+  assignedBranchId: uuid("assigned_branch_id").references(() => branches.id),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  postcodeIdx: index("enquiry_postcode_idx").on(table.postcode),
+  statusIdx: index("enquiry_status_idx").on(table.status)
+}));
+
+export const clients = pgTable("clients", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientCode: text("client_code").notNull().unique(),
+  fullName: text("full_name").notNull(),
+  dateOfBirth: timestamp("date_of_birth"),
+  phone: text("phone").notNull(),
+  email: text("email"),
+  address: text("address").notNull(),
+  postcode: text("postcode").notNull(),
+  emergencyContact: text("emergency_contact"),
+  emergencyPhone: text("emergency_phone"),
+  medicalHistory: text("medical_history"),
+  identifiers: jsonb("identifiers").$type<{ aadhaar?: string; pan?: string }>(),
+  preferences: jsonb("preferences").$type<{ language?: string; gender?: string }>(),
+  branchId: uuid("branch_id").references(() => branches.id),
+  status: text("status").default("active"),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  postcodeIdx: index("client_postcode_idx").on(table.postcode),
+  branchIdx: index("client_branch_idx").on(table.branchId),
+  codeIdx: index("client_code_idx").on(table.clientCode)
+}));
+
+export const consents = pgTable("consents", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  type: text("type").notNull(), // DPDP, care, communication
+  content: text("content").notNull(),
+  isGiven: boolean("is_given").default(false),
+  signedAt: timestamp("signed_at"),
+  witnessId: uuid("witness_id").references(() => users.id),
+  fileUrl: text("file_url"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("consent_client_idx").on(table.clientId)
+}));
+
+// Care Management
+export const assessments = pgTable("assessments", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  assessorId: uuid("assessor_id").references(() => users.id),
+  type: text("type").notNull(), // initial, review, discharge
+  findings: jsonb("findings"),
+  risks: jsonb("risks"),
+  recommendations: text("recommendations"),
+  status: text("status").default("draft"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("assessment_client_idx").on(table.clientId)
+}));
+
+export const carePlans = pgTable("care_plans", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  version: integer("version").default(1),
+  title: text("title").notNull(),
+  goals: jsonb("goals").$type<Array<{ id: string; description: string; target: string }>>(),
+  services: jsonb("services").$type<Array<{ service: string; frequency: string; duration: number }>>(),
+  status: text("status").default("draft"), // draft, pending_approval, approved, active, completed
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  createdBy: uuid("created_by").references(() => users.id),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("care_plan_client_idx").on(table.clientId),
+  statusIdx: index("care_plan_status_idx").on(table.status)
+}));
+
+export const serviceAgreements = pgTable("service_agreements", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  carePlanId: uuid("care_plan_id").references(() => carePlans.id),
+  terms: text("terms").notNull(),
+  rates: jsonb("rates"),
+  signedAt: timestamp("signed_at"),
+  signedByClient: boolean("signed_by_client").default(false),
+  signedByFamily: boolean("signed_by_family").default(false),
+  fileUrl: text("file_url"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("agreement_client_idx").on(table.clientId)
+}));
+
+// Finance
+export const invoices = pgTable("invoices", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceNumber: text("invoice_number").notNull().unique(),
+  clientId: uuid("client_id").references(() => clients.id),
+  carePlanId: uuid("care_plan_id").references(() => carePlans.id),
+  type: text("type").notNull(), // deposit, periodic, one_time
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  taxAmount: decimal("tax_amount", { precision: 10, scale: 2 }),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").default("pending"), // pending, paid, overdue, cancelled
+  dueDate: timestamp("due_date"),
+  paidAt: timestamp("paid_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("invoice_client_idx").on(table.clientId),
+  statusIdx: index("invoice_status_idx").on(table.status)
+}));
+
+export const payments = pgTable("payments", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: uuid("invoice_id").references(() => invoices.id),
+  provider: text("provider").notNull(), // razorpay, payu, etc
+  transactionRef: text("transaction_ref").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").default("pending"),
+  receivedAt: timestamp("received_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  invoiceIdx: index("payment_invoice_idx").on(table.invoiceId)
+}));
+
+// Staff and Rostering
+export const staff = pgTable("staff", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id),
+  employeeCode: text("employee_code").notNull().unique(),
+  roleType: text("role_type").notNull(), // nurse, physio, carer, etc
+  skills: jsonb("skills").$type<string[]>(),
+  languages: jsonb("languages").$type<string[]>(),
+  maxHoursPerWeek: integer("max_hours_per_week").default(40),
+  complianceStatus: text("compliance_status").default("pending"),
+  isAvailable: boolean("is_available").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  userIdx: index("staff_user_idx").on(table.userId),
+  roleIdx: index("staff_role_idx").on(table.roleType)
+}));
+
+export const staffCompliance = pgTable("staff_compliance", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  staffId: uuid("staff_id").references(() => staff.id),
+  type: text("type").notNull(), // license, pcc, medical, training
+  title: text("title").notNull(),
+  validFrom: timestamp("valid_from"),
+  validTill: timestamp("valid_till"),
+  fileUrl: text("file_url"),
+  status: text("status").default("pending"), // pending, verified, expired, rejected
+  verifiedBy: uuid("verified_by").references(() => users.id),
+  verifiedAt: timestamp("verified_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  staffIdx: index("compliance_staff_idx").on(table.staffId),
+  expiryIdx: index("compliance_expiry_idx").on(table.validTill)
+}));
+
+export const rosters = pgTable("rosters", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  staffId: uuid("staff_id").references(() => staff.id),
+  carePlanId: uuid("care_plan_id").references(() => carePlans.id),
+  serviceCode: text("service_code").notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  status: text("status").default("scheduled"), // scheduled, confirmed, in_progress, completed, cancelled
+  notes: text("notes"),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("roster_client_idx").on(table.clientId),
+  staffIdx: index("roster_staff_idx").on(table.staffId),
+  dateIdx: index("roster_date_idx").on(table.startTime)
+}));
+
+export const timesheets = pgTable("timesheets", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  rosterId: uuid("roster_id").references(() => rosters.id),
+  clockIn: timestamp("clock_in"),
+  clockOut: timestamp("clock_out"),
+  geoIn: text("geo_in"), // lat,lng
+  geoOut: text("geo_out"), // lat,lng
+  totalHours: decimal("total_hours", { precision: 4, scale: 2 }),
+  status: text("status").default("draft"),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  rosterIdx: index("timesheet_roster_idx").on(table.rosterId)
+}));
+
+// Service Delivery
+export const careNotes = pgTable("care_notes", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  rosterId: uuid("roster_id").references(() => rosters.id),
+  clientId: uuid("client_id").references(() => clients.id),
+  authorId: uuid("author_id").references(() => users.id),
+  noteType: text("note_type").notNull(), // general, medical, incident, medication
+  content: text("content").notNull(),
+  goalsTags: jsonb("goals_tags").$type<string[]>(),
+  attachments: jsonb("attachments").$type<string[]>(),
+  isPrivate: boolean("is_private").default(false),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("care_note_client_idx").on(table.clientId),
+  dateIdx: index("care_note_date_idx").on(table.createdAt)
+}));
+
+export const incidents = pgTable("incidents", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  rosterId: uuid("roster_id").references(() => rosters.id),
+  type: text("type").notNull(), // medical, safety, behavioral, equipment
+  severity: integer("severity").notNull(), // 1-5 scale
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  immediateActions: text("immediate_actions"),
+  status: text("status").default("open"), // open, investigating, resolved, closed
+  reportedBy: uuid("reported_by").references(() => users.id),
+  assignedTo: uuid("assigned_to").references(() => users.id),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("incident_client_idx").on(table.clientId),
+  severityIdx: index("incident_severity_idx").on(table.severity),
+  statusIdx: index("incident_status_idx").on(table.status)
+}));
+
+// Communication
+export const communications = pgTable("communications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  threadId: text("thread_id").notNull(),
+  clientId: uuid("client_id").references(() => clients.id),
+  senderId: uuid("sender_id").references(() => users.id),
+  recipients: jsonb("recipients").$type<string[]>(),
+  type: text("type").notNull(), // chat, sms, email, call
+  subject: text("subject"),
+  body: text("body").notNull(),
+  attachments: jsonb("attachments").$type<string[]>(),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  threadIdx: index("comm_thread_idx").on(table.threadId),
+  clientIdx: index("comm_client_idx").on(table.clientId)
+}));
+
+// Audit
+export const auditLogs = pgTable("audit_logs", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  actorId: uuid("actor_id").references(() => users.id),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  entityId: text("entity_id").notNull(),
+  before: jsonb("before"),
+  after: jsonb("after"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  actorIdx: index("audit_actor_idx").on(table.actorId),
+  entityIdx: index("audit_entity_idx").on(table.entity, table.entityId),
+  dateIdx: index("audit_date_idx").on(table.createdAt)
+}));
+
+// Relations
+export const organizationsRelations = relations(organizations, ({ many }) => ({
+  franchises: many(franchises)
+}));
+
+export const franchisesRelations = relations(franchises, ({ one, many }) => ({
+  organization: one(organizations, {
+    fields: [franchises.organizationId],
+    references: [organizations.id]
+  }),
+  districts: many(districts),
+  users: many(users)
+}));
+
+export const districtsRelations = relations(districts, ({ one, many }) => ({
+  franchise: one(franchises, {
+    fields: [districts.franchiseId],
+    references: [franchises.id]
+  }),
+  branches: many(branches),
+  users: many(users)
+}));
+
+export const branchesRelations = relations(branches, ({ one, many }) => ({
+  district: one(districts, {
+    fields: [branches.districtId],
+    references: [districts.id]
+  }),
+  users: many(users),
+  clients: many(clients)
+}));
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  role: one(roles, {
+    fields: [users.roleId],
+    references: [roles.id]
+  }),
+  franchise: one(franchises, {
+    fields: [users.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [users.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [users.branchId],
+    references: [branches.id]
+  }),
+  staff: one(staff),
+  careNotes: many(careNotes),
+  incidents: many(incidents)
+}));
+
+export const clientsRelations = relations(clients, ({ one, many }) => ({
+  branch: one(branches, {
+    fields: [clients.branchId],
+    references: [branches.id]
+  }),
+  createdBy: one(users, {
+    fields: [clients.createdBy],
+    references: [users.id]
+  }),
+  enquiries: many(enquiries),
+  consents: many(consents),
+  assessments: many(assessments),
+  carePlans: many(carePlans),
+  rosters: many(rosters),
+  careNotes: many(careNotes),
+  incidents: many(incidents)
+}));
+
+export const carePlansRelations = relations(carePlans, ({ one, many }) => ({
+  client: one(clients, {
+    fields: [carePlans.clientId],
+    references: [clients.id]
+  }),
+  createdBy: one(users, {
+    fields: [carePlans.createdBy],
+    references: [users.id]
+  }),
+  rosters: many(rosters),
+  serviceAgreements: many(serviceAgreements)
+}));
+
+export const staffRelations = relations(staff, ({ one, many }) => ({
+  user: one(users, {
+    fields: [staff.userId],
+    references: [users.id]
+  }),
+  compliance: many(staffCompliance),
+  rosters: many(rosters),
+  timesheets: many(timesheets)
+}));
+
+export const rostersRelations = relations(rosters, ({ one, many }) => ({
+  client: one(clients, {
+    fields: [rosters.clientId],
+    references: [clients.id]
+  }),
+  staff: one(staff, {
+    fields: [rosters.staffId],
+    references: [staff.id]
+  }),
+  carePlan: one(carePlans, {
+    fields: [rosters.carePlanId],
+    references: [carePlans.id]
+  }),
+  timesheets: many(timesheets),
+  careNotes: many(careNotes)
+}));
+
+// Insert and Select Schemas
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  email: true,
+  password: true,
+  name: true,
+  phone: true,
+  roleId: true,
+  franchiseId: true,
+  districtId: true,
+  branchId: true
+});
+
+export const insertClientSchema = createInsertSchema(clients).pick({
+  fullName: true,
+  dateOfBirth: true,
+  phone: true,
+  email: true,
+  address: true,
+  postcode: true,
+  emergencyContact: true,
+  emergencyPhone: true,
+  medicalHistory: true,
+  identifiers: true,
+  preferences: true
+});
+
+export const insertEnquirySchema = createInsertSchema(enquiries).pick({
+  source: true,
+  postcode: true,
+  contactName: true,
+  contactPhone: true,
+  contactEmail: true,
+  careType: true,
+  priority: true,
+  notes: true
+});
+
+export const insertCarePlanSchema = createInsertSchema(carePlans).pick({
+  clientId: true,
+  title: true,
+  goals: true,
+  services: true,
+  startDate: true,
+  endDate: true
+});
+
+export const insertRosterSchema = createInsertSchema(rosters).pick({
+  clientId: true,
+  staffId: true,
+  carePlanId: true,
+  serviceCode: true,
+  startTime: true,
+  endTime: true,
+  notes: true
+});
+
+export const insertCareNoteSchema = createInsertSchema(careNotes).pick({
+  rosterId: true,
+  clientId: true,
+  noteType: true,
+  content: true,
+  goalsTags: true,
+  attachments: true,
+  isPrivate: true
+});
+
+export const insertIncidentSchema = createInsertSchema(incidents).pick({
+  clientId: true,
+  rosterId: true,
+  type: true,
+  severity: true,
+  title: true,
+  description: true,
+  immediateActions: true
+});
+
+// Types
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertClient = z.infer<typeof insertClientSchema>;
+export type InsertEnquiry = z.infer<typeof insertEnquirySchema>;
+export type InsertCarePlan = z.infer<typeof insertCarePlanSchema>;
+export type InsertRoster = z.infer<typeof insertRosterSchema>;
+export type InsertCareNote = z.infer<typeof insertCareNoteSchema>;
+export type InsertIncident = z.infer<typeof insertIncidentSchema>;
+
+export type User = typeof users.$inferSelect;
+export type Client = typeof clients.$inferSelect;
+export type Enquiry = typeof enquiries.$inferSelect;
+export type CarePlan = typeof carePlans.$inferSelect;
+export type Roster = typeof rosters.$inferSelect;
+export type CareNote = typeof careNotes.$inferSelect;
+export type Incident = typeof incidents.$inferSelect;
+export type Role = typeof roles.$inferSelect;
+export type Staff = typeof staff.$inferSelect;
+export type Branch = typeof branches.$inferSelect;
+export type District = typeof districts.$inferSelect;
+export type Franchise = typeof franchises.$inferSelect;
+export type Invoice = typeof invoices.$inferSelect;
+export type Payment = typeof payments.$inferSelect;
+export type Timesheet = typeof timesheets.$inferSelect;
+export type Assessment = typeof assessments.$inferSelect;
+export type StaffCompliance = typeof staffCompliance.$inferSelect;
+export type AuditLog = typeof auditLogs.$inferSelect;
