@@ -8,6 +8,16 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandedHeader } from "@/components/branded-header";
+import { 
+  RevenueAnalyticsWidget,
+  ServiceUtilizationWidget,
+  ClientAnalyticsWidget,
+  StaffPerformanceWidget,
+  PredictiveIntelligenceWidget,
+  PackageAnalyticsWidget,
+  OperationalStatusWidget
+} from "@/components/dashboard/advanced-analytics";
+import { ComplianceTracker, AutoRoutingStatus } from "@/components/automation-widgets";
 
 export default function SuperAdminDashboard() {
   const { data: metrics, isLoading: metricsLoading } = useQuery({
@@ -259,6 +269,26 @@ export default function SuperAdminDashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Advanced Analytics Dashboard */}
+      <div className="space-y-6">
+        <h3 className="text-lg font-semibold text-foreground">Advanced Analytics & Business Intelligence</h3>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <RevenueAnalyticsWidget />
+          <ServiceUtilizationWidget />
+          <ClientAnalyticsWidget />
+          <StaffPerformanceWidget />
+          <PackageAnalyticsWidget />
+          <PredictiveIntelligenceWidget />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <OperationalStatusWidget />
+          <ComplianceTracker />
+          <AutoRoutingStatus />
+        </div>
+      </div>
 
       {/* System Communications */}
       <Card data-testid="card-system-communications">
