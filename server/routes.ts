@@ -1527,6 +1527,364 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email Campaign Management Routes
+  
+  // Email Campaigns
+  app.get('/api/emails/campaigns', authenticateToken, async (req, res) => {
+    try {
+      const { franchiseId, status } = req.query;
+      const campaigns = await storage.getEmailCampaigns(
+        franchiseId as string,
+        status as string
+      );
+      res.json(campaigns);
+    } catch (error: any) {
+      console.error('Error fetching email campaigns:', error);
+      res.status(500).json({ error: 'Failed to fetch email campaigns' });
+    }
+  });
+
+  app.get('/api/emails/campaigns/:id', authenticateToken, async (req, res) => {
+    try {
+      const campaign = await storage.getEmailCampaign(req.params.id);
+      if (!campaign) {
+        return res.status(404).json({ error: 'Email campaign not found' });
+      }
+      res.json(campaign);
+    } catch (error: any) {
+      console.error('Error fetching email campaign:', error);
+      res.status(500).json({ error: 'Failed to fetch email campaign' });
+    }
+  });
+
+  app.post('/api/emails/campaigns', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN", "MANAGE_EMAIL_CAMPAIGNS"]), 
+    auditLog("CREATE", "email_campaign"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        
+        // Check if user has permission for this franchise
+        const hasPermission = await storage.checkEmailPermission(
+          user.id, 
+          'manage_campaigns', 
+          req.body.franchiseId
+        );
+        
+        if (!hasPermission && user.roleId !== "550e8400-e29b-41d4-a716-446655440001") { // Not Super Admin
+          return res.status(403).json({ error: 'Insufficient permissions for email campaign management' });
+        }
+
+        const campaign = await storage.createEmailCampaign({
+          ...req.body,
+          createdBy: user.id
+        });
+        
+        res.status(201).json(campaign);
+      } catch (error: any) {
+        console.error('Error creating email campaign:', error);
+        res.status(500).json({ error: 'Failed to create email campaign' });
+      }
+    }
+  );
+
+  app.put('/api/emails/campaigns/:id', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN", "MANAGE_EMAIL_CAMPAIGNS"]), 
+    auditLog("UPDATE", "email_campaign"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const campaign = await storage.getEmailCampaign(req.params.id);
+        
+        if (!campaign) {
+          return res.status(404).json({ error: 'Email campaign not found' });
+        }
+
+        // Check if user has permission for this franchise
+        const hasPermission = await storage.checkEmailPermission(
+          user.id, 
+          'manage_campaigns', 
+          campaign.franchiseId || undefined
+        );
+        
+        if (!hasPermission && user.roleId !== "550e8400-e29b-41d4-a716-446655440001") { // Not Super Admin
+          return res.status(403).json({ error: 'Insufficient permissions for email campaign management' });
+        }
+
+        const updatedCampaign = await storage.updateEmailCampaign(req.params.id, {
+          ...req.body,
+          updatedBy: user.id,
+          updatedAt: new Date()
+        });
+        
+        res.json(updatedCampaign);
+      } catch (error: any) {
+        console.error('Error updating email campaign:', error);
+        res.status(500).json({ error: 'Failed to update email campaign' });
+      }
+    }
+  );
+
+  app.delete('/api/emails/campaigns/:id', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN", "MANAGE_EMAIL_CAMPAIGNS"]), 
+    auditLog("DELETE", "email_campaign"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const campaign = await storage.getEmailCampaign(req.params.id);
+        
+        if (!campaign) {
+          return res.status(404).json({ error: 'Email campaign not found' });
+        }
+
+        // Check if user has permission for this franchise
+        const hasPermission = await storage.checkEmailPermission(
+          user.id, 
+          'manage_campaigns', 
+          campaign.franchiseId || undefined
+        );
+        
+        if (!hasPermission && user.roleId !== "550e8400-e29b-41d4-a716-446655440001") { // Not Super Admin
+          return res.status(403).json({ error: 'Insufficient permissions for email campaign management' });
+        }
+
+        await storage.deleteEmailCampaign(req.params.id);
+        res.json({ success: true, message: 'Email campaign cancelled successfully' });
+      } catch (error: any) {
+        console.error('Error deleting email campaign:', error);
+        res.status(500).json({ error: 'Failed to delete email campaign' });
+      }
+    }
+  );
+
+  // Email Campaign Logs
+  app.get('/api/emails/campaigns/:campaignId/logs', authenticateToken, async (req, res) => {
+    try {
+      const { franchiseId } = req.query;
+      const logs = await storage.getEmailCampaignLogs(
+        req.params.campaignId,
+        franchiseId as string
+      );
+      res.json(logs);
+    } catch (error: any) {
+      console.error('Error fetching email campaign logs:', error);
+      res.status(500).json({ error: 'Failed to fetch email campaign logs' });
+    }
+  });
+
+  app.post('/api/emails/campaigns/:campaignId/logs', 
+    authenticateToken, 
+    async (req, res) => {
+      try {
+        const log = await storage.createEmailCampaignLog({
+          ...req.body,
+          campaignId: req.params.campaignId
+        });
+        res.status(201).json(log);
+      } catch (error: any) {
+        console.error('Error creating email campaign log:', error);
+        res.status(500).json({ error: 'Failed to create email campaign log' });
+      }
+    }
+  );
+
+  // Email Permission Delegations
+  app.get('/api/emails/permissions', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const { delegatedTo, franchiseId } = req.query;
+      const delegations = await storage.getEmailPermissionDelegations(
+        delegatedTo as string,
+        franchiseId as string
+      );
+      res.json(delegations);
+    } catch (error: any) {
+      console.error('Error fetching email permission delegations:', error);
+      res.status(500).json({ error: 'Failed to fetch email permission delegations' });
+    }
+  });
+
+  app.post('/api/emails/permissions', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN"]), 
+    auditLog("CREATE", "email_permission_delegation"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const delegation = await storage.createEmailPermissionDelegation({
+          ...req.body,
+          delegatedBy: user.id
+        });
+        res.status(201).json(delegation);
+      } catch (error: any) {
+        console.error('Error creating email permission delegation:', error);
+        res.status(500).json({ error: 'Failed to create email permission delegation' });
+      }
+    }
+  );
+
+  app.put('/api/emails/permissions/:id', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN"]), 
+    auditLog("UPDATE", "email_permission_delegation"),
+    async (req, res) => {
+      try {
+        const delegation = await storage.updateEmailPermissionDelegation(req.params.id, req.body);
+        res.json(delegation);
+      } catch (error: any) {
+        console.error('Error updating email permission delegation:', error);
+        res.status(500).json({ error: 'Failed to update email permission delegation' });
+      }
+    }
+  );
+
+  app.delete('/api/emails/permissions/:id', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN"]), 
+    auditLog("REVOKE", "email_permission_delegation"),
+    async (req, res) => {
+      try {
+        const delegation = await storage.revokeEmailPermissionDelegation(req.params.id);
+        res.json({ success: true, message: 'Email permission delegation revoked successfully' });
+      } catch (error: any) {
+        console.error('Error revoking email permission delegation:', error);
+        res.status(500).json({ error: 'Failed to revoke email permission delegation' });
+      }
+    }
+  );
+
+  // Check Email Permission
+  app.get('/api/emails/permissions/check', authenticateToken, async (req, res) => {
+    try {
+      const { permission, franchiseId } = req.query;
+      const user = req.user;
+      
+      const hasPermission = await storage.checkEmailPermission(
+        user.id,
+        permission as string,
+        franchiseId as string
+      );
+      
+      res.json({ hasPermission });
+    } catch (error: any) {
+      console.error('Error checking email permission:', error);
+      res.status(500).json({ error: 'Failed to check email permission' });
+    }
+  });
+
+  // Email Settings
+  app.get('/api/emails/settings', authenticateToken, async (req, res) => {
+    try {
+      const { franchiseId } = req.query;
+      const settings = await storage.getEmailSettings(franchiseId as string);
+      res.json(settings);
+    } catch (error: any) {
+      console.error('Error fetching email settings:', error);
+      res.status(500).json({ error: 'Failed to fetch email settings' });
+    }
+  });
+
+  app.get('/api/emails/settings/franchise/:franchiseId', authenticateToken, async (req, res) => {
+    try {
+      const settings = await storage.getEmailSettingsByFranchise(req.params.franchiseId);
+      if (!settings) {
+        return res.status(404).json({ error: 'Email settings not found for this franchise' });
+      }
+      res.json(settings);
+    } catch (error: any) {
+      console.error('Error fetching franchise email settings:', error);
+      res.status(500).json({ error: 'Failed to fetch franchise email settings' });
+    }
+  });
+
+  app.post('/api/emails/settings', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN", "MANAGE_EMAIL_SETTINGS"]), 
+    auditLog("CREATE", "email_settings"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        
+        // Check if user has permission for this franchise
+        const hasPermission = await storage.checkEmailPermission(
+          user.id, 
+          'manage_settings', 
+          req.body.franchiseId
+        );
+        
+        if (!hasPermission && user.roleId !== "550e8400-e29b-41d4-a716-446655440001") { // Not Super Admin
+          return res.status(403).json({ error: 'Insufficient permissions for email settings management' });
+        }
+
+        const settings = await storage.createEmailSettings({
+          ...req.body,
+          createdBy: user.id
+        });
+        
+        res.status(201).json(settings);
+      } catch (error: any) {
+        console.error('Error creating email settings:', error);
+        res.status(500).json({ error: 'Failed to create email settings' });
+      }
+    }
+  );
+
+  app.put('/api/emails/settings/:id', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN", "MANAGE_EMAIL_SETTINGS"]), 
+    auditLog("UPDATE", "email_settings"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const currentSettings = await storage.getEmailSettings();
+        const targetSettings = currentSettings.find(s => s.id === req.params.id);
+        
+        if (!targetSettings) {
+          return res.status(404).json({ error: 'Email settings not found' });
+        }
+
+        // Check if user has permission for this franchise
+        const hasPermission = await storage.checkEmailPermission(
+          user.id, 
+          'manage_settings', 
+          targetSettings.franchiseId || undefined
+        );
+        
+        if (!hasPermission && user.roleId !== "550e8400-e29b-41d4-a716-446655440001") { // Not Super Admin
+          return res.status(403).json({ error: 'Insufficient permissions for email settings management' });
+        }
+
+        const updatedSettings = await storage.updateEmailSettings(req.params.id, {
+          ...req.body,
+          updatedBy: user.id,
+          updatedAt: new Date()
+        });
+        
+        res.json(updatedSettings);
+      } catch (error: any) {
+        console.error('Error updating email settings:', error);
+        res.status(500).json({ error: 'Failed to update email settings' });
+      }
+    }
+  );
+
+  app.delete('/api/emails/settings/:id', 
+    authenticateToken, 
+    authorize(["SUPER_ADMIN"]), 
+    auditLog("DELETE", "email_settings"),
+    async (req, res) => {
+      try {
+        await storage.deleteEmailSettings(req.params.id);
+        res.json({ success: true, message: 'Email settings deleted successfully' });
+      } catch (error: any) {
+        console.error('Error deleting email settings:', error);
+        res.status(500).json({ error: 'Failed to delete email settings' });
+      }
+    }
+  );
+
   // HR Recruitment Routes
   
   // Job Postings
