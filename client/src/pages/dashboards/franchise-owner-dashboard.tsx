@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { BrandedHeader } from "@/components/branded-header";
 import { Building, Users, TrendingUp, DollarSign, MapPin, Star, BarChart3, UserPlus, Settings, MessageSquare, AlertTriangle, Calendar, Phone } from "lucide-react";
+import { MetricCard } from "@/components/ui/metric-card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function FranchiseOwnerDashboard() {
-  const { data: franchiseMetrics } = useQuery({
+  const { data: franchiseMetrics, isLoading: metricsLoading } = useQuery({
     queryKey: ['/api/franchise/metrics'],
     queryFn: async () => {
       const res = await fetch('/api/franchise/metrics', {
@@ -40,7 +44,7 @@ export default function FranchiseOwnerDashboard() {
       </div>
 
       {/* Franchise Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         <Card data-testid="card-districts">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Districts</CardTitle>

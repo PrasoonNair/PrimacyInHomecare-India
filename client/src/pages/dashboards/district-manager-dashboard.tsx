@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { BrandedHeader } from "@/components/branded-header";
 import { Users, MapPin, Clock, CheckCircle, AlertTriangle, Calendar, BarChart3, UserPlus, Settings, MessageSquare, Phone, Building } from "lucide-react";
+import { MetricCard } from "@/components/ui/metric-card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DistrictManagerDashboard() {
-  const { data: districtMetrics } = useQuery({
+  const { data: districtMetrics, isLoading: metricsLoading } = useQuery({
     queryKey: ['/api/district/metrics'],
     queryFn: async () => {
       const res = await fetch('/api/district/metrics', {
@@ -40,7 +44,7 @@ export default function DistrictManagerDashboard() {
       </div>
 
       {/* District Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         <Card data-testid="card-active-branches">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Branches</CardTitle>
