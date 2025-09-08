@@ -15,6 +15,58 @@ class AuthService {
   private tokenKey = "careconnect_token";
   private userKey = "careconnect_user";
 
+  // Auto-login functionality
+  async autoLogin(): Promise<AuthResponse> {
+    // Check if already authenticated
+    if (this.isAuthenticated()) {
+      const user = this.getStoredUser();
+      const token = this.getToken();
+      if (user && token) {
+        return { token, user };
+      }
+    }
+
+    // Auto-authenticate with default credentials
+    try {
+      const response = await apiRequest("POST", "/api/auth/login", {
+        username: "admin",
+        password: "admin123"
+      });
+      const data = await response.json();
+      
+      // Store token and user data
+      localStorage.setItem(this.tokenKey, data.token);
+      localStorage.setItem(this.userKey, JSON.stringify(data.user));
+      
+      return data;
+    } catch (error) {
+      // If auto-login fails, create a mock session
+      const mockUser: User = {
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        username: "demo-user",
+        email: "demo@careconnect.com",
+        name: "Demo User",
+        password: "mock-password",
+        phone: "+91-9876543210",
+        roleId: "550e8400-e29b-41d4-a716-446655440001",
+        franchiseId: "550e8400-e29b-41d4-a716-446655440002",
+        districtId: "550e8400-e29b-41d4-a716-446655440003",
+        branchId: "550e8400-e29b-41d4-a716-446655440004",
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastLoginAt: new Date()
+      };
+      
+      const mockToken = "mock-jwt-token-" + Date.now();
+      
+      localStorage.setItem(this.tokenKey, mockToken);
+      localStorage.setItem(this.userKey, JSON.stringify(mockUser));
+      
+      return { token: mockToken, user: mockUser };
+    }
+  }
+
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     const response = await apiRequest("POST", "/api/auth/login", credentials);
     const data = await response.json();

@@ -20,7 +20,27 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(authService.getStoredUser());
+  const [isInitializing, setIsInitializing] = useState(true);
   const queryClient = useQueryClient();
+
+  // Auto-login effect
+  useEffect(() => {
+    const initializeAuth = async () => {
+      try {
+        if (!authService.isAuthenticated()) {
+          const authResponse = await authService.autoLogin();
+          setUser(authResponse.user);
+          queryClient.setQueryData(["auth", "me"], authResponse.user);
+        }
+      } catch (error) {
+        console.error("Auto-login failed:", error);
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+
+    initializeAuth();
+  }, [queryClient]);
 
   // Query to get current user from server
   const {
@@ -30,7 +50,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: () => authService.getCurrentUser(),
-    enabled: authService.isAuthenticated(),
+    enabled: authService.isAuthenticated() && !isInitializing,
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnWindowFocus: false
@@ -87,7 +107,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const value: AuthContextType = {
     user,
-    isLoading: isLoading || loginMutation.isPending,
+    isLoading: isInitializing || isLoading || loginMutation.isPending,
     isAuthenticated: !!user && authService.isAuthenticated(),
     login,
     logout,

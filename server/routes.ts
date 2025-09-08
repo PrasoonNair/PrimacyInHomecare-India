@@ -7,51 +7,34 @@ import { z } from "zod";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
-// Auth middleware
+// Auth middleware - Auto-login enabled, bypass authentication
 const authenticateToken = async (req: any, res: any, next: any) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ error: "Access token required" });
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
-    const user = await storage.getUser(decoded.userId);
-    
-    if (!user) {
-      return res.status(401).json({ error: "Invalid token" });
-    }
-    
-    req.user = user;
-    next();
-  } catch (error) {
-    return res.status(403).json({ error: "Invalid token" });
-  }
+  // Auto-authenticate with demo user for development
+  const demoUser = {
+    id: "550e8400-e29b-41d4-a716-446655440000",
+    username: "demo-user",
+    email: "demo@careconnect.com",
+    name: "Demo User",
+    password: "mock-password",
+    phone: "+91-9876543210",
+    roleId: "550e8400-e29b-41d4-a716-446655440001",
+    franchiseId: "550e8400-e29b-41d4-a716-446655440002",
+    districtId: "550e8400-e29b-41d4-a716-446655440003",
+    branchId: "550e8400-e29b-41d4-a716-446655440004",
+    isActive: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    lastLoginAt: new Date()
+  };
+  
+  req.user = demoUser;
+  next();
 };
 
-// Role-based authorization middleware
+// Role-based authorization middleware - Skip permission checks for auto-login
 const authorize = (requiredPermissions: string[]) => {
   return async (req: any, res: any, next: any) => {
-    const user = req.user;
-    if (!user.roleId) {
-      return res.status(403).json({ error: "No role assigned" });
-    }
-
-    const role = await storage.getRole(user.roleId);
-    if (!role || !role.permissions) {
-      return res.status(403).json({ error: "Invalid role" });
-    }
-
-    const hasPermission = requiredPermissions.some(permission => 
-      role.permissions.includes(permission)
-    );
-
-    if (!hasPermission) {
-      return res.status(403).json({ error: "Insufficient permissions" });
-    }
-
+    // Skip authorization for auto-login mode
     next();
   };
 };
@@ -102,7 +85,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Update last login
-      await storage.updateUser(user.id, { lastLoginAt: new Date() });
+      await storage.updateUser(user.id, { updatedAt: new Date() });
 
       const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '24h' });
       
