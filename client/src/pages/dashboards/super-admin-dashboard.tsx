@@ -22,12 +22,20 @@ export default function SuperAdminDashboard() {
           <h1 className="text-3xl font-bold">System Administration</h1>
           <p className="text-muted-foreground">National oversight and management</p>
         </div>
-        <Link href="/forms">
-          <Button>
-            <FileText className="h-4 w-4 mr-2" />
-            Manage Forms
-          </Button>
-        </Link>
+        <div className="space-x-2">
+          <Link href="/forms">
+            <Button variant="outline">
+              <FileText className="h-4 w-4 mr-2" />
+              Manage Forms
+            </Button>
+          </Link>
+          <Link href="/packages">
+            <Button>
+              <Settings className="h-4 w-4 mr-2" />
+              Care Packages
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* System-wide Metrics */}

@@ -1,0 +1,59 @@
+🔄 Workflow Automation
+
+Auto-populated Forms & Templates: Referral → Assessment → Care Plan → Service Agreement auto-populate to reduce duplication.
+
+Conditional Workflows: Automate next steps (e.g., once family approves care plan, generate service agreement and deposit invoice).
+
+Smart Notifications & Reminders: Automated reminders for shift confirmation, timesheet submission, compliance checks.
+
+Auto-Billing & Payroll Sync: Link shift data with billing (NDIS price guide / INR packages) and payroll (SCHADS/Fair Work or Indian wage rules).
+
+📊 Dashboards & Analytics
+
+Role-Based Dashboards: Custom KPI view for Support Worker, Care Coordinator, Finance, HR, CEO.
+
+Live Progress Tracking: Participant progress against goals, care plan completion %, compliance status.
+
+Predictive Analytics: AI-powered flagging of potential shortfalls (e.g., plan funds running out, missed goals, overworked staff).
+
+B2B/Organisation View: Aggregate view for agencies/partners supporting multiple participants.
+
+👩‍⚕️ Care Delivery Productivity
+
+Care Package Generator: Auto-create Bronze/Silver/Gold packages from care plan (India: basic support → add coordination → add on-call services).
+
+Care Notes Automation: Voice-to-text for support workers, AI-assisted summary into progress notes.
+
+Participant-Centered Timeline: One continuous journey (enquiry → referral → assessment → care → notes → review).
+
+🧑‍💼 HR & Workforce Efficiency
+
+Roster Optimization Engine: AI-based shift allocation (match availability, travel distance, skills).
+
+Staff Availability Tracker: Live calendar + leave requests → auto-update shift allocation.
+
+Training & Compliance Manager: Auto-track staff certificates (first aid, police check, fit-to-work, etc.), expiry reminders.
+
+🔐 Compliance & Audit
+
+Document Vault with OCR: Store all signed agreements, ID proofs, compliance docs; searchable with OCR.
+
+Audit Trail: Every action timestamped with user ID (critical for NDIS & Indian healthcare compliance).
+
+Risk & Incident Register: Auto-escalation workflow for incidents, linked to participant and staff profile.
+
+🤝 Communication & Collaboration
+
+In-App Messaging: Secure chat between participant, family, and care team.
+
+Emergency Alerts: “Red button” escalation to notify care team + family instantly.
+
+Task Assignment: Managers can assign and track micro-tasks (upload document, follow up with GP).
+
+🌐 Integrations
+
+NDIS Portal Sync: Upload/download RFS, invoices, and remittance advice (for AU).
+
+Payment Gateway Integration: Stripe/Razorpay for deposits, package payments (for India).
+
+Telehealth Integration: Video calls with doctors/therapists directly in CMS.
