@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Heart } from "lucide-react";
+import logoPath from "../assets/primacy-logo.jpg";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -50,14 +51,27 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto bg-primary text-primary-foreground p-3 rounded-full w-fit mb-4">
-            <Heart className="w-8 h-8" />
-          </div>
-          <CardTitle className="text-2xl font-bold">CareConnect India</CardTitle>
-          <CardDescription>In-Home Care Management System</CardDescription>
+          <img 
+            src={logoPath} 
+            alt="Primacy In-Home Care" 
+            className="h-20 w-20 object-contain mx-auto mb-4"
+            data-testid="login-logo-primacy"
+          />
+          <CardTitle className="text-2xl font-bold">Primacy In-Home Care</CardTitle>
+          <CardDescription>
+            <div className="space-y-1">
+              <div>Care Management System</div>
+              <div className="text-xs text-gray-500">
+                In Partnership with Primacy Group Australia
+              </div>
+              <div className="text-xs text-gray-500">
+                Powered by MyCareTeam.online
+              </div>
+            </div>
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

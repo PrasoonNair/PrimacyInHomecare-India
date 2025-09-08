@@ -1,4 +1,4 @@
-import logoPath from "@assets/primacy-logo.jpg";
+import logoPath from "../assets/primacy-logo.jpg";
 
 interface BrandedHeaderProps {
   title: string;

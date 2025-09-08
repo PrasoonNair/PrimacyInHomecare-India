@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { FormRenderer, FormValidator } from "@/components/form-renderer";
+import { FormRenderer, FormValidator, BrandedFormWrapper } from "@/components/form-renderer";
+import { BrandedHeader } from "@/components/branded-header";
 import { DEFAULT_FORMS } from "@/lib/form-schemas";
 import { Edit, Eye, Save, Plus, FileText, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -106,11 +107,11 @@ export default function FormsManagement() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Forms Management</h1>
-          <p className="text-muted-foreground">Configure and manage system forms</p>
-        </div>
+      <BrandedHeader 
+        title="Forms Management" 
+        subtitle="Configure and manage system forms" 
+      />
+      <div className="flex items-center justify-end">
         <div className="space-x-2">
           {forms.length === 0 && (
             <Button onClick={() => initializeFormsMutation.mutate()} variant="outline">
@@ -271,10 +272,13 @@ export default function FormsManagement() {
           </DialogHeader>
           {selectedForm && (
             <div className="space-y-6">
-              <FormRenderer
+              <BrandedFormWrapper
+                title={selectedForm.name}
+                description="Form Preview"
                 schema={selectedForm.schema}
                 value={previewData}
                 onChange={setPreviewData}
+                compact={true}
               />
               <div className="border-t pt-4">
                 <h3 className="font-medium mb-2">Validation Status</h3>

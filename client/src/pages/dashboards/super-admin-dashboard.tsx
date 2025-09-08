@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Building2, Users, TrendingUp, AlertTriangle, DollarSign, Map, FileText, Settings } from "lucide-react";
+import { BrandedHeader } from "@/components/branded-header";
 
 export default function SuperAdminDashboard() {
   const { data: metrics } = useQuery({
@@ -18,10 +19,10 @@ export default function SuperAdminDashboard() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">System Administration</h1>
-          <p className="text-muted-foreground">National oversight and management</p>
-        </div>
+        <BrandedHeader 
+          title="System Administration" 
+          subtitle="National oversight and management" 
+        />
         <div className="space-x-2">
           <Link href="/forms">
             <Button variant="outline">

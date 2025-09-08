@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Edit, Save, Package, DollarSign, Settings, Crown, Star, Award } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { BrandedHeader } from "@/components/branded-header";
 
 interface CarePackage {
   id: string;
@@ -279,11 +280,11 @@ export default function PackageManagement() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Package Management</h1>
-          <p className="text-muted-foreground">Configure Bronze, Silver, and Gold care packages</p>
-        </div>
+      <BrandedHeader 
+        title="Package Management" 
+        subtitle="Configure Bronze, Silver, and Gold care packages" 
+      />
+      <div className="flex items-center justify-end">
         <div className="space-x-2">
           {packages.length === 0 && (
             <Button onClick={() => initializePackagesMutation.mutate()} variant="outline">

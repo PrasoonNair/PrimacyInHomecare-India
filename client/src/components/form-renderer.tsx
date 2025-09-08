@@ -10,6 +10,38 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus } from "lucide-react";
+import { BrandedFormHeader } from "@/components/branded-header";
+
+// Branded Form Wrapper
+interface BrandedFormWrapperProps {
+  title: string;
+  description?: string;
+  schema: any;
+  value: any;
+  onChange: (value: any) => void;
+  className?: string;
+  compact?: boolean;
+}
+
+export function BrandedFormWrapper({ title, description, schema, value, onChange, className, compact = false }: BrandedFormWrapperProps) {
+  return (
+    <div className="bg-white rounded-lg shadow-sm border">
+      <BrandedFormHeader 
+        formTitle={title} 
+        formDescription={description} 
+        compact={compact} 
+      />
+      <div className="p-6">
+        <FormRenderer 
+          schema={schema} 
+          value={value} 
+          onChange={onChange} 
+          className={className} 
+        />
+      </div>
+    </div>
+  );
+}
 
 // Validator hook
 function useAjv(schema: any) {
