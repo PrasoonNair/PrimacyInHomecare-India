@@ -4,6 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { BrandedHeader } from "@/components/branded-header";
 import { Heart, Calendar, MessageCircle, FileText, Phone, Video, BarChart3, UserPlus, Settings, CheckCircle, AlertCircle, Clock, Star, Bell } from "lucide-react";
+import { 
+  FamilyCareOverviewWidget,
+  FamilyHealthMetricsWidget,
+  FamilyCareTeamWidget,
+  FamilyFinancialWidget,
+  FamilyEmergencyWidget,
+  FamilyScheduleWidget
+} from "@/components/dashboard/family-analytics";
 
 export default function FamilyMemberDashboard() {
   const { data: familyMetrics } = useQuery({
@@ -313,6 +321,20 @@ export default function FamilyMemberDashboard() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Enhanced Family Analytics Dashboard */}
+      <div className="space-y-6">
+        <h3 className="text-lg font-semibold text-foreground">Advanced Family Care Analytics</h3>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <FamilyCareOverviewWidget />
+          <FamilyHealthMetricsWidget />
+          <FamilyCareTeamWidget />
+          <FamilyFinancialWidget />
+          <FamilyEmergencyWidget />
+          <FamilyScheduleWidget />
+        </div>
       </div>
 
       {/* Care Progress & Performance Summary */}
