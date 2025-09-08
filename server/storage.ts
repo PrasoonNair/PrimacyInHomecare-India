@@ -6,6 +6,7 @@ import {
   workflows, workflowInstances, notifications, tasks, messages, auditTrail,
   kpis, roleKpis, kpiTracking, kpiAuditLog,
   emailAccounts, emailMessages, emailTemplates, emailAuditLog,
+  emailCampaigns, emailCampaignLogs, emailPermissionDelegations, emailSettings,
   jobPostings, candidates, jobApplications, interviews, referenceChecks,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
@@ -22,6 +23,8 @@ import {
   type KpiTracking, type InsertKpiTracking, type KpiAuditLog, type InsertKpiAuditLog,
   type EmailAccount, type InsertEmailAccount, type EmailMessage, type InsertEmailMessage,
   type EmailTemplate, type InsertEmailTemplate, type EmailAuditLog, type InsertEmailAuditLog,
+  type EmailCampaign, type InsertEmailCampaign, type EmailCampaignLog, type InsertEmailCampaignLog,
+  type EmailPermissionDelegation, type InsertEmailPermissionDelegation, type EmailSettings, type InsertEmailSettings,
   type JobPosting, type InsertJobPosting, type Candidate, type InsertCandidate,
   type JobApplication, type InsertJobApplication, type Interview, type InsertInterview,
   type ReferenceCheck, type InsertReferenceCheck
@@ -261,6 +264,33 @@ export interface IStorage {
   // Email Audit
   createEmailAuditLog(log: InsertEmailAuditLog): Promise<EmailAuditLog>;
   getEmailAuditLogs(accountId?: string, messageId?: string): Promise<EmailAuditLog[]>;
+
+  // Email Campaign Management
+  getEmailCampaigns(franchiseId?: string, status?: string): Promise<EmailCampaign[]>;
+  getEmailCampaign(id: string): Promise<EmailCampaign | undefined>;
+  createEmailCampaign(campaign: InsertEmailCampaign & { createdBy: string }): Promise<EmailCampaign>;
+  updateEmailCampaign(id: string, updates: Partial<EmailCampaign>): Promise<EmailCampaign>;
+  deleteEmailCampaign(id: string): Promise<void>;
+  
+  // Email Campaign Logs
+  getEmailCampaignLogs(campaignId?: string, franchiseId?: string): Promise<EmailCampaignLog[]>;
+  createEmailCampaignLog(log: InsertEmailCampaignLog): Promise<EmailCampaignLog>;
+  updateEmailCampaignLog(id: string, updates: Partial<EmailCampaignLog>): Promise<EmailCampaignLog>;
+  
+  // Email Permission Delegations
+  getEmailPermissionDelegations(delegatedTo?: string, franchiseId?: string): Promise<EmailPermissionDelegation[]>;
+  getEmailPermissionDelegation(id: string): Promise<EmailPermissionDelegation | undefined>;
+  createEmailPermissionDelegation(delegation: InsertEmailPermissionDelegation): Promise<EmailPermissionDelegation>;
+  updateEmailPermissionDelegation(id: string, updates: Partial<EmailPermissionDelegation>): Promise<EmailPermissionDelegation>;
+  revokeEmailPermissionDelegation(id: string): Promise<EmailPermissionDelegation>;
+  checkEmailPermission(userId: string, permission: string, franchiseId?: string): Promise<boolean>;
+  
+  // Email Settings
+  getEmailSettings(franchiseId?: string): Promise<EmailSettings[]>;
+  getEmailSettingsByFranchise(franchiseId: string): Promise<EmailSettings | undefined>;
+  createEmailSettings(settings: InsertEmailSettings & { createdBy: string }): Promise<EmailSettings>;
+  updateEmailSettings(id: string, updates: Partial<EmailSettings>): Promise<EmailSettings>;
+  deleteEmailSettings(id: string): Promise<void>;
 
   // HR Recruitment Management
   // Job Postings
@@ -2070,6 +2100,177 @@ export class DatabaseStorage implements IStorage {
     }
     
     return await query.orderBy(desc(emailAuditLog.performedAt));
+  }
+
+  // Email Campaign Management Implementation
+  async getEmailCampaigns(franchiseId?: string, status?: string): Promise<EmailCampaign[]> {
+    let query = db.select().from(emailCampaigns);
+    
+    const conditions = [];
+    if (franchiseId) conditions.push(eq(emailCampaigns.franchiseId, franchiseId));
+    if (status) conditions.push(eq(emailCampaigns.status, status));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(emailCampaigns.createdAt));
+  }
+
+  async getEmailCampaign(id: string): Promise<EmailCampaign | undefined> {
+    const [campaign] = await db.select().from(emailCampaigns).where(eq(emailCampaigns.id, id));
+    return campaign || undefined;
+  }
+
+  async createEmailCampaign(campaign: InsertEmailCampaign & { createdBy: string }): Promise<EmailCampaign> {
+    const [newCampaign] = await db.insert(emailCampaigns).values(campaign).returning();
+    return newCampaign;
+  }
+
+  async updateEmailCampaign(id: string, updates: Partial<EmailCampaign>): Promise<EmailCampaign> {
+    const [campaign] = await db.update(emailCampaigns)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailCampaigns.id, id))
+      .returning();
+    return campaign;
+  }
+
+  async deleteEmailCampaign(id: string): Promise<void> {
+    await db.update(emailCampaigns)
+      .set({ status: 'cancelled', updatedAt: new Date() })
+      .where(eq(emailCampaigns.id, id));
+  }
+
+  // Email Campaign Logs Implementation
+  async getEmailCampaignLogs(campaignId?: string, franchiseId?: string): Promise<EmailCampaignLog[]> {
+    let query = db.select().from(emailCampaignLogs);
+    
+    const conditions = [];
+    if (campaignId) conditions.push(eq(emailCampaignLogs.campaignId, campaignId));
+    if (franchiseId) conditions.push(eq(emailCampaignLogs.franchiseId, franchiseId));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(emailCampaignLogs.createdAt));
+  }
+
+  async createEmailCampaignLog(log: InsertEmailCampaignLog): Promise<EmailCampaignLog> {
+    const [newLog] = await db.insert(emailCampaignLogs).values(log).returning();
+    return newLog;
+  }
+
+  async updateEmailCampaignLog(id: string, updates: Partial<EmailCampaignLog>): Promise<EmailCampaignLog> {
+    const [log] = await db.update(emailCampaignLogs)
+      .set(updates)
+      .where(eq(emailCampaignLogs.id, id))
+      .returning();
+    return log;
+  }
+
+  // Email Permission Delegations Implementation
+  async getEmailPermissionDelegations(delegatedTo?: string, franchiseId?: string): Promise<EmailPermissionDelegation[]> {
+    let query = db.select().from(emailPermissionDelegations).where(eq(emailPermissionDelegations.isActive, true));
+    
+    const conditions = [eq(emailPermissionDelegations.isActive, true)];
+    if (delegatedTo) conditions.push(eq(emailPermissionDelegations.delegatedTo, delegatedTo));
+    if (franchiseId) conditions.push(eq(emailPermissionDelegations.franchiseId, franchiseId));
+    
+    return await query.where(and(...conditions)).orderBy(desc(emailPermissionDelegations.createdAt));
+  }
+
+  async getEmailPermissionDelegation(id: string): Promise<EmailPermissionDelegation | undefined> {
+    const [delegation] = await db.select().from(emailPermissionDelegations).where(eq(emailPermissionDelegations.id, id));
+    return delegation || undefined;
+  }
+
+  async createEmailPermissionDelegation(delegation: InsertEmailPermissionDelegation): Promise<EmailPermissionDelegation> {
+    const [newDelegation] = await db.insert(emailPermissionDelegations).values(delegation).returning();
+    return newDelegation;
+  }
+
+  async updateEmailPermissionDelegation(id: string, updates: Partial<EmailPermissionDelegation>): Promise<EmailPermissionDelegation> {
+    const [delegation] = await db.update(emailPermissionDelegations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailPermissionDelegations.id, id))
+      .returning();
+    return delegation;
+  }
+
+  async revokeEmailPermissionDelegation(id: string): Promise<EmailPermissionDelegation> {
+    const [delegation] = await db.update(emailPermissionDelegations)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(emailPermissionDelegations.id, id))
+      .returning();
+    return delegation;
+  }
+
+  async checkEmailPermission(userId: string, permission: string, franchiseId?: string): Promise<boolean> {
+    // First check if user is Super Admin (has system-wide email permissions)
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (!user) return false;
+
+    // Check if user has delegated permissions for this franchise
+    const delegations = await db.select()
+      .from(emailPermissionDelegations)
+      .where(and(
+        eq(emailPermissionDelegations.delegatedTo, userId),
+        eq(emailPermissionDelegations.isActive, true),
+        franchiseId ? eq(emailPermissionDelegations.franchiseId, franchiseId) : sql`TRUE`,
+        or(
+          eq(emailPermissionDelegations.expiresAt, null),
+          gte(emailPermissionDelegations.expiresAt, new Date())
+        )
+      ));
+
+    // Check if any delegation includes the required permission
+    return delegations.some(delegation => 
+      delegation.permissions && delegation.permissions.includes(permission)
+    );
+  }
+
+  // Email Settings Implementation
+  async getEmailSettings(franchiseId?: string): Promise<EmailSettings[]> {
+    let query = db.select().from(emailSettings).where(eq(emailSettings.isActive, true));
+    
+    if (franchiseId) {
+      query = query.where(and(
+        eq(emailSettings.isActive, true),
+        eq(emailSettings.franchiseId, franchiseId)
+      ));
+    }
+    
+    return await query.orderBy(desc(emailSettings.createdAt));
+  }
+
+  async getEmailSettingsByFranchise(franchiseId: string): Promise<EmailSettings | undefined> {
+    const [settings] = await db.select()
+      .from(emailSettings)
+      .where(and(
+        eq(emailSettings.franchiseId, franchiseId),
+        eq(emailSettings.isActive, true)
+      ));
+    return settings || undefined;
+  }
+
+  async createEmailSettings(settings: InsertEmailSettings & { createdBy: string }): Promise<EmailSettings> {
+    const [newSettings] = await db.insert(emailSettings).values(settings).returning();
+    return newSettings;
+  }
+
+  async updateEmailSettings(id: string, updates: Partial<EmailSettings>): Promise<EmailSettings> {
+    const [settings] = await db.update(emailSettings)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailSettings.id, id))
+      .returning();
+    return settings;
+  }
+
+  async deleteEmailSettings(id: string): Promise<void> {
+    await db.update(emailSettings)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(emailSettings.id, id));
   }
 
   // HR Recruitment Implementation
