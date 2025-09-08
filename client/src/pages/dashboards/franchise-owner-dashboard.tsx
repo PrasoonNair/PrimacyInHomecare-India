@@ -1,14 +1,41 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { Building, Users, TrendingUp, DollarSign, MapPin, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { BrandedHeader } from "@/components/branded-header";
+import { Building, Users, TrendingUp, DollarSign, MapPin, Star, BarChart3, UserPlus, Settings, MessageSquare, AlertTriangle, Calendar, Phone } from "lucide-react";
 
 export default function FranchiseOwnerDashboard() {
+  const { data: franchiseMetrics } = useQuery({
+    queryKey: ['/api/franchise/metrics'],
+    queryFn: async () => {
+      const res = await fetch('/api/franchise/metrics', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      return res.json();
+    }
+  });
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Franchise Operations</h1>
-          <p className="text-muted-foreground">Mumbai Metro Franchise - Multi-district oversight</p>
+        <BrandedHeader 
+          title="Franchise Operations" 
+          subtitle="Mumbai Metro Franchise - Multi-district oversight" 
+        />
+        <div className="space-x-2">
+          <Button variant="outline" data-testid="button-district-report">
+            <BarChart3 className="h-4 w-4 mr-2" />
+            District Report
+          </Button>
+          <Button variant="outline" data-testid="button-staff-management">
+            <UserPlus className="h-4 w-4 mr-2" />
+            Staff Management
+          </Button>
+          <Button data-testid="button-franchise-settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
         </div>
       </div>
 
@@ -126,6 +153,64 @@ export default function FranchiseOwnerDashboard() {
         </Card>
       </div>
 
+      {/* Franchise KPIs & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-franchise-kpis">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>Franchise KPIs</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Revenue Target Achievement</span>
+                <span className="text-sm font-medium text-green-600">112%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Client Satisfaction Score</span>
+                <span className="text-sm font-medium text-green-600">4.8/5</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Staff Retention Rate</span>
+                <span className="text-sm font-medium text-amber-600">87%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Compliance Score</span>
+                <span className="text-sm font-medium text-green-600">96%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-quick-actions">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-add-district-manager">
+                <UserPlus className="w-5 h-5 mb-1" />
+                <span className="text-xs">Add District Manager</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-review-financials">
+                <DollarSign className="w-5 h-5 mb-1" />
+                <span className="text-xs">Review Financials</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-staff-performance">
+                <BarChart3 className="w-5 h-5 mb-1" />
+                <span className="text-xs">Staff Performance</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-compliance-audit">
+                <AlertTriangle className="w-5 h-5 mb-1" />
+                <span className="text-xs">Compliance Audit</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Financial Summary */}
       <Card data-testid="card-financial-summary">
         <CardHeader>
@@ -133,21 +218,68 @@ export default function FranchiseOwnerDashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center p-4 bg-green-50 rounded">
+            <div className="text-center p-4 bg-green-50 rounded cursor-pointer hover:bg-green-100 transition-colors" data-testid="metric-revenue">
               <div className="text-xl font-bold text-green-600">₹890K</div>
               <div className="text-sm text-green-800">Revenue</div>
             </div>
-            <div className="text-center p-4 bg-blue-50 rounded">
+            <div className="text-center p-4 bg-blue-50 rounded cursor-pointer hover:bg-blue-100 transition-colors" data-testid="metric-operating-costs">
               <div className="text-xl font-bold text-blue-600">₹634K</div>
               <div className="text-sm text-blue-800">Operating Costs</div>
             </div>
-            <div className="text-center p-4 bg-purple-50 rounded">
+            <div className="text-center p-4 bg-purple-50 rounded cursor-pointer hover:bg-purple-100 transition-colors" data-testid="metric-royalties">
               <div className="text-xl font-bold text-purple-600">₹178K</div>
               <div className="text-sm text-purple-800">Royalties</div>
             </div>
-            <div className="text-center p-4 bg-orange-50 rounded">
+            <div className="text-center p-4 bg-orange-50 rounded cursor-pointer hover:bg-orange-100 transition-colors" data-testid="metric-net-profit">
               <div className="text-xl font-bold text-orange-600">₹78K</div>
               <div className="text-sm text-orange-800">Net Profit</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Communications Dashboard */}
+      <Card data-testid="card-franchise-communications">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <MessageSquare className="h-5 w-5" />
+            <span>Recent Communications</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            <div className="p-3 bg-red-50 rounded border-l-4 border-red-500">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-medium text-red-800">Staff Shortage Alert</p>
+                  <p className="text-xs text-red-600">Mumbai West District - Requires immediate attention</p>
+                </div>
+                <Button variant="outline" size="sm" data-testid="button-resolve-shortage">
+                  <Phone className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+            <div className="p-3 bg-amber-50 rounded border-l-4 border-amber-500">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-medium text-amber-800">Training Session Due</p>
+                  <p className="text-xs text-amber-600">Compliance training for all districts</p>
+                </div>
+                <Button variant="outline" size="sm" data-testid="button-schedule-training">
+                  <Calendar className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+            <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-sm font-medium text-blue-800">Monthly Review Meeting</p>
+                  <p className="text-xs text-blue-600">Scheduled for tomorrow 10:00 AM</p>
+                </div>
+                <Button variant="outline" size="sm" data-testid="button-join-meeting">
+                  <MessageSquare className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
