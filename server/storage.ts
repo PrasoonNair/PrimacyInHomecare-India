@@ -9,7 +9,7 @@ import {
   type Franchise, type Invoice, type Assessment, type StaffCompliance
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
+import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
 export interface IStorage {
@@ -93,6 +93,42 @@ export interface IStorage {
     ipAddress?: string;
     userAgent?: string;
   }): Promise<void>;
+
+  // Smart Routing & Assignment
+  assignEnquiryToBranch(enquiryId: string, postcode: string): Promise<string>;
+  findNearestBranch(postcode: string): Promise<Branch | undefined>;
+  getBranchCapacity(branchId: string): Promise<number>;
+  
+  // Duplicate Detection
+  findDuplicateClients(
+    identifier: { aadhaar?: string; phone?: string; email?: string; name?: string }
+  ): Promise<Client[]>;
+  mergeClients(primaryId: string, duplicateId: string): Promise<void>;
+  
+  // Consent Management
+  getClientConsents(clientId: string): Promise<any[]>;
+  createConsentRequest(clientId: string, type: string): Promise<void>;
+  recordConsent(clientId: string, type: string, signed: boolean): Promise<void>;
+  
+  // Compliance Tracking
+  getExpiringDocuments(daysAhead: number): Promise<any[]>;
+  blockNonCompliantStaff(): Promise<string[]>;
+  sendComplianceReminders(): Promise<void>;
+  
+  // Auto-Matching for Rosters
+  findBestMatchStaff(
+    clientId: string,
+    serviceDate: Date,
+    skills: string[]
+  ): Promise<{ staffId: string; score: number }[]>;
+  
+  // Payment Gating
+  checkPaymentGates(clientId: string): Promise<{
+    consentSigned: boolean;
+    agreementSigned: boolean;
+    depositPaid: boolean;
+    canRoster: boolean;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -644,6 +680,306 @@ export class DatabaseStorage implements IStorage {
     userAgent?: string;
   }): Promise<void> {
     await db.insert(auditLogs).values(log);
+  }
+
+  // Smart Routing & Assignment Implementation
+  async assignEnquiryToBranch(enquiryId: string, postcode: string): Promise<string> {
+    const branch = await this.findNearestBranch(postcode);
+    if (branch) {
+      await db
+        .update(enquiries)
+        .set({ assignedBranchId: branch.id, updatedAt: new Date() })
+        .where(eq(enquiries.id, enquiryId));
+      return branch.id;
+    }
+    throw new Error("No branch found for postcode");
+  }
+
+  async findNearestBranch(postcode: string): Promise<Branch | undefined> {
+    // Find branches that cover this postcode
+    const allBranches = await db.select().from(branches);
+    
+    for (const branch of allBranches) {
+      const postcodes = branch.postcodes as string[] | null;
+      if (postcodes && postcodes.some(pc => postcode.startsWith(pc))) {
+        return branch;
+      }
+    }
+    
+    // If no exact match, find by district/franchise postcode ranges
+    const franchisesWithPostcodes = await db.select().from(franchises);
+    for (const franchise of franchisesWithPostcodes) {
+      const ranges = franchise.postcodeRanges as string[] | null;
+      if (ranges && ranges.some(range => postcode.startsWith(range))) {
+        // Get first branch in this franchise
+        const [district] = await db.select().from(districts)
+          .where(eq(districts.franchiseId, franchise.id))
+          .limit(1);
+        if (district) {
+          const [branch] = await db.select().from(branches)
+            .where(eq(branches.districtId, district.id))
+            .limit(1);
+          return branch;
+        }
+      }
+    }
+    
+    return undefined;
+  }
+
+  async getBranchCapacity(branchId: string): Promise<number> {
+    // Calculate capacity based on staff availability and current rosters
+    const staffCount = await db
+      .select({ count: count() })
+      .from(staff)
+      .innerJoin(users, eq(staff.userId, users.id))
+      .where(and(
+        eq(users.branchId, branchId),
+        eq(staff.isAvailable, true)
+      ));
+    
+    const today = new Date();
+    const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    const [rosterCount] = await db
+      .select({ count: count() })
+      .from(rosters)
+      .innerJoin(clients, eq(rosters.clientId, clients.id))
+      .where(and(
+        eq(clients.branchId, branchId),
+        gte(rosters.startTime, today),
+        lte(rosters.startTime, nextWeek)
+      ));
+    
+    const availableSlots = (staffCount[0].count * 40) - rosterCount.count; // 40 hours per week per staff
+    return Math.max(0, availableSlots);
+  }
+
+  // Duplicate Detection Implementation
+  async findDuplicateClients(
+    identifier: { aadhaar?: string; phone?: string; email?: string; name?: string }
+  ): Promise<Client[]> {
+    const conditions = [];
+    
+    if (identifier.aadhaar) {
+      conditions.push(sql`identifiers->>'aadhaar' = ${identifier.aadhaar}`);
+    }
+    if (identifier.phone) {
+      conditions.push(eq(clients.phone, identifier.phone));
+    }
+    if (identifier.email) {
+      conditions.push(eq(clients.email, identifier.email));
+    }
+    if (identifier.name) {
+      conditions.push(like(clients.fullName, `%${identifier.name}%`));
+    }
+    
+    if (conditions.length === 0) return [];
+    
+    return db.select().from(clients)
+      .where(conditions.length > 1 ? or(...conditions) : conditions[0]);
+  }
+
+  async mergeClients(primaryId: string, duplicateId: string): Promise<void> {
+    // Move all related records to primary client
+    await db.update(carePlans).set({ clientId: primaryId })
+      .where(eq(carePlans.clientId, duplicateId));
+    await db.update(rosters).set({ clientId: primaryId })
+      .where(eq(rosters.clientId, duplicateId));
+    await db.update(careNotes).set({ clientId: primaryId })
+      .where(eq(careNotes.clientId, duplicateId));
+    await db.update(incidents).set({ clientId: primaryId })
+      .where(eq(incidents.clientId, duplicateId));
+    
+    // Delete duplicate client
+    await db.delete(clients).where(eq(clients.id, duplicateId));
+  }
+
+  // Consent Management Implementation
+  async getClientConsents(clientId: string): Promise<any[]> {
+    return db.select().from(consents)
+      .where(eq(consents.clientId, clientId))
+      .orderBy(desc(consents.createdAt));
+  }
+
+  async createConsentRequest(clientId: string, type: string): Promise<void> {
+    await db.insert(consents).values({
+      clientId,
+      type,
+      status: "pending",
+      requestedAt: new Date()
+    });
+  }
+
+  async recordConsent(clientId: string, type: string, signed: boolean): Promise<void> {
+    await db.update(consents)
+      .set({ 
+        status: signed ? "signed" : "declined",
+        signedAt: signed ? new Date() : null,
+        updatedAt: new Date()
+      })
+      .where(and(
+        eq(consents.clientId, clientId),
+        eq(consents.type, type)
+      ));
+  }
+
+  // Compliance Tracking Implementation
+  async getExpiringDocuments(daysAhead: number): Promise<any[]> {
+    const expiryDate = new Date();
+    expiryDate.setDate(expiryDate.getDate() + daysAhead);
+    
+    return db
+      .select({
+        id: staffCompliance.id,
+        staffId: staffCompliance.staffId,
+        type: staffCompliance.type,
+        title: staffCompliance.title,
+        validTill: staffCompliance.validTill,
+        staff: staff,
+        user: users
+      })
+      .from(staffCompliance)
+      .innerJoin(staff, eq(staffCompliance.staffId, staff.id))
+      .innerJoin(users, eq(staff.userId, users.id))
+      .where(and(
+        lte(staffCompliance.validTill, expiryDate),
+        eq(staffCompliance.status, "verified")
+      ))
+      .orderBy(asc(staffCompliance.validTill));
+  }
+
+  async blockNonCompliantStaff(): Promise<string[]> {
+    const expiredCompliance = await db
+      .select({ staffId: staffCompliance.staffId })
+      .from(staffCompliance)
+      .where(and(
+        lte(staffCompliance.validTill, new Date()),
+        eq(staffCompliance.status, "verified")
+      ));
+    
+    const blockedStaffIds = [];
+    for (const record of expiredCompliance) {
+      await db.update(staff)
+        .set({ 
+          complianceStatus: "non_compliant",
+          isAvailable: false,
+          updatedAt: new Date()
+        })
+        .where(eq(staff.id, record.staffId));
+      blockedStaffIds.push(record.staffId);
+    }
+    
+    return blockedStaffIds;
+  }
+
+  async sendComplianceReminders(): Promise<void> {
+    const expiringDocs = await this.getExpiringDocuments(30);
+    // In a real implementation, this would trigger notifications
+    // For now, we'll just log them
+    console.log(`Found ${expiringDocs.length} expiring documents requiring reminders`);
+  }
+
+  // Auto-Matching for Rosters Implementation
+  async findBestMatchStaff(
+    clientId: string,
+    serviceDate: Date,
+    requiredSkills: string[]
+  ): Promise<{ staffId: string; score: number }[]> {
+    const client = await this.getClient(clientId);
+    if (!client) throw new Error("Client not found");
+    
+    // Get available staff in the branch
+    const availableStaff = await db
+      .select({
+        id: staff.id,
+        skills: staff.skills,
+        languages: staff.languages,
+        user: users
+      })
+      .from(staff)
+      .innerJoin(users, eq(staff.userId, users.id))
+      .where(and(
+        eq(users.branchId, client.branchId),
+        eq(staff.isAvailable, true),
+        eq(staff.complianceStatus, "compliant")
+      ));
+    
+    // Score each staff member
+    const scoredStaff = availableStaff.map(s => {
+      let score = 0;
+      
+      // Skills match (40 points)
+      const staffSkills = (s.skills || []) as string[];
+      const matchedSkills = requiredSkills.filter(skill => 
+        staffSkills.includes(skill)
+      );
+      score += (matchedSkills.length / requiredSkills.length) * 40;
+      
+      // Language match (20 points)
+      const clientPrefs = client.preferences as any;
+      const preferredLang = clientPrefs?.language || "English";
+      const staffLangs = (s.languages || []) as string[];
+      if (staffLangs.includes(preferredLang)) {
+        score += 20;
+      }
+      
+      // Availability (40 points) - simplified for now
+      score += 40;
+      
+      return { staffId: s.id, score };
+    });
+    
+    // Sort by score descending
+    return scoredStaff.sort((a, b) => b.score - a.score);
+  }
+
+  // Payment Gating Implementation
+  async checkPaymentGates(clientId: string): Promise<{
+    consentSigned: boolean;
+    agreementSigned: boolean;
+    depositPaid: boolean;
+    canRoster: boolean;
+  }> {
+    // Check consent
+    const [consent] = await db.select()
+      .from(consents)
+      .where(and(
+        eq(consents.clientId, clientId),
+        eq(consents.type, "care"),
+        eq(consents.status, "signed")
+      ))
+      .limit(1);
+    
+    // Check service agreement
+    const [agreement] = await db.select()
+      .from(serviceAgreements)
+      .where(and(
+        eq(serviceAgreements.clientId, clientId),
+        eq(serviceAgreements.signedByClient, true)
+      ))
+      .limit(1);
+    
+    // Check deposit payment
+    const [depositInvoice] = await db.select()
+      .from(invoices)
+      .where(and(
+        eq(invoices.clientId, clientId),
+        eq(invoices.type, "deposit"),
+        eq(invoices.status, "paid")
+      ))
+      .limit(1);
+    
+    const consentSigned = !!consent;
+    const agreementSigned = !!agreement;
+    const depositPaid = !!depositInvoice;
+    
+    return {
+      consentSigned,
+      agreementSigned,
+      depositPaid,
+      canRoster: consentSigned && agreementSigned && depositPaid
+    };
   }
 }
 

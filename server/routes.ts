@@ -508,6 +508,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Smart Routing & Assignment
+  app.post("/api/routing/assign", authenticateToken, async (req, res) => {
+    try {
+      const { enquiryId, postcode } = req.body;
+      const branchId = await storage.assignEnquiryToBranch(enquiryId, postcode);
+      const branches = await storage.getBranches();
+      const branch = branches.find(b => b.id === branchId);
+      res.json({ branchId, branch });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/routing/nearest-branch/:postcode", authenticateToken, async (req, res) => {
+    try {
+      const branch = await storage.findNearestBranch(req.params.postcode);
+      const capacity = branch ? await storage.getBranchCapacity(branch.id) : 0;
+      res.json({ branch, capacity });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Duplicate Detection
+  app.post("/api/clients/find-duplicates", authenticateToken, async (req, res) => {
+    try {
+      const duplicates = await storage.findDuplicateClients(req.body);
+      res.json({ duplicates });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/clients/merge", authenticateToken, authorize(["WRITE_CLIENTS"]), async (req, res) => {
+    try {
+      const { primaryId, duplicateId } = req.body;
+      await storage.mergeClients(primaryId, duplicateId);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Consent Management
+  app.get("/api/clients/:id/consents", authenticateToken, async (req, res) => {
+    try {
+      const consents = await storage.getClientConsents(req.params.id);
+      res.json(consents);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/clients/:id/consent-request", authenticateToken, async (req, res) => {
+    try {
+      const { type } = req.body;
+      await storage.createConsentRequest(req.params.id, type);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/clients/:id/record-consent", authenticateToken, async (req, res) => {
+    try {
+      const { type, signed } = req.body;
+      await storage.recordConsent(req.params.id, type, signed);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Payment Gating
+  app.get("/api/clients/:id/payment-gates", authenticateToken, async (req, res) => {
+    try {
+      const gates = await storage.checkPaymentGates(req.params.id);
+      res.json(gates);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Auto-Matching for Rosters
+  app.post("/api/rosters/auto-match", authenticateToken, async (req, res) => {
+    try {
+      const { clientId, serviceDate, skills } = req.body;
+      const matches = await storage.findBestMatchStaff(
+        clientId,
+        new Date(serviceDate),
+        skills || []
+      );
+      res.json({ matches });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Compliance Tracking
+  app.get("/api/compliance/expiring", authenticateToken, async (req, res) => {
+    try {
+      const daysAhead = parseInt(req.query.days as string) || 30;
+      const expiring = await storage.getExpiringDocuments(daysAhead);
+      res.json({ expiring });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/compliance/block-non-compliant", authenticateToken, authorize(["MANAGE_STAFF"]), async (req, res) => {
+    try {
+      const blocked = await storage.blockNonCompliantStaff();
+      res.json({ blocked, count: blocked.length });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
