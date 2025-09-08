@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import jwt from "jsonwebtoken";
 import { storage } from "./storage";
-import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema } from "@shared/schema";
+import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
 import { z } from "zod";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
@@ -1524,6 +1524,337 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Error fetching email audit logs:', error);
       res.status(500).json({ error: 'Failed to fetch email audit logs' });
+    }
+  });
+
+  // HR Recruitment Routes
+  
+  // Job Postings
+  app.get("/api/hr/job-postings", authenticateToken, async (req, res) => {
+    try {
+      const { franchiseId, status } = req.query;
+      const jobPostings = await storage.getJobPostings(
+        franchiseId as string, 
+        status as string
+      );
+      res.json(jobPostings);
+    } catch (error) {
+      console.error("Get job postings error:", error);
+      res.status(500).json({ error: "Failed to fetch job postings" });
+    }
+  });
+
+  app.get("/api/hr/job-postings/:id", authenticateToken, async (req, res) => {
+    try {
+      const jobPosting = await storage.getJobPosting(req.params.id);
+      if (!jobPosting) {
+        return res.status(404).json({ error: "Job posting not found" });
+      }
+      res.json(jobPosting);
+    } catch (error) {
+      console.error("Get job posting error:", error);
+      res.status(500).json({ error: "Failed to fetch job posting" });
+    }
+  });
+
+  app.post("/api/hr/job-postings", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("CREATE", "job_posting"),
+    async (req, res) => {
+      try {
+        const jobPostingData = insertJobPostingSchema.parse(req.body);
+        const user = req.user;
+        
+        const jobPosting = await storage.createJobPosting({
+          ...jobPostingData,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: user.branchId,
+          postedBy: user.id
+        });
+        
+        res.status(201).json(jobPosting);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ error: "Validation error", details: error.errors });
+        }
+        console.error("Create job posting error:", error);
+        res.status(500).json({ error: "Failed to create job posting" });
+      }
+    }
+  );
+
+  app.put("/api/hr/job-postings/:id", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("UPDATE", "job_posting"),
+    async (req, res) => {
+      try {
+        const jobPosting = await storage.updateJobPosting(req.params.id, req.body);
+        res.json(jobPosting);
+      } catch (error) {
+        console.error("Update job posting error:", error);
+        res.status(500).json({ error: "Failed to update job posting" });
+      }
+    }
+  );
+
+  // Candidates
+  app.get("/api/hr/candidates", authenticateToken, async (req, res) => {
+    try {
+      const { search } = req.query;
+      const candidates = await storage.getCandidates(search as string);
+      res.json(candidates);
+    } catch (error) {
+      console.error("Get candidates error:", error);
+      res.status(500).json({ error: "Failed to fetch candidates" });
+    }
+  });
+
+  app.get("/api/hr/candidates/:id", authenticateToken, async (req, res) => {
+    try {
+      const candidate = await storage.getCandidate(req.params.id);
+      if (!candidate) {
+        return res.status(404).json({ error: "Candidate not found" });
+      }
+      res.json(candidate);
+    } catch (error) {
+      console.error("Get candidate error:", error);
+      res.status(500).json({ error: "Failed to fetch candidate" });
+    }
+  });
+
+  app.post("/api/hr/candidates", 
+    authenticateToken, 
+    auditLog("CREATE", "candidate"),
+    async (req, res) => {
+      try {
+        const candidateData = insertCandidateSchema.parse(req.body);
+        
+        // Check for existing candidate with same email
+        const existingCandidate = await storage.getCandidateByEmail(candidateData.email);
+        if (existingCandidate) {
+          return res.status(400).json({ error: "Candidate with this email already exists" });
+        }
+        
+        const candidate = await storage.createCandidate(candidateData);
+        res.status(201).json(candidate);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ error: "Validation error", details: error.errors });
+        }
+        console.error("Create candidate error:", error);
+        res.status(500).json({ error: "Failed to create candidate" });
+      }
+    }
+  );
+
+  app.put("/api/hr/candidates/:id", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("UPDATE", "candidate"),
+    async (req, res) => {
+      try {
+        const candidate = await storage.updateCandidate(req.params.id, req.body);
+        res.json(candidate);
+      } catch (error) {
+        console.error("Update candidate error:", error);
+        res.status(500).json({ error: "Failed to update candidate" });
+      }
+    }
+  );
+
+  // Job Applications
+  app.get("/api/hr/applications", authenticateToken, async (req, res) => {
+    try {
+      const { jobPostingId, candidateId, status } = req.query;
+      const applications = await storage.getJobApplications(
+        jobPostingId as string,
+        candidateId as string,
+        status as string
+      );
+      res.json(applications);
+    } catch (error) {
+      console.error("Get job applications error:", error);
+      res.status(500).json({ error: "Failed to fetch job applications" });
+    }
+  });
+
+  app.get("/api/hr/applications/:id", authenticateToken, async (req, res) => {
+    try {
+      const application = await storage.getJobApplication(req.params.id);
+      if (!application) {
+        return res.status(404).json({ error: "Job application not found" });
+      }
+      res.json(application);
+    } catch (error) {
+      console.error("Get job application error:", error);
+      res.status(500).json({ error: "Failed to fetch job application" });
+    }
+  });
+
+  app.post("/api/hr/applications", 
+    authenticateToken, 
+    auditLog("CREATE", "job_application"),
+    async (req, res) => {
+      try {
+        const applicationData = insertJobApplicationSchema.parse(req.body);
+        
+        const application = await storage.createJobApplication({
+          ...applicationData,
+          assignedRecruiter: req.user.id
+        });
+        
+        res.status(201).json(application);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ error: "Validation error", details: error.errors });
+        }
+        console.error("Create job application error:", error);
+        res.status(500).json({ error: "Failed to create job application" });
+      }
+    }
+  );
+
+  app.put("/api/hr/applications/:id", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("UPDATE", "job_application"),
+    async (req, res) => {
+      try {
+        const application = await storage.updateJobApplication(req.params.id, req.body);
+        res.json(application);
+      } catch (error) {
+        console.error("Update job application error:", error);
+        res.status(500).json({ error: "Failed to update job application" });
+      }
+    }
+  );
+
+  // Interviews
+  app.get("/api/hr/interviews", authenticateToken, async (req, res) => {
+    try {
+      const { applicationId } = req.query;
+      const interviews = await storage.getInterviews(applicationId as string);
+      res.json(interviews);
+    } catch (error) {
+      console.error("Get interviews error:", error);
+      res.status(500).json({ error: "Failed to fetch interviews" });
+    }
+  });
+
+  app.get("/api/hr/interviews/:id", authenticateToken, async (req, res) => {
+    try {
+      const interview = await storage.getInterview(req.params.id);
+      if (!interview) {
+        return res.status(404).json({ error: "Interview not found" });
+      }
+      res.json(interview);
+    } catch (error) {
+      console.error("Get interview error:", error);
+      res.status(500).json({ error: "Failed to fetch interview" });
+    }
+  });
+
+  app.post("/api/hr/interviews", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("CREATE", "interview"),
+    async (req, res) => {
+      try {
+        const interviewData = insertInterviewSchema.parse(req.body);
+        
+        const interview = await storage.createInterview({
+          ...interviewData,
+          scheduledBy: req.user.id
+        });
+        
+        res.status(201).json(interview);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ error: "Validation error", details: error.errors });
+        }
+        console.error("Create interview error:", error);
+        res.status(500).json({ error: "Failed to create interview" });
+      }
+    }
+  );
+
+  app.put("/api/hr/interviews/:id", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("UPDATE", "interview"),
+    async (req, res) => {
+      try {
+        const interview = await storage.updateInterview(req.params.id, req.body);
+        res.json(interview);
+      } catch (error) {
+        console.error("Update interview error:", error);
+        res.status(500).json({ error: "Failed to update interview" });
+      }
+    }
+  );
+
+  // Reference Checks
+  app.get("/api/hr/reference-checks/:applicationId", authenticateToken, async (req, res) => {
+    try {
+      const referenceChecks = await storage.getReferenceChecks(req.params.applicationId);
+      res.json(referenceChecks);
+    } catch (error) {
+      console.error("Get reference checks error:", error);
+      res.status(500).json({ error: "Failed to fetch reference checks" });
+    }
+  });
+
+  app.post("/api/hr/reference-checks", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("CREATE", "reference_check"),
+    async (req, res) => {
+      try {
+        const referenceCheckData = insertReferenceCheckSchema.parse(req.body);
+        
+        const referenceCheck = await storage.createReferenceCheck({
+          ...referenceCheckData,
+          conductedBy: req.user.id
+        });
+        
+        res.status(201).json(referenceCheck);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ error: "Validation error", details: error.errors });
+        }
+        console.error("Create reference check error:", error);
+        res.status(500).json({ error: "Failed to create reference check" });
+      }
+    }
+  );
+
+  app.put("/api/hr/reference-checks/:id", 
+    authenticateToken, 
+    authorize(["MANAGE_HR"]), 
+    auditLog("UPDATE", "reference_check"),
+    async (req, res) => {
+      try {
+        const referenceCheck = await storage.updateReferenceCheck(req.params.id, req.body);
+        res.json(referenceCheck);
+      } catch (error) {
+        console.error("Update reference check error:", error);
+        res.status(500).json({ error: "Failed to update reference check" });
+      }
+    }
+  );
+
+  // HR Dashboard Routes
+  app.get("/api/hr/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const metrics = await storage.getRecruitmentMetrics(user.franchiseId);
+      res.json(metrics);
+    } catch (error) {
+      console.error("HR metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch HR metrics" });
     }
   });
 
