@@ -6,6 +6,7 @@ import {
   workflows, workflowInstances, notifications, tasks, messages, auditTrail,
   kpis, roleKpis, kpiTracking, kpiAuditLog,
   emailAccounts, emailMessages, emailTemplates, emailAuditLog,
+  jobPostings, candidates, jobApplications, interviews, referenceChecks,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
   type InsertRoster, type CareNote, type InsertCareNote, type Incident, 
@@ -20,7 +21,10 @@ import {
   type Kpi, type InsertKpi, type RoleKpi, type InsertRoleKpi,
   type KpiTracking, type InsertKpiTracking, type KpiAuditLog, type InsertKpiAuditLog,
   type EmailAccount, type InsertEmailAccount, type EmailMessage, type InsertEmailMessage,
-  type EmailTemplate, type InsertEmailTemplate, type EmailAuditLog, type InsertEmailAuditLog
+  type EmailTemplate, type InsertEmailTemplate, type EmailAuditLog, type InsertEmailAuditLog,
+  type JobPosting, type InsertJobPosting, type Candidate, type InsertCandidate,
+  type JobApplication, type InsertJobApplication, type Interview, type InsertInterview,
+  type ReferenceCheck, type InsertReferenceCheck
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
@@ -257,6 +261,46 @@ export interface IStorage {
   // Email Audit
   createEmailAuditLog(log: InsertEmailAuditLog): Promise<EmailAuditLog>;
   getEmailAuditLogs(accountId?: string, messageId?: string): Promise<EmailAuditLog[]>;
+
+  // HR Recruitment Management
+  // Job Postings
+  getJobPostings(franchiseId?: string, status?: string): Promise<JobPosting[]>;
+  getJobPosting(id: string): Promise<JobPosting | undefined>;
+  createJobPosting(jobPosting: InsertJobPosting & { postedBy: string }): Promise<JobPosting>;
+  updateJobPosting(id: string, updates: Partial<JobPosting>): Promise<JobPosting>;
+
+  // Candidates
+  getCandidates(search?: string): Promise<Candidate[]>;
+  getCandidate(id: string): Promise<Candidate | undefined>;
+  getCandidateByEmail(email: string): Promise<Candidate | undefined>;
+  createCandidate(candidate: InsertCandidate): Promise<Candidate>;
+  updateCandidate(id: string, updates: Partial<Candidate>): Promise<Candidate>;
+
+  // Job Applications
+  getJobApplications(jobPostingId?: string, candidateId?: string, status?: string): Promise<JobApplication[]>;
+  getJobApplication(id: string): Promise<JobApplication | undefined>;
+  createJobApplication(application: InsertJobApplication): Promise<JobApplication>;
+  updateJobApplication(id: string, updates: Partial<JobApplication>): Promise<JobApplication>;
+
+  // Interviews
+  getInterviews(applicationId?: string): Promise<Interview[]>;
+  getInterview(id: string): Promise<Interview | undefined>;
+  createInterview(interview: InsertInterview & { scheduledBy: string }): Promise<Interview>;
+  updateInterview(id: string, updates: Partial<Interview>): Promise<Interview>;
+
+  // Reference Checks
+  getReferenceChecks(applicationId: string): Promise<ReferenceCheck[]>;
+  createReferenceCheck(referenceCheck: InsertReferenceCheck): Promise<ReferenceCheck>;
+  updateReferenceCheck(id: string, updates: Partial<ReferenceCheck>): Promise<ReferenceCheck>;
+
+  // HR Dashboard Metrics
+  getRecruitmentMetrics(franchiseId?: string): Promise<{
+    totalJobPostings: number;
+    activeApplications: number;
+    interviewsScheduled: number;
+    candidatesHired: number;
+    averageTimeToHire: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2026,6 +2070,204 @@ export class DatabaseStorage implements IStorage {
     }
     
     return await query.orderBy(desc(emailAuditLog.performedAt));
+  }
+
+  // HR Recruitment Implementation
+  
+  // Job Postings
+  async getJobPostings(franchiseId?: string, status?: string): Promise<JobPosting[]> {
+    let query = db.select().from(jobPostings);
+    
+    const conditions = [];
+    if (franchiseId) conditions.push(eq(jobPostings.franchiseId, franchiseId));
+    if (status) conditions.push(eq(jobPostings.status, status));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(jobPostings.createdAt));
+  }
+
+  async getJobPosting(id: string): Promise<JobPosting | undefined> {
+    const [jobPosting] = await db.select().from(jobPostings).where(eq(jobPostings.id, id));
+    return jobPosting || undefined;
+  }
+
+  async createJobPosting(jobPosting: InsertJobPosting & { postedBy: string }): Promise<JobPosting> {
+    const [newJobPosting] = await db.insert(jobPostings).values(jobPosting).returning();
+    return newJobPosting;
+  }
+
+  async updateJobPosting(id: string, updates: Partial<JobPosting>): Promise<JobPosting> {
+    const [jobPosting] = await db.update(jobPostings)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(jobPostings.id, id))
+      .returning();
+    return jobPosting;
+  }
+
+  // Candidates
+  async getCandidates(search?: string): Promise<Candidate[]> {
+    let query = db.select().from(candidates).where(eq(candidates.isActive, true));
+    
+    if (search) {
+      query = query.where(
+        or(
+          like(candidates.firstName, `%${search}%`),
+          like(candidates.lastName, `%${search}%`),
+          like(candidates.email, `%${search}%`),
+          like(candidates.phone, `%${search}%`)
+        )
+      );
+    }
+    
+    return await query.orderBy(desc(candidates.createdAt));
+  }
+
+  async getCandidate(id: string): Promise<Candidate | undefined> {
+    const [candidate] = await db.select().from(candidates).where(eq(candidates.id, id));
+    return candidate || undefined;
+  }
+
+  async getCandidateByEmail(email: string): Promise<Candidate | undefined> {
+    const [candidate] = await db.select().from(candidates).where(eq(candidates.email, email));
+    return candidate || undefined;
+  }
+
+  async createCandidate(candidate: InsertCandidate): Promise<Candidate> {
+    const [newCandidate] = await db.insert(candidates).values(candidate).returning();
+    return newCandidate;
+  }
+
+  async updateCandidate(id: string, updates: Partial<Candidate>): Promise<Candidate> {
+    const [candidate] = await db.update(candidates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(candidates.id, id))
+      .returning();
+    return candidate;
+  }
+
+  // Job Applications
+  async getJobApplications(jobPostingId?: string, candidateId?: string, status?: string): Promise<JobApplication[]> {
+    let query = db.select().from(jobApplications);
+    
+    const conditions = [];
+    if (jobPostingId) conditions.push(eq(jobApplications.jobPostingId, jobPostingId));
+    if (candidateId) conditions.push(eq(jobApplications.candidateId, candidateId));
+    if (status) conditions.push(eq(jobApplications.status, status));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(jobApplications.createdAt));
+  }
+
+  async getJobApplication(id: string): Promise<JobApplication | undefined> {
+    const [application] = await db.select().from(jobApplications).where(eq(jobApplications.id, id));
+    return application || undefined;
+  }
+
+  async createJobApplication(application: InsertJobApplication): Promise<JobApplication> {
+    const [newApplication] = await db.insert(jobApplications).values(application).returning();
+    return newApplication;
+  }
+
+  async updateJobApplication(id: string, updates: Partial<JobApplication>): Promise<JobApplication> {
+    const [application] = await db.update(jobApplications)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(jobApplications.id, id))
+      .returning();
+    return application;
+  }
+
+  // Interviews
+  async getInterviews(applicationId?: string): Promise<Interview[]> {
+    let query = db.select().from(interviews);
+    
+    if (applicationId) {
+      query = query.where(eq(interviews.applicationId, applicationId));
+    }
+    
+    return await query.orderBy(desc(interviews.scheduledAt));
+  }
+
+  async getInterview(id: string): Promise<Interview | undefined> {
+    const [interview] = await db.select().from(interviews).where(eq(interviews.id, id));
+    return interview || undefined;
+  }
+
+  async createInterview(interview: InsertInterview & { scheduledBy: string }): Promise<Interview> {
+    const [newInterview] = await db.insert(interviews).values(interview).returning();
+    return newInterview;
+  }
+
+  async updateInterview(id: string, updates: Partial<Interview>): Promise<Interview> {
+    const [interview] = await db.update(interviews)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(interviews.id, id))
+      .returning();
+    return interview;
+  }
+
+  // Reference Checks
+  async getReferenceChecks(applicationId: string): Promise<ReferenceCheck[]> {
+    return await db.select().from(referenceChecks)
+      .where(eq(referenceChecks.applicationId, applicationId))
+      .orderBy(desc(referenceChecks.createdAt));
+  }
+
+  async createReferenceCheck(referenceCheck: InsertReferenceCheck): Promise<ReferenceCheck> {
+    const [newReferenceCheck] = await db.insert(referenceChecks).values(referenceCheck).returning();
+    return newReferenceCheck;
+  }
+
+  async updateReferenceCheck(id: string, updates: Partial<ReferenceCheck>): Promise<ReferenceCheck> {
+    const [referenceCheck] = await db.update(referenceChecks)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(referenceChecks.id, id))
+      .returning();
+    return referenceCheck;
+  }
+
+  // HR Dashboard Metrics
+  async getRecruitmentMetrics(franchiseId?: string): Promise<{
+    totalJobPostings: number;
+    activeApplications: number;
+    interviewsScheduled: number;
+    candidatesHired: number;
+    averageTimeToHire: number;
+  }> {
+    let jobQuery = db.select({ count: count() }).from(jobPostings);
+    if (franchiseId) {
+      jobQuery = jobQuery.where(eq(jobPostings.franchiseId, franchiseId));
+    }
+    
+    const totalJobPostings = (await jobQuery)[0]?.count || 0;
+    
+    const activeApplications = (await db.select({ count: count() })
+      .from(jobApplications)
+      .where(inArray(jobApplications.status, ['submitted', 'screening', 'shortlisted', 'interview_scheduled'])))[0]?.count || 0;
+    
+    const interviewsScheduled = (await db.select({ count: count() })
+      .from(interviews)
+      .where(inArray(interviews.status, ['scheduled', 'confirmed'])))[0]?.count || 0;
+    
+    const candidatesHired = (await db.select({ count: count() })
+      .from(jobApplications)
+      .where(eq(jobApplications.status, 'accepted')))[0]?.count || 0;
+    
+    // Mock average time to hire (could be calculated from actual data)
+    const averageTimeToHire = 21; // days
+    
+    return {
+      totalJobPostings,
+      activeApplications,
+      interviewsScheduled,
+      candidatesHired,
+      averageTimeToHire
+    };
   }
 }
 
