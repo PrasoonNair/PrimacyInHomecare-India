@@ -1,14 +1,41 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Users, Clock, CheckCircle, AlertTriangle, Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { BrandedHeader } from "@/components/branded-header";
+import { FileText, Users, Clock, CheckCircle, AlertTriangle, Calendar, BarChart3, UserPlus, Settings, MessageSquare, Phone, ClipboardCheck, Heart } from "lucide-react";
 
 export default function SupportCoordinatorDashboard() {
+  const { data: coordinatorMetrics } = useQuery({
+    queryKey: ['/api/coordinator/metrics'],
+    queryFn: async () => {
+      const res = await fetch('/api/coordinator/metrics', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      return res.json();
+    }
+  });
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Care Coordination</h1>
-          <p className="text-muted-foreground">Client care planning and service coordination</p>
+        <BrandedHeader 
+          title="Care Coordination" 
+          subtitle="Client care planning and service coordination" 
+        />
+        <div className="space-x-2">
+          <Button variant="outline" data-testid="button-create-care-plan">
+            <FileText className="h-4 w-4 mr-2" />
+            Create Care Plan
+          </Button>
+          <Button variant="outline" data-testid="button-pending-approvals">
+            <ClipboardCheck className="h-4 w-4 mr-2" />
+            Pending Approvals
+          </Button>
+          <Button data-testid="button-coordinator-settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
         </div>
       </div>
 
@@ -140,36 +167,141 @@ export default function SupportCoordinatorDashboard() {
         </Card>
       </div>
 
-      {/* Care Plan Statistics */}
-      <Card data-testid="card-care-plan-stats">
-        <CardHeader>
-          <CardTitle>Care Plan Statistics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="text-center p-4 bg-green-50 rounded">
-              <div className="text-2xl font-bold text-green-600">89%</div>
-              <div className="text-sm text-green-800">Goals Achieved</div>
-              <div className="text-xs text-muted-foreground mt-1">This month</div>
+      {/* Coordinator KPIs & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-coordinator-kpis">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>Coordination KPIs</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Care Plan Success Rate</span>
+                <span className="text-sm font-medium text-green-600">89%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Family Satisfaction</span>
+                <span className="text-sm font-medium text-green-600">4.8/5</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Review Timeliness</span>
+                <span className="text-sm font-medium text-green-600">94%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Response Time</span>
+                <span className="text-sm font-medium text-amber-600">2.1hrs</span>
+              </div>
             </div>
-            <div className="text-center p-4 bg-blue-50 rounded">
-              <div className="text-2xl font-bold text-blue-600">94%</div>
-              <div className="text-sm text-blue-800">On-time Reviews</div>
-              <div className="text-xs text-muted-foreground mt-1">Last 30 days</div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-quick-actions">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-new-assessment">
+                <ClipboardCheck className="w-5 h-5 mb-1" />
+                <span className="text-xs">New Assessment</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-family-meeting">
+                <Users className="w-5 h-5 mb-1" />
+                <span className="text-xs">Family Meeting</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-review-plans">
+                <FileText className="w-5 h-5 mb-1" />
+                <span className="text-xs">Review Plans</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-client-contact">
+                <Phone className="w-5 h-5 mb-1" />
+                <span className="text-xs">Client Contact</span>
+              </Button>
             </div>
-            <div className="text-center p-4 bg-purple-50 rounded">
-              <div className="text-2xl font-bold text-purple-600">4.8</div>
-              <div className="text-sm text-purple-800">Family Satisfaction</div>
-              <div className="text-xs text-muted-foreground mt-1">Average rating</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Workflow Communications & Statistics */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-workflow-communications">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <MessageSquare className="h-5 w-5" />
+              <span>Workflow Updates</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="p-3 bg-red-50 rounded border-l-4 border-red-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-red-800">Urgent Approval Needed</p>
+                    <p className="text-xs text-red-600">Mrs. Sharma's care plan modification</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-approve-urgent">
+                    <ClipboardCheck className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="p-3 bg-amber-50 rounded border-l-4 border-amber-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-amber-800">Family Feedback</p>
+                    <p className="text-xs text-amber-600">New concerns raised about service quality</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-review-feedback">
+                    <MessageSquare className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-blue-800">Care Team Update</p>
+                    <p className="text-xs text-blue-600">Weekly coordination meeting scheduled</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-join-care-meeting">
+                    <Calendar className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
             </div>
-            <div className="text-center p-4 bg-orange-50 rounded">
-              <div className="text-2xl font-bold text-orange-600">2.1</div>
-              <div className="text-sm text-orange-800">Avg Response Time</div>
-              <div className="text-xs text-muted-foreground mt-1">Hours</div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-care-plan-stats">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Heart className="h-5 w-5" />
+              <span>Care Plan Statistics</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="text-center p-4 bg-green-50 rounded cursor-pointer hover:bg-green-100 transition-colors" data-testid="stat-goals-achieved">
+                <div className="text-xl font-bold text-green-600">89%</div>
+                <div className="text-sm text-green-800">Goals Achieved</div>
+              </div>
+              <div className="text-center p-4 bg-blue-50 rounded cursor-pointer hover:bg-blue-100 transition-colors" data-testid="stat-on-time-reviews">
+                <div className="text-xl font-bold text-blue-600">94%</div>
+                <div className="text-sm text-blue-800">On-time Reviews</div>
+              </div>
+              <div className="text-center p-4 bg-purple-50 rounded cursor-pointer hover:bg-purple-100 transition-colors" data-testid="stat-family-satisfaction">
+                <div className="text-xl font-bold text-purple-600">4.8</div>
+                <div className="text-sm text-purple-800">Family Satisfaction</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded cursor-pointer hover:bg-orange-100 transition-colors" data-testid="stat-response-time">
+                <div className="text-xl font-bold text-orange-600">2.1</div>
+                <div className="text-sm text-orange-800">Avg Response (hrs)</div>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
