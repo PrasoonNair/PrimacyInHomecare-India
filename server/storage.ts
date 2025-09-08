@@ -203,6 +203,29 @@ export interface IStorage {
   createMessage(message: InsertMessage): Promise<Message>;
   markMessageRead(id: string): Promise<Message>;
   sendEmergencyAlert(senderId: string, content: string, entityId?: string): Promise<Message[]>;
+
+  // KPI Management
+  createKpi(kpi: InsertKpi): Promise<Kpi>;
+  updateKpi(id: string, updates: Partial<InsertKpi>): Promise<Kpi>;
+  getKpis(category?: string, isActive?: boolean): Promise<Kpi[]>;
+  getKpiById(id: string): Promise<Kpi | undefined>;
+  deactivateKpi(id: string, performedBy: string, reason?: string): Promise<Kpi>;
+
+  // Role KPI Assignments
+  assignKpiToRole(roleId: string, kpiId: string, weight: number, assignedBy: string): Promise<RoleKpi>;
+  removeKpiFromRole(roleId: string, kpiId: string): Promise<void>;
+  getRoleKpis(roleId: string): Promise<(RoleKpi & { kpi: Kpi })[]>;
+  getKpiRoles(kpiId: string): Promise<(RoleKpi & { role: Role })[]>;
+
+  // KPI Tracking
+  recordKpiValue(tracking: InsertKpiTracking): Promise<KpiTracking>;
+  getKpiTracking(kpiId: string, userId?: string, branchId?: string, period?: string): Promise<KpiTracking[]>;
+  getKpiProgress(userId: string, period?: string): Promise<any[]>;
+  calculateKpiScores(roleId: string, userId: string, period: string): Promise<any>;
+
+  // KPI Audit
+  logKpiAction(audit: InsertKpiAuditLog): Promise<KpiAuditLog>;
+  getKpiAuditLog(kpiId?: string, performedBy?: string): Promise<KpiAuditLog[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1528,6 +1551,287 @@ export class DatabaseStorage implements IStorage {
     }
     
     return emergencyMessages;
+  }
+
+  // KPI Management Implementation
+  async createKpi(kpi: InsertKpi): Promise<Kpi> {
+    const [newKpi] = await db
+      .insert(kpis)
+      .values(kpi)
+      .returning();
+
+    // Log the creation
+    await this.logKpiAction({
+      kpiId: newKpi.id,
+      action: 'created',
+      newData: newKpi,
+      performedBy: kpi.createdBy,
+      reason: 'KPI created'
+    });
+
+    return newKpi;
+  }
+
+  async updateKpi(id: string, updates: Partial<InsertKpi>): Promise<Kpi> {
+    const oldKpi = await this.getKpiById(id);
+    if (!oldKpi) throw new Error('KPI not found');
+
+    const [updatedKpi] = await db
+      .update(kpis)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(kpis.id, id))
+      .returning();
+
+    // Log the update
+    await this.logKpiAction({
+      kpiId: id,
+      action: 'updated',
+      oldData: oldKpi,
+      newData: updatedKpi,
+      performedBy: updates.createdBy || 'system',
+      reason: 'KPI updated'
+    });
+
+    return updatedKpi;
+  }
+
+  async getKpis(category?: string, isActive?: boolean): Promise<Kpi[]> {
+    let query = db.select().from(kpis);
+    
+    const conditions = [];
+    if (category) conditions.push(eq(kpis.category, category));
+    if (isActive !== undefined) conditions.push(eq(kpis.isActive, isActive));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return query.orderBy(asc(kpis.category), asc(kpis.name));
+  }
+
+  async getKpiById(id: string): Promise<Kpi | undefined> {
+    const [kpi] = await db.select().from(kpis).where(eq(kpis.id, id));
+    return kpi || undefined;
+  }
+
+  async deactivateKpi(id: string, performedBy: string, reason?: string): Promise<Kpi> {
+    const oldKpi = await this.getKpiById(id);
+    if (!oldKpi) throw new Error('KPI not found');
+
+    const [deactivatedKpi] = await db
+      .update(kpis)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(kpis.id, id))
+      .returning();
+
+    await this.logKpiAction({
+      kpiId: id,
+      action: 'deactivated',
+      oldData: oldKpi,
+      newData: deactivatedKpi,
+      performedBy,
+      reason: reason || 'KPI deactivated'
+    });
+
+    return deactivatedKpi;
+  }
+
+  async assignKpiToRole(roleId: string, kpiId: string, weight: number, assignedBy: string): Promise<RoleKpi> {
+    const [roleKpi] = await db
+      .insert(roleKpis)
+      .values({
+        roleId,
+        kpiId,
+        weight,
+        assignedBy
+      })
+      .returning();
+
+    await this.logKpiAction({
+      kpiId,
+      action: 'assigned',
+      newData: { roleId, weight },
+      performedBy: assignedBy,
+      reason: `KPI assigned to role ${roleId}`
+    });
+
+    return roleKpi;
+  }
+
+  async removeKpiFromRole(roleId: string, kpiId: string): Promise<void> {
+    await db
+      .delete(roleKpis)
+      .where(and(
+        eq(roleKpis.roleId, roleId),
+        eq(roleKpis.kpiId, kpiId)
+      ));
+
+    await this.logKpiAction({
+      kpiId,
+      action: 'unassigned',
+      oldData: { roleId },
+      performedBy: 'system',
+      reason: `KPI unassigned from role ${roleId}`
+    });
+  }
+
+  async getRoleKpis(roleId: string): Promise<(RoleKpi & { kpi: Kpi })[]> {
+    return db
+      .select({
+        id: roleKpis.id,
+        roleId: roleKpis.roleId,
+        kpiId: roleKpis.kpiId,
+        weight: roleKpis.weight,
+        isRequired: roleKpis.isRequired,
+        assignedBy: roleKpis.assignedBy,
+        assignedAt: roleKpis.assignedAt,
+        kpi: kpis
+      })
+      .from(roleKpis)
+      .innerJoin(kpis, eq(roleKpis.kpiId, kpis.id))
+      .where(eq(roleKpis.roleId, roleId))
+      .orderBy(asc(kpis.category), asc(kpis.name));
+  }
+
+  async getKpiRoles(kpiId: string): Promise<(RoleKpi & { role: Role })[]> {
+    return db
+      .select({
+        id: roleKpis.id,
+        roleId: roleKpis.roleId,
+        kpiId: roleKpis.kpiId,
+        weight: roleKpis.weight,
+        isRequired: roleKpis.isRequired,
+        assignedBy: roleKpis.assignedBy,
+        assignedAt: roleKpis.assignedAt,
+        role: roles
+      })
+      .from(roleKpis)
+      .innerJoin(roles, eq(roleKpis.roleId, roles.id))
+      .where(eq(roleKpis.kpiId, kpiId));
+  }
+
+  async recordKpiValue(tracking: InsertKpiTracking): Promise<KpiTracking> {
+    const [newTracking] = await db
+      .insert(kpiTracking)
+      .values(tracking)
+      .returning();
+
+    return newTracking;
+  }
+
+  async getKpiTracking(kpiId: string, userId?: string, branchId?: string, period?: string): Promise<KpiTracking[]> {
+    const conditions = [eq(kpiTracking.kpiId, kpiId)];
+    if (userId) conditions.push(eq(kpiTracking.userId, userId));
+    if (branchId) conditions.push(eq(kpiTracking.branchId, branchId));
+    if (period) conditions.push(eq(kpiTracking.period, period));
+    
+    return db
+      .select()
+      .from(kpiTracking)
+      .where(and(...conditions))
+      .orderBy(desc(kpiTracking.recordedAt));
+  }
+
+  async getKpiProgress(userId: string, period?: string): Promise<any[]> {
+    // Get user's role
+    const user = await this.getUser(userId);
+    if (!user?.roleId) return [];
+
+    // Get KPIs assigned to user's role
+    const userKpis = await this.getRoleKpis(user.roleId);
+    
+    const results = [];
+    for (const { kpi, weight, isRequired } of userKpis) {
+      const conditions = [
+        eq(kpiTracking.kpiId, kpi.id),
+        eq(kpiTracking.userId, userId)
+      ];
+      
+      if (period) conditions.push(eq(kpiTracking.period, period));
+      
+      const tracking = await db
+        .select()
+        .from(kpiTracking)
+        .where(and(...conditions))
+        .orderBy(desc(kpiTracking.recordedAt))
+        .limit(1);
+      
+      const latestValue = tracking[0]?.value || 0;
+      const target = tracking[0]?.target || kpi.target || 0;
+      const achievement = target > 0 ? (latestValue / target) * 100 : 0;
+      
+      results.push({
+        kpi,
+        weight,
+        isRequired,
+        latestValue,
+        target,
+        achievement,
+        status: achievement >= 100 ? 'achieved' : achievement >= 80 ? 'on_track' : 'at_risk'
+      });
+    }
+    
+    return results;
+  }
+
+  async calculateKpiScores(roleId: string, userId: string, period: string): Promise<any> {
+    const userKpis = await this.getRoleKpis(roleId);
+    let totalWeight = 0;
+    let weightedScore = 0;
+    
+    for (const { kpi, weight } of userKpis) {
+      const tracking = await db
+        .select()
+        .from(kpiTracking)
+        .where(and(
+          eq(kpiTracking.kpiId, kpi.id),
+          eq(kpiTracking.userId, userId),
+          eq(kpiTracking.period, period)
+        ))
+        .limit(1);
+      
+      if (tracking[0]) {
+        const value = tracking[0].value;
+        const target = tracking[0].target || kpi.target || 0;
+        const achievement = target > 0 ? Math.min((value / target) * 100, 100) : 0;
+        
+        weightedScore += achievement * weight;
+        totalWeight += weight;
+      }
+    }
+    
+    const overallScore = totalWeight > 0 ? weightedScore / totalWeight : 0;
+    
+    return {
+      period,
+      overallScore,
+      totalWeight,
+      kpiCount: userKpis.length,
+      grade: overallScore >= 90 ? 'A' : overallScore >= 80 ? 'B' : overallScore >= 70 ? 'C' : overallScore >= 60 ? 'D' : 'F'
+    };
+  }
+
+  async logKpiAction(audit: InsertKpiAuditLog): Promise<KpiAuditLog> {
+    const [newAudit] = await db
+      .insert(kpiAuditLog)
+      .values(audit)
+      .returning();
+
+    return newAudit;
+  }
+
+  async getKpiAuditLog(kpiId?: string, performedBy?: string): Promise<KpiAuditLog[]> {
+    let query = db.select().from(kpiAuditLog);
+    
+    const conditions = [];
+    if (kpiId) conditions.push(eq(kpiAuditLog.kpiId, kpiId));
+    if (performedBy) conditions.push(eq(kpiAuditLog.performedBy, performedBy));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return query.orderBy(desc(kpiAuditLog.performedAt));
   }
 }
 
