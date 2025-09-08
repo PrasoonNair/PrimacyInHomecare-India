@@ -592,6 +592,117 @@ export const rostersRelations = relations(rosters, ({ one, many }) => ({
   careNotes: many(careNotes)
 }));
 
+// Workflow Automation Tables
+export const workflows = pgTable("workflows", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'form_automation', 'conditional', 'notification', 'billing'
+  triggerEvent: text("trigger_event").notNull(), // 'form_submit', 'approval', 'schedule'
+  conditions: jsonb("conditions"),
+  actions: jsonb("actions").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("workflow_type_idx").on(table.type),
+  triggerIdx: index("workflow_trigger_idx").on(table.triggerEvent)
+}));
+
+export const workflowInstances = pgTable("workflow_instances", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  workflowId: uuid("workflow_id").notNull().references(() => workflows.id),
+  triggeredBy: text("triggered_by"),
+  entityId: uuid("entity_id"), // client, form submission, etc.
+  entityType: text("entity_type"),
+  status: text("status").notNull().default("pending"), // 'pending', 'running', 'completed', 'failed'
+  progress: jsonb("progress"),
+  error: text("error"),
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at")
+}, (table) => ({
+  workflowIdx: index("instance_workflow_idx").on(table.workflowId),
+  entityIdx: index("instance_entity_idx").on(table.entityId, table.entityType)
+}));
+
+export const notifications = pgTable("notifications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  type: text("type").notNull(), // 'reminder', 'alert', 'info', 'action_required'
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  priority: text("priority").default("normal"), // 'low', 'normal', 'high', 'urgent'
+  entityId: uuid("entity_id"),
+  entityType: text("entity_type"),
+  actionUrl: text("action_url"),
+  isRead: boolean("is_read").default(false),
+  scheduledFor: timestamp("scheduled_for"),
+  createdAt: timestamp("created_at").defaultNow(),
+  readAt: timestamp("read_at")
+}, (table) => ({
+  userIdx: index("notification_user_idx").on(table.userId),
+  typeIdx: index("notification_type_idx").on(table.type),
+  scheduledIdx: index("notification_scheduled_idx").on(table.scheduledFor)
+}));
+
+export const tasks = pgTable("tasks", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description"),
+  assignedTo: uuid("assigned_to").notNull().references(() => users.id),
+  assignedBy: uuid("assigned_by").notNull().references(() => users.id),
+  status: text("status").notNull().default("pending"), // 'pending', 'in_progress', 'completed', 'cancelled'
+  priority: text("priority").default("normal"),
+  dueDate: timestamp("due_date"),
+  entityId: uuid("entity_id"),
+  entityType: text("entity_type"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  assignedToIdx: index("task_assigned_to_idx").on(table.assignedTo),
+  statusIdx: index("task_status_idx").on(table.status),
+  dueDateIdx: index("task_due_date_idx").on(table.dueDate)
+}));
+
+export const messages = pgTable("messages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  senderId: uuid("sender_id").notNull().references(() => users.id),
+  recipientId: uuid("recipient_id").references(() => users.id),
+  groupId: uuid("group_id"), // For group conversations
+  subject: text("subject"),
+  content: text("content").notNull(),
+  messageType: text("message_type").default("direct"), // 'direct', 'group', 'broadcast', 'emergency'
+  isEmergency: boolean("is_emergency").default(false),
+  attachments: jsonb("attachments"),
+  isRead: boolean("is_read").default(false),
+  entityId: uuid("entity_id"),
+  entityType: text("entity_type"),
+  createdAt: timestamp("created_at").defaultNow(),
+  readAt: timestamp("read_at")
+}, (table) => ({
+  senderIdx: index("message_sender_idx").on(table.senderId),
+  recipientIdx: index("message_recipient_idx").on(table.recipientId),
+  emergencyIdx: index("message_emergency_idx").on(table.isEmergency)
+}));
+
+export const auditTrail = pgTable("audit_trail", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: uuid("entity_id").notNull(),
+  oldValues: jsonb("old_values"),
+  newValues: jsonb("new_values"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  auditUserIdx: index("audit_trail_user_idx").on(table.userId),
+  auditEntityIdx: index("audit_trail_entity_idx").on(table.entityType, table.entityId),
+  auditActionIdx: index("audit_trail_action_idx").on(table.action)
+}));
+
 // Care Package Relations
 export const carePackagesRelations = relations(carePackages, ({ many }) => ({
   pricing: many(packagePricing),
@@ -780,6 +891,14 @@ export const insertClientPackageSchema = createInsertSchema(clientPackages).pick
   notes: true
 });
 
+// Schema Validators for new tables
+export const insertWorkflowSchema = createInsertSchema(workflows);
+export const insertWorkflowInstanceSchema = createInsertSchema(workflowInstances);
+export const insertNotificationSchema = createInsertSchema(notifications);
+export const insertTaskSchema = createInsertSchema(tasks);
+export const insertMessageSchema = createInsertSchema(messages);
+export const insertAuditTrailSchema = createInsertSchema(auditTrail);
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertClient = z.infer<typeof insertClientSchema>;
@@ -817,3 +936,22 @@ export type FormSubmission = typeof formSubmissions.$inferSelect;
 export type CarePackage = typeof carePackages.$inferSelect;
 export type PackagePricing = typeof packagePricing.$inferSelect;
 export type ClientPackage = typeof clientPackages.$inferSelect;
+
+// Workflow and Automation Types
+export type Workflow = typeof workflows.$inferSelect;
+export type InsertWorkflow = z.infer<typeof insertWorkflowSchema>;
+
+export type WorkflowInstance = typeof workflowInstances.$inferSelect;
+export type InsertWorkflowInstance = z.infer<typeof insertWorkflowInstanceSchema>;
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = z.infer<typeof insertTaskSchema>;
+
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+
+export type AuditTrail = typeof auditTrail.$inferSelect;
+export type InsertAuditTrail = z.infer<typeof insertAuditTrailSchema>;

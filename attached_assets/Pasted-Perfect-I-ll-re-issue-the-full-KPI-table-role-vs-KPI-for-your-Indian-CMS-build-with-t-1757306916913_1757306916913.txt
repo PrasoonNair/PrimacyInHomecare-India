@@ -1,0 +1,47 @@
+Perfect 👍 — I’ll re-issue the **full KPI table (role vs KPI)** for your **Indian CMS build** with the following adjustments:
+
+* **Removed Psychosocial Recovery Coaching role**.
+* **Support Coordination reframed** as *Care Navigation / Social Work Support*.
+* **Super Admin** is added as the **owner of KPI management** (can edit, assign, and adjust KPI rules across all roles).
+
+---
+
+# 📊 KPI Table for Indian CMS (Primacy In-Home Care)
+
+| **Role**                                         | **Suggested KPIs**                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Super Admin**                                  | • Ability to create, edit, and deactivate KPIs for all roles<br>• Assign KPI ownership per role<br>• Track overall KPI completion % across system<br>• Approve/reject KPI adjustments suggested by Managers<br>• Ensure audit log of KPI changes<br>• Monitor cross-role alignment of KPIs with business goals |
+| **CEO**                                          | • % of annual strategic goals achieved<br>• Growth in active participants & revenue<br>• EBITDA / profit margin vs forecast<br>• District expansion milestones achieved<br>• Staff turnover rate & retention<br>• Compliance breaches (target = 0)<br>• Investor/Board reporting delivered on time             |
+| **General Manager / District Manager**           | • Participant satisfaction score<br>• Referral → service commencement average time<br>• % of care plans reviewed/renewed on schedule<br>• Incident resolution time<br>• Staff utilisation rate (hours billed ÷ hours available)<br>• Revenue vs target for district                                            |
+| **Intake Coordinator**                           | • % of referrals processed within SLA (e.g., 48 hrs)<br>• Data entry accuracy (error-free profiles)<br>• Average time referral → assessment booking<br>• Conversion rate (referrals → signed agreements)<br>• Participant/family satisfaction during intake                                                    |
+| **Intake Manager**                               | • % of enquiries converted to referrals<br>• SLA compliance for referral review/assignment<br>• Audit accuracy (missing/incorrect fields)<br>• Intake staff training completion %<br>• Process improvement initiatives implemented                                                                             |
+| **Support Coordinator / Care Navigator**         | • % of care plans implemented on time<br>• Average response time to family queries<br>• Number of community/medical linkages facilitated<br>• Participant/family satisfaction with navigation support<br>• Care plan utilisation (% of allocated hours/services used)                                          |
+| **Service Delivery Manager**                     | • Roster fill rate (% of shifts filled on time)<br>• % of correct staff-to-participant matches (skills, language)<br>• Incident follow-up closure within SLA<br>• Overtime hours % (keep under target)<br>• Staff satisfaction with rostering                                                                  |
+| **Service Delivery Coordinator (Shift Manager)** | • Shift allocation completion before deadline<br>• % of last-minute cancellations covered<br>• Timesheets submitted & approved on time<br>• Travel km logged & reimbursed accurately<br>• Daily compliance checklist completion rate                                                                           |
+| **HR Manager**                                   | • Time-to-hire (posting → acceptance)<br>• Staff retention rate<br>• Training & compliance completion %<br>• Employee satisfaction / engagement score<br>• % of performance reviews completed on time                                                                                                          |
+| **HR Recruiter**                                 | • Number of quality hires per month<br>• % of hires passing probation<br>• Recruitment cycle time (application → hire)<br>• Candidate satisfaction score<br>• Cost per hire                                                                                                                                    |
+| **Finance Officer (Billing)**                    | • % of invoices sent within SLA (48 hrs)<br>• Invoice accuracy rate<br>• Days Sales Outstanding (avg. time to payment)<br>• Revenue leakage (missed billing)<br>• Reconciliation completion time                                                                                                               |
+| **Finance Officer (Payroll)**                    | • % of payroll processed on time<br>• Payroll error rate<br>• Compliance with PF/ESI (0 breaches)<br>• Payroll query resolution time<br>• Variance between rostered vs paid hours                                                                                                                              |
+| **Finance Manager**                              | • Revenue vs forecast variance %<br>• Gross margin per care package<br>• Cash flow forecasting accuracy<br>• Budget variance tracking<br>• Audit compliance (local statutory/NABH)                                                                                                                             |
+| **Quality Manager**                              | • % of completed audits on time<br>• Corrective actions closed within SLA<br>• Incident reporting compliance %<br>• Staff compliance with new policy updates<br>• Complaints resolved within SLA                                                                                                               |
+| **Support Worker / Nurse / Care Staff**          | • % of rostered shifts attended (punctuality)<br>• Care notes completed on time & accurate<br>• Participant/family satisfaction score<br>• Incidents reported promptly<br>• Training & certificate compliance %                                                                                                |
+| **Administrator / Back Office**                  | • % of documents uploaded error-free<br>• Internal request response time<br>• Task turnaround (forms, letters)<br>• Data accuracy in CMS (error rate)<br>• SLA compliance for supporting frontline staff                                                                                                       |
+
+---
+
+## ⚙️ How KPI Management Works in the CMS
+
+* **Super Admin** has a **KPI Management Module**:
+
+  * Can **create/edit/deactivate KPIs**.
+  * Can assign **weighting** (e.g., Billing KPIs = 40%, Service Delivery KPIs = 30%).
+  * Each role sees only their **assigned KPIs** in dashboards.
+  * **Real-time tracking**: CMS auto-updates KPI progress from system data (shifts filled, invoices sent, care notes completed, etc.).
+  * **Editable thresholds**: e.g., SLA 48 hrs → Super Admin can change to 24 hrs.
+  * **Audit log**: all KPI edits tracked for compliance.
+
+---
+
+✅ This way, **Super Admin manages the KPI framework**, while each role only sees and works on their assigned metrics.
+
+Would you like me to also **design the KPI dashboard layout** (role view vs Super Admin control view), so your developers can plug it into the CMS?

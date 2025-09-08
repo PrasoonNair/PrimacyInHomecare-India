@@ -819,6 +819,191 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Workflow Automation Routes
+  app.get('/api/workflows', authenticateToken, async (req, res) => {
+    try {
+      const { type } = req.query;
+      const workflows = await storage.getWorkflows(type as string);
+      res.json(workflows);
+    } catch (error: any) {
+      console.error('Error fetching workflows:', error);
+      res.status(500).json({ error: 'Failed to fetch workflows' });
+    }
+  });
+
+  app.post('/api/workflows', authenticateToken, async (req, res) => {
+    try {
+      const workflow = await storage.createWorkflow(req.body);
+      res.json(workflow);
+    } catch (error: any) {
+      console.error('Error creating workflow:', error);
+      res.status(500).json({ error: 'Failed to create workflow' });
+    }
+  });
+
+  app.put('/api/workflows/:id', authenticateToken, async (req, res) => {
+    try {
+      const workflow = await storage.updateWorkflow(req.params.id, req.body);
+      res.json(workflow);
+    } catch (error: any) {
+      console.error('Error updating workflow:', error);
+      res.status(500).json({ error: 'Failed to update workflow' });
+    }
+  });
+
+  app.post('/api/workflows/:id/trigger', authenticateToken, async (req, res) => {
+    try {
+      const { entityId, entityType, triggeredBy } = req.body;
+      const instance = await storage.triggerWorkflow(req.params.id, entityId, entityType, triggeredBy);
+      res.json(instance);
+    } catch (error: any) {
+      console.error('Error triggering workflow:', error);
+      res.status(500).json({ error: 'Failed to trigger workflow' });
+    }
+  });
+
+  app.get('/api/workflow-instances', authenticateToken, async (req, res) => {
+    try {
+      const { workflowId, status } = req.query;
+      const instances = await storage.getWorkflowInstances(workflowId as string, status as string);
+      res.json(instances);
+    } catch (error: any) {
+      console.error('Error fetching workflow instances:', error);
+      res.status(500).json({ error: 'Failed to fetch workflow instances' });
+    }
+  });
+
+  // Notifications Routes
+  app.get('/api/notifications', authenticateToken, async (req, res) => {
+    try {
+      const { userId, isRead } = req.query;
+      const currentUserId = userId || req.user?.id;
+      const notifications = await storage.getNotifications(currentUserId as string, isRead === 'true');
+      res.json(notifications);
+    } catch (error: any) {
+      console.error('Error fetching notifications:', error);
+      res.status(500).json({ error: 'Failed to fetch notifications' });
+    }
+  });
+
+  app.post('/api/notifications', authenticateToken, async (req, res) => {
+    try {
+      const notification = await storage.createNotification(req.body);
+      res.json(notification);
+    } catch (error: any) {
+      console.error('Error creating notification:', error);
+      res.status(500).json({ error: 'Failed to create notification' });
+    }
+  });
+
+  app.put('/api/notifications/:id/read', authenticateToken, async (req, res) => {
+    try {
+      const notification = await storage.markNotificationRead(req.params.id);
+      res.json(notification);
+    } catch (error: any) {
+      console.error('Error marking notification as read:', error);
+      res.status(500).json({ error: 'Failed to mark notification as read' });
+    }
+  });
+
+  // Task Management Routes
+  app.get('/api/tasks', authenticateToken, async (req, res) => {
+    try {
+      const { assignedTo, status } = req.query;
+      const currentUserId = assignedTo || req.user?.id;
+      const tasks = await storage.getTasks(currentUserId as string, status as string);
+      res.json(tasks);
+    } catch (error: any) {
+      console.error('Error fetching tasks:', error);
+      res.status(500).json({ error: 'Failed to fetch tasks' });
+    }
+  });
+
+  app.post('/api/tasks', authenticateToken, async (req, res) => {
+    try {
+      const taskData = {
+        ...req.body,
+        assignedBy: req.user?.id
+      };
+      const task = await storage.createTask(taskData);
+      res.json(task);
+    } catch (error: any) {
+      console.error('Error creating task:', error);
+      res.status(500).json({ error: 'Failed to create task' });
+    }
+  });
+
+  app.put('/api/tasks/:id', authenticateToken, async (req, res) => {
+    try {
+      const task = await storage.updateTask(req.params.id, req.body);
+      res.json(task);
+    } catch (error: any) {
+      console.error('Error updating task:', error);
+      res.status(500).json({ error: 'Failed to update task' });
+    }
+  });
+
+  app.put('/api/tasks/:id/assign', authenticateToken, async (req, res) => {
+    try {
+      const { assignedTo } = req.body;
+      const assignedBy = req.user?.id;
+      const task = await storage.assignTask(req.params.id, assignedTo, assignedBy);
+      res.json(task);
+    } catch (error: any) {
+      console.error('Error assigning task:', error);
+      res.status(500).json({ error: 'Failed to assign task' });
+    }
+  });
+
+  // Messaging Routes
+  app.get('/api/messages', authenticateToken, async (req, res) => {
+    try {
+      const { userId, type } = req.query;
+      const currentUserId = userId || req.user?.id;
+      const messages = await storage.getMessages(currentUserId as string, type as string);
+      res.json(messages);
+    } catch (error: any) {
+      console.error('Error fetching messages:', error);
+      res.status(500).json({ error: 'Failed to fetch messages' });
+    }
+  });
+
+  app.post('/api/messages', authenticateToken, async (req, res) => {
+    try {
+      const messageData = {
+        ...req.body,
+        senderId: req.user?.id
+      };
+      const message = await storage.createMessage(messageData);
+      res.json(message);
+    } catch (error: any) {
+      console.error('Error creating message:', error);
+      res.status(500).json({ error: 'Failed to create message' });
+    }
+  });
+
+  app.put('/api/messages/:id/read', authenticateToken, async (req, res) => {
+    try {
+      const message = await storage.markMessageRead(req.params.id);
+      res.json(message);
+    } catch (error: any) {
+      console.error('Error marking message as read:', error);
+      res.status(500).json({ error: 'Failed to mark message as read' });
+    }
+  });
+
+  app.post('/api/emergency-alert', authenticateToken, async (req, res) => {
+    try {
+      const { content, entityId } = req.body;
+      const senderId = req.user?.id;
+      const messages = await storage.sendEmergencyAlert(senderId, content, entityId);
+      res.json(messages);
+    } catch (error: any) {
+      console.error('Error sending emergency alert:', error);
+      res.status(500).json({ error: 'Failed to send emergency alert' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -3,6 +3,7 @@ import {
   branches, districts, franchises, invoices, payments, timesheets, assessments, 
   staffCompliance, auditLogs, consents, serviceAgreements, communications,
   forms, formSubmissions, carePackages, packagePricing, clientPackages,
+  workflows, workflowInstances, notifications, tasks, messages, auditTrail,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
   type InsertRoster, type CareNote, type InsertCareNote, type Incident, 
@@ -10,7 +11,10 @@ import {
   type Franchise, type Invoice, type Assessment, type StaffCompliance,
   type Form, type InsertForm, type FormSubmission, type InsertFormSubmission,
   type CarePackage, type InsertCarePackage, type PackagePricing, 
-  type InsertPackagePricing, type ClientPackage, type InsertClientPackage
+  type InsertPackagePricing, type ClientPackage, type InsertClientPackage,
+  type Workflow, type InsertWorkflow, type WorkflowInstance, type InsertWorkflowInstance,
+  type Notification, type InsertNotification, type Task, type InsertTask,
+  type Message, type InsertMessage, type AuditTrail, type InsertAuditTrail
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
@@ -170,6 +174,32 @@ export interface IStorage {
     depositPaid: boolean;
     canRoster: boolean;
   }>;
+  
+  // Workflow Automation
+  getWorkflows(type?: string): Promise<Workflow[]>;
+  createWorkflow(workflow: InsertWorkflow): Promise<Workflow>;
+  updateWorkflow(id: string, updates: Partial<InsertWorkflow>): Promise<Workflow>;
+  triggerWorkflow(workflowId: string, entityId: string, entityType: string, triggeredBy?: string): Promise<WorkflowInstance>;
+  getWorkflowInstances(workflowId?: string, status?: string): Promise<WorkflowInstance[]>;
+  updateWorkflowInstance(id: string, updates: Partial<WorkflowInstance>): Promise<WorkflowInstance>;
+  
+  // Notifications
+  getNotifications(userId: string, isRead?: boolean): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationRead(id: string): Promise<Notification>;
+  scheduleNotification(notification: InsertNotification & { scheduledFor: Date }): Promise<Notification>;
+  
+  // Task Management
+  getTasks(assignedTo?: string, status?: string): Promise<Task[]>;
+  createTask(task: InsertTask): Promise<Task>;
+  updateTask(id: string, updates: Partial<Task>): Promise<Task>;
+  assignTask(id: string, assignedTo: string, assignedBy: string): Promise<Task>;
+  
+  // Messaging
+  getMessages(userId: string, type?: string): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  markMessageRead(id: string): Promise<Message>;
+  sendEmergencyAlert(senderId: string, content: string, entityId?: string): Promise<Message[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1287,6 +1317,214 @@ export class DatabaseStorage implements IStorage {
     });
 
     return clientPackage;
+  }
+
+  // Workflow Automation
+  async getWorkflows(type?: string): Promise<Workflow[]> {
+    let query = db.select().from(workflows);
+    if (type) {
+      query = query.where(eq(workflows.type, type));
+    }
+    return query.where(eq(workflows.isActive, true))
+                .orderBy(desc(workflows.createdAt));
+  }
+
+  async createWorkflow(workflow: InsertWorkflow): Promise<Workflow> {
+    const [newWorkflow] = await db
+      .insert(workflows)
+      .values(workflow)
+      .returning();
+    return newWorkflow;
+  }
+
+  async updateWorkflow(id: string, updates: Partial<InsertWorkflow>): Promise<Workflow> {
+    const [updated] = await db
+      .update(workflows)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(workflows.id, id))
+      .returning();
+    return updated;
+  }
+
+  async triggerWorkflow(workflowId: string, entityId: string, entityType: string, triggeredBy?: string): Promise<WorkflowInstance> {
+    const [instance] = await db
+      .insert(workflowInstances)
+      .values({
+        workflowId,
+        entityId,
+        entityType,
+        triggeredBy,
+        status: 'pending'
+      })
+      .returning();
+    
+    return instance;
+  }
+
+  async getWorkflowInstances(workflowId?: string, status?: string): Promise<WorkflowInstance[]> {
+    let query = db.select().from(workflowInstances);
+    
+    const conditions = [];
+    if (workflowId) conditions.push(eq(workflowInstances.workflowId, workflowId));
+    if (status) conditions.push(eq(workflowInstances.status, status));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return query.orderBy(desc(workflowInstances.createdAt));
+  }
+
+  async updateWorkflowInstance(id: string, updates: Partial<WorkflowInstance>): Promise<WorkflowInstance> {
+    const [updated] = await db
+      .update(workflowInstances)
+      .set(updates)
+      .where(eq(workflowInstances.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Notifications
+  async getNotifications(userId: string, isRead?: boolean): Promise<Notification[]> {
+    let query = db.select().from(notifications).where(eq(notifications.userId, userId));
+    
+    if (isRead !== undefined) {
+      query = query.where(eq(notifications.isRead, isRead));
+    }
+    
+    return query.orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db
+      .insert(notifications)
+      .values(notification)
+      .returning();
+    return newNotification;
+  }
+
+  async markNotificationRead(id: string): Promise<Notification> {
+    const [updated] = await db
+      .update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(notifications.id, id))
+      .returning();
+    return updated;
+  }
+
+  async scheduleNotification(notification: InsertNotification & { scheduledFor: Date }): Promise<Notification> {
+    const [scheduled] = await db
+      .insert(notifications)
+      .values({
+        ...notification,
+        scheduledFor: notification.scheduledFor
+      })
+      .returning();
+    return scheduled;
+  }
+
+  // Task Management
+  async getTasks(assignedTo?: string, status?: string): Promise<Task[]> {
+    let query = db.select().from(tasks);
+    
+    const conditions = [];
+    if (assignedTo) conditions.push(eq(tasks.assignedTo, assignedTo));
+    if (status) conditions.push(eq(tasks.status, status));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return query.orderBy(desc(tasks.createdAt));
+  }
+
+  async createTask(task: InsertTask): Promise<Task> {
+    const [newTask] = await db
+      .insert(tasks)
+      .values(task)
+      .returning();
+    
+    return newTask;
+  }
+
+  async updateTask(id: string, updates: Partial<Task>): Promise<Task> {
+    const [updated] = await db
+      .update(tasks)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(tasks.id, id))
+      .returning();
+    return updated;
+  }
+
+  async assignTask(id: string, assignedTo: string, assignedBy: string): Promise<Task> {
+    const [updated] = await db
+      .update(tasks)
+      .set({ assignedTo, assignedBy, updatedAt: new Date() })
+      .where(eq(tasks.id, id))
+      .returning();
+    
+    return updated;
+  }
+
+  // Messaging
+  async getMessages(userId: string, type?: string): Promise<Message[]> {
+    let query = db.select().from(messages)
+      .where(or(
+        eq(messages.senderId, userId),
+        eq(messages.recipientId, userId)
+      ));
+    
+    if (type) {
+      query = query.where(eq(messages.messageType, type));
+    }
+    
+    return query.orderBy(desc(messages.createdAt));
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [newMessage] = await db
+      .insert(messages)
+      .values(message)
+      .returning();
+    
+    return newMessage;
+  }
+
+  async markMessageRead(id: string): Promise<Message> {
+    const [updated] = await db
+      .update(messages)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(messages.id, id))
+      .returning();
+    return updated;
+  }
+
+  async sendEmergencyAlert(senderId: string, content: string, entityId?: string): Promise<Message[]> {
+    // Get users who should receive emergency alerts
+    const alertUsers = await db.select({ id: users.id })
+      .from(users)
+      .where(eq(users.isActive, true))
+      .limit(10); // Limit for demo
+
+    const emergencyMessages: Message[] = [];
+    
+    for (const user of alertUsers) {
+      const [message] = await db
+        .insert(messages)
+        .values({
+          senderId,
+          recipientId: user.id,
+          content,
+          messageType: 'emergency',
+          isEmergency: true,
+          entityId
+        })
+        .returning();
+      
+      emergencyMessages.push(message);
+    }
+    
+    return emergencyMessages;
   }
 }
 
