@@ -1193,6 +1193,98 @@ export const emailAuditLog = pgTable("email_audit_log", {
   performedIdx: index("email_audit_performed_idx").on(table.performedAt)
 }));
 
+// Email Campaign Management System
+export const emailCampaigns = pgTable("email_campaigns", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  templateId: uuid("template_id").references(() => emailTemplates.id),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  textContent: text("text_content"),
+  recipientType: text("recipient_type").notNull(), // 'all_clients', 'franchise_clients', 'staff', 'custom_list'
+  recipientFilter: jsonb("recipient_filter"), // Filter criteria for recipients
+  customRecipients: jsonb("custom_recipients").$type<string[]>(), // Array of email addresses
+  status: text("status").notNull().default("draft"), // 'draft', 'scheduled', 'sending', 'sent', 'paused', 'cancelled'
+  scheduledAt: timestamp("scheduled_at"),
+  sentAt: timestamp("sent_at"),
+  totalRecipients: integer("total_recipients").default(0),
+  successfulSends: integer("successful_sends").default(0),
+  failedSends: integer("failed_sends").default(0),
+  openRate: real("open_rate").default(0),
+  clickRate: real("click_rate").default(0),
+  franchiseId: uuid("franchise_id").references(() => franchises.id), // null for system-wide campaigns
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  franchiseIdx: index("email_campaign_franchise_idx").on(table.franchiseId),
+  statusIdx: index("email_campaign_status_idx").on(table.status),
+  createdByIdx: index("email_campaign_created_by_idx").on(table.createdBy),
+  scheduledAtIdx: index("email_campaign_scheduled_at_idx").on(table.scheduledAt)
+}));
+
+export const emailCampaignLogs = pgTable("email_campaign_logs", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  campaignId: uuid("campaign_id").references(() => emailCampaigns.id),
+  recipientEmail: text("recipient_email").notNull(),
+  recipientName: text("recipient_name"),
+  status: text("status").notNull(), // 'queued', 'sent', 'delivered', 'opened', 'clicked', 'bounced', 'failed'
+  sendGridMessageId: text("sendgrid_message_id"),
+  errorMessage: text("error_message"),
+  metadata: jsonb("metadata"), // Additional tracking data
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  openedAt: timestamp("opened_at"),
+  clickedAt: timestamp("clicked_at"),
+  bouncedAt: timestamp("bounced_at"),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  campaignIdx: index("email_campaign_log_campaign_idx").on(table.campaignId),
+  recipientIdx: index("email_campaign_log_recipient_idx").on(table.recipientEmail),
+  statusIdx: index("email_campaign_log_status_idx").on(table.status),
+  franchiseIdx: index("email_campaign_log_franchise_idx").on(table.franchiseId),
+  sentAtIdx: index("email_campaign_log_sent_at_idx").on(table.sentAt)
+}));
+
+export const emailPermissionDelegations = pgTable("email_permission_delegations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  delegatedBy: uuid("delegated_by").references(() => users.id), // Super Admin who delegated
+  delegatedTo: uuid("delegated_to").references(() => users.id), // Franchise Owner who received permissions
+  franchiseId: uuid("franchise_id").references(() => franchises.id), // Scope of delegation
+  permissions: jsonb("permissions").$type<string[]>(), // Array of email permissions
+  isActive: boolean("is_active").default(true),
+  expiresAt: timestamp("expires_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  delegatedByIdx: index("email_delegation_delegated_by_idx").on(table.delegatedBy),
+  delegatedToIdx: index("email_delegation_delegated_to_idx").on(table.delegatedTo),
+  franchiseIdx: index("email_delegation_franchise_idx").on(table.franchiseId)
+}));
+
+export const emailSettings = pgTable("email_settings", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  franchiseId: uuid("franchise_id").references(() => franchises.id), // null for system-wide settings
+  senderName: text("sender_name").notNull(),
+  senderEmail: text("sender_email").notNull(),
+  replyToEmail: text("reply_to_email"),
+  signatureHtml: text("signature_html"),
+  signatureText: text("signature_text"),
+  unsubscribeUrl: text("unsubscribe_url"),
+  trackingEnabled: boolean("tracking_enabled").default(true),
+  isActive: boolean("is_active").default(true),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  franchiseIdx: index("email_settings_franchise_idx").on(table.franchiseId)
+}));
+
 // HR Recruitment Tables
 export const jobPostings = pgTable("job_postings", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -1412,6 +1504,68 @@ export const recruitmentWorkflows = pgTable("recruitment_workflows", {
   positionIdx: index("workflow_position_idx").on(table.position)
 }));
 
+// Email Campaign Relations
+export const emailCampaignsRelations = relations(emailCampaigns, ({ one, many }) => ({
+  template: one(emailTemplates, {
+    fields: [emailCampaigns.templateId],
+    references: [emailTemplates.id]
+  }),
+  franchise: one(franchises, {
+    fields: [emailCampaigns.franchiseId],
+    references: [franchises.id]
+  }),
+  createdByUser: one(users, {
+    fields: [emailCampaigns.createdBy],
+    references: [users.id]
+  }),
+  updatedByUser: one(users, {
+    fields: [emailCampaigns.updatedBy],
+    references: [users.id]
+  }),
+  campaignLogs: many(emailCampaignLogs)
+}));
+
+export const emailCampaignLogsRelations = relations(emailCampaignLogs, ({ one }) => ({
+  campaign: one(emailCampaigns, {
+    fields: [emailCampaignLogs.campaignId],
+    references: [emailCampaigns.id]
+  }),
+  franchise: one(franchises, {
+    fields: [emailCampaignLogs.franchiseId],
+    references: [franchises.id]
+  })
+}));
+
+export const emailPermissionDelegationsRelations = relations(emailPermissionDelegations, ({ one }) => ({
+  delegatedByUser: one(users, {
+    fields: [emailPermissionDelegations.delegatedBy],
+    references: [users.id]
+  }),
+  delegatedToUser: one(users, {
+    fields: [emailPermissionDelegations.delegatedTo],
+    references: [users.id]
+  }),
+  franchise: one(franchises, {
+    fields: [emailPermissionDelegations.franchiseId],
+    references: [franchises.id]
+  })
+}));
+
+export const emailSettingsRelations = relations(emailSettings, ({ one }) => ({
+  franchise: one(franchises, {
+    fields: [emailSettings.franchiseId],
+    references: [franchises.id]
+  }),
+  createdByUser: one(users, {
+    fields: [emailSettings.createdBy],
+    references: [users.id]
+  }),
+  updatedByUser: one(users, {
+    fields: [emailSettings.updatedBy],
+    references: [users.id]
+  })
+}));
+
 // HR Relations
 export const jobPostingsRelations = relations(jobPostings, ({ one, many }) => ({
   franchise: one(franchises, {
@@ -1525,6 +1679,42 @@ export type InsertCandidate = z.infer<typeof insertCandidateSchema>;
 export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
 export type InsertInterview = z.infer<typeof insertInterviewSchema>;
 export type InsertReferenceCheck = z.infer<typeof insertReferenceCheckSchema>;
+
+// Email Campaign Management Zod Schemas
+export const insertEmailCampaignSchema = createInsertSchema(emailCampaigns).omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true 
+});
+export const selectEmailCampaignSchema = createSelectSchema(emailCampaigns);
+export type InsertEmailCampaign = z.infer<typeof insertEmailCampaignSchema>;
+export type EmailCampaign = typeof emailCampaigns.$inferSelect;
+
+export const insertEmailCampaignLogSchema = createInsertSchema(emailCampaignLogs).omit({ 
+  id: true, 
+  createdAt: true 
+});
+export const selectEmailCampaignLogSchema = createSelectSchema(emailCampaignLogs);
+export type InsertEmailCampaignLog = z.infer<typeof insertEmailCampaignLogSchema>;
+export type EmailCampaignLog = typeof emailCampaignLogs.$inferSelect;
+
+export const insertEmailPermissionDelegationSchema = createInsertSchema(emailPermissionDelegations).omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true 
+});
+export const selectEmailPermissionDelegationSchema = createSelectSchema(emailPermissionDelegations);
+export type InsertEmailPermissionDelegation = z.infer<typeof insertEmailPermissionDelegationSchema>;
+export type EmailPermissionDelegation = typeof emailPermissionDelegations.$inferSelect;
+
+export const insertEmailSettingsSchema = createInsertSchema(emailSettings).omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true 
+});
+export const selectEmailSettingsSchema = createSelectSchema(emailSettings);
+export type InsertEmailSettings = z.infer<typeof insertEmailSettingsSchema>;
+export type EmailSettings = typeof emailSettings.$inferSelect;
 
 // Email Schema Types
 export type EmailAccount = typeof emailAccounts.$inferSelect;
