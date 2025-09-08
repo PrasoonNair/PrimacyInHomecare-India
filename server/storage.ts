@@ -1100,6 +1100,194 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return result;
   }
+
+  // Care Package Management Implementation
+  async getCarePackages(): Promise<CarePackage[]> {
+    return await db.select().from(carePackages).orderBy(asc(carePackages.sortOrder), asc(carePackages.tier));
+  }
+
+  async getCarePackage(id: string): Promise<CarePackage | undefined> {
+    const [pkg] = await db.select().from(carePackages).where(eq(carePackages.id, id));
+    return pkg;
+  }
+
+  async createCarePackage(packageData: InsertCarePackage & { createdBy: string }): Promise<CarePackage> {
+    const [pkg] = await db.insert(carePackages)
+      .values({
+        ...packageData,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return pkg;
+  }
+
+  async updateCarePackage(id: string, updates: Partial<CarePackage>): Promise<CarePackage> {
+    const [pkg] = await db.update(carePackages)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(carePackages.id, id))
+      .returning();
+    return pkg;
+  }
+
+  // Package Pricing Implementation
+  async getPackagePricing(packageId?: string, franchiseId?: string): Promise<PackagePricing[]> {
+    let query = db.select().from(packagePricing);
+    const conditions = [];
+    
+    if (packageId) conditions.push(eq(packagePricing.packageId, packageId));
+    if (franchiseId) conditions.push(eq(packagePricing.franchiseId, franchiseId));
+    
+    if (conditions.length > 0) {
+      return await query.where(and(...conditions)).orderBy(desc(packagePricing.effectiveFrom));
+    }
+    
+    return await query.orderBy(desc(packagePricing.effectiveFrom));
+  }
+
+  async createPackagePricing(pricingData: InsertPackagePricing & { createdBy: string }): Promise<PackagePricing> {
+    const [pricing] = await db.insert(packagePricing)
+      .values({
+        ...pricingData,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return pricing;
+  }
+
+  async updatePackagePricing(id: string, updates: Partial<PackagePricing>): Promise<PackagePricing> {
+    const [pricing] = await db.update(packagePricing)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(packagePricing.id, id))
+      .returning();
+    return pricing;
+  }
+
+  // Client Package Management Implementation
+  async getClientPackages(clientId?: string): Promise<ClientPackage[]> {
+    let query = db.select().from(clientPackages);
+    
+    if (clientId) {
+      return await query.where(eq(clientPackages.clientId, clientId)).orderBy(desc(clientPackages.createdAt));
+    }
+    
+    return await query.orderBy(desc(clientPackages.createdAt));
+  }
+
+  async createClientPackage(clientPackageData: InsertClientPackage & { createdBy: string }): Promise<ClientPackage> {
+    const [clientPkg] = await db.insert(clientPackages)
+      .values({
+        ...clientPackageData,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return clientPkg;
+  }
+
+  async updateClientPackage(id: string, updates: Partial<ClientPackage>): Promise<ClientPackage> {
+    const [clientPkg] = await db.update(clientPackages)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(clientPackages.id, id))
+      .returning();
+    return clientPkg;
+  }
+
+  // Package Automation Implementation
+  async recommendPackageForCarePlan(carePlanId: string): Promise<{
+    recommendedPackage: CarePackage;
+    reason: string;
+    confidence: number;
+  }> {
+    // Get the care plan
+    const [carePlan] = await db.select().from(carePlans).where(eq(carePlans.id, carePlanId));
+    if (!carePlan) throw new Error("Care plan not found");
+
+    // Get client info to assess risk level
+    const [client] = await db.select().from(clients).where(eq(clients.id, carePlan.clientId));
+    if (!client) throw new Error("Client not found");
+
+    // Get available packages
+    const packages = await this.getCarePackages();
+    
+    // Analyze care plan requirements
+    const services = (carePlan.services || []) as string[];
+    const serviceCount = services.length;
+    
+    // Check for coordination needs
+    const coordinationServices = ['physiotherapy', 'nursing', 'medical_visits', 'social_work'];
+    const needsCoordination = services.some(service => coordinationServices.includes(service));
+    
+    // Check for high-risk indicators
+    const riskFactors = ['high_dependency', 'complex_medical', 'cognitive_impairment', 'multiple_conditions'];
+    const clientPrefs = client.preferences as any;
+    const medHistory = client.medicalHistory as any;
+    const isHighRisk = riskFactors.some(factor => 
+      medHistory?.conditions?.includes(factor) || clientPrefs?.specialNeeds?.includes(factor)
+    );
+
+    // Apply recommendation logic
+    let recommendedPackage: CarePackage;
+    let reason: string;
+    let confidence: number;
+
+    if (serviceCount <= 2 && !needsCoordination && !isHighRisk) {
+      // Bronze Package
+      recommendedPackage = packages.find(p => p.tier === 'bronze')!;
+      reason = "Basic care needs with minimal services required";
+      confidence = 0.9;
+    } else if (serviceCount <= 4 || needsCoordination) {
+      // Silver Package  
+      recommendedPackage = packages.find(p => p.tier === 'silver')!;
+      reason = needsCoordination 
+        ? "Multiple services requiring coordination"
+        : "Moderate care needs with multiple services";
+      confidence = 0.8;
+    } else {
+      // Gold Package
+      recommendedPackage = packages.find(p => p.tier === 'gold')!;
+      reason = isHighRisk 
+        ? "High-risk client requiring premium support"
+        : "Complex care needs with comprehensive services";
+      confidence = 0.85;
+    }
+
+    if (!recommendedPackage) {
+      // Default to Silver if no specific package found
+      recommendedPackage = packages.find(p => p.tier === 'silver') || packages[0];
+      reason = "Default recommendation based on available packages";
+      confidence = 0.5;
+    }
+
+    return { recommendedPackage, reason, confidence };
+  }
+
+  async autoAssignPackageToClient(clientId: string, carePlanId: string): Promise<ClientPackage> {
+    const recommendation = await this.recommendPackageForCarePlan(carePlanId);
+    
+    // Create the client package assignment
+    const clientPackage = await this.createClientPackage({
+      clientId,
+      packageId: recommendation.recommendedPackage.id,
+      carePlanId,
+      status: "proposed",
+      autoRecommended: true,
+      recommendationReason: recommendation.reason,
+      createdBy: "system"
+    });
+
+    return clientPackage;
+  }
 }
 
 export const storage = new DatabaseStorage();

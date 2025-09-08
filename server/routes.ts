@@ -374,6 +374,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Care Package Management Routes
+  app.get("/api/care-packages", authenticateToken, async (req, res) => {
+    try {
+      const packages = await storage.getCarePackages();
+      res.json(packages);
+    } catch (error) {
+      console.error("Error fetching care packages:", error);
+      res.status(500).json({ error: "Failed to fetch care packages" });
+    }
+  });
+
+  app.post("/api/care-packages", authenticateToken, authorize(["system_admin", "franchise_owner"]), async (req, res) => {
+    try {
+      const pkg = await storage.createCarePackage({
+        ...req.body,
+        createdBy: req.user.id
+      });
+      res.json(pkg);
+    } catch (error) {
+      console.error("Error creating care package:", error);
+      res.status(500).json({ error: "Failed to create care package" });
+    }
+  });
+
+  app.put("/api/care-packages/:id", authenticateToken, authorize(["system_admin", "franchise_owner"]), async (req, res) => {
+    try {
+      const pkg = await storage.updateCarePackage(req.params.id, req.body);
+      res.json(pkg);
+    } catch (error) {
+      console.error("Error updating care package:", error);
+      res.status(500).json({ error: "Failed to update care package" });
+    }
+  });
+
+  // Package Pricing Routes
+  app.get("/api/package-pricing", authenticateToken, async (req, res) => {
+    try {
+      const { packageId, franchiseId } = req.query;
+      const pricing = await storage.getPackagePricing(
+        packageId as string, 
+        franchiseId as string
+      );
+      res.json(pricing);
+    } catch (error) {
+      console.error("Error fetching package pricing:", error);
+      res.status(500).json({ error: "Failed to fetch package pricing" });
+    }
+  });
+
+  app.post("/api/package-pricing", authenticateToken, authorize(["system_admin", "franchise_owner"]), async (req, res) => {
+    try {
+      const pricing = await storage.createPackagePricing({
+        ...req.body,
+        createdBy: req.user.id
+      });
+      res.json(pricing);
+    } catch (error) {
+      console.error("Error creating package pricing:", error);
+      res.status(500).json({ error: "Failed to create package pricing" });
+    }
+  });
+
+  // Client Package Management Routes
+  app.get("/api/clients/:clientId/packages", authenticateToken, async (req, res) => {
+    try {
+      const packages = await storage.getClientPackages(req.params.clientId);
+      res.json(packages);
+    } catch (error) {
+      console.error("Error fetching client packages:", error);
+      res.status(500).json({ error: "Failed to fetch client packages" });
+    }
+  });
+
+  app.post("/api/clients/:clientId/packages", authenticateToken, async (req, res) => {
+    try {
+      const clientPackage = await storage.createClientPackage({
+        clientId: req.params.clientId,
+        ...req.body,
+        createdBy: req.user.id
+      });
+      res.json(clientPackage);
+    } catch (error) {
+      console.error("Error creating client package:", error);
+      res.status(500).json({ error: "Failed to create client package" });
+    }
+  });
+
+  app.put("/api/client-packages/:id", authenticateToken, async (req, res) => {
+    try {
+      const clientPackage = await storage.updateClientPackage(req.params.id, req.body);
+      res.json(clientPackage);
+    } catch (error) {
+      console.error("Error updating client package:", error);
+      res.status(500).json({ error: "Failed to update client package" });
+    }
+  });
+
+  // Package Automation Routes
+  app.post("/api/care-plans/:carePlanId/recommend-package", authenticateToken, async (req, res) => {
+    try {
+      const recommendation = await storage.recommendPackageForCarePlan(req.params.carePlanId);
+      res.json(recommendation);
+    } catch (error) {
+      console.error("Error generating package recommendation:", error);
+      res.status(500).json({ error: "Failed to generate package recommendation" });
+    }
+  });
+
+  app.post("/api/clients/:clientId/auto-assign-package", authenticateToken, async (req, res) => {
+    try {
+      const { carePlanId } = req.body;
+      const clientPackage = await storage.autoAssignPackageToClient(req.params.clientId, carePlanId);
+      res.json(clientPackage);
+    } catch (error) {
+      console.error("Error auto-assigning package:", error);
+      res.status(500).json({ error: "Failed to auto-assign package" });
+    }
+  });
+
   // Care Plan Management
   app.get("/api/clients/:clientId/care-plans", authenticateToken, async (req, res) => {
     try {
