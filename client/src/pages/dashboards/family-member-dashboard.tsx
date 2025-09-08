@@ -1,14 +1,41 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Calendar, MessageCircle, FileText, Phone, Video } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { BrandedHeader } from "@/components/branded-header";
+import { Heart, Calendar, MessageCircle, FileText, Phone, Video, BarChart3, UserPlus, Settings, CheckCircle, AlertCircle, Clock, Star, Bell } from "lucide-react";
 
 export default function FamilyMemberDashboard() {
+  const { data: familyMetrics } = useQuery({
+    queryKey: ['/api/family/metrics'],
+    queryFn: async () => {
+      const res = await fetch('/api/family/metrics', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      return res.json();
+    }
+  });
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Family Care Portal</h1>
-          <p className="text-muted-foreground">Stay connected with your loved one's care</p>
+        <BrandedHeader 
+          title="Family Care Portal" 
+          subtitle="Stay connected with your loved one's care" 
+        />
+        <div className="space-x-2">
+          <Button variant="outline" data-testid="button-contact-carer">
+            <Phone className="h-4 w-4 mr-2" />
+            Contact Carer
+          </Button>
+          <Button variant="outline" data-testid="button-view-reports">
+            <BarChart3 className="h-4 w-4 mr-2" />
+            Care Reports
+          </Button>
+          <Button data-testid="button-family-settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
         </div>
       </div>
 
@@ -140,11 +167,72 @@ export default function FamilyMemberDashboard() {
         </Card>
       </div>
 
-      {/* Care Schedule & Progress */}
+      {/* Family KPIs & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-family-kpis">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>Care Overview</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Care Quality Rating</span>
+                <span className="text-sm font-medium text-green-600">4.9/5</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Care Plan Adherence</span>
+                <span className="text-sm font-medium text-green-600">96%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Goal Achievement</span>
+                <span className="text-sm font-medium text-green-600">92%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Family Satisfaction</span>
+                <span className="text-sm font-medium text-green-600">5.0/5</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-quick-actions">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-message-team">
+                <MessageCircle className="w-5 h-5 mb-1" />
+                <span className="text-xs">Message Team</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-emergency-contact">
+                <Phone className="w-5 h-5 mb-1" />
+                <span className="text-xs">Emergency</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-care-feedback">
+                <Star className="w-5 h-5 mb-1" />
+                <span className="text-xs">Give Feedback</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-schedule-meeting">
+                <Video className="w-5 h-5 mb-1" />
+                <span className="text-xs">Schedule Call</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Care Schedule & Family Communications */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card data-testid="card-weekly-schedule">
           <CardHeader>
-            <CardTitle>This Week's Care Schedule</CardTitle>
+            <CardTitle className="flex items-center space-x-2">
+              <Calendar className="h-5 w-5" />
+              <span>This Week's Care Schedule</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -180,9 +268,61 @@ export default function FamilyMemberDashboard() {
           </CardContent>
         </Card>
 
+        <Card data-testid="card-family-notifications">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Bell className="h-5 w-5" />
+              <span>Important Notifications</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="p-3 bg-green-50 rounded border-l-4 border-green-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-green-800">Care Completed</p>
+                    <p className="text-xs text-green-600">Morning medication and breakfast - 9:30 AM</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-view-care-note">
+                    <FileText className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-blue-800">Upcoming Visit</p>
+                    <p className="text-xs text-blue-600">Physiotherapy session tomorrow at 2:00 PM</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-remind-me">
+                    <Bell className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="p-3 bg-amber-50 rounded border-l-4 border-amber-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-amber-800">Family Update</p>
+                    <p className="text-xs text-amber-600">Monthly care review scheduled for next week</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-confirm-attendance">
+                    <CheckCircle className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Care Progress & Performance Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card data-testid="card-care-progress">
           <CardHeader>
-            <CardTitle>Care Progress</CardTitle>
+            <CardTitle className="flex items-center space-x-2">
+              <Heart className="h-5 w-5" />
+              <span>Care Progress</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -221,6 +361,35 @@ export default function FamilyMemberDashboard() {
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div className="bg-purple-600 h-2 rounded-full" style={{ width: '92%' }}></div>
                 </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-family-satisfaction">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Star className="h-5 w-5" />
+              <span>Family Experience</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="text-center p-4 bg-green-50 rounded cursor-pointer hover:bg-green-100 transition-colors" data-testid="stat-care-quality">
+                <div className="text-xl font-bold text-green-600">4.9</div>
+                <div className="text-sm text-green-800">Care Quality</div>
+              </div>
+              <div className="text-center p-4 bg-blue-50 rounded cursor-pointer hover:bg-blue-100 transition-colors" data-testid="stat-communication">
+                <div className="text-xl font-bold text-blue-600">5.0</div>
+                <div className="text-sm text-blue-800">Communication</div>
+              </div>
+              <div className="text-center p-4 bg-purple-50 rounded cursor-pointer hover:bg-purple-100 transition-colors" data-testid="stat-punctuality">
+                <div className="text-xl font-bold text-purple-600">98%</div>
+                <div className="text-sm text-purple-800">Punctuality</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded cursor-pointer hover:bg-orange-100 transition-colors" data-testid="stat-satisfaction">
+                <div className="text-xl font-bold text-orange-600">5.0</div>
+                <div className="text-sm text-orange-800">Overall Rating</div>
               </div>
             </div>
           </CardContent>
