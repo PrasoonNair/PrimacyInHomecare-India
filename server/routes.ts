@@ -1161,6 +1161,243 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email Management Routes
+  app.get('/api/emails/accounts', authenticateToken, async (req, res) => {
+    try {
+      const { userId, organizationId } = req.query;
+      const accounts = await storage.getEmailAccounts(
+        userId as string,
+        organizationId as string
+      );
+      res.json(accounts);
+    } catch (error: any) {
+      console.error('Error fetching email accounts:', error);
+      res.status(500).json({ error: 'Failed to fetch email accounts' });
+    }
+  });
+
+  app.post('/api/emails/accounts', authenticateToken, async (req, res) => {
+    try {
+      const account = await storage.createEmailAccount(req.body);
+      res.status(201).json(account);
+    } catch (error: any) {
+      console.error('Error creating email account:', error);
+      res.status(500).json({ error: 'Failed to create email account' });
+    }
+  });
+
+  app.put('/api/emails/accounts/:id', authenticateToken, async (req, res) => {
+    try {
+      const account = await storage.updateEmailAccount(req.params.id, req.body);
+      res.json(account);
+    } catch (error: any) {
+      console.error('Error updating email account:', error);
+      res.status(500).json({ error: 'Failed to update email account' });
+    }
+  });
+
+  app.delete('/api/emails/accounts/:id', authenticateToken, async (req, res) => {
+    try {
+      const account = await storage.deactivateEmailAccount(req.params.id);
+      res.json(account);
+    } catch (error: any) {
+      console.error('Error deactivating email account:', error);
+      res.status(500).json({ error: 'Failed to deactivate email account' });
+    }
+  });
+
+  // Email Messages Routes
+  app.get('/api/emails/messages', authenticateToken, async (req, res) => {
+    try {
+      const { accountId, entityType, entityId } = req.query;
+      const messages = await storage.getEmailMessages(
+        accountId as string,
+        entityType as string,
+        entityId as string
+      );
+      res.json(messages);
+    } catch (error: any) {
+      console.error('Error fetching email messages:', error);
+      res.status(500).json({ error: 'Failed to fetch email messages' });
+    }
+  });
+
+  app.post('/api/emails/messages', authenticateToken, async (req, res) => {
+    try {
+      const message = await storage.createEmailMessage(req.body);
+      res.status(201).json(message);
+    } catch (error: any) {
+      console.error('Error creating email message:', error);
+      res.status(500).json({ error: 'Failed to create email message' });
+    }
+  });
+
+  app.put('/api/emails/messages/:id/read', authenticateToken, async (req, res) => {
+    try {
+      const message = await storage.markEmailAsRead(req.params.id);
+      res.json(message);
+    } catch (error: any) {
+      console.error('Error marking email as read:', error);
+      res.status(500).json({ error: 'Failed to mark email as read' });
+    }
+  });
+
+  app.put('/api/emails/messages/:id/archive', authenticateToken, async (req, res) => {
+    try {
+      const message = await storage.archiveEmail(req.params.id);
+      res.json(message);
+    } catch (error: any) {
+      console.error('Error archiving email:', error);
+      res.status(500).json({ error: 'Failed to archive email' });
+    }
+  });
+
+  app.delete('/api/emails/messages/:id', authenticateToken, async (req, res) => {
+    try {
+      const message = await storage.deleteEmail(req.params.id);
+      res.json(message);
+    } catch (error: any) {
+      console.error('Error deleting email:', error);
+      res.status(500).json({ error: 'Failed to delete email' });
+    }
+  });
+
+  // Email Templates Routes
+  app.get('/api/emails/templates', authenticateToken, async (req, res) => {
+    try {
+      const { category, organizationId } = req.query;
+      const templates = await storage.getEmailTemplates(
+        category as string,
+        organizationId as string
+      );
+      res.json(templates);
+    } catch (error: any) {
+      console.error('Error fetching email templates:', error);
+      res.status(500).json({ error: 'Failed to fetch email templates' });
+    }
+  });
+
+  app.post('/api/emails/templates', authenticateToken, async (req, res) => {
+    try {
+      const template = await storage.createEmailTemplate({
+        ...req.body,
+        createdBy: req.user.id
+      });
+      res.status(201).json(template);
+    } catch (error: any) {
+      console.error('Error creating email template:', error);
+      res.status(500).json({ error: 'Failed to create email template' });
+    }
+  });
+
+  app.put('/api/emails/templates/:id', authenticateToken, async (req, res) => {
+    try {
+      const template = await storage.updateEmailTemplate(req.params.id, req.body);
+      res.json(template);
+    } catch (error: any) {
+      console.error('Error updating email template:', error);
+      res.status(500).json({ error: 'Failed to update email template' });
+    }
+  });
+
+  app.delete('/api/emails/templates/:id', authenticateToken, async (req, res) => {
+    try {
+      await storage.deleteEmailTemplate(req.params.id);
+      res.status(204).send();
+    } catch (error: any) {
+      console.error('Error deleting email template:', error);
+      res.status(500).json({ error: 'Failed to delete email template' });
+    }
+  });
+
+  // Email Service Routes
+  app.post('/api/emails/send', authenticateToken, async (req, res) => {
+    try {
+      const { emailService } = await import('./emailService');
+      const result = await emailService.sendEmail(req.body);
+      
+      if (result.success) {
+        res.json({ success: true, messageId: result.messageId });
+      } else {
+        res.status(400).json({ error: result.error });
+      }
+    } catch (error: any) {
+      console.error('Error sending email:', error);
+      res.status(500).json({ error: 'Failed to send email' });
+    }
+  });
+
+  app.post('/api/emails/staff/create', authenticateToken, authorize(["MANAGE_STAFF"]), async (req, res) => {
+    try {
+      const { emailService } = await import('./emailService');
+      const result = await emailService.createStaffEmail(req.body);
+      
+      if (result.success) {
+        res.json({ success: true, emailAddress: result.emailAddress });
+      } else {
+        res.status(400).json({ error: result.error });
+      }
+    } catch (error: any) {
+      console.error('Error creating staff email:', error);
+      res.status(500).json({ error: 'Failed to create staff email' });
+    }
+  });
+
+  app.post('/api/emails/family/notify', authenticateToken, async (req, res) => {
+    try {
+      const { familyEmails, clientName, updateType, details, language } = req.body;
+      const { emailService } = await import('./emailService');
+      const result = await emailService.sendFamilyNotification(
+        familyEmails,
+        clientName,
+        updateType,
+        details,
+        language
+      );
+      
+      if (result.success) {
+        res.json({ success: true, messageId: result.messageId });
+      } else {
+        res.status(400).json({ error: result.error });
+      }
+    } catch (error: any) {
+      console.error('Error sending family notification:', error);
+      res.status(500).json({ error: 'Failed to send family notification' });
+    }
+  });
+
+  app.post('/api/emails/admin/access', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const { adminEmail, accessLevel, features } = req.body;
+      const { emailService } = await import('./emailService');
+      const result = await emailService.sendAdminPortalAccess(adminEmail, accessLevel, features);
+      
+      if (result.success) {
+        res.json({ success: true, messageId: result.messageId });
+      } else {
+        res.status(400).json({ error: result.error });
+      }
+    } catch (error: any) {
+      console.error('Error sending admin access notification:', error);
+      res.status(500).json({ error: 'Failed to send admin access notification' });
+    }
+  });
+
+  // Email Audit Routes
+  app.get('/api/emails/audit', authenticateToken, async (req, res) => {
+    try {
+      const { accountId, messageId } = req.query;
+      const logs = await storage.getEmailAuditLogs(
+        accountId as string,
+        messageId as string
+      );
+      res.json(logs);
+    } catch (error: any) {
+      console.error('Error fetching email audit logs:', error);
+      res.status(500).json({ error: 'Failed to fetch email audit logs' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
