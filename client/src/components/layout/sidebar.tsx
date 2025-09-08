@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { apiRequest } from "@/lib/api";
+import { Link } from "wouter";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -126,6 +127,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             <i className="fas fa-chart-bar"></i>
             <span>Reports</span>
           </a>
+          
+          <Link 
+            href="/admin/emails" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-email-management"
+          >
+            <i className="fas fa-envelope"></i>
+            <span>Email Management</span>
+          </Link>
 
           {/* Territory Management */}
           <div className="pt-4 border-t border-border">
