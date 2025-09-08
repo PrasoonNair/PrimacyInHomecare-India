@@ -4,6 +4,7 @@ import {
   staffCompliance, auditLogs, consents, serviceAgreements, communications,
   forms, formSubmissions, carePackages, packagePricing, clientPackages,
   workflows, workflowInstances, notifications, tasks, messages, auditTrail,
+  kpis, roleKpis, kpiTracking, kpiAuditLog,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
   type InsertRoster, type CareNote, type InsertCareNote, type Incident, 
@@ -14,7 +15,9 @@ import {
   type InsertPackagePricing, type ClientPackage, type InsertClientPackage,
   type Workflow, type InsertWorkflow, type WorkflowInstance, type InsertWorkflowInstance,
   type Notification, type InsertNotification, type Task, type InsertTask,
-  type Message, type InsertMessage, type AuditTrail, type InsertAuditTrail
+  type Message, type InsertMessage, type AuditTrail, type InsertAuditTrail,
+  type Kpi, type InsertKpi, type RoleKpi, type InsertRoleKpi,
+  type KpiTracking, type InsertKpiTracking, type KpiAuditLog, type InsertKpiAuditLog
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";

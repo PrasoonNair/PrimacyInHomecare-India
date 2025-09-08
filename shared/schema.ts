@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, uuid, timestamp, integer, decimal, boolean, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, uuid, timestamp, integer, decimal, boolean, jsonb, index, real } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -955,3 +955,128 @@ export type InsertMessage = z.infer<typeof insertMessageSchema>;
 
 export type AuditTrail = typeof auditTrail.$inferSelect;
 export type InsertAuditTrail = z.infer<typeof insertAuditTrailSchema>;
+
+// KPI Management Tables
+export const kpis = pgTable("kpis", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // 'operational', 'financial', 'quality', 'compliance'
+  formula: text("formula"), // How KPI is calculated
+  target: real("target"), // Target value
+  threshold: real("threshold"), // Warning threshold
+  unit: text("unit"), // '%', 'hours', 'count', 'INR'
+  frequency: text("frequency").notNull().default('daily'), // daily, weekly, monthly, quarterly
+  isActive: boolean("is_active").default(true),
+  weight: real("weight").default(1.0), // Weighting for overall score
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+}, (table) => ({
+  categoryIdx: index("kpi_category_idx").on(table.category),
+  activeIdx: index("kpi_active_idx").on(table.isActive)
+}));
+
+export const roleKpis = pgTable("role_kpis", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  roleId: uuid("role_id").references(() => roles.id).notNull(),
+  kpiId: uuid("kpi_id").references(() => kpis.id).notNull(),
+  weight: real("weight").default(1.0), // Role-specific weighting
+  isRequired: boolean("is_required").default(true),
+  assignedBy: uuid("assigned_by").references(() => users.id),
+  assignedAt: timestamp("assigned_at").defaultNow().notNull()
+}, (table) => ({
+  roleIdx: index("role_kpi_role_idx").on(table.roleId),
+  kpiIdx: index("role_kpi_kpi_idx").on(table.kpiId),
+  uniqueRoleKpi: index("unique_role_kpi").on(table.roleId, table.kpiId)
+}));
+
+export const kpiTracking = pgTable("kpi_tracking", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  kpiId: uuid("kpi_id").references(() => kpis.id).notNull(),
+  userId: uuid("user_id").references(() => users.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  value: real("value").notNull(),
+  target: real("target"),
+  period: text("period").notNull(), // '2024-01', '2024-W01', '2024-Q1'
+  recordedAt: timestamp("recorded_at").defaultNow().notNull(),
+  source: text("source").default('manual'), // 'manual', 'automated'
+  notes: text("notes")
+}, (table) => ({
+  kpiIdx: index("kpi_tracking_kpi_idx").on(table.kpiId),
+  userIdx: index("kpi_tracking_user_idx").on(table.userId),
+  periodIdx: index("kpi_tracking_period_idx").on(table.period),
+  branchIdx: index("kpi_tracking_branch_idx").on(table.branchId)
+}));
+
+export const kpiAuditLog = pgTable("kpi_audit_log", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  kpiId: uuid("kpi_id").references(() => kpis.id),
+  action: text("action").notNull(), // 'created', 'updated', 'assigned', 'deactivated', 'threshold_changed'
+  oldData: jsonb("old_data"),
+  newData: jsonb("new_data"),
+  performedBy: uuid("performed_by").references(() => users.id),
+  performedAt: timestamp("performed_at").defaultNow().notNull(),
+  reason: text("reason")
+}, (table) => ({
+  kpiIdx: index("kpi_audit_kpi_idx").on(table.kpiId),
+  performedByIdx: index("kpi_audit_performed_idx").on(table.performedBy),
+  dateIdx: index("kpi_audit_date_idx").on(table.performedAt)
+}));
+
+// KPI Schema Validators
+export const insertKpiSchema = createInsertSchema(kpis).pick({
+  name: true,
+  description: true,
+  category: true,
+  formula: true,
+  target: true,
+  threshold: true,
+  unit: true,
+  frequency: true,
+  isActive: true,
+  weight: true,
+  createdBy: true
+});
+
+export const insertRoleKpiSchema = createInsertSchema(roleKpis).pick({
+  roleId: true,
+  kpiId: true,
+  weight: true,
+  isRequired: true,
+  assignedBy: true
+});
+
+export const insertKpiTrackingSchema = createInsertSchema(kpiTracking).pick({
+  kpiId: true,
+  userId: true,
+  branchId: true,
+  districtId: true,
+  franchiseId: true,
+  value: true,
+  target: true,
+  period: true,
+  source: true,
+  notes: true
+});
+
+export const insertKpiAuditLogSchema = createInsertSchema(kpiAuditLog).pick({
+  kpiId: true,
+  action: true,
+  oldData: true,
+  newData: true,
+  performedBy: true,
+  reason: true
+});
+
+// KPI Types
+export type Kpi = typeof kpis.$inferSelect;
+export type InsertKpi = z.infer<typeof insertKpiSchema>;
+export type RoleKpi = typeof roleKpis.$inferSelect;
+export type InsertRoleKpi = z.infer<typeof insertRoleKpiSchema>;
+export type KpiTracking = typeof kpiTracking.$inferSelect;
+export type InsertKpiTracking = z.infer<typeof insertKpiTrackingSchema>;
+export type KpiAuditLog = typeof kpiAuditLog.$inferSelect;
+export type InsertKpiAuditLog = z.infer<typeof insertKpiAuditLogSchema>;
