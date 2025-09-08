@@ -87,7 +87,10 @@ export default function WorkflowAutomation() {
 
   // Create workflow mutation
   const createWorkflowMutation = useMutation({
-    mutationFn: (workflow: any) => apiRequest('POST', '/api/workflows', workflow),
+    mutationFn: async (workflow: any) => {
+      const response = await apiRequest('POST', '/api/workflows', workflow);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/workflows'] });
       toast({
@@ -106,8 +109,10 @@ export default function WorkflowAutomation() {
 
   // Trigger workflow mutation
   const triggerWorkflowMutation = useMutation({
-    mutationFn: ({ workflowId, entityId, entityType }: any) => 
-      apiRequest('POST', `/api/workflows/${workflowId}/trigger`, { entityId, entityType, triggeredBy: 'manual' }),
+    mutationFn: async ({ workflowId, entityId, entityType }: any) => {
+      const response = await apiRequest('POST', `/api/workflows/${workflowId}/trigger`, { entityId, entityType, triggeredBy: 'manual' });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "Success",
@@ -118,8 +123,10 @@ export default function WorkflowAutomation() {
 
   // Mark notification as read
   const markNotificationReadMutation = useMutation({
-    mutationFn: (notificationId: string) => 
-      apiRequest('PUT', `/api/notifications/${notificationId}/read`),
+    mutationFn: async (notificationId: string) => {
+      const response = await apiRequest('PUT', `/api/notifications/${notificationId}/read`);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
     }
@@ -127,7 +134,10 @@ export default function WorkflowAutomation() {
 
   // Create task mutation
   const createTaskMutation = useMutation({
-    mutationFn: (task: any) => apiRequest('POST', '/api/tasks', task),
+    mutationFn: async (task: any) => {
+      const response = await apiRequest('POST', '/api/tasks', task);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
       toast({

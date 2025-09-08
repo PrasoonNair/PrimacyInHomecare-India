@@ -49,23 +49,34 @@ export default function KpiManagement() {
   // Queries
   const { data: kpis = [], isLoading: kpisLoading } = useQuery({
     queryKey: ['/api/kpis'],
-    queryFn: () => apiRequest('GET', '/api/kpis')
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/kpis');
+      return response.json();
+    }
   });
 
   const { data: roles = [] } = useQuery({
     queryKey: ['/api/roles'],
-    queryFn: () => apiRequest('GET', '/api/roles')
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/roles');
+      return response.json();
+    }
   });
 
   const { data: auditLog = [] } = useQuery({
     queryKey: ['/api/kpi-audit'],
-    queryFn: () => apiRequest('GET', '/api/kpi-audit')
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/kpi-audit');
+      return response.json();
+    }
   });
 
   // Mutations
   const createKpiMutation = useMutation({
-    mutationFn: (data: z.infer<typeof kpiSchema>) => 
-      apiRequest('POST', '/api/kpis', data),
+    mutationFn: async (data: z.infer<typeof kpiSchema>) => {
+      const response = await apiRequest('POST', '/api/kpis', data);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       setShowCreateDialog(false);
@@ -84,8 +95,10 @@ export default function KpiManagement() {
   });
 
   const updateKpiMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<z.infer<typeof kpiSchema>> }) =>
-      apiRequest('PUT', `/api/kpis/${id}`, data),
+    mutationFn: async ({ id, data }: { id: string; data: Partial<z.infer<typeof kpiSchema>> }) => {
+      const response = await apiRequest('PUT', `/api/kpis/${id}`, data);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       setSelectedKpi(null);
@@ -104,8 +117,10 @@ export default function KpiManagement() {
   });
 
   const deactivateKpiMutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
-      apiRequest('DELETE', `/api/kpis/${id}`, { reason }),
+    mutationFn: async ({ id, reason }: { id: string; reason?: string }) => {
+      const response = await apiRequest('DELETE', `/api/kpis/${id}`, { reason });
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       toast({
@@ -123,8 +138,10 @@ export default function KpiManagement() {
   });
 
   const assignKpiMutation = useMutation({
-    mutationFn: ({ roleId, kpiId, data }: { roleId: string; kpiId: string; data: z.infer<typeof roleAssignmentSchema> }) =>
-      apiRequest('POST', `/api/roles/${roleId}/kpis`, { kpiId, ...data }),
+    mutationFn: async ({ roleId, kpiId, data }: { roleId: string; kpiId: string; data: z.infer<typeof roleAssignmentSchema> }) => {
+      const response = await apiRequest('POST', `/api/roles/${roleId}/kpis`, { kpiId, ...data });
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/roles'] });
       setShowRoleAssignDialog(false);
@@ -515,13 +532,13 @@ export default function KpiManagement() {
               <CardTitle>Audit Log</CardTitle>
             </CardHeader>
             <CardContent>
-              {(auditLog as any[]).length === 0 ? (
+              {!auditLog || auditLog.length === 0 ? (
                 <div className="text-muted-foreground text-center py-8">
                   No audit entries found
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {(auditLog as any[]).slice(0, 10).map((entry: any, index: number) => (
+                  {(auditLog || []).slice(0, 10).map((entry: any, index: number) => (
                     <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                       <div className="flex items-center space-x-3">
                         <Badge variant="outline">{entry.action}</Badge>
