@@ -49,23 +49,23 @@ export default function KpiManagement() {
   // Queries
   const { data: kpis = [], isLoading: kpisLoading } = useQuery({
     queryKey: ['/api/kpis'],
-    queryFn: () => apiRequest('/api/kpis')
+    queryFn: () => apiRequest('GET', '/api/kpis')
   });
 
   const { data: roles = [] } = useQuery({
     queryKey: ['/api/roles'],
-    queryFn: () => apiRequest('/api/roles')
+    queryFn: () => apiRequest('GET', '/api/roles')
   });
 
   const { data: auditLog = [] } = useQuery({
     queryKey: ['/api/kpi-audit'],
-    queryFn: () => apiRequest('/api/kpi-audit')
+    queryFn: () => apiRequest('GET', '/api/kpi-audit')
   });
 
   // Mutations
   const createKpiMutation = useMutation({
     mutationFn: (data: z.infer<typeof kpiSchema>) => 
-      apiRequest('/api/kpis', { method: 'POST', body: data }),
+      apiRequest('POST', '/api/kpis', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       setShowCreateDialog(false);
@@ -85,7 +85,7 @@ export default function KpiManagement() {
 
   const updateKpiMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<z.infer<typeof kpiSchema>> }) =>
-      apiRequest(`/api/kpis/${id}`, { method: 'PUT', body: data }),
+      apiRequest('PUT', `/api/kpis/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       setSelectedKpi(null);
@@ -105,7 +105,7 @@ export default function KpiManagement() {
 
   const deactivateKpiMutation = useMutation({
     mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
-      apiRequest(`/api/kpis/${id}`, { method: 'DELETE', body: { reason } }),
+      apiRequest('DELETE', `/api/kpis/${id}`, { reason }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       toast({
@@ -124,7 +124,7 @@ export default function KpiManagement() {
 
   const assignKpiMutation = useMutation({
     mutationFn: ({ roleId, kpiId, data }: { roleId: string; kpiId: string; data: z.infer<typeof roleAssignmentSchema> }) =>
-      apiRequest(`/api/roles/${roleId}/kpis`, { method: 'POST', body: { kpiId, ...data } }),
+      apiRequest('POST', `/api/roles/${roleId}/kpis`, { kpiId, ...data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/roles'] });
       setShowRoleAssignDialog(false);
@@ -401,7 +401,7 @@ export default function KpiManagement() {
                         {getCategoryIcon(kpi.category)}
                         <CardTitle className="text-lg">{kpi.name}</CardTitle>
                       </div>
-                      <Badge className={getStatusColor(kpi.isActive)}>
+                      <Badge className={getStatusColor(kpi.isActive ?? false)}>
                         {kpi.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </div>
@@ -442,7 +442,16 @@ export default function KpiManagement() {
                         size="sm"
                         onClick={() => {
                           setSelectedKpi(kpi);
-                          editForm.reset(kpi);
+                          editForm.reset({
+                            name: kpi.name,
+                            target: kpi.target ?? 0,
+                            category: kpi.category,
+                            frequency: kpi.frequency,
+                            unit: kpi.unit,
+                            isHigherBetter: kpi.isHigherBetter,
+                            description: kpi.description || "",
+                            thresholds: kpi.thresholds
+                          });
                         }}
                         data-testid={`button-edit-${kpi.id}`}
                       >

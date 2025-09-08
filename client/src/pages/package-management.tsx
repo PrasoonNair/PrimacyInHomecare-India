@@ -210,10 +210,7 @@ export default function PackageManagement() {
   const initializePackagesMutation = useMutation({
     mutationFn: async () => {
       const promises = DEFAULT_PACKAGES.map(pkg => 
-        apiRequest('/api/care-packages', {
-          method: 'POST',
-          body: JSON.stringify(pkg)
-        })
+        apiRequest('POST', '/api/care-packages', pkg)
       );
       return Promise.all(promises);
     },
@@ -229,10 +226,7 @@ export default function PackageManagement() {
   // Update package mutation
   const updatePackageMutation = useMutation({
     mutationFn: async (pkg: CarePackage) => {
-      return apiRequest(`/api/care-packages/${pkg.id}`, {
-        method: 'PUT',
-        body: JSON.stringify(pkg)
-      });
+      return apiRequest('PUT', `/api/care-packages/${pkg.id}`, pkg);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/care-packages'] });
@@ -247,10 +241,7 @@ export default function PackageManagement() {
   // Create pricing mutation
   const createPricingMutation = useMutation({
     mutationFn: async (pricingData: any) => {
-      return apiRequest('/api/package-pricing', {
-        method: 'POST',
-        body: JSON.stringify(pricingData)
-      });
+      return apiRequest('POST', '/api/package-pricing', pricingData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/package-pricing'] });
