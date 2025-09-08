@@ -71,6 +71,29 @@ export default function KpiManagement() {
     }
   });
 
+  // Initialize default KPIs mutation
+  const initializeDefaultKpisMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/kpis/initialize-defaults');
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/kpi-audit'] });
+      toast({
+        title: "Success",
+        description: `Initialized ${data.kpisCreated} KPIs with ${data.roleAssignments} role assignments`
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to initialize default KPIs",
+        variant: "destructive"
+      });
+    }
+  });
+
   // Mutations
   const createKpiMutation = useMutation({
     mutationFn: async (data: z.infer<typeof kpiSchema>) => {
@@ -233,14 +256,40 @@ export default function KpiManagement() {
           <h1 className="text-3xl font-bold tracking-tight">KPI Management</h1>
           <p className="text-muted-foreground">Manage Key Performance Indicators across all roles</p>
         </div>
-        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogTrigger asChild>
-            <Button data-testid="button-create-kpi">
-              <Plus className="w-4 h-4 mr-2" />
-              Create KPI
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
+        <div className="flex space-x-2">
+          <Button 
+            variant="outline"
+            onClick={() => initializeDefaultKpisMutation.mutate()}
+            disabled={initializeDefaultKpisMutation.isPending}
+            data-testid="button-initialize-default-kpis"
+          >
+            <Target className="w-4 h-4 mr-2" />
+            {initializeDefaultKpisMutation.isPending ? 'Initializing...' : 'Initialize Default KPIs'}
+          </Button>
+          <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-create-kpi">
+                <Plus className="w-4 h-4 mr-2" />
+                Create KPI
+              </Button>
+            </DialogTrigger>
+          </Dialog>
+        </div>
+      </div>
+
+      <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+        <TabsList>
+          <TabsTrigger value="all">All Categories</TabsTrigger>
+          {categories.map((category) => (
+            <TabsTrigger key={category} value={category}>
+              {category.charAt(0).toUpperCase() + category.slice(1)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>Create New KPI</DialogTitle>
             </DialogHeader>
