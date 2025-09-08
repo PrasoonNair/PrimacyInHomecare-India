@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Building2, Users, TrendingUp, AlertTriangle, DollarSign, Map, FileText, Settings } from "lucide-react";
+import { Building2, Users, TrendingUp, AlertTriangle, DollarSign, Map, FileText, Settings, Bell, Activity, UserPlus, BarChart3, Shield, MessageSquare } from "lucide-react";
 import { BrandedHeader } from "@/components/branded-header";
 
 export default function SuperAdminDashboard() {
@@ -40,6 +40,12 @@ export default function SuperAdminDashboard() {
             <Button>
               <TrendingUp className="h-4 w-4 mr-2" />
               KPI Management
+            </Button>
+          </Link>
+          <Link href="/workflows">
+            <Button variant="outline">
+              <Activity className="h-4 w-4 mr-2" />
+              Workflows
             </Button>
           </Link>
         </div>
@@ -146,6 +152,77 @@ export default function SuperAdminDashboard() {
         </Card>
       </div>
 
+      {/* System Management & Monitoring */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-system-kpis">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>System KPIs</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Overall System Performance</span>
+                <span className="text-sm font-medium text-green-600">98.5%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Franchise Compliance Rate</span>
+                <span className="text-sm font-medium text-green-600">96.2%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">User Satisfaction Score</span>
+                <span className="text-sm font-medium text-green-600">4.7/5</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Data Security Score</span>
+                <span className="text-sm font-medium text-green-600">99.8%</span>
+              </div>
+              <div className="pt-2">
+                <Link href="/kpis">
+                  <Button variant="outline" size="sm" className="w-full">
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    View All KPIs
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-quick-actions">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Activity className="h-5 w-5" />
+              <span>Quick Actions</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Link href="/forms">
+                <Button variant="outline" size="sm" className="w-full h-16 flex flex-col">
+                  <FileText className="w-5 h-5 mb-1" />
+                  <span className="text-xs">Manage Forms</span>
+                </Button>
+              </Link>
+              <Button variant="outline" size="sm" className="w-full h-16 flex flex-col" data-testid="button-create-franchise">
+                <UserPlus className="w-5 h-5 mb-1" />
+                <span className="text-xs">Add Franchise</span>
+              </Button>
+              <Button variant="outline" size="sm" className="w-full h-16 flex flex-col" data-testid="button-system-alerts">
+                <Bell className="w-5 h-5 mb-1" />
+                <span className="text-xs">View Alerts</span>
+              </Button>
+              <Button variant="outline" size="sm" className="w-full h-16 flex flex-col" data-testid="button-security-audit">
+                <Shield className="w-5 h-5 mb-1" />
+                <span className="text-xs">Security Audit</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Geographic Overview */}
       <Card data-testid="card-geographic-overview">
         <CardHeader>
@@ -156,21 +233,59 @@ export default function SuperAdminDashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center p-4 bg-blue-50 rounded">
+            <div className="text-center p-4 bg-blue-50 rounded cursor-pointer hover:bg-blue-100 transition-colors" data-testid="region-north">
               <div className="text-2xl font-bold text-blue-600">8</div>
               <div className="text-sm text-blue-800">North India</div>
             </div>
-            <div className="text-center p-4 bg-green-50 rounded">
+            <div className="text-center p-4 bg-green-50 rounded cursor-pointer hover:bg-green-100 transition-colors" data-testid="region-west">
               <div className="text-2xl font-bold text-green-600">6</div>
               <div className="text-sm text-green-800">West India</div>
             </div>
-            <div className="text-center p-4 bg-purple-50 rounded">
+            <div className="text-center p-4 bg-purple-50 rounded cursor-pointer hover:bg-purple-100 transition-colors" data-testid="region-south">
               <div className="text-2xl font-bold text-purple-600">5</div>
               <div className="text-sm text-purple-800">South India</div>
             </div>
-            <div className="text-center p-4 bg-orange-50 rounded">
+            <div className="text-center p-4 bg-orange-50 rounded cursor-pointer hover:bg-orange-100 transition-colors" data-testid="region-east">
               <div className="text-2xl font-bold text-orange-600">5</div>
               <div className="text-sm text-orange-800">East India</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* System Communications */}
+      <Card data-testid="card-system-communications">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <MessageSquare className="h-5 w-5" />
+            <span>System Communications</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            <div className="flex justify-between items-center p-3 bg-blue-50 rounded">
+              <div>
+                <p className="text-sm font-medium">System Maintenance Scheduled</p>
+                <p className="text-xs text-muted-foreground">Tomorrow 2:00 AM - 4:00 AM IST</p>
+              </div>
+              <Button variant="outline" size="sm" data-testid="button-view-maintenance">
+                View Details
+              </Button>
+            </div>
+            <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+              <div>
+                <p className="text-sm font-medium">New Feature Release</p>
+                <p className="text-xs text-muted-foreground">Enhanced KPI dashboard now available</p>
+              </div>
+              <Button variant="outline" size="sm" data-testid="button-view-release">
+                Release Notes
+              </Button>
+            </div>
+            <div className="pt-2">
+              <Button variant="outline" size="sm" className="w-full" data-testid="button-broadcast-message">
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Broadcast Message
+              </Button>
             </div>
           </div>
         </CardContent>
