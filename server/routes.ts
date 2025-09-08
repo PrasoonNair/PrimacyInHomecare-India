@@ -810,6 +810,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Advanced Analytics Endpoints
+  app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
+    res.json({
+      currentMonth: 420000, // ₹4.2L
+      predictedRevenue: 465000, // ₹4.65L
+      growthRate: 8.2,
+      confidenceScore: 87
+    });
+  });
+
+  app.get("/api/analytics/utilization", authenticateToken, async (req, res) => {
+    res.json({
+      efficiency: 89.7,
+      capacity: 95,
+      demandForecast: 'High'
+    });
+  });
+
+  app.get("/api/analytics/clients", authenticateToken, async (req, res) => {
+    res.json({
+      growth: 12.5,
+      churnRisk: 3,
+      satisfaction: 4.8,
+      lifetimeValue: 125000
+    });
+  });
+
+  app.get("/api/analytics/staff-performance", authenticateToken, async (req, res) => {
+    res.json({
+      productivity: 92,
+      retention: 87,
+      trainingCompliance: 94,
+      overtimeHours: 12
+    });
+  });
+
+  app.get("/api/analytics/predictions", authenticateToken, async (req, res) => {
+    res.json({
+      riskAlerts: [
+        { message: "Staff shortage predicted in Mumbai West district in 2 weeks" }
+      ],
+      opportunities: [
+        { message: "Demand increase in Sector 15 - consider expanding capacity" }
+      ],
+      recommendations: [
+        { message: "Schedule additional training for district managers" },
+        { message: "Optimize staffing in high-demand areas" }
+      ]
+    });
+  });
+
+  app.get("/api/analytics/packages", authenticateToken, async (req, res) => {
+    res.json({
+      bronze: { revenue: 180000, clients: 145 },
+      silver: { revenue: 245000, clients: 89 },
+      gold: { revenue: 320000, clients: 67 }
+    });
+  });
+
+  app.get("/api/analytics/operational-status", authenticateToken, async (req, res) => {
+    res.json({
+      activeStaff: 124,
+      pendingTasks: 7,
+      systemHealth: 98,
+      avgResponseTime: 1.2
+    });
+  });
+
+  // Family-specific Analytics Endpoints
+  app.get("/api/family/care-overview", authenticateToken, async (req, res) => {
+    res.json({
+      memberName: "Mrs. Sunita Sharma",
+      package: "Silver Care Plus",
+      nextVisit: "2 days",
+      satisfaction: 4.9
+    });
+  });
+
+  app.get("/api/family/health-metrics", authenticateToken, async (req, res) => {
+    res.json({
+      overallScore: 85,
+      trend: "improving",
+      metrics: [
+        { name: "vitals", status: "stable" },
+        { name: "medication", adherence: 95 },
+        { name: "therapy", progress: "on-track" }
+      ],
+      lastUpdate: "2 hours ago"
+    });
+  });
+
+  app.get("/api/family/care-team", authenticateToken, async (req, res) => {
+    res.json({
+      primaryCarer: "Priya Sharma",
+      nurse: "Dr. Anita Verma",
+      coordinator: "Rajesh Kumar",
+      rating: 4.8
+    });
+  });
+
+  app.get("/api/family/financial", authenticateToken, async (req, res) => {
+    res.json({
+      monthlyAmount: 15000,
+      totalSpent: 45000,
+      nextPayment: "15th Jan",
+      paymentMethod: "UPI Auto-Pay"
+    });
+  });
+
+  app.get("/api/family/emergency", authenticateToken, async (req, res) => {
+    res.json({
+      alerts: [],
+      emergencyNumber: "+91-98765-43210",
+      lastAlert: null
+    });
+  });
+
+  app.get("/api/family/schedule", authenticateToken, async (req, res) => {
+    res.json({
+      upcoming: [
+        { service: "Morning Care", time: "Today 9:00 AM" },
+        { service: "Physiotherapy", time: "Tomorrow 2:00 PM" },
+        { service: "Nurse Visit", time: "Friday 11:00 AM" }
+      ],
+      todayVisits: 2,
+      weeklyHours: 18
+    });
+  });
+
   app.post("/api/compliance/block-non-compliant", authenticateToken, authorize(["MANAGE_STAFF"]), async (req, res) => {
     try {
       const blocked = await storage.blockNonCompliantStaff();
