@@ -5,6 +5,7 @@ import {
   forms, formSubmissions, carePackages, packagePricing, clientPackages,
   workflows, workflowInstances, notifications, tasks, messages, auditTrail,
   kpis, roleKpis, kpiTracking, kpiAuditLog,
+  emailAccounts, emailMessages, emailTemplates, emailAuditLog,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
   type InsertRoster, type CareNote, type InsertCareNote, type Incident, 
@@ -17,7 +18,9 @@ import {
   type Notification, type InsertNotification, type Task, type InsertTask,
   type Message, type InsertMessage, type AuditTrail, type InsertAuditTrail,
   type Kpi, type InsertKpi, type RoleKpi, type InsertRoleKpi,
-  type KpiTracking, type InsertKpiTracking, type KpiAuditLog, type InsertKpiAuditLog
+  type KpiTracking, type InsertKpiTracking, type KpiAuditLog, type InsertKpiAuditLog,
+  type EmailAccount, type InsertEmailAccount, type EmailMessage, type InsertEmailMessage,
+  type EmailTemplate, type InsertEmailTemplate, type EmailAuditLog, type InsertEmailAuditLog
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
@@ -226,6 +229,34 @@ export interface IStorage {
   // KPI Audit
   logKpiAction(audit: InsertKpiAuditLog): Promise<KpiAuditLog>;
   getKpiAuditLog(kpiId?: string, performedBy?: string): Promise<KpiAuditLog[]>;
+
+  // Email Management
+  getEmailAccounts(userId?: string, organizationId?: string): Promise<EmailAccount[]>;
+  getEmailAccount(id: string): Promise<EmailAccount | undefined>;
+  getEmailAccountByAddress(emailAddress: string): Promise<EmailAccount | undefined>;
+  createEmailAccount(account: InsertEmailAccount): Promise<EmailAccount>;
+  updateEmailAccount(id: string, updates: Partial<EmailAccount>): Promise<EmailAccount>;
+  deactivateEmailAccount(id: string): Promise<EmailAccount>;
+
+  // Email Messages
+  getEmailMessages(accountId?: string, entityType?: string, entityId?: string): Promise<EmailMessage[]>;
+  getEmailMessage(id: string): Promise<EmailMessage | undefined>;
+  createEmailMessage(message: InsertEmailMessage): Promise<EmailMessage>;
+  updateEmailMessage(id: string, updates: Partial<EmailMessage>): Promise<EmailMessage>;
+  markEmailAsRead(id: string): Promise<EmailMessage>;
+  archiveEmail(id: string): Promise<EmailMessage>;
+  deleteEmail(id: string): Promise<EmailMessage>;
+
+  // Email Templates
+  getEmailTemplates(category?: string, organizationId?: string): Promise<EmailTemplate[]>;
+  getEmailTemplate(id: string): Promise<EmailTemplate | undefined>;
+  createEmailTemplate(template: InsertEmailTemplate & { createdBy: string }): Promise<EmailTemplate>;
+  updateEmailTemplate(id: string, updates: Partial<EmailTemplate>): Promise<EmailTemplate>;
+  deleteEmailTemplate(id: string): Promise<void>;
+
+  // Email Audit
+  createEmailAuditLog(log: InsertEmailAuditLog): Promise<EmailAuditLog>;
+  getEmailAuditLogs(accountId?: string, messageId?: string): Promise<EmailAuditLog[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1836,6 +1867,165 @@ export class DatabaseStorage implements IStorage {
     }
     
     return await query.orderBy(desc(kpiAuditLog.performedAt));
+  }
+
+  // Email Management Implementation
+  async getEmailAccounts(userId?: string, organizationId?: string): Promise<EmailAccount[]> {
+    let query = db.select().from(emailAccounts);
+    
+    const conditions = [];
+    if (userId) conditions.push(eq(emailAccounts.userId, userId));
+    if (organizationId) conditions.push(eq(emailAccounts.organizationId, organizationId));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(emailAccounts.createdAt));
+  }
+
+  async getEmailAccount(id: string): Promise<EmailAccount | undefined> {
+    const [account] = await db.select().from(emailAccounts).where(eq(emailAccounts.id, id));
+    return account || undefined;
+  }
+
+  async getEmailAccountByAddress(emailAddress: string): Promise<EmailAccount | undefined> {
+    const [account] = await db.select().from(emailAccounts).where(eq(emailAccounts.emailAddress, emailAddress));
+    return account || undefined;
+  }
+
+  async createEmailAccount(account: InsertEmailAccount): Promise<EmailAccount> {
+    const [newAccount] = await db.insert(emailAccounts).values(account).returning();
+    return newAccount;
+  }
+
+  async updateEmailAccount(id: string, updates: Partial<EmailAccount>): Promise<EmailAccount> {
+    const [account] = await db.update(emailAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailAccounts.id, id))
+      .returning();
+    return account;
+  }
+
+  async deactivateEmailAccount(id: string): Promise<EmailAccount> {
+    const [account] = await db.update(emailAccounts)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(emailAccounts.id, id))
+      .returning();
+    return account;
+  }
+
+  // Email Messages Implementation
+  async getEmailMessages(accountId?: string, entityType?: string, entityId?: string): Promise<EmailMessage[]> {
+    let query = db.select().from(emailMessages);
+    
+    const conditions = [];
+    if (accountId) conditions.push(eq(emailMessages.accountId, accountId));
+    if (entityType) conditions.push(eq(emailMessages.entityType, entityType));
+    if (entityId) conditions.push(eq(emailMessages.entityId, entityId));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(emailMessages.sentAt));
+  }
+
+  async getEmailMessage(id: string): Promise<EmailMessage | undefined> {
+    const [message] = await db.select().from(emailMessages).where(eq(emailMessages.id, id));
+    return message || undefined;
+  }
+
+  async createEmailMessage(message: InsertEmailMessage): Promise<EmailMessage> {
+    const [newMessage] = await db.insert(emailMessages).values(message).returning();
+    return newMessage;
+  }
+
+  async updateEmailMessage(id: string, updates: Partial<EmailMessage>): Promise<EmailMessage> {
+    const [message] = await db.update(emailMessages)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailMessages.id, id))
+      .returning();
+    return message;
+  }
+
+  async markEmailAsRead(id: string): Promise<EmailMessage> {
+    const [message] = await db.update(emailMessages)
+      .set({ isRead: true, updatedAt: new Date() })
+      .where(eq(emailMessages.id, id))
+      .returning();
+    return message;
+  }
+
+  async archiveEmail(id: string): Promise<EmailMessage> {
+    const [message] = await db.update(emailMessages)
+      .set({ isArchived: true, updatedAt: new Date() })
+      .where(eq(emailMessages.id, id))
+      .returning();
+    return message;
+  }
+
+  async deleteEmail(id: string): Promise<EmailMessage> {
+    const [message] = await db.update(emailMessages)
+      .set({ isDeleted: true, updatedAt: new Date() })
+      .where(eq(emailMessages.id, id))
+      .returning();
+    return message;
+  }
+
+  // Email Templates Implementation
+  async getEmailTemplates(category?: string, organizationId?: string): Promise<EmailTemplate[]> {
+    let query = db.select().from(emailTemplates);
+    
+    const conditions = [eq(emailTemplates.isActive, true)];
+    if (category) conditions.push(eq(emailTemplates.category, category));
+    if (organizationId) conditions.push(eq(emailTemplates.organizationId, organizationId));
+    
+    return await query.where(and(...conditions)).orderBy(desc(emailTemplates.createdAt));
+  }
+
+  async getEmailTemplate(id: string): Promise<EmailTemplate | undefined> {
+    const [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, id));
+    return template || undefined;
+  }
+
+  async createEmailTemplate(template: InsertEmailTemplate & { createdBy: string }): Promise<EmailTemplate> {
+    const [newTemplate] = await db.insert(emailTemplates).values(template).returning();
+    return newTemplate;
+  }
+
+  async updateEmailTemplate(id: string, updates: Partial<EmailTemplate>): Promise<EmailTemplate> {
+    const [template] = await db.update(emailTemplates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(emailTemplates.id, id))
+      .returning();
+    return template;
+  }
+
+  async deleteEmailTemplate(id: string): Promise<void> {
+    await db.update(emailTemplates)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(emailTemplates.id, id));
+  }
+
+  // Email Audit Implementation
+  async createEmailAuditLog(log: InsertEmailAuditLog): Promise<EmailAuditLog> {
+    const [newLog] = await db.insert(emailAuditLog).values(log).returning();
+    return newLog;
+  }
+
+  async getEmailAuditLogs(accountId?: string, messageId?: string): Promise<EmailAuditLog[]> {
+    let query = db.select().from(emailAuditLog);
+    
+    const conditions = [];
+    if (accountId) conditions.push(eq(emailAuditLog.accountId, accountId));
+    if (messageId) conditions.push(eq(emailAuditLog.messageId, messageId));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(emailAuditLog.performedAt));
   }
 }
 
