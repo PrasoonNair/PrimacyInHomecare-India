@@ -3,10 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Building2, Users, TrendingUp, AlertTriangle, DollarSign, Map, FileText, Settings, Bell, Activity, UserPlus, BarChart3, Shield, MessageSquare } from "lucide-react";
+import { MetricCard } from "@/components/ui/metric-card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { Skeleton } from "@/components/ui/skeleton";
 import { BrandedHeader } from "@/components/branded-header";
 
 export default function SuperAdminDashboard() {
-  const { data: metrics } = useQuery({
+  const { data: metrics, isLoading: metricsLoading } = useQuery({
     queryKey: ['/api/dashboard/metrics'],
     queryFn: async () => {
       const res = await fetch('/api/dashboard/metrics', {
@@ -52,57 +56,60 @@ export default function SuperAdminDashboard() {
       </div>
 
       {/* System-wide Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card data-testid="card-total-franchises">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Franchises</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">24</div>
-            <p className="text-xs text-muted-foreground">+2 this quarter</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+        <MetricCard
+          title="Active Franchises"
+          value="24"
+          subtitle="+2 this quarter"
+          icon={Building2}
+          trend={{ value: 9.1, isPositive: true }}
+          isLoading={metricsLoading}
+          testId="card-total-franchises"
+          onClick={() => console.log('Navigate to franchises')}
+        />
 
-        <Card data-testid="card-total-users">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">System Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">2,847</div>
-            <p className="text-xs text-muted-foreground">+12% from last month</p>
-          </CardContent>
-        </Card>
+        <MetricCard
+          title="System Users"
+          value="2,847"
+          subtitle="+12% from last month"
+          icon={Users}
+          trend={{ value: 12, isPositive: true }}
+          isLoading={metricsLoading}
+          testId="card-total-users"
+          onClick={() => console.log('Navigate to users')}
+        />
 
-        <Card data-testid="card-revenue">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">₹4.2M</div>
-            <p className="text-xs text-muted-foreground">+8% from last month</p>
-          </CardContent>
-        </Card>
+        <MetricCard
+          title="Monthly Revenue"
+          value="₹4.2M"
+          subtitle="+8% from last month"
+          icon={DollarSign}
+          trend={{ value: 8, isPositive: true }}
+          isLoading={metricsLoading}
+          testId="card-revenue"
+          onClick={() => console.log('Navigate to revenue')}
+        />
 
-        <Card data-testid="card-system-health">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">System Health</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">99.8%</div>
-            <p className="text-xs text-muted-foreground">Uptime</p>
-          </CardContent>
-        </Card>
+        <MetricCard
+          title="System Health"
+          value="99.8%"
+          subtitle="Uptime"
+          icon={TrendingUp}
+          trend={{ value: 0.2, isPositive: true }}
+          isLoading={metricsLoading}
+          testId="card-system-health"
+          className="border-green-200 bg-green-50"
+        />
       </div>
 
       {/* Franchise Management */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card data-testid="card-franchise-performance">
-          <CardHeader>
-            <CardTitle>Franchise Performance</CardTitle>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        <Card data-testid="card-franchise-performance" className="transition-all duration-200 hover:shadow-lg">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center space-x-2">
+              <Building2 className="h-5 w-5 text-primary" />
+              <span>Top Performing Franchises</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
