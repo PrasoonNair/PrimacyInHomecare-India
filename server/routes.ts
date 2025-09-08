@@ -1004,6 +1004,163 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // KPI Management Routes
+  app.get('/api/kpis', authenticateToken, async (req, res) => {
+    try {
+      const { category, isActive } = req.query;
+      const kpis = await storage.getKpis(
+        category as string, 
+        isActive === 'true' ? true : isActive === 'false' ? false : undefined
+      );
+      res.json(kpis);
+    } catch (error: any) {
+      console.error('Error fetching KPIs:', error);
+      res.status(500).json({ error: 'Failed to fetch KPIs' });
+    }
+  });
+
+  app.post('/api/kpis', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const kpiData = {
+        ...req.body,
+        createdBy: req.user?.id
+      };
+      const kpi = await storage.createKpi(kpiData);
+      res.json(kpi);
+    } catch (error: any) {
+      console.error('Error creating KPI:', error);
+      res.status(500).json({ error: 'Failed to create KPI' });
+    }
+  });
+
+  app.put('/api/kpis/:id', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const updates = {
+        ...req.body,
+        createdBy: req.user?.id // For audit purposes
+      };
+      const kpi = await storage.updateKpi(req.params.id, updates);
+      res.json(kpi);
+    } catch (error: any) {
+      console.error('Error updating KPI:', error);
+      res.status(500).json({ error: 'Failed to update KPI' });
+    }
+  });
+
+  app.delete('/api/kpis/:id', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const { reason } = req.body;
+      const performedBy = req.user?.id;
+      const kpi = await storage.deactivateKpi(req.params.id, performedBy, reason);
+      res.json(kpi);
+    } catch (error: any) {
+      console.error('Error deactivating KPI:', error);
+      res.status(500).json({ error: 'Failed to deactivate KPI' });
+    }
+  });
+
+  // Role KPI Assignment Routes
+  app.post('/api/roles/:roleId/kpis', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const { kpiId, weight } = req.body;
+      const assignedBy = req.user?.id;
+      const roleKpi = await storage.assignKpiToRole(req.params.roleId, kpiId, weight, assignedBy);
+      res.json(roleKpi);
+    } catch (error: any) {
+      console.error('Error assigning KPI to role:', error);
+      res.status(500).json({ error: 'Failed to assign KPI to role' });
+    }
+  });
+
+  app.delete('/api/roles/:roleId/kpis/:kpiId', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      await storage.removeKpiFromRole(req.params.roleId, req.params.kpiId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('Error removing KPI from role:', error);
+      res.status(500).json({ error: 'Failed to remove KPI from role' });
+    }
+  });
+
+  app.get('/api/roles/:roleId/kpis', authenticateToken, async (req, res) => {
+    try {
+      const roleKpis = await storage.getRoleKpis(req.params.roleId);
+      res.json(roleKpis);
+    } catch (error: any) {
+      console.error('Error fetching role KPIs:', error);
+      res.status(500).json({ error: 'Failed to fetch role KPIs' });
+    }
+  });
+
+  // KPI Tracking Routes
+  app.post('/api/kpi-tracking', authenticateToken, async (req, res) => {
+    try {
+      const trackingData = {
+        ...req.body,
+        userId: req.user?.id
+      };
+      const tracking = await storage.recordKpiValue(trackingData);
+      res.json(tracking);
+    } catch (error: any) {
+      console.error('Error recording KPI value:', error);
+      res.status(500).json({ error: 'Failed to record KPI value' });
+    }
+  });
+
+  app.get('/api/kpi-tracking/:kpiId', authenticateToken, async (req, res) => {
+    try {
+      const { userId, branchId, period } = req.query;
+      const tracking = await storage.getKpiTracking(
+        req.params.kpiId,
+        userId as string,
+        branchId as string,
+        period as string
+      );
+      res.json(tracking);
+    } catch (error: any) {
+      console.error('Error fetching KPI tracking:', error);
+      res.status(500).json({ error: 'Failed to fetch KPI tracking' });
+    }
+  });
+
+  app.get('/api/users/:userId/kpi-progress', authenticateToken, async (req, res) => {
+    try {
+      const { period } = req.query;
+      const progress = await storage.getKpiProgress(req.params.userId, period as string);
+      res.json(progress);
+    } catch (error: any) {
+      console.error('Error fetching KPI progress:', error);
+      res.status(500).json({ error: 'Failed to fetch KPI progress' });
+    }
+  });
+
+  app.get('/api/users/:userId/kpi-scores', authenticateToken, async (req, res) => {
+    try {
+      const { roleId, period } = req.query;
+      const scores = await storage.calculateKpiScores(
+        roleId as string,
+        req.params.userId,
+        period as string
+      );
+      res.json(scores);
+    } catch (error: any) {
+      console.error('Error calculating KPI scores:', error);
+      res.status(500).json({ error: 'Failed to calculate KPI scores' });
+    }
+  });
+
+  // KPI Audit Routes
+  app.get('/api/kpi-audit', authenticateToken, authorize(["SUPER_ADMIN", "AUDIT"]), async (req, res) => {
+    try {
+      const { kpiId, performedBy } = req.query;
+      const auditLog = await storage.getKpiAuditLog(kpiId as string, performedBy as string);
+      res.json(auditLog);
+    } catch (error: any) {
+      console.error('Error fetching KPI audit log:', error);
+      res.status(500).json({ error: 'Failed to fetch KPI audit log' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
