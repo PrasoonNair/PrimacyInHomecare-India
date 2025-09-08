@@ -129,12 +129,21 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </a>
           
           <Link 
+            href="/emails" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-email-client"
+          >
+            <i className="fas fa-envelope"></i>
+            <span>Email</span>
+          </Link>
+          
+          <Link 
             href="/admin/emails" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-email-management"
           >
-            <i className="fas fa-envelope"></i>
-            <span>Email Management</span>
+            <i className="fas fa-cog"></i>
+            <span>Email Administration</span>
           </Link>
 
           {/* Territory Management */}
