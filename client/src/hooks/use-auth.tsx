@@ -5,11 +5,13 @@ import type { User } from "@/types";
 
 interface AuthContextType {
   user: User | null;
+  currentRole: string;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
   refetchUser: () => void;
+  switchRole: (roleId: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -20,6 +22,7 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(authService.getStoredUser());
+  const [currentRole, setCurrentRole] = useState<string>("district-manager"); // Default role
   const [isInitializing, setIsInitializing] = useState(true);
   const queryClient = useQueryClient();
 
@@ -84,6 +87,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await loginMutation.mutateAsync({ username, password });
   };
 
+  // Role switching function
+  const switchRole = (roleId: string) => {
+    setCurrentRole(roleId);
+    localStorage.setItem("currentRole", roleId);
+    // Refresh dashboard data for the new role
+    queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+  };
+
   // Update user state when server data changes
   useEffect(() => {
     if (serverUser) {
@@ -93,25 +104,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [serverUser]);
 
-  // Check authentication status on mount
+  // Check authentication status on mount and load saved role
   useEffect(() => {
     const storedUser = authService.getStoredUser();
     const isAuth = authService.isAuthenticated();
+    const savedRole = localStorage.getItem("currentRole");
     
     if (storedUser && isAuth) {
       setUser(storedUser);
     } else {
       setUser(null);
     }
+    
+    if (savedRole) {
+      setCurrentRole(savedRole);
+    }
   }, []);
 
   const value: AuthContextType = {
     user,
+    currentRole,
     isLoading: isInitializing || isLoading || loginMutation.isPending,
     isAuthenticated: !!user && authService.isAuthenticated(),
     login,
     logout,
-    refetchUser
+    refetchUser,
+    switchRole
   };
 
   return (

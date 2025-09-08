@@ -1,6 +1,7 @@
 import { Bell, Menu, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { RoleSwitcher } from "@/components/role-switcher";
 
 interface HeaderProps {
   onToggleSidebar: () => void;
@@ -8,7 +9,7 @@ interface HeaderProps {
 }
 
 export default function Header({ onToggleSidebar, onOpenClientModal }: HeaderProps) {
-  const { user, logout } = useAuth();
+  const { user, currentRole, switchRole } = useAuth();
 
   const getInitials = (name: string) => {
     return name
@@ -70,25 +71,11 @@ export default function Header({ onToggleSidebar, onOpenClientModal }: HeaderPro
             </button>
           </div>
 
-          {/* User Menu */}
-          <div className="flex items-center space-x-2">
-            <div className="hidden sm:block text-right">
-              <p className="text-sm font-medium" data-testid="text-user-name">
-                {user?.name || "Unknown User"}
-              </p>
-              <p className="text-xs text-muted-foreground" data-testid="text-user-role">
-                District Manager - Mumbai North
-              </p>
-            </div>
-            <button
-              onClick={logout}
-              className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-medium hover:bg-primary/90 transition-colors"
-              data-testid="button-user-menu"
-              title="Click to logout"
-            >
-              {user?.name ? getInitials(user.name) : "??"}
-            </button>
-          </div>
+          {/* Role Switcher */}
+          <RoleSwitcher 
+            currentRole={currentRole} 
+            onRoleChange={switchRole}
+          />
         </div>
       </div>
     </header>
