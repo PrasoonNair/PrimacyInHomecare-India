@@ -295,7 +295,7 @@
 }
 
 .metric-card {
-  @apply bg-gradient-to-br from-card to-muted/20 p-6 rounded-lg border border-border;
+  @apply bg-gradient-to-br from-card to-background p-6 rounded-lg border border-border;
   backdrop-filter: blur(10px);
 }
 
