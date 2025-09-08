@@ -18,6 +18,7 @@ import {
   OperationalStatusWidget
 } from "@/components/dashboard/advanced-analytics";
 import { ComplianceTracker, AutoRoutingStatus } from "@/components/automation-widgets";
+import KPIDisplay from "@/components/kpi-display";
 
 export default function SuperAdminDashboard() {
   const { data: metrics, isLoading: metricsLoading } = useQuery({
@@ -289,6 +290,13 @@ export default function SuperAdminDashboard() {
           <AutoRoutingStatus />
         </div>
       </div>
+
+      {/* System KPIs */}
+      <KPIDisplay 
+        roleId="550e8400-e29b-41d4-a716-446655440001" 
+        userId="550e8400-e29b-41d4-a716-446655440000" 
+        className="mb-6"
+      />
 
       {/* System Communications */}
       <Card data-testid="card-system-communications">

@@ -17,6 +17,7 @@ import {
   OperationalStatusWidget
 } from "@/components/dashboard/advanced-analytics";
 import { ComplianceTracker, PaymentGatesWidget } from "@/components/automation-widgets";
+import KPIDisplay from "@/components/kpi-display";
 
 export default function FranchiseOwnerDashboard() {
   const { data: franchiseMetrics, isLoading: metricsLoading } = useQuery({
