@@ -592,6 +592,58 @@ export const rostersRelations = relations(rosters, ({ one, many }) => ({
   careNotes: many(careNotes)
 }));
 
+// Care Package Relations
+export const carePackagesRelations = relations(carePackages, ({ many }) => ({
+  pricing: many(packagePricing),
+  clientPackages: many(clientPackages)
+}));
+
+export const packagePricingRelations = relations(packagePricing, ({ one }) => ({
+  package: one(carePackages, {
+    fields: [packagePricing.packageId],
+    references: [carePackages.id]
+  }),
+  franchise: one(franchises, {
+    fields: [packagePricing.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [packagePricing.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [packagePricing.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const clientPackagesRelations = relations(clientPackages, ({ one }) => ({
+  client: one(clients, {
+    fields: [clientPackages.clientId],
+    references: [clients.id]
+  }),
+  package: one(carePackages, {
+    fields: [clientPackages.packageId],
+    references: [carePackages.id]
+  }),
+  pricing: one(packagePricing, {
+    fields: [clientPackages.pricingId],
+    references: [packagePricing.id]
+  }),
+  carePlan: one(carePlans, {
+    fields: [clientPackages.carePlanId],
+    references: [carePlans.id]
+  }),
+  selectedBy: one(users, {
+    fields: [clientPackages.selectedBy],
+    references: [users.id]
+  }),
+  approvedBy: one(users, {
+    fields: [clientPackages.approvedBy],
+    references: [users.id]
+  })
+}));
+
 // Insert and Select Schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -685,6 +737,49 @@ export const insertFormSubmissionSchema = createInsertSchema(formSubmissions).pi
   status: true
 });
 
+// Care Package schemas
+export const insertCarePackageSchema = createInsertSchema(carePackages).pick({
+  tier: true,
+  name: true,
+  description: true,
+  features: true,
+  staffRequirements: true,
+  serviceInclusions: true,
+  autoRecommendCriteria: true,
+  isActive: true,
+  sortOrder: true
+});
+
+export const insertPackagePricingSchema = createInsertSchema(packagePricing).pick({
+  packageId: true,
+  franchiseId: true,
+  districtId: true,
+  branchId: true,
+  hourlyRate: true,
+  monthlyRate: true,
+  annualRate: true,
+  setupFee: true,
+  depositAmount: true,
+  currency: true,
+  isActive: true,
+  effectiveFrom: true,
+  effectiveTo: true
+});
+
+export const insertClientPackageSchema = createInsertSchema(clientPackages).pick({
+  clientId: true,
+  packageId: true,
+  pricingId: true,
+  carePlanId: true,
+  status: true,
+  autoRecommended: true,
+  recommendationReason: true,
+  startDate: true,
+  endDate: true,
+  billingFrequency: true,
+  notes: true
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertClient = z.infer<typeof insertClientSchema>;
@@ -695,6 +790,9 @@ export type InsertCareNote = z.infer<typeof insertCareNoteSchema>;
 export type InsertIncident = z.infer<typeof insertIncidentSchema>;
 export type InsertForm = z.infer<typeof insertFormSchema>;
 export type InsertFormSubmission = z.infer<typeof insertFormSubmissionSchema>;
+export type InsertCarePackage = z.infer<typeof insertCarePackageSchema>;
+export type InsertPackagePricing = z.infer<typeof insertPackagePricingSchema>;
+export type InsertClientPackage = z.infer<typeof insertClientPackageSchema>;
 
 export type User = typeof users.$inferSelect;
 export type Client = typeof clients.$inferSelect;
@@ -716,3 +814,6 @@ export type StaffCompliance = typeof staffCompliance.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type Form = typeof forms.$inferSelect;
 export type FormSubmission = typeof formSubmissions.$inferSelect;
+export type CarePackage = typeof carePackages.$inferSelect;
+export type PackagePricing = typeof packagePricing.$inferSelect;
+export type ClientPackage = typeof clientPackages.$inferSelect;

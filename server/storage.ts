@@ -2,13 +2,15 @@ import {
   users, clients, enquiries, carePlans, rosters, careNotes, incidents, roles, staff, 
   branches, districts, franchises, invoices, payments, timesheets, assessments, 
   staffCompliance, auditLogs, consents, serviceAgreements, communications,
-  forms, formSubmissions,
+  forms, formSubmissions, carePackages, packagePricing, clientPackages,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
   type InsertRoster, type CareNote, type InsertCareNote, type Incident, 
   type InsertIncident, type Role, type Staff, type Branch, type District, 
   type Franchise, type Invoice, type Assessment, type StaffCompliance,
-  type Form, type InsertForm, type FormSubmission, type InsertFormSubmission
+  type Form, type InsertForm, type FormSubmission, type InsertFormSubmission,
+  type CarePackage, type InsertCarePackage, type PackagePricing, 
+  type InsertPackagePricing, type ClientPackage, type InsertClientPackage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
@@ -87,6 +89,30 @@ export interface IStorage {
   getFormSubmissions(formId?: string, clientId?: string): Promise<FormSubmission[]>;
   createFormSubmission(submission: InsertFormSubmission & { userId: string }): Promise<FormSubmission>;
   updateFormSubmission(id: string, updates: Partial<FormSubmission>): Promise<FormSubmission>;
+  
+  // Care Package Management
+  getCarePackages(): Promise<CarePackage[]>;
+  getCarePackage(id: string): Promise<CarePackage | undefined>;
+  createCarePackage(pkg: InsertCarePackage & { createdBy: string }): Promise<CarePackage>;
+  updateCarePackage(id: string, updates: Partial<CarePackage>): Promise<CarePackage>;
+  
+  // Package Pricing
+  getPackagePricing(packageId?: string, franchiseId?: string): Promise<PackagePricing[]>;
+  createPackagePricing(pricing: InsertPackagePricing & { createdBy: string }): Promise<PackagePricing>;
+  updatePackagePricing(id: string, updates: Partial<PackagePricing>): Promise<PackagePricing>;
+  
+  // Client Package Management
+  getClientPackages(clientId?: string): Promise<ClientPackage[]>;
+  createClientPackage(clientPkg: InsertClientPackage & { createdBy: string }): Promise<ClientPackage>;
+  updateClientPackage(id: string, updates: Partial<ClientPackage>): Promise<ClientPackage>;
+  
+  // Package Automation
+  recommendPackageForCarePlan(carePlanId: string): Promise<{
+    recommendedPackage: CarePackage;
+    reason: string;
+    confidence: number;
+  }>;
+  autoAssignPackageToClient(clientId: string, carePlanId: string): Promise<ClientPackage>;
   
   // Geographic Data
   getBranches(districtId?: string): Promise<Branch[]>;
