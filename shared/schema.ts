@@ -1080,3 +1080,127 @@ export type KpiTracking = typeof kpiTracking.$inferSelect;
 export type InsertKpiTracking = z.infer<typeof insertKpiTrackingSchema>;
 export type KpiAuditLog = typeof kpiAuditLog.$inferSelect;
 export type InsertKpiAuditLog = z.infer<typeof insertKpiAuditLogSchema>;
+
+// Email Management System
+export const emailAccounts = pgTable("email_accounts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  emailAddress: text("email_address").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  accountType: text("account_type").notNull().default("system"), // system, personal
+  isActive: boolean("is_active").default(true),
+  smtpSettings: jsonb("smtp_settings").$type<{
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    auth?: { user: string; pass: string };
+  }>(),
+  imapSettings: jsonb("imap_settings").$type<{
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    auth?: { user: string; pass: string };
+  }>(),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  userIdx: index("email_account_user_idx").on(table.userId),
+  orgIdx: index("email_account_org_idx").on(table.organizationId),
+  emailIdx: index("email_account_email_idx").on(table.emailAddress)
+}));
+
+export const emailMessages = pgTable("email_messages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  accountId: uuid("account_id").notNull().references(() => emailAccounts.id, { onDelete: "cascade" }),
+  messageId: text("message_id").notNull(), // External message ID
+  threadId: text("thread_id"),
+  subject: text("subject").notNull(),
+  fromAddress: text("from_address").notNull(),
+  toAddresses: jsonb("to_addresses").$type<string[]>().notNull(),
+  ccAddresses: jsonb("cc_addresses").$type<string[]>().default([]),
+  bccAddresses: jsonb("bcc_addresses").$type<string[]>().default([]),
+  body: text("body"),
+  htmlBody: text("html_body"),
+  isRead: boolean("is_read").default(false),
+  isStarred: boolean("is_starred").default(false),
+  isArchived: boolean("is_archived").default(false),
+  isDeleted: boolean("is_deleted").default(false),
+  isDraft: boolean("is_draft").default(false),
+  direction: text("direction").notNull(), // inbound, outbound
+  priority: text("priority").default("normal"), // low, normal, high, urgent
+  labels: jsonb("labels").$type<string[]>().default([]),
+  attachmentCount: integer("attachment_count").default(0),
+  entityType: text("entity_type"), // client, staff, incident, care_plan
+  entityId: uuid("entity_id"),
+  sentAt: timestamp("sent_at"),
+  receivedAt: timestamp("received_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  accountIdx: index("email_message_account_idx").on(table.accountId),
+  threadIdx: index("email_message_thread_idx").on(table.threadId),
+  entityIdx: index("email_message_entity_idx").on(table.entityType, table.entityId),
+  sentIdx: index("email_message_sent_idx").on(table.sentAt),
+  messageIdx: index("email_message_id_idx").on(table.messageId)
+}));
+
+export const emailAttachments = pgTable("email_attachments", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  messageId: uuid("message_id").notNull().references(() => emailMessages.id, { onDelete: "cascade" }),
+  filename: text("filename").notNull(),
+  contentType: text("content_type"),
+  size: integer("size"),
+  contentId: text("content_id"),
+  isInline: boolean("is_inline").default(false),
+  storageUrl: text("storage_url"), // Object storage URL
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  messageIdx: index("email_attachment_message_idx").on(table.messageId)
+}));
+
+export const emailTemplates = pgTable("email_templates", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  htmlBody: text("html_body"),
+  category: text("category").notNull(), // onboarding, notification, alert, marketing
+  variables: jsonb("variables").$type<string[]>().default([]),
+  isActive: boolean("is_active").default(true),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  categoryIdx: index("email_template_category_idx").on(table.category),
+  orgIdx: index("email_template_org_idx").on(table.organizationId)
+}));
+
+export const emailAuditLog = pgTable("email_audit_log", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  messageId: uuid("message_id").references(() => emailMessages.id),
+  accountId: uuid("account_id").references(() => emailAccounts.id),
+  action: text("action").notNull(), // sent, received, read, deleted, archived
+  performedBy: uuid("performed_by").references(() => users.id),
+  details: jsonb("details"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  performedAt: timestamp("performed_at").defaultNow()
+}, (table) => ({
+  messageIdx: index("email_audit_message_idx").on(table.messageId),
+  accountIdx: index("email_audit_account_idx").on(table.accountId),
+  performedIdx: index("email_audit_performed_idx").on(table.performedAt)
+}));
+
+// Email Schema Types
+export type EmailAccount = typeof emailAccounts.$inferSelect;
+export type InsertEmailAccount = z.infer<typeof createInsertSchema<typeof emailAccounts>>;
+export type EmailMessage = typeof emailMessages.$inferSelect;
+export type InsertEmailMessage = z.infer<typeof createInsertSchema<typeof emailMessages>>;
+export type EmailAttachment = typeof emailAttachments.$inferSelect;
+export type InsertEmailAttachment = z.infer<typeof createInsertSchema<typeof emailAttachments>>;
+export type EmailTemplate = typeof emailTemplates.$inferSelect;
+export type InsertEmailTemplate = z.infer<typeof createInsertSchema<typeof emailTemplates>>;
+export type EmailAuditLog = typeof emailAuditLog.$inferSelect;
+export type InsertEmailAuditLog = z.infer<typeof createInsertSchema<typeof emailAuditLog>>;
