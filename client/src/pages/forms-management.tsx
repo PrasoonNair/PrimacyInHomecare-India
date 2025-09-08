@@ -44,10 +44,7 @@ export default function FormsManagement() {
   // Create form mutation
   const createFormMutation = useMutation({
     mutationFn: async (formData: any) => {
-      return apiRequest('/api/forms', {
-        method: 'POST',
-        body: JSON.stringify(formData)
-      });
+      return apiRequest('POST', '/api/forms', formData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/forms'] });
@@ -62,10 +59,7 @@ export default function FormsManagement() {
   // Update form mutation
   const updateFormMutation = useMutation({
     mutationFn: async ({ id, ...data }: any) => {
-      return apiRequest(`/api/forms/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(data)
-      });
+      return apiRequest('PUT', `/api/forms/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/forms'] });
@@ -81,10 +75,7 @@ export default function FormsManagement() {
   const initializeFormsMutation = useMutation({
     mutationFn: async () => {
       const promises = DEFAULT_FORMS.map(form => 
-        apiRequest('/api/forms', {
-          method: 'POST',
-          body: JSON.stringify(form)
-        })
+        apiRequest('POST', '/api/forms', form)
       );
       return Promise.all(promises);
     },

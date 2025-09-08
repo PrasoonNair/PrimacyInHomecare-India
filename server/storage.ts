@@ -1461,7 +1461,7 @@ export class DatabaseStorage implements IStorage {
       query = query.where(and(...conditions));
     }
     
-    return query.orderBy(desc(tasks.createdAt));
+    return await query.orderBy(desc(tasks.createdAt));
   }
 
   async createTask(task: InsertTask): Promise<Task> {
@@ -1494,17 +1494,20 @@ export class DatabaseStorage implements IStorage {
 
   // Messaging
   async getMessages(userId: string, type?: string): Promise<Message[]> {
-    let query = db.select().from(messages)
-      .where(or(
+    const conditions = [
+      or(
         eq(messages.senderId, userId),
         eq(messages.recipientId, userId)
-      ));
+      )
+    ];
     
     if (type) {
-      query = query.where(eq(messages.messageType, type));
+      conditions.push(eq(messages.messageType, type));
     }
     
-    return query.orderBy(desc(messages.createdAt));
+    return await db.select().from(messages)
+      .where(and(...conditions))
+      .orderBy(desc(messages.createdAt));
   }
 
   async createMessage(message: InsertMessage): Promise<Message> {
@@ -1606,7 +1609,7 @@ export class DatabaseStorage implements IStorage {
       query = query.where(and(...conditions));
     }
     
-    return query.orderBy(asc(kpis.category), asc(kpis.name));
+    return await query.orderBy(asc(kpis.category), asc(kpis.name));
   }
 
   async getKpiById(id: string): Promise<Kpi | undefined> {
@@ -1795,8 +1798,9 @@ export class DatabaseStorage implements IStorage {
         const target = tracking[0].target || kpi.target || 0;
         const achievement = target > 0 ? Math.min((value / target) * 100, 100) : 0;
         
-        weightedScore += achievement * weight;
-        totalWeight += weight;
+        const safeWeight = weight ?? 0;
+        weightedScore += achievement * safeWeight;
+        totalWeight += safeWeight;
       }
     }
     
@@ -1831,7 +1835,7 @@ export class DatabaseStorage implements IStorage {
       query = query.where(and(...conditions));
     }
     
-    return query.orderBy(desc(kpiAuditLog.performedAt));
+    return await query.orderBy(desc(kpiAuditLog.performedAt));
   }
 }
 

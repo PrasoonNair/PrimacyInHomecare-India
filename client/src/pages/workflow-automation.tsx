@@ -87,10 +87,7 @@ export default function WorkflowAutomation() {
 
   // Create workflow mutation
   const createWorkflowMutation = useMutation({
-    mutationFn: (workflow: any) => apiRequest('/api/workflows', {
-      method: 'POST',
-      body: JSON.stringify(workflow)
-    }),
+    mutationFn: (workflow: any) => apiRequest('POST', '/api/workflows', workflow),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/workflows'] });
       toast({
@@ -110,10 +107,7 @@ export default function WorkflowAutomation() {
   // Trigger workflow mutation
   const triggerWorkflowMutation = useMutation({
     mutationFn: ({ workflowId, entityId, entityType }: any) => 
-      apiRequest(`/api/workflows/${workflowId}/trigger`, {
-        method: 'POST',
-        body: JSON.stringify({ entityId, entityType, triggeredBy: 'manual' })
-      }),
+      apiRequest('POST', `/api/workflows/${workflowId}/trigger`, { entityId, entityType, triggeredBy: 'manual' }),
     onSuccess: () => {
       toast({
         title: "Success",
@@ -125,9 +119,7 @@ export default function WorkflowAutomation() {
   // Mark notification as read
   const markNotificationReadMutation = useMutation({
     mutationFn: (notificationId: string) => 
-      apiRequest(`/api/notifications/${notificationId}/read`, {
-        method: 'PUT'
-      }),
+      apiRequest('PUT', `/api/notifications/${notificationId}/read`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
     }
@@ -135,10 +127,7 @@ export default function WorkflowAutomation() {
 
   // Create task mutation
   const createTaskMutation = useMutation({
-    mutationFn: (task: any) => apiRequest('/api/tasks', {
-      method: 'POST',
-      body: JSON.stringify(task)
-    }),
+    mutationFn: (task: any) => apiRequest('POST', '/api/tasks', task),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
       toast({
@@ -150,10 +139,7 @@ export default function WorkflowAutomation() {
 
   // Send emergency alert mutation
   const sendEmergencyAlertMutation = useMutation({
-    mutationFn: (content: string) => apiRequest('/api/emergency-alert', {
-      method: 'POST',
-      body: JSON.stringify({ content })
-    }),
+    mutationFn: (content: string) => apiRequest('POST', '/api/emergency-alert', { content }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/messages'] });
       toast({
