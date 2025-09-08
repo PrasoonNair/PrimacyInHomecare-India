@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { BrandedHeader } from "@/components/branded-header";
 import { UserPlus, Calendar, Clock, CheckCircle, Phone, FileText, BarChart3, Settings, MessageSquare, Search, CalendarPlus, AlertCircle, Users } from "lucide-react";
+import { MetricCard } from "@/components/ui/metric-card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminDashboard() {
-  const { data: adminMetrics } = useQuery({
+  const { data: adminMetrics, isLoading: metricsLoading } = useQuery({
     queryKey: ['/api/admin/metrics'],
     queryFn: async () => {
       const res = await fetch('/api/admin/metrics', {
@@ -40,7 +44,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Admin Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         <Card data-testid="card-new-enquiries">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">New Enquiries</CardTitle>
