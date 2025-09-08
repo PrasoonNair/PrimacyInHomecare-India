@@ -31,9 +31,15 @@ export default function SuperAdminDashboard() {
             </Button>
           </Link>
           <Link href="/packages">
-            <Button>
+            <Button variant="outline">
               <Settings className="h-4 w-4 mr-2" />
               Care Packages
+            </Button>
+          </Link>
+          <Link href="/kpis">
+            <Button>
+              <TrendingUp className="h-4 w-4 mr-2" />
+              KPI Management
             </Button>
           </Link>
         </div>

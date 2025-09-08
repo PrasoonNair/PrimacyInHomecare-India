@@ -8,6 +8,7 @@ import ExceptionDashboard from "@/pages/exception-dashboard";
 import FormsManagement from "@/pages/forms-management";
 import PackageManagement from "@/pages/package-management";
 import WorkflowAutomation from "@/pages/workflow-automation";
+import KpiManagement from "@/pages/kpi-management";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -39,6 +40,11 @@ function Router() {
       <Route path="/workflows">
         <ProtectedRoute>
           <WorkflowAutomation />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/kpis">
+        <ProtectedRoute>
+          <KpiManagement />
         </ProtectedRoute>
       </Route>
       <Route path="/">
