@@ -300,6 +300,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Forms Management Routes
+  app.get("/api/forms", authenticateToken, async (req, res) => {
+    try {
+      const forms = await storage.getForms();
+      res.json(forms);
+    } catch (error) {
+      console.error("Error fetching forms:", error);
+      res.status(500).json({ error: "Failed to fetch forms" });
+    }
+  });
+
+  app.post("/api/forms", authenticateToken, authorize(["system_admin"]), async (req, res) => {
+    try {
+      const form = await storage.createForm({
+        ...req.body,
+        createdBy: req.user.id
+      });
+      res.json(form);
+    } catch (error) {
+      console.error("Error creating form:", error);
+      res.status(500).json({ error: "Failed to create form" });
+    }
+  });
+
+  app.put("/api/forms/:id", authenticateToken, authorize(["system_admin"]), async (req, res) => {
+    try {
+      const form = await storage.updateForm(req.params.id, {
+        ...req.body,
+        updatedBy: req.user.id
+      });
+      res.json(form);
+    } catch (error) {
+      console.error("Error updating form:", error);
+      res.status(500).json({ error: "Failed to update form" });
+    }
+  });
+
+  app.delete("/api/forms/:id", authenticateToken, authorize(["system_admin"]), async (req, res) => {
+    try {
+      await storage.deleteForm(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting form:", error);
+      res.status(500).json({ error: "Failed to delete form" });
+    }
+  });
+
+  // Form Submissions Routes
+  app.get("/api/forms/:formId/submissions", authenticateToken, async (req, res) => {
+    try {
+      const submissions = await storage.getFormSubmissions(req.params.formId);
+      res.json(submissions);
+    } catch (error) {
+      console.error("Error fetching submissions:", error);
+      res.status(500).json({ error: "Failed to fetch submissions" });
+    }
+  });
+
+  app.post("/api/forms/:formId/submit", authenticateToken, async (req, res) => {
+    try {
+      const submission = await storage.createFormSubmission({
+        formId: req.params.formId,
+        data: req.body.data,
+        clientId: req.body.clientId,
+        status: "submitted",
+        userId: req.user.id
+      });
+      res.json(submission);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      res.status(500).json({ error: "Failed to submit form" });
+    }
+  });
+
   // Care Plan Management
   app.get("/api/clients/:clientId/care-plans", authenticateToken, async (req, res) => {
     try {

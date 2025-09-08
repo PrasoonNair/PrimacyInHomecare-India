@@ -55,6 +55,40 @@ export const roles = pgTable("roles", {
   level: integer("level").notNull() // Hierarchy level
 });
 
+// Forms table for managing form schemas
+export const forms = pgTable("forms", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(),
+  category: text("category").notNull(),
+  schema: jsonb("schema").notNull(),
+  version: integer("version").notNull().default(1),
+  isActive: boolean("is_active").default(true),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  codeIdx: index("form_code_idx").on(table.code),
+  categoryIdx: index("form_category_idx").on(table.category)
+}));
+
+// Form submissions table
+export const formSubmissions = pgTable("form_submissions", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  formId: uuid("form_id").notNull().references(() => forms.id),
+  clientId: uuid("client_id").references(() => clients.id),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  data: jsonb("data").notNull(),
+  status: text("status").notNull().default("submitted"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  formIdx: index("submission_form_idx").on(table.formId),
+  clientIdx: index("submission_client_idx").on(table.clientId),
+  userIdx: index("submission_user_idx").on(table.userId)
+}));
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
@@ -549,6 +583,22 @@ export const insertIncidentSchema = createInsertSchema(incidents).pick({
   immediateActions: true
 });
 
+// Form schemas
+export const insertFormSchema = createInsertSchema(forms).pick({
+  name: true,
+  code: true,
+  category: true,
+  schema: true,
+  isActive: true
+});
+
+export const insertFormSubmissionSchema = createInsertSchema(formSubmissions).pick({
+  formId: true,
+  clientId: true,
+  data: true,
+  status: true
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertClient = z.infer<typeof insertClientSchema>;
@@ -557,6 +607,8 @@ export type InsertCarePlan = z.infer<typeof insertCarePlanSchema>;
 export type InsertRoster = z.infer<typeof insertRosterSchema>;
 export type InsertCareNote = z.infer<typeof insertCareNoteSchema>;
 export type InsertIncident = z.infer<typeof insertIncidentSchema>;
+export type InsertForm = z.infer<typeof insertFormSchema>;
+export type InsertFormSubmission = z.infer<typeof insertFormSubmissionSchema>;
 
 export type User = typeof users.$inferSelect;
 export type Client = typeof clients.$inferSelect;
@@ -576,3 +628,5 @@ export type Timesheet = typeof timesheets.$inferSelect;
 export type Assessment = typeof assessments.$inferSelect;
 export type StaffCompliance = typeof staffCompliance.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
+export type Form = typeof forms.$inferSelect;
+export type FormSubmission = typeof formSubmissions.$inferSelect;

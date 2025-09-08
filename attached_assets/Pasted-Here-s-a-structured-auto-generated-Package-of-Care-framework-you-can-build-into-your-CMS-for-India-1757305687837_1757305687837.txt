@@ -1,0 +1,89 @@
+Here’s a structured auto-generated “Package of Care” framework you can build into your CMS for India once the assessment is completed and the care plan is approved.
+
+🎯 Purpose
+
+To simplify client choice, standardize service tiers, and make billing transparent by automatically mapping approved care plans into Bronze, Silver, and Gold packages.
+
+🥉 Bronze Package – Basic In-Home Care
+
+Scope:
+
+1:1 in-home care support (geriatric / rehabilitative / palliative).
+
+Daily living assistance (personal care, mobility, feeding, hygiene).
+
+Medication reminders and monitoring.
+
+Care notes logged into the CMS with live view access to family.
+
+Target Group: Families seeking affordable entry-level support with a caregiver presence at home.
+
+India Context Suggestion:
+
+Price per hour (₹250–₹300) with reduced rate for longer blocks (e.g., 8- or 12-hour shifts).
+
+Staff category: Trained caregivers / attendants (not always medically qualified).
+
+🥈 Silver Package – Enhanced Care + Coordination
+
+Includes everything in Bronze, plus:
+
+Support Coordination: Social worker or nurse coordinates multiple services (doctor visits, physiotherapy, lab tests).
+
+Integrated care plan monitoring: Care coordinator checks progress weekly.
+
+Monthly family meeting (in-person or video).
+
+Scheduling through CMS with auto-reminders.
+
+Target Group: Families who want holistic care management, not just attendants.
+
+India Context Suggestion:
+
+Price premium of +25–30% over Bronze.
+
+Staff mix: 1 caregiver + 1 support coordinator (MSW/Nurse, part-time).
+
+Bundled add-ons (physio, nursing, counseling) offered at discounted rates.
+
+🥇 Gold Package – Premium 360° Care
+
+Includes everything in Silver, plus:
+
+On-call services: 24/7 hotline for emergencies.
+
+Priority doctor/nurse home visits within 4 hours (urban districts).
+
+Regular wellness checks (BP, sugar, vitals).
+
+End-to-end hospital coordination if required.
+
+Crisis escalation workflows auto-triggered in CMS.
+
+Target Group: Families seeking full peace of mind, especially NRIs with parents in India.
+
+India Context Suggestion:
+
+Price premium of +50–60% over Bronze.
+
+Staffing: Caregiver + Support Coordinator + On-call Nurse/Doctor access.
+
+Offer yearly subscription (flat monthly fee) for predictable budgeting.
+
+🔄 CMS Automation Flow
+
+Assessment Complete → Care Plan Approved.
+
+System auto-maps needs → recommends Bronze / Silver / Gold.
+
+Basic ADL only → Bronze.
+
+Multiple service coordination → Silver.
+
+High-risk / medical dependency → Gold.
+
+Package auto-generated → Service Agreement drafted.
+
+Client/family selects tier → Initial deposit payment triggered.
+
+CMS auto-allocates workforce → Care team notified.

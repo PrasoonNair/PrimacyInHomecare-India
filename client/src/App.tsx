@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import RoleDashboard from "@/pages/role-dashboard";
 import ExceptionDashboard from "@/pages/exception-dashboard";
+import FormsManagement from "@/pages/forms-management";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -21,6 +22,11 @@ function Router() {
       <Route path="/exceptions">
         <ProtectedRoute>
           <ExceptionDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/forms">
+        <ProtectedRoute>
+          <FormsManagement />
         </ProtectedRoute>
       </Route>
       <Route path="/">

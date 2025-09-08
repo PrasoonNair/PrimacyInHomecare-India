@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Users, TrendingUp, AlertTriangle, DollarSign, Map } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Building2, Users, TrendingUp, AlertTriangle, DollarSign, Map, FileText, Settings } from "lucide-react";
 
 export default function SuperAdminDashboard() {
   const { data: metrics } = useQuery({
@@ -20,6 +22,12 @@ export default function SuperAdminDashboard() {
           <h1 className="text-3xl font-bold">System Administration</h1>
           <p className="text-muted-foreground">National oversight and management</p>
         </div>
+        <Link href="/forms">
+          <Button>
+            <FileText className="h-4 w-4 mr-2" />
+            Manage Forms
+          </Button>
+        </Link>
       </div>
 
       {/* System-wide Metrics */}

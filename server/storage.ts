@@ -2,11 +2,13 @@ import {
   users, clients, enquiries, carePlans, rosters, careNotes, incidents, roles, staff, 
   branches, districts, franchises, invoices, payments, timesheets, assessments, 
   staffCompliance, auditLogs, consents, serviceAgreements, communications,
+  forms, formSubmissions,
   type User, type InsertUser, type Client, type InsertClient, type Enquiry, 
   type InsertEnquiry, type CarePlan, type InsertCarePlan, type Roster, 
   type InsertRoster, type CareNote, type InsertCareNote, type Incident, 
   type InsertIncident, type Role, type Staff, type Branch, type District, 
-  type Franchise, type Invoice, type Assessment, type StaffCompliance
+  type Franchise, type Invoice, type Assessment, type StaffCompliance,
+  type Form, type InsertForm, type FormSubmission, type InsertFormSubmission
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
@@ -72,6 +74,19 @@ export interface IStorage {
     pendingApprovals: number;
     urgentAlerts: number;
   }>;
+  
+  // Forms Management
+  getForms(): Promise<Form[]>;
+  getForm(id: string): Promise<Form | undefined>;
+  getFormByCode(code: string): Promise<Form | undefined>;
+  createForm(form: InsertForm & { createdBy: string }): Promise<Form>;
+  updateForm(id: string, updates: Partial<Form> & { updatedBy: string }): Promise<Form>;
+  deleteForm(id: string): Promise<void>;
+  
+  // Form Submissions
+  getFormSubmissions(formId?: string, clientId?: string): Promise<FormSubmission[]>;
+  createFormSubmission(submission: InsertFormSubmission & { userId: string }): Promise<FormSubmission>;
+  updateFormSubmission(id: string, updates: Partial<FormSubmission>): Promise<FormSubmission>;
   
   // Geographic Data
   getBranches(districtId?: string): Promise<Branch[]>;
@@ -980,6 +995,84 @@ export class DatabaseStorage implements IStorage {
       depositPaid,
       canRoster: consentSigned && agreementSigned && depositPaid
     };
+  }
+
+  // Forms Management Implementation
+  async getForms(): Promise<Form[]> {
+    return await db.select().from(forms).orderBy(asc(forms.category), asc(forms.name));
+  }
+
+  async getForm(id: string): Promise<Form | undefined> {
+    const [form] = await db.select().from(forms).where(eq(forms.id, id));
+    return form;
+  }
+
+  async getFormByCode(code: string): Promise<Form | undefined> {
+    const [form] = await db.select().from(forms).where(eq(forms.code, code));
+    return form;
+  }
+
+  async createForm(formData: InsertForm & { createdBy: string }): Promise<Form> {
+    const [form] = await db.insert(forms)
+      .values({
+        ...formData,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return form;
+  }
+
+  async updateForm(id: string, updates: Partial<Form> & { updatedBy: string }): Promise<Form> {
+    const [form] = await db.update(forms)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(forms.id, id))
+      .returning();
+    return form;
+  }
+
+  async deleteForm(id: string): Promise<void> {
+    await db.delete(forms).where(eq(forms.id, id));
+  }
+
+  // Form Submissions Implementation
+  async getFormSubmissions(formId?: string, clientId?: string): Promise<FormSubmission[]> {
+    let query = db.select().from(formSubmissions);
+    const conditions = [];
+    
+    if (formId) conditions.push(eq(formSubmissions.formId, formId));
+    if (clientId) conditions.push(eq(formSubmissions.clientId, clientId));
+    
+    if (conditions.length > 0) {
+      return await query.where(and(...conditions)).orderBy(desc(formSubmissions.createdAt));
+    }
+    
+    return await query.orderBy(desc(formSubmissions.createdAt));
+  }
+
+  async createFormSubmission(submission: InsertFormSubmission & { userId: string }): Promise<FormSubmission> {
+    const [result] = await db.insert(formSubmissions)
+      .values({
+        ...submission,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return result;
+  }
+
+  async updateFormSubmission(id: string, updates: Partial<FormSubmission>): Promise<FormSubmission> {
+    const [result] = await db.update(formSubmissions)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(formSubmissions.id, id))
+      .returning();
+    return result;
   }
 }
 
