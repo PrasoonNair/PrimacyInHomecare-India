@@ -1193,6 +1193,339 @@ export const emailAuditLog = pgTable("email_audit_log", {
   performedIdx: index("email_audit_performed_idx").on(table.performedAt)
 }));
 
+// HR Recruitment Tables
+export const jobPostings = pgTable("job_postings", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  department: text("department").notNull(), // 'nursing', 'care', 'admin', 'management'
+  position: text("position").notNull(), // 'nurse', 'carer', 'coordinator', 'manager'
+  description: text("description").notNull(),
+  requirements: jsonb("requirements").$type<string[]>(),
+  qualifications: jsonb("qualifications").$type<string[]>(),
+  responsibilities: jsonb("responsibilities").$type<string[]>(),
+  salaryRange: jsonb("salary_range").$type<{ min: number; max: number; currency: string }>(),
+  workLocation: text("work_location"),
+  workType: text("work_type").notNull(), // 'full_time', 'part_time', 'contract', 'casual'
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  status: text("status").notNull().default("active"), // 'draft', 'active', 'paused', 'closed'
+  priority: text("priority").notNull().default("medium"), // 'urgent', 'high', 'medium', 'low'
+  requiredDocuments: jsonb("required_documents").$type<string[]>(),
+  autoScreeningCriteria: jsonb("auto_screening_criteria"),
+  postedBy: uuid("posted_by").references(() => users.id),
+  applicationDeadline: timestamp("application_deadline"),
+  startDate: timestamp("start_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  statusIdx: index("job_status_idx").on(table.status),
+  departmentIdx: index("job_department_idx").on(table.department),
+  franchiseIdx: index("job_franchise_idx").on(table.franchiseId),
+  priorityIdx: index("job_priority_idx").on(table.priority)
+}));
+
+export const candidates = pgTable("candidates", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  phone: text("phone").notNull(),
+  address: text("address"),
+  postcode: text("postcode"),
+  dateOfBirth: timestamp("date_of_birth"),
+  experience: jsonb("experience").$type<Array<{
+    company: string;
+    position: string;
+    duration: string;
+    description: string;
+  }>>(),
+  qualifications: jsonb("qualifications").$type<Array<{
+    institution: string;
+    degree: string;
+    year: string;
+    grade?: string;
+  }>>(),
+  certifications: jsonb("certifications").$type<Array<{
+    name: string;
+    issuer: string;
+    issueDate: string;
+    expiryDate?: string;
+    documentUrl?: string;
+  }>>(),
+  skills: jsonb("skills").$type<string[]>(),
+  languages: jsonb("languages").$type<Array<{
+    language: string;
+    proficiency: string;
+  }>>(),
+  preferences: jsonb("preferences").$type<{
+    workType?: string;
+    location?: string;
+    salary?: { min: number; max: number };
+    availability?: string;
+  }>(),
+  resumeUrl: text("resume_url"),
+  profilePictureUrl: text("profile_picture_url"),
+  source: text("source").notNull().default("website"), // 'website', 'referral', 'linkedin', 'indeed', 'naukri'
+  tags: jsonb("tags").$type<string[]>(),
+  notes: text("notes"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  emailIdx: index("candidate_email_idx").on(table.email),
+  postcodeIdx: index("candidate_postcode_idx").on(table.postcode),
+  sourceIdx: index("candidate_source_idx").on(table.source)
+}));
+
+export const jobApplications = pgTable("job_applications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobPostingId: uuid("job_posting_id").notNull().references(() => jobPostings.id),
+  candidateId: uuid("candidate_id").notNull().references(() => candidates.id),
+  status: text("status").notNull().default("submitted"), // 'submitted', 'screening', 'shortlisted', 'interview_scheduled', 'interviewed', 'reference_check', 'offered', 'accepted', 'rejected', 'withdrawn'
+  source: text("source").notNull().default("direct"), // 'direct', 'referral', 'agency', 'job_board'
+  coverLetter: text("cover_letter"),
+  customAnswers: jsonb("custom_answers"),
+  screeningScore: integer("screening_score"),
+  screeningNotes: text("screening_notes"),
+  rejectionReason: text("rejection_reason"),
+  offerDetails: jsonb("offer_details").$type<{
+    salary: number;
+    startDate: string;
+    conditions?: string[];
+  }>(),
+  referredBy: uuid("referred_by").references(() => users.id),
+  assignedRecruiter: uuid("assigned_recruiter").references(() => users.id),
+  priorityScore: integer("priority_score").default(0),
+  tags: jsonb("tags").$type<string[]>(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  jobIdx: index("application_job_idx").on(table.jobPostingId),
+  candidateIdx: index("application_candidate_idx").on(table.candidateId),
+  statusIdx: index("application_status_idx").on(table.status),
+  recruiterIdx: index("application_recruiter_idx").on(table.assignedRecruiter)
+}));
+
+export const interviews = pgTable("interviews", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: uuid("application_id").notNull().references(() => jobApplications.id),
+  type: text("type").notNull(), // 'phone_screening', 'video', 'in_person', 'practical', 'final'
+  round: integer("round").notNull().default(1),
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  duration: integer("duration").notNull().default(60), // minutes
+  location: text("location"), // address or video link
+  interviewers: jsonb("interviewers").$type<Array<{
+    userId: string;
+    name: string;
+    role: string;
+  }>>(),
+  agenda: jsonb("agenda").$type<string[]>(),
+  status: text("status").notNull().default("scheduled"), // 'scheduled', 'confirmed', 'in_progress', 'completed', 'cancelled', 'rescheduled'
+  feedback: jsonb("feedback").$type<Array<{
+    interviewer: string;
+    rating: number;
+    strengths: string[];
+    concerns: string[];
+    recommendation: string; // 'hire', 'reject', 'next_round'
+    notes: string;
+  }>>(),
+  overallRating: real("overall_rating"),
+  recommendation: text("recommendation"), // 'hire', 'reject', 'next_round'
+  recordingUrl: text("recording_url"),
+  notes: text("notes"),
+  scheduledBy: uuid("scheduled_by").references(() => users.id),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  applicationIdx: index("interview_application_idx").on(table.applicationId),
+  statusIdx: index("interview_status_idx").on(table.status),
+  scheduledIdx: index("interview_scheduled_idx").on(table.scheduledAt)
+}));
+
+export const referenceChecks = pgTable("reference_checks", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: uuid("application_id").notNull().references(() => jobApplications.id),
+  referenceName: text("reference_name").notNull(),
+  referenceTitle: text("reference_title"),
+  referenceCompany: text("reference_company"),
+  referencePhone: text("reference_phone"),
+  referenceEmail: text("reference_email"),
+  relationship: text("relationship").notNull(), // 'manager', 'colleague', 'client', 'other'
+  status: text("status").notNull().default("pending"), // 'pending', 'in_progress', 'completed', 'unable_to_contact'
+  contactAttempts: integer("contact_attempts").default(0),
+  lastContactAt: timestamp("last_contact_at"),
+  feedback: jsonb("feedback").$type<{
+    workQuality: number;
+    reliability: number;
+    teamwork: number;
+    communication: number;
+    wouldRehire: boolean;
+    strengths: string[];
+    concerns: string[];
+    additionalComments: string;
+  }>(),
+  overallRating: real("overall_rating"),
+  conductedBy: uuid("conducted_by").references(() => users.id),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  applicationIdx: index("reference_application_idx").on(table.applicationId),
+  statusIdx: index("reference_status_idx").on(table.status)
+}));
+
+export const recruitmentWorkflows = pgTable("recruitment_workflows", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  department: text("department").notNull(),
+  position: text("position").notNull(),
+  steps: jsonb("steps").$type<Array<{
+    id: string;
+    name: string;
+    type: string; // 'auto_screening', 'manual_review', 'interview', 'reference_check', 'background_check'
+    order: number;
+    isRequired: boolean;
+    autoAdvanceConditions?: any;
+    assigneeRole?: string;
+    durationDays?: number;
+  }>>(),
+  autoScreeningRules: jsonb("auto_screening_rules").$type<{
+    minimumExperience?: number;
+    requiredQualifications?: string[];
+    locationRestrictions?: string[];
+    scoringCriteria?: Array<{
+      field: string;
+      weight: number;
+      condition: string;
+    }>;
+  }>(),
+  isActive: boolean("is_active").default(true),
+  isDefault: boolean("is_default").default(false),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  departmentIdx: index("workflow_department_idx").on(table.department),
+  positionIdx: index("workflow_position_idx").on(table.position)
+}));
+
+// HR Relations
+export const jobPostingsRelations = relations(jobPostings, ({ one, many }) => ({
+  franchise: one(franchises, {
+    fields: [jobPostings.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [jobPostings.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [jobPostings.branchId],
+    references: [branches.id]
+  }),
+  postedBy: one(users, {
+    fields: [jobPostings.postedBy],
+    references: [users.id]
+  }),
+  applications: many(jobApplications)
+}));
+
+export const candidatesRelations = relations(candidates, ({ many }) => ({
+  applications: many(jobApplications)
+}));
+
+export const jobApplicationsRelations = relations(jobApplications, ({ one, many }) => ({
+  jobPosting: one(jobPostings, {
+    fields: [jobApplications.jobPostingId],
+    references: [jobPostings.id]
+  }),
+  candidate: one(candidates, {
+    fields: [jobApplications.candidateId],
+    references: [candidates.id]
+  }),
+  assignedRecruiter: one(users, {
+    fields: [jobApplications.assignedRecruiter],
+    references: [users.id]
+  }),
+  referredBy: one(users, {
+    fields: [jobApplications.referredBy],
+    references: [users.id]
+  }),
+  interviews: many(interviews),
+  referenceChecks: many(referenceChecks)
+}));
+
+export const interviewsRelations = relations(interviews, ({ one }) => ({
+  application: one(jobApplications, {
+    fields: [interviews.applicationId],
+    references: [jobApplications.id]
+  }),
+  scheduledBy: one(users, {
+    fields: [interviews.scheduledBy],
+    references: [users.id]
+  })
+}));
+
+export const referenceChecksRelations = relations(referenceChecks, ({ one }) => ({
+  application: one(jobApplications, {
+    fields: [referenceChecks.applicationId],
+    references: [jobApplications.id]
+  }),
+  conductedBy: one(users, {
+    fields: [referenceChecks.conductedBy],
+    references: [users.id]
+  })
+}));
+
+// HR Insert schemas
+export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertCandidateSchema = createInsertSchema(candidates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertInterviewSchema = createInsertSchema(interviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReferenceCheckSchema = createInsertSchema(referenceChecks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// HR Types
+export type JobPosting = typeof jobPostings.$inferSelect;
+export type Candidate = typeof candidates.$inferSelect;
+export type JobApplication = typeof jobApplications.$inferSelect;
+export type Interview = typeof interviews.$inferSelect;
+export type ReferenceCheck = typeof referenceChecks.$inferSelect;
+export type RecruitmentWorkflow = typeof recruitmentWorkflows.$inferSelect;
+
+// HR Insert Types
+export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
+export type InsertCandidate = z.infer<typeof insertCandidateSchema>;
+export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
+export type InsertInterview = z.infer<typeof insertInterviewSchema>;
+export type InsertReferenceCheck = z.infer<typeof insertReferenceCheckSchema>;
+
 // Email Schema Types
 export type EmailAccount = typeof emailAccounts.$inferSelect;
 export type InsertEmailAccount = z.infer<typeof createInsertSchema<typeof emailAccounts>>;
