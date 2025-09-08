@@ -1,6 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { Users, Calendar, CheckCircle, Clock, AlertCircle, UserCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { BrandedHeader } from "@/components/branded-header";
+import { Users, Calendar, CheckCircle, Clock, AlertCircle, UserCheck, BarChart3, UserPlus, Settings, MessageSquare, Phone, FileText, ClipboardList } from "lucide-react";
 
 export default function BranchManagerDashboard() {
   const { data: todaysRosters } = useQuery({
@@ -13,12 +16,36 @@ export default function BranchManagerDashboard() {
     }
   });
 
+  const { data: branchMetrics } = useQuery({
+    queryKey: ['/api/branch/metrics'],
+    queryFn: async () => {
+      const res = await fetch('/api/branch/metrics', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      return res.json();
+    }
+  });
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Branch Operations</h1>
-          <p className="text-muted-foreground">Andheri West Branch - Local client management</p>
+        <BrandedHeader 
+          title="Branch Operations" 
+          subtitle="Andheri West Branch - Local client management" 
+        />
+        <div className="space-x-2">
+          <Button variant="outline" data-testid="button-client-roster">
+            <ClipboardList className="h-4 w-4 mr-2" />
+            Client Roster
+          </Button>
+          <Button variant="outline" data-testid="button-staff-schedule">
+            <Calendar className="h-4 w-4 mr-2" />
+            Staff Schedule
+          </Button>
+          <Button data-testid="button-branch-settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
         </div>
       </div>
 
@@ -140,67 +167,156 @@ export default function BranchManagerDashboard() {
         </Card>
       </div>
 
-      {/* Branch Performance */}
-      <Card data-testid="card-branch-performance">
-        <CardHeader>
-          <CardTitle>Branch Performance Metrics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Branch KPIs & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-branch-kpis">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>Branch KPIs</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Service Quality Score</span>
+                <span className="text-sm font-medium text-green-600">96%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Client Retention Rate</span>
+                <span className="text-sm font-medium text-green-600">98%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Staff Productivity</span>
+                <span className="text-sm font-medium text-green-600">94%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">On-time Delivery</span>
+                <span className="text-sm font-medium text-amber-600">92%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-quick-actions">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-add-client">
+                <UserPlus className="w-5 h-5 mb-1" />
+                <span className="text-xs">Add Client</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-schedule-visit">
+                <Calendar className="w-5 h-5 mb-1" />
+                <span className="text-xs">Schedule Visit</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-staff-report">
+                <FileText className="w-5 h-5 mb-1" />
+                <span className="text-xs">Staff Report</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-emergency-contact">
+                <Phone className="w-5 h-5 mb-1" />
+                <span className="text-xs">Emergency Contact</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Communications & Performance */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-branch-communications">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <MessageSquare className="h-5 w-5" />
+              <span>Branch Communications</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
             <div className="space-y-3">
-              <h4 className="font-medium text-sm">This Week</h4>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Visits Completed</span>
-                  <span className="text-green-600">124/128</span>
+              <div className="p-3 bg-red-50 rounded border-l-4 border-red-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-red-800">Urgent: Staff Cover Needed</p>
+                    <p className="text-xs text-red-600">Neha on sick leave, need carer for evening shift</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-find-cover">
+                    <Phone className="w-4 h-4" />
+                  </Button>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span>On-time Rate</span>
-                  <span className="text-green-600">94%</span>
+              </div>
+              <div className="p-3 bg-amber-50 rounded border-l-4 border-amber-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-amber-800">Documentation Update</p>
+                    <p className="text-xs text-amber-600">3 care plans need review by end of week</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-review-plans">
+                    <FileText className="w-4 h-4" />
+                  </Button>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span>Client Satisfaction</span>
-                  <span className="text-green-600">4.8/5</span>
+              </div>
+              <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-blue-800">Team Meeting</p>
+                    <p className="text-xs text-blue-600">Weekly team meeting tomorrow at 10 AM</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-join-team-meeting">
+                    <MessageSquare className="w-4 h-4" />
+                  </Button>
                 </div>
               </div>
             </div>
-            <div className="space-y-3">
-              <h4 className="font-medium text-sm">Staff Metrics</h4>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Attendance Rate</span>
-                  <span className="text-green-600">97%</span>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-branch-performance">
+          <CardHeader>
+            <CardTitle>Performance Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <h4 className="font-medium text-sm mb-2">This Week</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Visits Completed</span>
+                    <span className="text-green-600">124/128</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>On-time Rate</span>
+                    <span className="text-green-600">94%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Client Satisfaction</span>
+                    <span className="text-green-600">4.8/5</span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span>Training Current</span>
-                  <span className="text-green-600">92%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Performance Score</span>
-                  <span className="text-green-600">4.6/5</span>
+              </div>
+              <div>
+                <h4 className="font-medium text-sm mb-2">Staff Performance</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Attendance Rate</span>
+                    <span className="text-green-600">97%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Training Current</span>
+                    <span className="text-green-600">92%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Performance Score</span>
+                    <span className="text-green-600">4.6/5</span>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="space-y-3">
-              <h4 className="font-medium text-sm">Quality Indicators</h4>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Care Plan Adherence</span>
-                  <span className="text-green-600">96%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Documentation</span>
-                  <span className="text-amber-600">89%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Incident Rate</span>
-                  <span className="text-green-600">0.2%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
