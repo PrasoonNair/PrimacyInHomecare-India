@@ -1,14 +1,41 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Clock, CheckCircle, MapPin, MessageCircle, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { BrandedHeader } from "@/components/branded-header";
+import { Heart, Clock, CheckCircle, MapPin, MessageCircle, Star, BarChart3, UserPlus, Settings, MessageSquare, Phone, Navigation, Users, Calendar, AlertCircle } from "lucide-react";
 
 export default function CarerDashboard() {
+  const { data: carerMetrics } = useQuery({
+    queryKey: ['/api/carer/metrics'],
+    queryFn: async () => {
+      const res = await fetch('/api/carer/metrics', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      return res.json();
+    }
+  });
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Carer Dashboard</h1>
-          <p className="text-muted-foreground">Direct care delivery and client interaction</p>
+        <BrandedHeader 
+          title="Care Delivery" 
+          subtitle="Direct care delivery and client interaction" 
+        />
+        <div className="space-x-2">
+          <Button variant="outline" data-testid="button-my-schedule">
+            <Calendar className="h-4 w-4 mr-2" />
+            My Schedule
+          </Button>
+          <Button variant="outline" data-testid="button-navigation">
+            <Navigation className="h-4 w-4 mr-2" />
+            Navigation
+          </Button>
+          <Button data-testid="button-carer-settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
         </div>
       </div>
 
@@ -144,63 +171,144 @@ export default function CarerDashboard() {
         </Card>
       </div>
 
-      {/* Care Tasks & Performance */}
+      {/* Carer KPIs & Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card data-testid="card-care-tasks">
+        <Card data-testid="card-carer-kpis">
           <CardHeader>
-            <CardTitle>Care Task Checklist</CardTitle>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>Care Delivery KPIs</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-sm">Personal hygiene assistance</span>
-                <CheckCircle className="h-4 w-4 text-green-500" />
+                <span className="text-sm">Punctuality Rate</span>
+                <span className="text-sm font-medium text-green-600">98%</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm">Medication reminders</span>
-                <CheckCircle className="h-4 w-4 text-green-500" />
+                <span className="text-sm">Client Satisfaction</span>
+                <span className="text-sm font-medium text-green-600">4.9/5</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm">Meal preparation</span>
-                <CheckCircle className="h-4 w-4 text-green-500" />
+                <span className="text-sm">Task Completion</span>
+                <span className="text-sm font-medium text-green-600">100%</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm">Light housekeeping</span>
-                <Clock className="h-4 w-4 text-blue-500" />
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm">Companionship activities</span>
-                <Clock className="h-4 w-4 text-gray-500" />
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm">Safety checks</span>
-                <Clock className="h-4 w-4 text-gray-500" />
+                <span className="text-sm">Documentation Rate</span>
+                <span className="text-sm font-medium text-amber-600">97%</span>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card data-testid="card-performance-summary">
+        <Card data-testid="card-quick-actions">
           <CardHeader>
-            <CardTitle>Performance Summary</CardTitle>
+            <CardTitle>Quick Actions</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-3 bg-green-50 rounded">
-                <div className="text-lg font-bold text-green-600">98%</div>
-                <div className="text-xs text-green-800">Punctuality</div>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-check-in">
+                <CheckCircle className="w-5 h-5 mb-1" />
+                <span className="text-xs">Check In</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-add-note">
+                <MessageCircle className="w-5 h-5 mb-1" />
+                <span className="text-xs">Add Note</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-emergency-call">
+                <Phone className="w-5 h-5 mb-1" />
+                <span className="text-xs">Emergency Call</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-report-concern">
+                <AlertCircle className="w-5 h-5 mb-1" />
+                <span className="text-xs">Report Concern</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Communications & Care Tasks */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-carer-communications">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <MessageSquare className="h-5 w-5" />
+              <span>Care Updates</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="p-3 bg-red-50 rounded border-l-4 border-red-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-red-800">Urgent: Client Concern</p>
+                    <p className="text-xs text-red-600">Mrs. Joshi showing increased confusion</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-report-urgent">
+                    <Phone className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
-              <div className="text-center p-3 bg-blue-50 rounded">
-                <div className="text-lg font-bold text-blue-600">4.9</div>
-                <div className="text-xs text-blue-800">Client Rating</div>
+              <div className="p-3 bg-amber-50 rounded border-l-4 border-amber-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-amber-800">Schedule Change</p>
+                    <p className="text-xs text-amber-600">Tomorrow's 3 PM appointment moved to 4 PM</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-acknowledge-change">
+                    <CheckCircle className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
-              <div className="text-center p-3 bg-purple-50 rounded">
-                <div className="text-lg font-bold text-purple-600">100%</div>
-                <div className="text-xs text-purple-800">Task Completion</div>
+              <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-blue-800">Team Message</p>
+                    <p className="text-xs text-blue-600">Weekly team meeting tomorrow at 9 AM</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-respond-message">
+                    <MessageSquare className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
-              <div className="text-center p-3 bg-orange-50 rounded">
-                <div className="text-lg font-bold text-orange-600">97%</div>
-                <div className="text-xs text-orange-800">Documentation</div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-care-tasks">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Heart className="h-5 w-5" />
+              <span>Care Task Checklist</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                <span className="text-sm">Personal hygiene assistance</span>
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              </div>
+              <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                <span className="text-sm">Medication reminders</span>
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              </div>
+              <div className="flex justify-between items-center p-2 bg-green-50 rounded">
+                <span className="text-sm">Meal preparation</span>
+                <CheckCircle className="h-4 w-4 text-green-500" />
+              </div>
+              <div className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                <span className="text-sm">Light housekeeping</span>
+                <Clock className="h-4 w-4 text-blue-500" />
+              </div>
+              <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                <span className="text-sm">Companionship activities</span>
+                <Clock className="h-4 w-4 text-gray-500" />
+              </div>
+              <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                <span className="text-sm">Safety checks</span>
+                <Clock className="h-4 w-4 text-gray-500" />
               </div>
             </div>
           </CardContent>
