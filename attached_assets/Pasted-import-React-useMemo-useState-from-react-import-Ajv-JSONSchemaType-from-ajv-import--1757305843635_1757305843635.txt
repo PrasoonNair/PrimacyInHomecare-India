@@ -1,0 +1,685 @@
+import React, { useMemo, useState } from "react";
+import Ajv, {JSONSchemaType} from "ajv";
+import addFormats from "ajv-formats";
+
+/**
+ * React JSON‑Schema → Form renderer for Primacy In‑Home Care CMS
+ * - Validates with AJV (incl. formats)
+ * - Tailwind styling
+ * - Handles: string, number, boolean, date, enum, arrays (primitive + objects), objects
+ * - Includes 8 schemas converted from your pack
+ * - Provides live validation, error listing, JSON submission preview
+ */
+
+// ---------------------- SCHEMAS ---------------------- //
+const enquirySchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "A1 Enquiry Form",
+  type: "object",
+  properties: {
+    date: { type: "string", format: "date" },
+    enquirer_name: { type: "string" },
+    relationship: { type: "string" },
+    client_name: { type: "string" },
+    phone: { type: "string" },
+    email: { type: "string", format: "email" },
+    pin_code: { type: "string" },
+    preferred_language: { type: "string", enum: ["English", "Malayalam", "Hindi"] },
+    needs_summary: { type: "string" },
+    referral_source: { type: "string" },
+    consent_to_contact: { type: "boolean" }
+  },
+  required: ["client_name", "phone", "pin_code", "consent_to_contact"],
+  additionalProperties: false
+} as const;
+
+const referralSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "A2 Referral Intake",
+  type: "object",
+  properties: {
+    client_id: { type: "string" },
+    aadhaar: { type: "string" },
+    pan: { type: "string" },
+    medical_history: { type: "string" },
+    current_supports: { type: "string" },
+    risk_flags: { type: "array", items: { type: "string" } }
+  },
+  required: ["client_id"],
+  additionalProperties: false
+} as const;
+
+const carePlanSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "B2 Care Plan",
+  type: "object",
+  properties: {
+    version: { type: "string" },
+    goals: { type: "array", items: { type: "string" } },
+    interventions: { type: "array", items: { type: "string" } },
+    frequency: { type: "string" },
+    duration_weeks: { type: "integer" },
+    staff_skills: { type: "array", items: { type: "string" } },
+    equipment: { type: "array", items: { type: "string" } },
+    start_date: { type: "string", format: "date" },
+    next_review_date: { type: "string", format: "date" },
+    family_approved: { type: "boolean" }
+  },
+  required: ["goals", "interventions", "start_date", "family_approved"],
+  additionalProperties: false
+} as const;
+
+const serviceAgreementSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "C1 Service Agreement",
+  type: "object",
+  properties: {
+    client_id: { type: "string" },
+    scope: { type: "string" },
+    rates: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          service_code: { type: "string" },
+          rate: { type: "number" }
+        },
+        required: ["service_code", "rate"],
+        additionalProperties: false
+      }
+    },
+    sla: { type: "string" },
+    cancellation_terms: { type: "string" },
+    deposit_amount: { type: "number" },
+    effective_from: { type: "string", format: "date" },
+    effective_to: { type: "string", format: "date" }
+  },
+  required: ["client_id", "scope", "rates", "deposit_amount", "effective_from"],
+  additionalProperties: false
+} as const;
+
+const incidentSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "D5 Incident Report",
+  type: "object",
+  properties: {
+    client_id: { type: "string" },
+    datetime: { type: "string", format: "date-time" },
+    location: { type: "string" },
+    description: { type: "string" },
+    severity: { type: "integer", minimum: 1, maximum: 5 },
+    actions_taken: { type: "string" },
+    escalated_to: { type: "array", items: { type: "string" } },
+    closed: { type: "boolean" }
+  },
+  required: ["client_id", "datetime", "description", "severity"],
+  additionalProperties: false
+} as const;
+
+const timesheetSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "Timesheet",
+  type: "object",
+  properties: {
+    roster_id: { type: "string" },
+    staff_id: { type: "string" },
+    clock_in: { type: "string", format: "date-time" },
+    clock_out: { type: "string", format: "date-time" },
+    geo_in: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 },
+    geo_out: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 },
+    km: { type: "number" }
+  },
+  required: ["roster_id", "staff_id", "clock_in", "clock_out"],
+  additionalProperties: false
+} as const;
+
+const invoiceSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "Invoice",
+  type: "object",
+  properties: {
+    invoice_no: { type: "string" },
+    client_id: { type: "string" },
+    service_period: { type: "string" },
+    line_items: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          description: { type: "string" },
+          qty: { type: "number" },
+          rate: { type: "number" }
+        },
+        required: ["description", "qty", "rate"],
+        additionalProperties: false
+      }
+    },
+    gst: { type: "number" },
+    total: { type: "number" },
+    paid: { type: "number" }
+  },
+  required: ["invoice_no", "client_id", "line_items", "total"],
+  additionalProperties: false
+} as const;
+
+const staffComplianceSchema = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "Staff Compliance",
+  type: "object",
+  properties: {
+    staff_id: { type: "string" },
+    type: { type: "string", enum: ["PCC", "License", "MedicalFitness"] },
+    number: { type: "string" },
+    issue_date: { type: "string", format: "date" },
+    expiry_date: { type: "string", format: "date" },
+    file_url: { type: "string" }
+  },
+  required: ["staff_id", "type", "expiry_date"],
+  additionalProperties: false
+} as const;
+
+const SCHEMAS: Record<string, any> = {
+  Enquiry: enquirySchema,
+  Referral: referralSchema,
+  CarePlan: carePlanSchema,
+  ServiceAgreement: serviceAgreementSchema,
+  Incident: incidentSchema,
+  Timesheet: timesheetSchema,
+  Invoice: invoiceSchema,
+  StaffCompliance: staffComplianceSchema,
+};
+
+// ---------------------- VALIDATOR ---------------------- //
+function useAjv(schema: any) {
+  return useMemo(() => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    addFormats(ajv);
+    const validate = ajv.compile(schema);
+    return validate;
+  }, [schema]);
+}
+
+// ---------------------- FIELD RENDERERS ---------------------- //
+function TextInput({label, value, onChange, type = "text", required}: any){
+  return (
+    <label className="block mb-3">
+      <span className="block text-sm font-medium text-gray-700">{label}{required ? " *" : ""}</span>
+      <input
+        type={type}
+        value={value ?? ""}
+        onChange={(e)=>onChange(e.target.value)}
+        className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </label>
+  );
+}
+
+function TextArea({label, value, onChange, required}: any){
+  return (
+    <label className="block mb-3">
+      <span className="block text-sm font-medium text-gray-700">{label}{required ? " *" : ""}</span>
+      <textarea
+        value={value ?? ""}
+        onChange={(e)=>onChange(e.target.value)}
+        className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 h-28 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    </label>
+  );
+}
+
+function Select({label, value, onChange, options, required}: any){
+  return (
+    <label className="block mb-3">
+      <span className="block text-sm font-medium text-gray-700">{label}{required ? " *" : ""}</span>
+      <select
+        value={value ?? ""}
+        onChange={(e)=>onChange(e.target.value)}
+        className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        <option value="">Select…</option>
+        {options.map((o: any)=> (<option key={o} value={o}>{o}</option>))}
+      </select>
+    </label>
+  );
+}
+
+function Checkbox({label, checked, onChange}: any){
+  return (
+    <label className="flex items-center gap-3 mb-3">
+      <input type="checkbox" checked={!!checked} onChange={(e)=>onChange(e.target.checked)} />
+      <span className="text-sm text-gray-800">{label}</span>
+    </label>
+  )
+}
+
+function NumberInput(props: any){
+  return <TextInput {...props} type="number" />
+}
+
+// Array of primitives
+function ArrayChips({label, value = [], onChange}: any){
+  const [draft, setDraft] = useState("");
+  return (
+    <div className="mb-4">
+      <div className="text-sm font-medium text-gray-700 mb-1">{label}</div>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {value.map((v: string, idx: number)=> (
+          <span key={idx} className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
+            {v}
+            <button type="button" className="text-red-600" onClick={()=> onChange(value.filter((_: any,i: number)=> i!==idx))}>×</button>
+          </span>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input value={draft} onChange={(e)=>setDraft(e.target.value)} placeholder="Add item" className="flex-1 rounded-xl border px-3 py-2" />
+        <button type="button" className="rounded-xl bg-blue-600 text-white px-4 py-2" onClick={()=>{ if(draft.trim()){ onChange([...(value||[]), draft.trim()]); setDraft(""); } }}>Add</button>
+      </div>
+    </div>
+  )
+}
+
+// Array of objects (e.g., rates, line_items)
+function ArrayOfObjects({label, value = [], onChange, definition}: any){
+  const fields = Object.entries(definition.properties || {}) as [string, any][];
+  return (
+    <div className="mb-6">
+      <div className="text-sm font-medium text-gray-700 mb-2">{label}</div>
+      {(value as any[]).map((row, idx)=> (
+        <div key={idx} className="rounded-2xl border p-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {fields.map(([key, spec])=>{
+              const v = row[key];
+              const req = (definition.required||[]).includes(key);
+              const update = (nv: any)=>{
+                const next = [...value];
+                next[idx] = {...next[idx], [key]: nv};
+                onChange(next);
+              };
+              if(spec.type === "number" || spec.type === "integer"){
+                return <NumberInput key={key} label={key} value={v} onChange={(nv: any)=> update(nv === '' ? undefined : parseFloat(nv))} required={req} />
+              }
+              return <TextInput key={key} label={key} value={v} onChange={update} required={req} />
+            })}
+          </div>
+          <div className="mt-3 text-right">
+            <button type="button" className="text-red-600" onClick={()=> onChange(value.filter((_: any,i:number)=> i!==idx))}>Remove</button>
+          </div>
+        </div>
+      ))}
+      <button type="button" className="rounded-xl bg-gray-800 text-white px-4 py-2" onClick={()=> onChange([...(value||[]), {}])}>Add Row</button>
+    </div>
+  )
+}
+
+// Main renderer
+function FormRenderer({schema, value, onChange}: any){
+  const properties = schema.properties || {};
+  const required = schema.required || [];
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {Object.entries(properties).map(([name, spec]: any)=>{
+        const val = value?.[name];
+        const setVal = (v: any)=> onChange({ ...(value||{}), [name]: v });
+        const isReq = required.includes(name);
+
+        // Objects in arrays
+        if(spec.type === "array" && spec.items?.type === "object"){
+          return <ArrayOfObjects key={name} label={name} value={val||[]} onChange={setVal} definition={spec.items} />
+        }
+        // Array of primitives
+        if(spec.type === "array"){
+          return <ArrayChips key={name} label={name} value={val||[]} onChange={setVal} />
+        }
+        if(spec.type === "boolean"){
+          return <Checkbox key={name} label={`${name}${isReq?" *":""}`} checked={!!val} onChange={setVal} />
+        }
+        if(spec.type === "number" || spec.type === "integer"){
+          return <NumberInput key={name} label={name} value={val} onChange={(nv: any)=> setVal(nv === '' ? undefined : parseFloat(nv))} required={isReq} />
+        }
+        if(spec.enum){
+          return <Select key={name} label={name} value={val} onChange={setVal} options={spec.enum} required={isReq} />
+        }
+        if(spec.format === "date"){
+          return <TextInput key={name} label={name} value={val} onChange={setVal} required={isReq} type="date" />
+        }
+        if(spec.format === "date-time"){
+          return <TextInput key={name} label={name} value={val} onChange={setVal} required={isReq} type="datetime-local" />
+        }
+        // long text heuristics
+        const long = name.includes("description") || name.includes("history") || name.includes("scope") || name.includes("terms") || name.includes("goals") || name.includes("interventions") || name.includes("summary");
+        if(long){
+          return <TextArea key={name} label={name} value={val} onChange={setVal} required={isReq} />
+        }
+        return <TextInput key={name} label={name} value={val} onChange={setVal} required={isReq} />
+      })}
+    </div>
+  );
+}
+
+// ---------------------- APP ---------------------- //
+export default function CMSFormSuite(){
+  const [formKey, setFormKey] = useState<keyof typeof SCHEMAS>("Enquiry");
+  const schema = SCHEMAS[formKey];
+  const [model, setModel] = useState<any>({});
+  const validate = useAjv(schema);
+  const [errors, setErrors] = useState<any[]>([]);
+
+  const onSubmit = (e: React.FormEvent)=>{
+    e.preventDefault();
+    const valid = validate(model);
+    if(!valid){
+      setErrors(validate.errors || []);
+      return;
+    }
+    setErrors([]);
+    alert("Valid form! See JSON preview below.");
+  };
+
+  const reset = ()=> setModel({});
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-6">
+          <h1 className="text-2xl font-bold">Primacy In‑Home Care – CMS Forms (Schema‑Driven)</h1>
+          <p className="text-sm text-slate-600">Select a form → fill → live validation via AJV → JSON payload ready for API.</p>
+        </header>
+
+        <div className="mb-4 flex flex-wrap gap-2">
+          {Object.keys(SCHEMAS).map(key => (
+            <button
+              key={key}
+              className={`rounded-2xl px-4 py-2 border ${formKey===key?"bg-blue-600 text-white border-blue-600":"bg-white text-slate-800"}`}
+              onClick={()=>{ setFormKey(key as any); setModel({}); setErrors([]); }}
+            >{key}</button>
+          ))}
+        </div>
+
+        <form onSubmit={onSubmit} className="rounded-3xl bg-white p-6 shadow">
+          <div className="mb-6"> 
+            <h2 className="text-xl font-semibold">{schema.title || formKey}</h2>
+            <p className="text-slate-500 text-sm">Required fields marked with * • JSON Schema draft‑07</p>
+          </div>
+
+          <FormRenderer schema={schema} value={model} onChange={setModel} />
+
+          {errors.length>0 && (
+            <div className="mt-6 rounded-2xl border border-red-300 bg-red-50 p-4">
+              <div className="font-semibold text-red-700 mb-2">Validation Errors</div>
+              <ul className="list-disc ml-5 text-sm text-red-700">
+                {errors.map((err, idx)=> (
+                  <li key={idx}>{err.instancePath || err.schemaPath}: {err.message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="mt-6 flex gap-3">
+            <button type="submit" className="rounded-xl bg-blue-600 text-white px-5 py-2">Validate</button>
+            <button type="button" onClick={reset} className="rounded-xl border px-5 py-2">Reset</button>
+          </div>
+        </form>
+
+        <section className="mt-6">
+          <h3 className="text-lg font-semibold mb-2">JSON Preview</h3>
+          <pre className="rounded-2xl bg-slate-900 text-slate-100 p-4 overflow-auto text-sm">{JSON.stringify(model, null, 2)}</pre>
+        </section>
+
+        <footer className="text-xs text-slate-500 mt-8">
+          Tip: Wire the "Validate" handler to your POST endpoints (e.g., /api/v1/enquiries, /care-plans, /service-agreements). The payload here already matches your schemas.
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+
+---
+
+## 22) Needs Assessment (India) – Geriatric, Rehabilitative, Palliative (Forms + Auto‑Care‑Plan)
+> Purpose: capture holistic needs and **auto‑populate a first‑pass Care Plan**. Includes JSON Schemas, scoring, and mapping rules.
+
+### 22.1 Needs Assessment – Field Set
+**A. Demographics & Context**
+- Client ID, Name, DOB, Sex, Address, PIN, Language(s), Primary Carer, Contact(s)
+- Living Situation (alone/with family/assisted), Home Type (stairs/ground), Financial Payer
+
+**B. Clinical Overview**
+- Primary Diagnosis(es) (ICD‑10 optional), Comorbidities, Allergies
+- Functional Baseline: *pre‑morbid* mobility, ADL/IADL independence
+- Current Medications (name, dose, frequency)
+
+**C. Geriatric Focus**
+- **ADL** (Bathing, Dressing, Toileting, Transfers, Continence, Feeding) – score 0‑6
+- **IADL** (Telephone, Shopping, Food prep, Housekeeping, Laundry, Transport, Meds, Finances) – score 0‑8
+- **Cognition**: Orientation ×3, Memory concerns (none/mild/mod/severe)
+- **Falls**: last 12 months count; **Morse** risk (optional items: history, secondary dx, aids, IV/heparin lock, gait, mental status) – Low/Mod/High
+- **Skin**: Braden (sensory, moisture, activity, mobility, nutrition, friction) – Risk level
+
+**D. Rehabilitative Focus**
+- **Mobility & ROM**: Assist level (independent/supervision/min/mod/max/dependent)
+- **Muscle Strength**: MMT summary; affected limbs
+- **Balance**: static/dynamic (sitting/standing) – needs device? (cane/walker)
+- **Speech/Swallow**: normal/dysphagia tier
+- **Pain**: NRS 0–10 (rest/movement)
+- **Therapy Goals** (short/long‑term), **Contraindications**
+
+**E. Palliative Focus**
+- **PPS** (Palliative Performance Scale) %
+- **ESAS** symptoms (0–10): pain, tiredness, drowsiness, nausea, appetite, SOB, anxiety, depression, wellbeing
+- **Advance Directives**: present? code status? NOK
+- **Preferred Place of Care/Death**
+
+**F. Psychosocial & Carer**
+- Mood (normal/low/anxious), Social supports, Carer strain (low/mod/high)
+- Spiritual/Cultural preferences (diet/rituals/language)
+
+**G. Home Safety**
+- Hazards (loose rugs/lighting/rails), Bathroom safety, Bed height, Electrical
+- Equipment available (wheelchair, commode, hospital bed, oxygen)
+
+**H. Risks & Safeguarding**
+- Risks: falls, pressure injury, aspiration, wandering, malnutrition, abuse/neglect concern
+- Risk level per domain (low/mod/high) + mitigation notes
+
+**I. Services Needed (tick + free text)**
+- Nursing, Attendant/Carer, Physiotherapy, Occupational Therapy, Speech Therapy, Dietetics, Medical SW, Palliative MD, Counselling, Equipment
+
+**J. Scheduling & Preferences**
+- Preferred visit windows, Gender/language preference for staff, Frequency expectations
+
+**K. Sign‑offs**
+- Assessor (SC) name/sign/date; Client/Family consent (e‑sign)
+
+---
+
+### 22.2 JSON Schema – Needs Assessment (Draft‑07)
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Needs Assessment (India – Geriatric/Rehab/Palliative)",
+  "type": "object",
+  "properties": {
+    "client_id": {"type":"string"},
+    "demographics": {
+      "type":"object",
+      "properties": {
+        "name": {"type":"string"},
+        "dob": {"type":"string","format":"date"},
+        "sex": {"type":"string","enum":["M","F","Other"]},
+        "address": {"type":"string"},
+        "pin": {"type":"string"},
+        "languages": {"type":"array","items":{"type":"string"}},
+        "primary_carer": {"type":"string"}
+      },
+      "required":["name","dob","pin"]
+    },
+    "clinical": {
+      "type":"object",
+      "properties": {
+        "diagnoses": {"type":"array","items":{"type":"string"}},
+        "comorbidities": {"type":"array","items":{"type":"string"}},
+        "allergies": {"type":"array","items":{"type":"string"}},
+        "medications": {"type":"array","items":{"type":"object","properties":{
+          "name":{"type":"string"},"dose":{"type":"string"},"frequency":{"type":"string"}
+        },"required":["name"]}}
+      }
+    },
+    "geriatrics": {
+      "type":"object",
+      "properties": {
+        "adl_score": {"type":"integer","minimum":0,"maximum":6},
+        "iadl_score": {"type":"integer","minimum":0,"maximum":8},
+        "cognition": {"type":"string","enum":["none","mild","moderate","severe"]},
+        "falls_12mo": {"type":"integer","minimum":0},
+        "morse_risk": {"type":"string","enum":["low","moderate","high"]},
+        "braden_risk": {"type":"string","enum":["no","mild","moderate","high","very_high"]}
+      }
+    },
+    "rehab": {
+      "type":"object",
+      "properties": {
+        "mobility_assist": {"type":"string","enum":["independent","supervision","min","mod","max","dependent"]},
+        "balance": {"type":"string","enum":["good","fair","poor"]},
+        "device": {"type":"string","enum":["none","cane","walker","wheelchair"]},
+        "speech_swallow": {"type":"string","enum":["normal","mild","moderate","severe"]},
+        "pain_rest": {"type":"integer","minimum":0,"maximum":10},
+        "pain_move": {"type":"integer","minimum":0,"maximum":10}
+      }
+    },
+    "palliative": {
+      "type":"object",
+      "properties": {
+        "pps": {"type":"integer","minimum":0,"maximum":100},
+        "esas": {"type":"object","properties":{
+          "pain":{"type":"integer","minimum":0,"maximum":10},
+          "tiredness":{"type":"integer","minimum":0,"maximum":10},
+          "drowsiness":{"type":"integer","minimum":0,"maximum":10},
+          "nausea":{"type":"integer","minimum":0,"maximum":10},
+          "appetite":{"type":"integer","minimum":0,"maximum":10},
+          "sob":{"type":"integer","minimum":0,"maximum":10},
+          "anxiety":{"type":"integer","minimum":0,"maximum":10},
+          "depression":{"type":"integer","minimum":0,"maximum":10},
+          "wellbeing":{"type":"integer","minimum":0,"maximum":10}
+        }}
+      }
+    },
+    "psychosocial": {"type":"object","properties":{
+      "mood":{"type":"string","enum":["normal","low","anxious"]},
+      "carer_strain":{"type":"string","enum":["low","moderate","high"]},
+      "spiritual_cultural":{"type":"string"}
+    }},
+    "home_safety": {"type":"object","properties":{
+      "hazards": {"type":"array","items":{"type":"string"}},
+      "equipment": {"type":"array","items":{"type":"string"}}
+    }},
+    "risks": {"type":"array","items":{"type":"object","properties":{
+      "domain":{"type":"string"},
+      "level":{"type":"string","enum":["low","moderate","high"]},
+      "mitigation":{"type":"string"}
+    },"required":["domain","level"]}},
+    "services_needed": {"type":"array","items":{"type":"string"}},
+    "preferences": {"type":"object","properties":{
+      "visit_windows":{"type":"string"},
+      "staff_gender_pref":{"type":"string","enum":["none","male","female"]},
+      "staff_language_pref":{"type":"string"}
+    }},
+    "sign_off": {"type":"object","properties":{
+      "assessor":{"type":"string"},
+      "assessed_on":{"type":"string","format":"date"},
+      "family_consent":{"type":"boolean"}
+    },"required":["assessor","assessed_on","family_consent"]}
+  },
+  "required": ["client_id","demographics","sign_off"],
+  "additionalProperties": false
+}
+```
+
+---
+
+### 22.3 Care Plan Template – Auto‑Populatable
+**Sections**
+1) **Client & Versioning**: client_id, plan_version, start_date, next_review_date, plan_type (Geriatric / Rehab / Palliative / Mixed)
+2) **Goals (SMART)**: domain, goal_text, target_metric, target_date
+3) **Interventions**: service_code, description, frequency, duration_weeks, required_skills, evidence_required (y/n)
+4) **Risks & Mitigation**: domain, risk_level, controls
+5) **Equipment & Supplies**: item, qty, funding, vendor
+6) **Visit Schedule**: preferred_windows, staffing_notes (gender/lang)
+7) **Outcomes & Review**: KPIs, review_cadence (30/60/90 days), responsible role
+8) **Approvals**: SC sign, Family e‑sign, timestamps
+
+**JSON Schema (excerpt)**
+```json
+{
+  "$schema":"http://json-schema.org/draft-07/schema#",
+  "title":"Care Plan (Auto‑Populatable)",
+  "type":"object",
+  "properties":{
+    "client_id":{"type":"string"},
+    "plan_version":{"type":"string"},
+    "plan_type":{"type":"string","enum":["Geriatric","Rehab","Palliative","Mixed"]},
+    "start_date":{"type":"string","format":"date"},
+    "next_review_date":{"type":"string","format":"date"},
+    "goals":{"type":"array","items":{"type":"object","properties":{
+      "domain":{"type":"string"},
+      "goal_text":{"type":"string"},
+      "target_metric":{"type":"string"},
+      "target_date":{"type":"string","format":"date"}
+    },"required":["domain","goal_text"]}},
+    "interventions":{"type":"array","items":{"type":"object","properties":{
+      "service_code":{"type":"string"},
+      "description":{"type":"string"},
+      "frequency":{"type":"string"},
+      "duration_weeks":{"type":"integer"},
+      "required_skills":{"type":"array","items":{"type":"string"}},
+      "evidence_required":{"type":"boolean"}
+    },"required":["service_code","description","frequency"]}},
+    "risks":{"type":"array","items":{"type":"object","properties":{
+      "domain":{"type":"string"},
+      "risk_level":{"type":"string","enum":["low","moderate","high"]},
+      "controls":{"type":"string"}
+    }}}
+  },
+  "required":["client_id","plan_type","start_date","goals","interventions"]
+}
+```
+
+---
+
+### 22.4 Auto‑Population Mapping Rules (Assessment → Care Plan)
+| Assessment Source | Condition | Care Plan Field | Mapping Logic |
+|---|---|---|---|
+| `geriatrics.adl_score ≤ 3` | Assistance in ADLs | Intervention | Add `service_code: ATTENDANT`, `frequency: daily`, `required_skills: [personal_care]` |
+| `rehab.mobility_assist ∈ {mod,max,dependent}` | High assist | Goal | Domain `Mobility`; goal: "Improve transfers to supervision in 8 weeks" |
+| `palliative.pps ≤ 40` | Low PPS | Plan Type | Set `plan_type = Palliative`; add interventions: nursing 3×/week, symptom monitoring |
+| `palliative.esas.pain ≥ 7` | Severe pain | Intervention | Add `service_code: NURSING`, daily pain assessment; evidence_required = true |
+| `home_safety.hazards includes 'bathroom'` | Hazard | Equipment | Add `grab_rails`, `shower_chair`; vendor = local |
+| `preferences.staff_gender_pref` | Any | Visit Schedule | Set staffing notes accordingly |
+| `risks[level=high]` | Any | Risks | Copy domain + controls into plan |
+
+**Frequency presets** (example rules)
+- Rehab gait training if mobility_assist ∈ {mod,max} → Physio `3×/week × 6 weeks`
+- Pressure risk `braden_risk ∈ {high, very_high}` → Nursing skin check `daily`; carer reposition `q2h`
+- Falls risk `morse_risk = high` → Home safety visit `once` + Physio balance `2×/week`
+
+---
+
+### 22.5 UI & Automation Hooks
+- After **Assessment save** → call `POST /care-plans (draft)` with auto‑generated `goals` & `interventions`.
+- Show **diff editor**: left (generated plan) vs right (editable), accept/reject per line.
+- On **Family approve** → lock version; trigger **roster auto‑match**.
+- Evidence‑required tasks → enable **photo upload** with consent.
+
+---
+
+### 22.6 Validation & Guardrails
+- Require at least **one goal** per selected service.
+- If `plan_type=Palliative` and `pps≤40` → enforce review every **14 days**.
+- Block publish if **risks** exist without **controls**.
+
+---
+
+### 22.7 Integration into React Form Suite
+- Add two schemas: `NeedsAssessment` and `AutoCarePlan` to the **Form Suite**.
+- Provide a `GenerateCarePlan` button → transforms Assessment JSON using rules above (client‑side or via `/ai/care-plan/hints`).
+- Persist to DB via `/assessments` → `/care-plans`.

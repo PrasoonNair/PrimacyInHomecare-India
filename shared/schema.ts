@@ -394,6 +394,92 @@ export const auditLogs = pgTable("audit_logs", {
   dateIdx: index("audit_date_idx").on(table.createdAt)
 }));
 
+// Care Packages for Bronze/Silver/Gold tiers
+export const carePackages = pgTable("care_packages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  tier: text("tier").notNull(), // bronze, silver, gold
+  name: text("name").notNull(),
+  description: text("description"),
+  features: jsonb("features").$type<string[]>(),
+  staffRequirements: jsonb("staff_requirements").$type<{
+    caregiver: boolean;
+    coordinator: boolean;
+    onCallNurse: boolean;
+    doctorAccess: boolean;
+  }>(),
+  serviceInclusions: jsonb("service_inclusions").$type<{
+    personalCare: boolean;
+    medicationManagement: boolean;
+    coordinatedCare: boolean;
+    emergencySupport: boolean;
+    hospitalCoordination: boolean;
+    weeklyMeetings: boolean;
+    monthlyReviews: boolean;
+  }>(),
+  autoRecommendCriteria: jsonb("auto_recommend_criteria").$type<{
+    maxServices: number;
+    requiresCoordination: boolean;
+    highRisk: boolean;
+    medicalDependency: boolean;
+  }>(),
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  tierIdx: index("package_tier_idx").on(table.tier)
+}));
+
+// Package pricing by region/franchise
+export const packagePricing = pgTable("package_pricing", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  packageId: uuid("package_id").notNull().references(() => carePackages.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  hourlyRate: decimal("hourly_rate", { precision: 8, scale: 2 }),
+  monthlyRate: decimal("monthly_rate", { precision: 10, scale: 2 }),
+  annualRate: decimal("annual_rate", { precision: 12, scale: 2 }),
+  setupFee: decimal("setup_fee", { precision: 8, scale: 2 }),
+  depositAmount: decimal("deposit_amount", { precision: 8, scale: 2 }),
+  currency: text("currency").notNull().default("INR"),
+  isActive: boolean("is_active").default(true),
+  effectiveFrom: timestamp("effective_from").defaultNow(),
+  effectiveTo: timestamp("effective_to"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  packageIdx: index("pricing_package_idx").on(table.packageId),
+  franchiseIdx: index("pricing_franchise_idx").on(table.franchiseId),
+  districtIdx: index("pricing_district_idx").on(table.districtId),
+  branchIdx: index("pricing_branch_idx").on(table.branchId)
+}));
+
+// Client package assignments
+export const clientPackages = pgTable("client_packages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").notNull().references(() => clients.id),
+  packageId: uuid("package_id").notNull().references(() => carePackages.id),
+  pricingId: uuid("pricing_id").references(() => packagePricing.id),
+  carePlanId: uuid("care_plan_id").references(() => carePlans.id),
+  status: text("status").notNull().default("proposed"), // proposed, selected, active, suspended, cancelled
+  autoRecommended: boolean("auto_recommended").default(false),
+  recommendationReason: text("recommendation_reason"),
+  selectedBy: uuid("selected_by").references(() => users.id),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  billingFrequency: text("billing_frequency").default("monthly"), // hourly, monthly, annual
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("client_package_client_idx").on(table.clientId),
+  packageIdx: index("client_package_package_idx").on(table.packageId),
+  carePlanIdx: index("client_package_careplan_idx").on(table.carePlanId),
+  statusIdx: index("client_package_status_idx").on(table.status)
+}));
+
 // Relations
 export const organizationsRelations = relations(organizations, ({ many }) => ({
   franchises: many(franchises)
