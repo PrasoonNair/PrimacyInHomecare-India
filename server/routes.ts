@@ -1290,6 +1290,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initialize default KPIs for all roles
+  app.post('/api/kpis/initialize-defaults', authenticateToken, authorize(["SUPER_ADMIN"]), async (req, res) => {
+    try {
+      const userId = req.user?.id;
+      
+      // Define default KPIs for each role
+      const defaultKPIs = [
+        // Super Admin KPIs
+        { name: "System Uptime", description: "System availability percentage", category: "operational", formula: "uptime_hours / total_hours * 100", target: 99.5, threshold: 95, unit: "%", frequency: "daily", roleCode: "super-admin", weight: 1.0 },
+        { name: "Revenue Growth", description: "Monthly revenue growth rate", category: "financial", formula: "(current_month - previous_month) / previous_month * 100", target: 15, threshold: 10, unit: "%", frequency: "monthly", roleCode: "super-admin", weight: 1.0 },
+        { name: "Franchise Expansion", description: "New franchises acquired", category: "operational", formula: "count(new_franchises)", target: 3, threshold: 2, unit: "count", frequency: "quarterly", roleCode: "super-admin", weight: 0.8 },
+        { name: "User Satisfaction", description: "Overall system user satisfaction", category: "quality", formula: "avg(satisfaction_score)", target: 4.5, threshold: 4.0, unit: "rating", frequency: "monthly", roleCode: "super-admin", weight: 1.0 },
+        
+        // Franchise Owner KPIs
+        { name: "District Revenue", description: "Total revenue across all districts", category: "financial", formula: "sum(district_revenue)", target: 1000000, threshold: 800000, unit: "INR", frequency: "monthly", roleCode: "franchise-owner", weight: 1.0 },
+        { name: "Client Satisfaction", description: "Franchise-wide client satisfaction", category: "quality", formula: "avg(client_satisfaction)", target: 4.7, threshold: 4.2, unit: "rating", frequency: "monthly", roleCode: "franchise-owner", weight: 1.0 },
+        { name: "Staff Retention", description: "Staff retention rate across franchise", category: "operational", formula: "(retained_staff / total_staff) * 100", target: 90, threshold: 85, unit: "%", frequency: "quarterly", roleCode: "franchise-owner", weight: 0.9 },
+        { name: "New Client Acquisition", description: "New clients onboarded", category: "operational", formula: "count(new_clients)", target: 50, threshold: 40, unit: "count", frequency: "monthly", roleCode: "franchise-owner", weight: 0.8 },
+        
+        // District Manager KPIs
+        { name: "Branch Performance", description: "Average performance across branches", category: "operational", formula: "avg(branch_performance_score)", target: 85, threshold: 80, unit: "%", frequency: "monthly", roleCode: "district-manager", weight: 1.0 },
+        { name: "Staff Utilization", description: "Staff utilization rate", category: "operational", formula: "(billable_hours / available_hours) * 100", target: 85, threshold: 75, unit: "%", frequency: "weekly", roleCode: "district-manager", weight: 1.0 },
+        { name: "Cost Per Visit", description: "Average cost per client visit", category: "financial", formula: "total_costs / total_visits", target: 500, threshold: 600, unit: "INR", frequency: "monthly", roleCode: "district-manager", weight: 0.9 },
+        { name: "Quality Compliance", description: "Quality standards compliance rate", category: "compliance", formula: "(compliant_visits / total_visits) * 100", target: 95, threshold: 90, unit: "%", frequency: "monthly", roleCode: "district-manager", weight: 1.0 },
+        
+        // Branch Manager KPIs
+        { name: "Client Visits Completed", description: "Percentage of scheduled visits completed", category: "operational", formula: "(completed_visits / scheduled_visits) * 100", target: 98, threshold: 95, unit: "%", frequency: "daily", roleCode: "branch-manager", weight: 1.0 },
+        { name: "Staff Productivity", description: "Average staff productivity score", category: "operational", formula: "avg(staff_productivity)", target: 90, threshold: 85, unit: "%", frequency: "weekly", roleCode: "branch-manager", weight: 1.0 },
+        { name: "Client Complaints", description: "Number of client complaints", category: "quality", formula: "count(complaints)", target: 2, threshold: 5, unit: "count", frequency: "monthly", roleCode: "branch-manager", weight: 0.8 },
+        { name: "Documentation Rate", description: "Care documentation completion rate", category: "compliance", formula: "(documented_visits / total_visits) * 100", target: 100, threshold: 95, unit: "%", frequency: "weekly", roleCode: "branch-manager", weight: 0.9 },
+        
+        // Support Coordinator KPIs
+        { name: "Care Plan Approval Time", description: "Average time to approve care plans", category: "operational", formula: "avg(approval_time_hours)", target: 24, threshold: 48, unit: "hours", frequency: "weekly", roleCode: "support-coordinator", weight: 1.0 },
+        { name: "Care Plan Quality", description: "Care plan quality score", category: "quality", formula: "avg(care_plan_quality)", target: 4.5, threshold: 4.0, unit: "rating", frequency: "monthly", roleCode: "support-coordinator", weight: 1.0 },
+        { name: "Client Assessments", description: "Number of assessments completed", category: "operational", formula: "count(assessments)", target: 20, threshold: 15, unit: "count", frequency: "monthly", roleCode: "support-coordinator", weight: 0.8 },
+        { name: "Family Satisfaction", description: "Family satisfaction with coordination", category: "quality", formula: "avg(family_satisfaction)", target: 4.6, threshold: 4.2, unit: "rating", frequency: "monthly", roleCode: "support-coordinator", weight: 0.9 },
+        
+        // Admin KPIs
+        { name: "Enquiry Response Time", description: "Average response time to enquiries", category: "operational", formula: "avg(response_time_minutes)", target: 30, threshold: 60, unit: "minutes", frequency: "daily", roleCode: "admin", weight: 1.0 },
+        { name: "Data Accuracy", description: "Client data accuracy percentage", category: "quality", formula: "(accurate_records / total_records) * 100", target: 99, threshold: 95, unit: "%", frequency: "weekly", roleCode: "admin", weight: 1.0 },
+        { name: "Processing Efficiency", description: "Administrative processing efficiency", category: "operational", formula: "(processed_items / total_items) * 100", target: 95, threshold: 90, unit: "%", frequency: "weekly", roleCode: "admin", weight: 0.9 },
+        { name: "System Usage", description: "System utilization rate", category: "operational", formula: "active_users / total_users * 100", target: 85, threshold: 75, unit: "%", frequency: "weekly", roleCode: "admin", weight: 0.8 },
+        
+        // Nurse KPIs
+        { name: "Clinical Documentation", description: "Clinical documentation completion rate", category: "compliance", formula: "(documented_visits / total_visits) * 100", target: 100, threshold: 98, unit: "%", frequency: "daily", roleCode: "nurse", weight: 1.0 },
+        { name: "Medication Accuracy", description: "Medication administration accuracy", category: "quality", formula: "(correct_medications / total_medications) * 100", target: 100, threshold: 99, unit: "%", frequency: "daily", roleCode: "nurse", weight: 1.0 },
+        { name: "Client Health Outcomes", description: "Improvement in client health metrics", category: "quality", formula: "avg(health_improvement_score)", target: 4.0, threshold: 3.5, unit: "rating", frequency: "monthly", roleCode: "nurse", weight: 1.0 },
+        { name: "Visit Punctuality", description: "On-time visit completion rate", category: "operational", formula: "(on_time_visits / total_visits) * 100", target: 95, threshold: 90, unit: "%", frequency: "weekly", roleCode: "nurse", weight: 0.8 },
+        
+        // Carer KPIs
+        { name: "Visit Completion Rate", description: "Percentage of scheduled visits completed", category: "operational", formula: "(completed_visits / scheduled_visits) * 100", target: 98, threshold: 95, unit: "%", frequency: "daily", roleCode: "carer", weight: 1.0 },
+        { name: "Client Satisfaction", description: "Client satisfaction with care delivery", category: "quality", formula: "avg(client_satisfaction)", target: 4.8, threshold: 4.5, unit: "rating", frequency: "monthly", roleCode: "carer", weight: 1.0 },
+        { name: "Safety Incidents", description: "Number of safety incidents reported", category: "quality", formula: "count(safety_incidents)", target: 0, threshold: 1, unit: "count", frequency: "monthly", roleCode: "carer", weight: 0.9 },
+        { name: "Travel Efficiency", description: "Travel time efficiency", category: "operational", formula: "(direct_travel_time / actual_travel_time) * 100", target: 85, threshold: 75, unit: "%", frequency: "weekly", roleCode: "carer", weight: 0.7 },
+        
+        // Family Member KPIs
+        { name: "Communication Frequency", description: "Regular communication with care team", category: "operational", formula: "count(communications)", target: 4, threshold: 2, unit: "count", frequency: "weekly", roleCode: "family-member", weight: 0.8 },
+        { name: "Care Plan Participation", description: "Participation in care planning", category: "quality", formula: "(attended_meetings / total_meetings) * 100", target: 80, threshold: 60, unit: "%", frequency: "monthly", roleCode: "family-member", weight: 0.9 },
+        { name: "Feedback Responsiveness", description: "Response rate to feedback requests", category: "operational", formula: "(responses / requests) * 100", target: 90, threshold: 70, unit: "%", frequency: "monthly", roleCode: "family-member", weight: 0.7 },
+        { name: "Overall Satisfaction", description: "Overall satisfaction with care service", category: "quality", formula: "avg(satisfaction_score)", target: 4.7, threshold: 4.3, unit: "rating", frequency: "monthly", roleCode: "family-member", weight: 1.0 }
+      ];
+
+      // Get all roles
+      const roles = await storage.getRoles();
+      const roleMap = new Map(roles.map(role => [role.code, role.id]));
+
+      const createdKPIs = [];
+      const roleAssignments = [];
+
+      // Create KPIs and collect role assignments
+      for (const kpiData of defaultKPIs) {
+        const { roleCode, weight, ...kpiInfo } = kpiData;
+        
+        // Create KPI
+        const newKpi = await storage.createKpi({
+          ...kpiInfo,
+          createdBy: userId
+        });
+        createdKPIs.push(newKpi);
+
+        // Collect role assignment
+        const roleId = roleMap.get(roleCode);
+        if (roleId) {
+          roleAssignments.push({
+            roleId,
+            kpiId: newKpi.id,
+            weight,
+            assignedBy: userId
+          });
+        }
+      }
+
+      // Assign KPIs to roles
+      for (const assignment of roleAssignments) {
+        await storage.assignKpiToRole(
+          assignment.roleId,
+          assignment.kpiId,
+          assignment.weight,
+          assignment.assignedBy
+        );
+      }
+
+      res.json({
+        message: 'Default KPIs initialized successfully',
+        kpisCreated: createdKPIs.length,
+        roleAssignments: roleAssignments.length
+      });
+    } catch (error: any) {
+      console.error('Error initializing default KPIs:', error);
+      res.status(500).json({ error: 'Failed to initialize default KPIs' });
+    }
+  });
+
   // Email Management Routes
   app.get('/api/emails/accounts', authenticateToken, async (req, res) => {
     try {
