@@ -1,0 +1,435 @@
+# In‑Home Care CMS (India) – Complete Developer Overview
+
+**Scope:** New greenfield build of a multi‑tenant, franchise‑enabled Case & Business Management System for In‑Home Care in India. Incorporates full role hierarchy, deep role functionalities, end‑to‑end Client Journey, compliance, reporting, integrations, and DevOps.
+
+---
+
+## 1) System Goals & Non‑Goals
+
+**Goals**
+
+* Deliver efficient, compliant in‑home care operations across India with a **Franchise** layer mapped to **postcodes**.
+* Provide end‑to‑end **Client Journey** from enquiry → referral → assessment → care plan → approval → agreement → deposit → rostering → service delivery → notes → live visibility → review.
+* Enforce **RBAC** with geo‑scoped access (franchise/postcode → district → branch) and auditability.
+* Automate billing, payroll, compliance alerts, and communications to maximize service quality and margin.
+
+**Non‑Goals**
+
+* EMR/EHR replacement for hospitals (we store essential care notes, not full EMR).
+* Offline‑first beyond basic cached forms. (Future: offline packs for carers.)
+
+---
+
+## 2) Organisation Model & Roles
+
+### 2.1 Hierarchy (India – Franchise Model)
+
+* **Super Admin** (Org‑wide)
+
+  * **Franchise** (allocated to postcode ranges; owns territories)
+
+    * **CEO / Managing Director** (per franchise or org‑wide)
+
+      * **Finance Manager** (accounts, billing, payroll)
+      * **HR Manager** (recruitment, compliance)
+      * **District / State Ops Manager**
+
+        * **Branch Admin / Operations Executive**
+
+          * **Support Coordinator / Case Manager**
+
+            * **Allied Health Professional** (RN, Physio, SW, etc.)
+
+              * **Carer / Attendant** (Home Health Aide)
+
+                * **Client** (Care Recipient)
+
+                  * **Family Member / Responsible Person**
+
+### 2.2 Role Functionalities (High‑Resolution)
+
+(Implementation detail to guide screens, APIs, and permissions.)
+
+**Super Admin**
+
+* Tenant/franchise provisioning; postcode range allocation; global settings.
+* System permissions, feature flags, pricing matrices; integration keys.
+* Org‑wide dashboards, cross‑franchise benchmarking, incident oversight.
+* Data retention policies; legal holds; super‑override with audit shadow.
+
+**Franchise Manager**
+
+* Manage territory (postcodes → districts → branches); appoint CEOs/DMs/Admins.
+* Franchise P\&L, royalty %, compliance scorecards; territory SLA governance.
+* Auto‑routing of enquiries/referrals to local branches; exception handling.
+
+**CEO / Managing Director**
+
+* Strategic dashboards (growth, margin, churn, NPS, compliance heatmap).
+* Budget approvals; expansion and staffing plans; exception reports.
+
+**Finance Manager**
+
+* Billing (care logs → invoices), GST e‑invoice, collections; ageing & dunning.
+* Payroll (rosters → timesheets), allowances (travel, night), PF/ESI.
+* Vendor payables (labs/doctors/equipment), cost centers, profitability by district/service.
+
+**HR Manager**
+
+* Recruitment ATS (job posts, screening, interviews, offers, onboarding).
+* Compliance vault: Aadhaar/PAN, PCC, medical fitness, license renewals.
+* Training LMS hooks; appraisal cycles; disciplinary & exit workflows.
+
+**District / State Ops Manager**
+
+* Daily ops: capacity view, roster approvals, incident triage, service recovery.
+* District KPIs: staff utilization, on‑time visits, missed services, client CSAT.
+
+**Branch Admin / Operations Executive**
+
+* Enquiry/Referral intake, client profile maintenance.
+* Rostering & backfill; shift confirmations; comms to staff/families.
+* Pre‑service checks (consent, agreement, deposit posted, staff compliance active).
+
+**Support Coordinator / Case Manager**
+
+* Assessments, goals, risks; multi‑disciplinary care plan builder with templates.
+* Service coordination; review cadence; outcome tracking; escalation notes.
+
+**Allied Health Professional**
+
+* View assigned clients; structured clinical notes; attachment uploads; orders/referrals.
+* Flag deterioration; handover; discharge summaries.
+
+**Carer / Attendant**
+
+* Mobile app: clock‑in/out (geo‑tag), task checklist, observations, incident form.
+
+**Client**
+
+* View plan, schedule, assigned staff; provide feedback; request changes.
+
+**Family Member / RP**
+
+* Approve plans & service agreements; see live progress; chat; emergency contact.
+
+---
+
+## 3) Client Journey – End‑to‑End Workflow
+
+### CJ‑1 Enquiry & Triage
+
+* Sources: website, hotline, hospital, franchise referral, walk‑in.
+* Auto‑assign by postcode → nearest branch; acknowledge via SMS/Email/WhatsApp.
+* DPDP consent checkpoint; duplicate detection (Aadhaar/phone/email).
+
+### CJ‑2 Referral Intake
+
+* Admin captures demographics, history, support needs; documents upload.
+* Support Coordinator auto‑assigned; status: *Pending → Active → Assessed*.
+
+### CJ‑3 Assessment & Care Planning
+
+* In‑home/tele assessment; risk & goals; provider mix (nursing/physio/attendant).
+* Plan builder with templates & AI hints; costed schedule; outcome targets.
+* Family review → e‑signature; version lock; change log.
+
+### CJ‑4 Service Agreement
+
+* Auto‑generated from plan; rates, SLAs, cancellations, dispute terms.
+* E‑sign; timestamped; stored in client record.
+
+### CJ‑5 Initial Deposit / Payment
+
+* Finance auto‑invoice deposit; payment via UPI/netbanking/card; webhook confirm.
+* Gate to unlock rostering only after **PAID**; exceptions require manager override with reason.
+
+### CJ‑6 Allocation & Rostering
+
+* Auto‑match staff (skills, compliance, proximity, language, gender preferences).
+* District Manager approves; family notified; Support Coordinator finalizes.
+
+### CJ‑7 Service Delivery & Notes
+
+* Staff mobile app: visit start/end (geo), tasks, vitals, notes (voice‑to‑text), photos (if consented).
+* Auto‑tag notes to plan goals; missing notes alert; incident quick‑create.
+
+### CJ‑8 Live View & Transparency
+
+* Real‑time tiles for Today’s Visits, Completed vs Planned, Exceptions, Compliance.
+* Visibility matrix: Case Manager, Family, Branch Admin, District/Franchise/CEO as read‑downstream.
+
+### CJ‑9 Emergency & In‑App Communication
+
+* Emergency button → notify Case Manager + Family; create Emergency Case; runbook prompts.
+* Secure chat (1:1 & team channel per client) + voice/video; broadcast for urgent backfill.
+* All comms archived; linkable to incident or plan items.
+
+### CJ‑10 Review & Continuous Improvement
+
+* Monthly summary to family; outcomes vs goals; proposed adjustments; re‑approval if needed.
+
+---
+
+## 4) Data Model (Core Entities)
+
+**Tenant & Geo**
+
+* `organisation` (org‑level settings)
+* `franchise` { id, name, postcode\_ranges\[], royalty\_rate, status }
+* `district` { id, name, franchise\_id }
+* `branch` { id, name, district\_id, address }
+
+**Identity & RBAC**
+
+* `user` { id, name, phone, email, role\_id, branch\_id, district\_id, franchise\_id }
+* `role` { id, code, permissions\[] }
+* `permission` { id, action, scope }
+* `user_scope_override` (optional narrowing/widening by postcode/district)
+
+**Client Lifecycle**
+
+* `enquiry` { id, source, postcode, contact, status, created\_by }
+* `referral` { id, enquiry\_id?, client\_id?, details, status }
+* `client` { id, demographics, identifiers (aadhaar/pan), preferences }
+* `consent` { id, client\_id, type, file\_url, signed\_at }
+* `assessment` { id, client\_id, assessor\_id, findings, risks }
+* `care_plan` { id, client\_id, version, goals\[], services\[], status }
+* `service_agreement` { id, client\_id, care\_plan\_id, terms, signed\_at }
+
+**Finance**
+
+* `invoice` { id, client\_id, care\_plan\_id, type (deposit/periodic), amount, status }
+* `payment` { id, invoice\_id, provider, txn\_ref, amount, status, received\_at }
+* `price_book` { service\_code, rate, unit } (franchise/district overrides)
+* `royalty_ledger` { franchise\_id, base\_revenue, rate, royalty\_amount, period }
+
+**Workforce & Rostering**
+
+* `staff` { id, role\_type, skills\[], languages\[], compliance\_status }
+* `staff_compliance` { staff\_id, type (PCC, license, medical), valid\_till, file\_url }
+* `availability` { staff\_id, slots\[] }
+* `roster` { id, client\_id, start, end, service\_code, assigned\_staff\_id, status }
+* `timesheet` { id, roster\_id, clock\_in, clock\_out, geo\_in, geo\_out }
+* `travel_log` { timesheet\_id, km, start\_geo, end\_geo }
+
+**Service Delivery**
+
+* `care_note` { id, roster\_id, author\_id, note\_type, goals\_tag\[], content, attachments\[] }
+* `incident` { id, client\_id, type, severity, created\_by, actions\[], status }
+* `communication` { id, thread\_id, participants\[], body, type, created\_at }
+
+**Audit & Settings**
+
+* `audit_log` { id, actor\_id, action, entity, entity\_id, before, after, ts }
+* `feature_flag`, `org_setting`, `notification_pref`
+
+---
+
+## 5) RBAC & Data Access Rules
+
+* **Row‑Level Security (RLS)** keyed by `franchise_id`/`district_id`/`branch_id` and by **postcode** on client/referral.
+* **Permission scopes**: `READ`, `WRITE`, `APPROVE`, `FINANCE_VIEW`, `FINANCE_EDIT`, `HR_VIEW`, `HR_EDIT`, `COMPLIANCE_ADMIN`, `SUPER_OVERRIDE`.
+* **Visibility matrix** (examples):
+
+  * Family: read own client, approve plan/agreement, view notes (redactions possible).
+  * Carer/Allied Health: only assigned client visits & forms; no finance.
+  * Admin: branch clients/staff; no org‑wide finance/HR.
+  * Franchise: all data within postcodes; cannot access other franchises.
+  * Super Admin: all.
+
+---
+
+## 6) API Surface (Representative)
+
+Base path: `/api/v1`
+
+**Identity & Auth**
+
+* `POST /auth/login` (OIDC/Keycloak front‑channel)
+* `GET /me` (roles, scopes, geo context)
+
+**Franchise & Geo**
+
+* `POST /franchises` / `GET /franchises/:id`
+* `POST /franchises/:id/postcodes` (allocate ranges)
+* `GET /franchises/:id/dashboard`
+
+**Client Journey**
+
+* `POST /enquiries`
+* `POST /referrals` (from enquiry or direct)
+* `POST /assessments`
+* `POST /care-plans` / `POST /care-plans/:id/submit`
+* `POST /care-plans/:id/approve` (family e‑sign webhook)
+* `POST /service-agreements` (generate from plan)
+* `POST /invoices` (deposit)
+* `POST /payments/webhook` (Razorpay/PayU)
+* `POST /rosters/auto-allocate`
+* `POST /rosters/:id/approve`
+* `POST /care-notes`
+* `POST /incidents`
+* `POST /communications` (chat, attachments)
+
+**Finance & HR**
+
+* `GET /reports/profitability?scope=franchise|district|branch&period=…`
+* `POST /payroll/run`
+* `POST /gst/einvoice`
+* `POST /hr/staff` / `POST /hr/staff/:id/compliance`
+
+**Search & Export**
+
+* `GET /search?q=…&scope=client|staff|note|incident`
+* `POST /export/pdf` (care plan, agreement, invoice)
+
+**Audit**
+
+* `GET /audit?entity=…&id=…`
+
+---
+
+## 7) Workflow Engines & Automation
+
+* **BPMN/Rules** service to orchestrate Client Journey stages with guards:
+
+  * Block roster until: `consent_signed ∧ agreement_signed ∧ deposit_paid ∧ staff_compliant`.
+  * Auto‑escalate incidents ≥ severity 3 to District Manager + Family.
+* **Schedulers** for reminders: expiries, reviews (30/60/90 day), unpaid invoices.
+* **Auto‑matching** engine: skills, proximity, language, gender preference, compliance freshness, cost.
+
+---
+
+## 8) Dashboards & UI (Key Widgets)
+
+**Super Admin**: Franchise league table, compliance heatmap, incident funnel, revenue by geography, SLA breaches.
+
+**Franchise**: Territory P\&L, royalty due, active clients, staffing capacity, overdue compliance.
+
+**CEO**: Roll‑up KPIs, trend lines, exception reports, expansion simulator.
+
+**District Manager**: Today’s Visits, roster gaps, missed visits, staff utilization, NPS/CSAT.
+
+**Admin**: Intake queue, approvals needed, today’s roster, backfills, pending consents.
+
+**Support Coordinator**: Plans awaiting approval, outcomes tracker, overdue reviews, incidents.
+
+**Allied Health/Carer (Mobile)**: My shifts, start/end, tasks, notes, emergency, chat.
+
+**Family/Client (Portal/App)**: Plan & schedule, live visit status, notes view, approvals, chat, payments.
+
+---
+
+## 9) Compliance (India)
+
+* **DPDP 2023**: lawful basis, purpose limitation, access controls, data minimisation, breach notifications.
+* **Healthcare**: consent logs; redaction controls for sensitive data; audit trails immutable (WORM store).
+* **Labour**: timesheets, overtime/allowances; payslips; PF/ESI; contractor vs employee flags.
+* **Tax**: GST e‑invoice; franchise royalty ledger; statutory reports.
+* **Security**: encryption at rest (PG crypto / KMS), in transit (TLS 1.2+), secrets vault; device trust for staff app.
+
+---
+
+## 10) Non‑Functional Requirements
+
+* **Scalability**: 10k concurrent staff app users; 1M monthly API calls; horizontal autoscaling.
+* **Performance**: P95 < 300ms for read APIs; P95 < 600ms for write; roster auto‑match < 3s.
+* **Availability**: 99.9% monthly; read‑only degrade mode; circuit breakers for integrations.
+* **Observability**: structured logs, metrics (RED/USE), distributed tracing; audit stream to SIEM.
+* **i18n**: English, Malayalam, Hindi; locale‑aware dates/numbers.
+* **Accessibility**: WCAG 2.1 AA; large‑tap mobile targets; offline draft notes (phase 2).
+
+---
+
+## 11) Integrations
+
+* **Identity Verification**: Aadhaar/PAN (where permissible via partner APIs).
+* **PCC**: State Police/Passport office APIs or manual upload & status tracking.
+* **Payments**: Razorpay/PayU; UPI intents; webhooks for reconciliation.
+* **Messaging**: SMS/WhatsApp gateway (transactional templates); email (SMTP/API).
+* **Video**: WebRTC/SDK for in‑app calls.
+* **Docs**: e‑sign provider; PDF service for agreements, plans, invoices.
+
+---
+
+## 12) Dev Architecture & Tech Stack
+
+* **Frontend**: React + TypeScript; Mobile staff app (React Native); Tailwind UI; form schema via Zod.
+* **Backend**: Java 21 + Spring Boot 3; GraphQL (query) + REST (commands); MapStruct; Flyway.
+* **DB**: PostgreSQL 16; RLS; JSONB for flexible forms; partitions for audit/care\_notes.
+* **Cache/Queue**: Redis; Kafka (events: care\_note.created, payment.received, incident.opened).
+* **Auth**: Keycloak (OIDC), RBAC claims with geo scopes.
+* **Storage**: S3‑compatible object store; signed URLs; WORM bucket for audit.
+
+---
+
+## 13) CI/CD & Environments
+
+* **Env**: dev → staging → UAT → prod; feature flags; seed data per role for demos.
+* **Pipelines**: unit + contract tests; SAST/DAST; infra as code (Terraform); blue/green deploys.
+* **Secrets**: Vault/SM; rotation policy; zero secrets in code.
+
+---
+
+## 14) Testing Strategy & Seed Accounts
+
+* **Testing**: unit, integration, contract (PACT), e2e (Playwright), load (k6), chaos (resilience), accessibility.
+* **Seed logins** (masked passwords):
+
+  * superadmin\@demo
+  * franchise.kochi\@demo (postcodes 6820xx–6820yy)
+  * ceo\@demo
+  * district.kottayam\@demo
+  * admin.ktym\@demo
+  * sc.ktym\@demo
+  * rn.ktym\@demo
+  * carer.ktym\@demo
+  * family.ktym\@demo
+
+---
+
+## 15) Acceptance Criteria (MVP)
+
+1. Super Admin can create a Franchise, allocate postcode ranges, and delegate roles.
+2. Enquiry → Agreement → Deposit → Roster is **guarded** by checks; no roster before deposit & consents.
+3. Staff with expired compliance cannot be allocated (hard block with override + reason & audit).
+4. Family can e‑sign plan & agreement and see live visit status and notes within 1 minute of submission.
+5. Finance can generate GST‑compliant invoices; payments reconcile via webhook within 60s.
+6. District dashboard shows real‑time “Today’s Visits”, “Roster Gaps”, “Incidents”, “Utilization”.
+7. Mobile app supports geo clock‑in/out, task checklist, notes (voice‑to‑text), emergency.
+8. All actions are auditable with actor, timestamp, before/after snapshot.
+
+---
+
+## 16) Phased Delivery Plan
+
+**Phase 1 (12–16 weeks)**: RBAC + Geo/RLS; Client Journey CJ‑1→CJ‑6; billing deposit; rostering; mobile basics; dashboards for Admin/District; audit & consent.
+
+**Phase 2 (8–12 weeks)**: CJ‑7→CJ‑10; payroll; GST e‑invoice; franchise royalty; HR compliance automation; family portal; messaging & video; incident runbooks.
+
+**Phase 3 (ongoing)**: Advanced analytics, AI suggestions (auto‑match improvements, risk prediction), offline mode, integrations expansion.
+
+---
+
+## 17) Risk Register (Initial)
+
+* PCC API variability by state → provide manual upload + SLA tracking fallback.
+* DPDP compliance & consent UX → legal review; configurable retention policies.
+* Geo fencing & RLS complexity → comprehensive test matrix; synthetic data.
+* Payment webhook reliability → idempotency keys; retry/backoff; ledger reconciliation.
+
+---
+
+## 18) Open Questions
+
+* Royalty model variations (flat %, tiered by revenue slabs, minimum guarantees)?
+* Family visibility redactions (which note fields to hide by default)?
+* Offline capabilities priority for carers (phase 2 vs 3)?
+
+---
+
+## 19) Appendices
+
+* **Glossary**: CJ (Client Journey), RLS, SLA, NPS/CSAT, WORM, DPDP.
+* **Sample JSON** for key endpoints (to be added during API design sprint).
+* **Wireframe list** for each role dashboard (to be produced next).
