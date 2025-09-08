@@ -8,6 +8,15 @@ import { MetricCard } from "@/components/ui/metric-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  RevenueAnalyticsWidget,
+  ServiceUtilizationWidget,
+  ClientAnalyticsWidget,
+  StaffPerformanceWidget,
+  PackageAnalyticsWidget,
+  OperationalStatusWidget
+} from "@/components/dashboard/advanced-analytics";
+import { ComplianceTracker, PaymentGatesWidget } from "@/components/automation-widgets";
 
 export default function FranchiseOwnerDashboard() {
   const { data: franchiseMetrics, isLoading: metricsLoading } = useQuery({
@@ -243,6 +252,25 @@ export default function FranchiseOwnerDashboard() {
       </Card>
 
       {/* Communications Dashboard */}
+      {/* Franchise Analytics Dashboard */}
+      <div className="space-y-6">
+        <h3 className="text-lg font-semibold text-foreground">Franchise Analytics & Performance</h3>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <RevenueAnalyticsWidget />
+          <ServiceUtilizationWidget />
+          <ClientAnalyticsWidget />
+          <StaffPerformanceWidget />
+          <PackageAnalyticsWidget />
+          <OperationalStatusWidget />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <ComplianceTracker />
+          <PaymentGatesWidget />
+        </div>
+      </div>
+
       <Card data-testid="card-franchise-communications">
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
