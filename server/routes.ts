@@ -1568,9 +1568,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const jobPosting = await storage.createJobPosting({
           ...jobPostingData,
-          franchiseId: user.franchiseId,
-          districtId: user.districtId,
-          branchId: user.branchId,
+          franchiseId: null, // Set to null for demo
+          districtId: null,  // Set to null for demo
+          branchId: null,    // Set to null for demo
           postedBy: user.id
         });
         
