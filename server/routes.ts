@@ -537,7 +537,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const user = req.user;
         const carePlan = await storage.approveCarePlan(req.params.id, user.id);
-        res.json(carePlan);
+        
+        // Auto-generate package recommendation after approval
+        try {
+          const recommendation = await storage.recommendPackageForCarePlan(req.params.id);
+          const clientPackage = await storage.autoAssignPackageToClient(carePlan.clientId, req.params.id);
+          
+          res.json({
+            carePlan,
+            packageRecommendation: {
+              ...recommendation,
+              assignmentId: clientPackage.id
+            }
+          });
+        } catch (packageError) {
+          console.warn("Failed to generate package recommendation:", packageError);
+          // Still return the approved care plan even if package recommendation fails
+          res.json({ carePlan });
+        }
       } catch (error) {
         console.error("Approve care plan error:", error);
         res.status(500).json({ error: "Failed to approve care plan" });
