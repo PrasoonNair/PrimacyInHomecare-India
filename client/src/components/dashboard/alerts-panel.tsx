@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertTriangle, Clock } from "lucide-react";
 
 export default function AlertsPanel() {
-  const { data: alerts = [], isLoading } = useQuery({
+  const { data: alerts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/dashboard/urgent-alerts"],
     refetchInterval: 30000
   });
@@ -39,15 +39,15 @@ export default function AlertsPanel() {
           className="bg-destructive text-destructive-foreground text-xs px-2 py-1 rounded-full animate-pulse"
           data-testid="badge-alerts-count"
         >
-          {alerts.length}
+          {Array.isArray(alerts) ? alerts.length : 0}
         </span>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          {alerts.length === 0 ? (
+          {Array.isArray(alerts) && alerts.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">No urgent alerts</p>
           ) : (
-            alerts.map((alert: any, index: number) => {
+            Array.isArray(alerts) && alerts.map((alert: any, index: number) => {
               const isIncident = alert.type === "incident";
               const bgColor = isIncident ? "bg-destructive/5 border-destructive/20" : "bg-yellow-50 border-yellow-200";
               const iconColor = isIncident ? "text-destructive" : "text-yellow-600";

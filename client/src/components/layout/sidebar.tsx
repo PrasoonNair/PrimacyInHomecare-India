@@ -8,7 +8,13 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
-  const { data: metrics } = useQuery({
+  interface SidebarMetrics {
+    activeClients?: number;
+    todaysVisits?: number;
+    pendingApprovals?: number;
+  }
+  
+  const { data: metrics = {} } = useQuery<SidebarMetrics>({
     queryKey: ["/api/dashboard/metrics"],
     refetchInterval: 30000 // Refresh every 30 seconds
   });

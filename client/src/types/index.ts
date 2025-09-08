@@ -1,5 +1,5 @@
-// Re-export types from shared schema
-export type {
+// Import and re-export types from shared schema
+import type {
   User,
   Client,
   Enquiry,
@@ -26,6 +26,34 @@ export type {
   InsertCareNote,
   InsertIncident
 } from "@shared/schema";
+
+export type {
+  User,
+  Client,
+  Enquiry,
+  CarePlan,
+  Roster,
+  CareNote,
+  Incident,
+  Role,
+  Staff,
+  Branch,
+  District,
+  Franchise,
+  Invoice,
+  Payment,
+  Timesheet,
+  Assessment,
+  StaffCompliance,
+  AuditLog,
+  InsertUser,
+  InsertClient,
+  InsertEnquiry,
+  InsertCarePlan,
+  InsertRoster,
+  InsertCareNote,
+  InsertIncident
+};
 
 // Additional frontend-specific types
 export interface DashboardMetrics {
