@@ -104,10 +104,10 @@ export default function ActivityFeed() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {activities.length === 0 ? (
+            {Array.isArray(activities) && activities.length === 0 ? (
               <p className="text-muted-foreground text-center py-4">No recent activities</p>
             ) : (
-              activities.map((activity: any, index: number) => (
+              Array.isArray(activities) && activities.map((activity: any, index: number) => (
                 <div 
                   key={activity.id || index} 
                   className="flex items-start space-x-3 pb-3 border-b border-border last:border-b-0"

@@ -2,8 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Users, Calendar, UserCheck, IndianRupee, TrendingUp, TrendingDown, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
+interface DashboardMetrics {
+  activeClients?: number;
+  todaysVisits?: number;
+  staffUtilization?: number;
+  monthlyRevenue?: number;
+}
+
 export default function MetricsCards() {
-  const { data: metrics, isLoading } = useQuery({
+  const { data: metrics = {}, isLoading } = useQuery<DashboardMetrics>({
     queryKey: ["/api/dashboard/metrics"],
     refetchInterval: 30000
   });

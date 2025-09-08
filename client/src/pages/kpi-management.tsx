@@ -446,11 +446,15 @@ export default function KpiManagement() {
                             name: kpi.name,
                             target: kpi.target ?? 0,
                             category: kpi.category,
-                            frequency: kpi.frequency,
-                            unit: kpi.unit,
-                            isHigherBetter: kpi.isHigherBetter,
+                            frequency: kpi.frequency as "daily" | "weekly" | "monthly" | "quarterly" | "yearly",
+                            unit: kpi.unit || "",
+                            isHigherBetter: true, // default value since not in schema
                             description: kpi.description || "",
-                            thresholds: kpi.thresholds
+                            thresholds: kpi.threshold ? {
+                              critical: kpi.threshold,
+                              warning: kpi.threshold * 0.8,
+                              good: kpi.threshold * 1.2
+                            } : undefined
                           });
                         }}
                         data-testid={`button-edit-${kpi.id}`}

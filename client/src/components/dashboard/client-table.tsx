@@ -91,8 +91,8 @@ export default function ClientTable() {
   };
 
   // Enhance clients with roster data
-  const enhancedClients: ClientTableRow[] = clients.map((client: Client) => {
-    const roster = todaysRosters.find((r: any) => r.clientId === client.id);
+  const enhancedClients: ClientTableRow[] = Array.isArray(clients) ? clients.map((client: any) => {
+    const roster = Array.isArray(todaysRosters) ? todaysRosters.find((r: any) => r.clientId === client.id) : null;
     const priority = Math.random() > 0.7 ? "High" : Math.random() > 0.5 ? "Medium" : "Low";
     
     return {
@@ -101,7 +101,7 @@ export default function ClientTable() {
       assignedStaff: roster?.staff?.user?.name || "Not assigned",
       priority
     };
-  });
+  }) : [];
 
   if (isLoading) {
     return (
