@@ -1,12 +1,15 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
-import { UserPlus, Calendar, Clock, CheckCircle, Phone, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { BrandedHeader } from "@/components/branded-header";
+import { UserPlus, Calendar, Clock, CheckCircle, Phone, FileText, BarChart3, Settings, MessageSquare, Search, CalendarPlus, AlertCircle, Users } from "lucide-react";
 
 export default function AdminDashboard() {
-  const { data: metrics } = useQuery({
-    queryKey: ['/api/dashboard/metrics'],
+  const { data: adminMetrics } = useQuery({
+    queryKey: ['/api/admin/metrics'],
     queryFn: async () => {
-      const res = await fetch('/api/dashboard/metrics', {
+      const res = await fetch('/api/admin/metrics', {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
       });
       return res.json();
@@ -16,9 +19,23 @@ export default function AdminDashboard() {
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Administrative Dashboard</h1>
-          <p className="text-muted-foreground">Client intake, scheduling, and administrative operations</p>
+        <BrandedHeader 
+          title="Administration" 
+          subtitle="Client management and operational oversight" 
+        />
+        <div className="space-x-2">
+          <Button variant="outline" data-testid="button-client-search">
+            <Search className="h-4 w-4 mr-2" />
+            Client Search
+          </Button>
+          <Button variant="outline" data-testid="button-schedule-appointment">
+            <CalendarPlus className="h-4 w-4 mr-2" />
+            Schedule Appointment
+          </Button>
+          <Button data-testid="button-admin-settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
         </div>
       </div>
 
@@ -140,36 +157,138 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Performance Metrics */}
-      <Card data-testid="card-performance-metrics">
-        <CardHeader>
-          <CardTitle>Administrative Performance</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="text-center p-4 bg-green-50 rounded">
-              <div className="text-2xl font-bold text-green-600">94%</div>
-              <div className="text-sm text-green-800">Processing Accuracy</div>
-              <div className="text-xs text-muted-foreground mt-1">This month</div>
+      {/* Admin KPIs & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-admin-kpis">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BarChart3 className="h-5 w-5" />
+              <span>Administrative KPIs</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Processing Accuracy</span>
+                <span className="text-sm font-medium text-green-600">94%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Conversion Rate</span>
+                <span className="text-sm font-medium text-green-600">89%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Documentation Score</span>
+                <span className="text-sm font-medium text-green-600">96%</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm">Response Time</span>
+                <span className="text-sm font-medium text-amber-600">2.3hrs</span>
+              </div>
             </div>
-            <div className="text-center p-4 bg-blue-50 rounded">
-              <div className="text-2xl font-bold text-blue-600">2.3h</div>
-              <div className="text-sm text-blue-800">Avg Response Time</div>
-              <div className="text-xs text-muted-foreground mt-1">Enquiry to contact</div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-quick-actions">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-add-client">
+                <UserPlus className="w-5 h-5 mb-1" />
+                <span className="text-xs">Add Client</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-process-documents">
+                <FileText className="w-5 h-5 mb-1" />
+                <span className="text-xs">Process Documents</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-verify-insurance">
+                <CheckCircle className="w-5 h-5 mb-1" />
+                <span className="text-xs">Verify Insurance</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col" data-testid="button-follow-up-call">
+                <Phone className="w-5 h-5 mb-1" />
+                <span className="text-xs">Follow-up Call</span>
+              </Button>
             </div>
-            <div className="text-center p-4 bg-purple-50 rounded">
-              <div className="text-2xl font-bold text-purple-600">89%</div>
-              <div className="text-sm text-purple-800">Conversion Rate</div>
-              <div className="text-xs text-muted-foreground mt-1">Enquiry to client</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Communications & Performance */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card data-testid="card-admin-communications">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <MessageSquare className="h-5 w-5" />
+              <span>Administrative Updates</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="p-3 bg-red-50 rounded border-l-4 border-red-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-red-800">Urgent: Documentation Overdue</p>
+                    <p className="text-xs text-red-600">3 client assessments need immediate completion</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-process-urgent-docs">
+                    <FileText className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="p-3 bg-amber-50 rounded border-l-4 border-amber-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-amber-800">Insurance Verification</p>
+                    <p className="text-xs text-amber-600">5 pending verifications need follow-up</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-verify-insurance-urgent">
+                    <CheckCircle className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm font-medium text-blue-800">Client Feedback</p>
+                    <p className="text-xs text-blue-600">New testimonials and service reviews</p>
+                  </div>
+                  <Button variant="outline" size="sm" data-testid="button-review-feedback">
+                    <MessageSquare className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
             </div>
-            <div className="text-center p-4 bg-orange-50 rounded">
-              <div className="text-2xl font-bold text-orange-600">96%</div>
-              <div className="text-sm text-orange-800">Documentation Score</div>
-              <div className="text-xs text-muted-foreground mt-1">Completeness rate</div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-performance-metrics">
+          <CardHeader>
+            <CardTitle>Performance Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="text-center p-4 bg-green-50 rounded cursor-pointer hover:bg-green-100 transition-colors" data-testid="stat-processing-accuracy">
+                <div className="text-xl font-bold text-green-600">94%</div>
+                <div className="text-sm text-green-800">Processing Accuracy</div>
+              </div>
+              <div className="text-center p-4 bg-blue-50 rounded cursor-pointer hover:bg-blue-100 transition-colors" data-testid="stat-response-time">
+                <div className="text-xl font-bold text-blue-600">2.3h</div>
+                <div className="text-sm text-blue-800">Response Time</div>
+              </div>
+              <div className="text-center p-4 bg-purple-50 rounded cursor-pointer hover:bg-purple-100 transition-colors" data-testid="stat-conversion-rate">
+                <div className="text-xl font-bold text-purple-600">89%</div>
+                <div className="text-sm text-purple-800">Conversion Rate</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded cursor-pointer hover:bg-orange-100 transition-colors" data-testid="stat-documentation-score">
+                <div className="text-xl font-bold text-orange-600">96%</div>
+                <div className="text-sm text-orange-800">Documentation Score</div>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
