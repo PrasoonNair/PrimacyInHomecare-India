@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import Header from "@/components/layout/header";
 import Sidebar from "@/components/layout/sidebar";
 import MetricsCards from "@/components/dashboard/metrics-cards";
@@ -46,6 +47,11 @@ export default function Dashboard() {
                   <p className="text-muted-foreground mt-1" data-testid="text-page-subtitle">
                     Mumbai North District - Real-time Overview
                   </p>
+                  <div className="mt-2 flex space-x-4">
+                    <Link href="/exceptions" className="text-primary hover:underline text-sm">
+                      View Exception Dashboard →
+                    </Link>
+                  </div>
                 </div>
                 <div className="mt-4 sm:mt-0 flex space-x-3">
                   <button
