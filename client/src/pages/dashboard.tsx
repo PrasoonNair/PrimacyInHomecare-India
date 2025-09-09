@@ -10,6 +10,7 @@ import QuickActions from "@/components/dashboard/quick-actions";
 import ClientTable from "@/components/dashboard/client-table";
 import NewClientModal from "@/components/modals/new-client-modal";
 import { ProductivityDashboard } from "@/components/india-features/ProductivityDashboard";
+import { ComplianceDashboard } from "@/components/compliance/ComplianceDashboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 
@@ -77,9 +78,10 @@ export default function Dashboard() {
 
             {/* Main Dashboard Tabs */}
             <Tabs defaultValue="operations" className="mt-8">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="operations" data-testid="tab-operations">Operations</TabsTrigger>
                 <TabsTrigger value="productivity" data-testid="tab-productivity">Productivity Suite</TabsTrigger>
+                <TabsTrigger value="compliance" data-testid="tab-compliance">Compliance & ISO</TabsTrigger>
               </TabsList>
               
               <TabsContent value="operations" className="mt-6">
@@ -104,6 +106,10 @@ export default function Dashboard() {
               
               <TabsContent value="productivity" className="mt-6">
                 <ProductivityDashboard />
+              </TabsContent>
+              
+              <TabsContent value="compliance" className="mt-6">
+                <ComplianceDashboard />
               </TabsContent>
             </Tabs>
           </div>
