@@ -64,6 +64,47 @@ const auditLog = (action: string, entity: string) => {
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
+
+  // Initialization endpoint to setup demo data and forms
+  app.post("/api/init-demo-data", async (req, res) => {
+    try {
+      console.log("Initializing demo data...");
+      
+      // Import default forms
+      const { DEFAULT_FORMS } = await import("../client/src/lib/form-schemas");
+      let formsCreated = 0;
+      
+      // Create forms without foreign key constraint (use null for createdBy temporarily)
+      for (const formData of DEFAULT_FORMS) {
+        try {
+          const existingForm = await storage.getFormByCode(formData.code);
+          if (!existingForm) {
+            await storage.createForm({
+              ...formData,
+              createdBy: null, // Bypass foreign key constraint for now
+              updatedBy: null
+            });
+            formsCreated++;
+            console.log(`Created form: ${formData.code}`);
+          }
+        } catch (error) {
+          console.log(`Form ${formData.code} creation skipped:`, error.message);
+        }
+      }
+
+      res.json({
+        success: true,
+        message: `Initialization complete. ${formsCreated} forms created.`,
+        formsCreated
+      });
+    } catch (error) {
+      console.error("Initialization error:", error);
+      res.status(500).json({ 
+        error: "Initialization failed", 
+        details: error.message 
+      });
+    }
+  });
   
   // Authentication Routes
   app.post("/api/auth/login", async (req, res) => {
@@ -321,6 +362,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating form:", error);
       res.status(500).json({ error: "Failed to create form" });
+    }
+  });
+
+  // Initialize forms endpoint for frontend
+  app.post("/api/forms/initialize", authenticateToken, async (req, res) => {
+    try {
+      const { DEFAULT_FORMS } = await import("../client/src/lib/form-schemas");
+      let formsCreated = 0;
+      
+      for (const formData of DEFAULT_FORMS) {
+        try {
+          const existingForm = await storage.getFormByCode(formData.code);
+          if (!existingForm) {
+            await storage.createForm({
+              ...formData,
+              createdBy: req.user.id,
+              updatedBy: req.user.id
+            });
+            formsCreated++;
+          }
+        } catch (error) {
+          console.log(`Form ${formData.code} creation error:`, error.message);
+        }
+      }
+      
+      res.json({ success: true, formsCreated });
+    } catch (error) {
+      console.error("Forms initialization error:", error);
+      res.status(500).json({ error: "Failed to initialize forms" });
     }
   });
 

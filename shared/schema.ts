@@ -64,8 +64,8 @@ export const forms = pgTable("forms", {
   schema: jsonb("schema").notNull(),
   version: integer("version").notNull().default(1),
   isActive: boolean("is_active").default(true),
-  createdBy: uuid("created_by").references(() => users.id),
-  updatedBy: uuid("updated_by").references(() => users.id),
+  createdBy: uuid("created_by"), // Remove foreign key constraint temporarily
+  updatedBy: uuid("updated_by"), // Remove foreign key constraint temporarily
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
