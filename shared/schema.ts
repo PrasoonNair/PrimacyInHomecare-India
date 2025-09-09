@@ -2720,3 +2720,311 @@ export type Referral = typeof referrals.$inferSelect;
 export type InsertReferral = z.infer<typeof createInsertSchema<typeof referrals>>;
 export type SalesTask = typeof salesTasks.$inferSelect;
 export type InsertSalesTask = z.infer<typeof createInsertSchema<typeof salesTasks>>;
+
+// Finance Department Module - Indian CMS
+
+// Financial Clients (extends basic client info for billing)
+export const financeClients = pgTable("finance_clients", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id).notNull(),
+  billingType: text("billing_type").notNull(), // 'individual', 'corporate'
+  gstNumber: text("gst_number"),
+  billingAddress: jsonb("billing_address").notNull(),
+  paymentTerms: integer("payment_terms").default(30), // days
+  creditLimit: decimal("credit_limit", { precision: 12, scale: 2 }),
+  autoInvoicing: boolean("auto_invoicing").default(false),
+  invoiceFrequency: text("invoice_frequency").default("monthly"), // weekly, monthly, service_end
+  packageId: uuid("package_id").references(() => packages.id),
+  contractValue: decimal("contract_value", { precision: 12, scale: 2 }),
+  packageBalance: decimal("package_balance", { precision: 12, scale: 2 }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("finance_client_idx").on(table.clientId),
+  billingTypeIdx: index("finance_billing_type_idx").on(table.billingType),
+  packageIdx: index("finance_package_idx").on(table.packageId),
+  gstIdx: index("finance_gst_idx").on(table.gstNumber)
+}));
+
+// Service Records for billing validation
+export const serviceRecords = pgTable("service_records", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => financeClients.id).notNull(),
+  staffId: uuid("staff_id").references(() => users.id).notNull(),
+  serviceDate: date("service_date").notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  hoursWorked: decimal("hours_worked", { precision: 4, scale: 2 }).notNull(),
+  serviceType: text("service_type").notNull(),
+  hourlyRate: decimal("hourly_rate", { precision: 8, scale: 2 }).notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  notes: text("notes"),
+  supervisorApproval: boolean("supervisor_approval").default(false),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  billableStatus: text("billable_status").default("pending"), // pending, approved, billed, excluded
+  invoiceId: uuid("invoice_id").references(() => financeInvoices.id),
+  isOvertime: boolean("is_overtime").default(false),
+  overtimeMultiplier: decimal("overtime_multiplier", { precision: 3, scale: 2 }).default("1.0"),
+  packageDeduction: decimal("package_deduction", { precision: 10, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("service_client_idx").on(table.clientId),
+  staffIdx: index("service_staff_idx").on(table.staffId),
+  dateIdx: index("service_date_idx").on(table.serviceDate),
+  billableIdx: index("service_billable_idx").on(table.billableStatus),
+  invoiceIdx: index("service_invoice_idx").on(table.invoiceId)
+}));
+
+// Finance Invoices with GST compliance
+export const financeInvoices = pgTable("finance_invoices", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceNumber: text("invoice_number").notNull().unique(),
+  clientId: uuid("client_id").references(() => financeClients.id).notNull(),
+  invoiceDate: date("invoice_date").notNull(),
+  dueDate: date("due_date").notNull(),
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
+  gstRate: decimal("gst_rate", { precision: 5, scale: 2 }).default("18.0"),
+  gstAmount: decimal("gst_amount", { precision: 12, scale: 2 }).default("0.0"),
+  totalAmount: decimal("total_amount", { precision: 12, scale: 2 }).notNull(),
+  currency: text("currency").default("INR"),
+  status: text("status").default("draft"), // draft, sent, paid, overdue, cancelled
+  paymentStatus: text("payment_status").default("pending"), // pending, partial, paid, failed
+  amountPaid: decimal("amount_paid", { precision: 12, scale: 2 }).default("0.0"),
+  invoiceType: text("invoice_type").notNull(), // service, package, corporate, advance
+  gstExempt: boolean("gst_exempt").default(false),
+  exemptionReason: text("exemption_reason"),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  sentAt: timestamp("sent_at"),
+  paidAt: timestamp("paid_at"),
+  cancellationReason: text("cancellation_reason"),
+  notes: text("notes"),
+  attachments: jsonb("attachments").$type<string[]>(),
+  paymentMethod: text("payment_method"), // cash, cheque, neft, upi, etc
+  paymentReference: text("payment_reference"),
+  createdBy: uuid("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  invoiceNumberIdx: uniqueIndex("invoice_number_unique_idx").on(table.invoiceNumber),
+  clientIdx: index("invoice_client_idx").on(table.clientId),
+  statusIdx: index("invoice_status_idx").on(table.status),
+  paymentStatusIdx: index("invoice_payment_status_idx").on(table.paymentStatus),
+  dateIdx: index("invoice_date_idx").on(table.invoiceDate),
+  dueDateIdx: index("invoice_due_date_idx").on(table.dueDate)
+}));
+
+// Staff payroll timesheets for payroll processing
+export const payrollTimesheets = pgTable("payroll_timesheets", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  staffId: uuid("staff_id").references(() => users.id).notNull(),
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  totalHours: decimal("total_hours", { precision: 6, scale: 2 }).default("0.0"),
+  billableHours: decimal("billable_hours", { precision: 6, scale: 2 }).default("0.0"),
+  overtimeHours: decimal("overtime_hours", { precision: 6, scale: 2 }).default("0.0"),
+  leaveHours: decimal("leave_hours", { precision: 6, scale: 2 }).default("0.0"),
+  holidayHours: decimal("holiday_hours", { precision: 6, scale: 2 }).default("0.0"),
+  status: text("status").default("draft"), // draft, submitted, approved, processed
+  submittedAt: timestamp("submitted_at"),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  payrollRunId: uuid("payroll_run_id").references(() => payrollRuns.id),
+  notes: text("notes"),
+  serviceRecords: jsonb("service_records").$type<string[]>(), // Array of service record IDs
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  staffIdx: index("payroll_timesheet_staff_idx").on(table.staffId),
+  periodIdx: index("payroll_timesheet_period_idx").on(table.periodStart, table.periodEnd),
+  statusIdx: index("payroll_timesheet_status_idx").on(table.status),
+  payrollIdx: index("payroll_timesheet_payroll_idx").on(table.payrollRunId)
+}));
+
+// Payroll runs with Indian compliance
+export const payrollRuns = pgTable("payroll_runs", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  runName: text("run_name").notNull(),
+  payPeriodStart: date("pay_period_start").notNull(),
+  payPeriodEnd: date("pay_period_end").notNull(),
+  payDate: date("pay_date").notNull(),
+  status: text("status").default("draft"), // draft, processing, approved, paid, failed
+  totalStaff: integer("total_staff").default(0),
+  totalGrossPay: decimal("total_gross_pay", { precision: 14, scale: 2 }).default("0.0"),
+  totalDeductions: decimal("total_deductions", { precision: 14, scale: 2 }).default("0.0"),
+  totalNetPay: decimal("total_net_pay", { precision: 14, scale: 2 }).default("0.0"),
+  totalEpfContribution: decimal("total_epf_contribution", { precision: 12, scale: 2 }).default("0.0"),
+  totalEsiContribution: decimal("total_esi_contribution", { precision: 12, scale: 2 }).default("0.0"),
+  totalTdsDeducted: decimal("total_tds_deducted", { precision: 12, scale: 2 }).default("0.0"),
+  totalProfessionalTax: decimal("total_professional_tax", { precision: 12, scale: 2 }).default("0.0"),
+  bankFileGenerated: boolean("bank_file_generated").default(false),
+  bankFileData: jsonb("bank_file_data"),
+  processedBy: uuid("processed_by").references(() => users.id),
+  processedAt: timestamp("processed_at"),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  periodIdx: index("payroll_period_idx").on(table.payPeriodStart, table.payPeriodEnd),
+  statusIdx: index("payroll_status_idx").on(table.status),
+  payDateIdx: index("payroll_pay_date_idx").on(table.payDate)
+}));
+
+// Individual payroll entries
+export const payrollEntries = pgTable("payroll_entries", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  payrollRunId: uuid("payroll_run_id").references(() => payrollRuns.id).notNull(),
+  staffId: uuid("staff_id").references(() => users.id).notNull(),
+  timesheetId: uuid("timesheet_id").references(() => payrollTimesheets.id),
+  basicSalary: decimal("basic_salary", { precision: 10, scale: 2 }).notNull(),
+  overtimePay: decimal("overtime_pay", { precision: 10, scale: 2 }).default("0.0"),
+  allowances: decimal("allowances", { precision: 10, scale: 2 }).default("0.0"),
+  bonuses: decimal("bonuses", { precision: 10, scale: 2 }).default("0.0"),
+  grossPay: decimal("gross_pay", { precision: 10, scale: 2 }).notNull(),
+  epfEmployee: decimal("epf_employee", { precision: 8, scale: 2 }).default("0.0"),
+  epfEmployer: decimal("epf_employer", { precision: 8, scale: 2 }).default("0.0"),
+  esiEmployee: decimal("esi_employee", { precision: 8, scale: 2 }).default("0.0"),
+  esiEmployer: decimal("esi_employer", { precision: 8, scale: 2 }).default("0.0"),
+  tdsDeducted: decimal("tds_deducted", { precision: 8, scale: 2 }).default("0.0"),
+  professionalTax: decimal("professional_tax", { precision: 6, scale: 2 }).default("0.0"),
+  otherDeductions: decimal("other_deductions", { precision: 8, scale: 2 }).default("0.0"),
+  totalDeductions: decimal("total_deductions", { precision: 10, scale: 2 }).default("0.0"),
+  netPay: decimal("net_pay", { precision: 10, scale: 2 }).notNull(),
+  paymentMethod: text("payment_method").default("bank_transfer"), // bank_transfer, cash, cheque
+  bankAccount: text("bank_account"),
+  paymentStatus: text("payment_status").default("pending"), // pending, processed, failed
+  paymentReference: text("payment_reference"),
+  allowanceBreakdown: jsonb("allowance_breakdown"),
+  deductionBreakdown: jsonb("deduction_breakdown"),
+  taxCalculation: jsonb("tax_calculation"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  payrollIdx: index("payroll_entry_run_idx").on(table.payrollRunId),
+  staffIdx: index("payroll_entry_staff_idx").on(table.staffId),
+  paymentStatusIdx: index("payroll_entry_payment_idx").on(table.paymentStatus)
+}));
+
+// Compliance tracking for Indian regulations
+export const complianceRecords = pgTable("compliance_records", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  recordType: text("record_type").notNull(), // epf_return, esi_return, tds_return, gst_filing, professional_tax
+  periodMonth: integer("period_month").notNull(),
+  periodYear: integer("period_year").notNull(),
+  dueDate: date("due_date").notNull(),
+  status: text("status").default("pending"), // pending, filed, late, exempted
+  filedDate: timestamp("filed_date"),
+  filedBy: uuid("filed_by").references(() => users.id),
+  acknowledgeNumber: text("acknowledge_number"),
+  filingDetails: jsonb("filing_details"),
+  penalties: decimal("penalties", { precision: 10, scale: 2 }).default("0.0"),
+  payrollRunId: uuid("payroll_run_id").references(() => payrollRuns.id),
+  documents: jsonb("documents").$type<string[]>(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("compliance_type_idx").on(table.recordType),
+  periodIdx: index("compliance_period_idx").on(table.periodYear, table.periodMonth),
+  statusIdx: index("compliance_status_idx").on(table.status),
+  dueDateIdx: index("compliance_due_date_idx").on(table.dueDate)
+}));
+
+// Audit logs for financial transactions
+export const financeAuditLog = pgTable("finance_audit_log", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(), // invoice, payroll, service_record, etc
+  entityId: uuid("entity_id").notNull(),
+  oldValues: jsonb("old_values"),
+  newValues: jsonb("new_values"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  timestamp: timestamp("timestamp").defaultNow().notNull()
+}, (table) => ({
+  userIdx: index("audit_user_idx").on(table.userId),
+  entityIdx: index("audit_entity_idx").on(table.entityType, table.entityId),
+  timestampIdx: index("audit_timestamp_idx").on(table.timestamp)
+}));
+
+// Payment reconciliation records
+export const paymentReconciliation = pgTable("payment_reconciliation", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  invoiceId: uuid("invoice_id").references(() => financeInvoices.id),
+  payrollEntryId: uuid("payroll_entry_id").references(() => payrollEntries.id),
+  transactionType: text("transaction_type").notNull(), // receivable, payable
+  bankTransactionId: text("bank_transaction_id"),
+  amount: decimal("amount", { precision: 12, scale: 2 }).notNull(),
+  transactionDate: date("transaction_date").notNull(),
+  paymentMethod: text("payment_method").notNull(), // neft, rtgs, upi, cash, cheque
+  referenceNumber: text("reference_number"),
+  reconciliationStatus: text("reconciliation_status").default("pending"), // pending, matched, disputed, unmatched
+  reconciledBy: uuid("reconciled_by").references(() => users.id),
+  reconciledAt: timestamp("reconciled_at"),
+  bankStatement: jsonb("bank_statement"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  invoiceIdx: index("reconciliation_invoice_idx").on(table.invoiceId),
+  payrollIdx: index("reconciliation_payroll_idx").on(table.payrollEntryId),
+  statusIdx: index("reconciliation_status_idx").on(table.reconciliationStatus),
+  dateIdx: index("reconciliation_date_idx").on(table.transactionDate)
+}));
+
+// Finance alerts and notifications
+export const financeAlerts = pgTable("finance_alerts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  alertType: text("alert_type").notNull(), // package_balance_low, compliance_deadline, overtime_threshold, payment_overdue
+  severity: text("severity").default("medium"), // low, medium, high, critical
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  targetEntityType: text("target_entity_type").notNull(),
+  targetEntityId: uuid("target_entity_id").notNull(),
+  assignedTo: uuid("assigned_to").references(() => users.id),
+  status: text("status").default("active"), // active, acknowledged, resolved, dismissed
+  acknowledgedBy: uuid("acknowledged_by").references(() => users.id),
+  acknowledgedAt: timestamp("acknowledged_at"),
+  resolvedBy: uuid("resolved_by").references(() => users.id),
+  resolvedAt: timestamp("resolved_at"),
+  dueDate: timestamp("due_date"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("alert_type_idx").on(table.alertType),
+  severityIdx: index("alert_severity_idx").on(table.severity),
+  statusIdx: index("alert_status_idx").on(table.status),
+  assignedIdx: index("alert_assigned_idx").on(table.assignedTo),
+  dueDateIdx: index("alert_due_date_idx").on(table.dueDate)
+}));
+
+// Finance Department Types
+export type FinanceClient = typeof financeClients.$inferSelect;
+export type InsertFinanceClient = z.infer<typeof createInsertSchema<typeof financeClients>>;
+export type ServiceRecord = typeof serviceRecords.$inferSelect;
+export type InsertServiceRecord = z.infer<typeof createInsertSchema<typeof serviceRecords>>;
+export type FinanceInvoice = typeof financeInvoices.$inferSelect;
+export type InsertFinanceInvoice = z.infer<typeof createInsertSchema<typeof financeInvoices>>;
+export type PayrollTimesheet = typeof payrollTimesheets.$inferSelect;
+export type InsertPayrollTimesheet = z.infer<typeof createInsertSchema<typeof payrollTimesheets>>;
+export type PayrollRun = typeof payrollRuns.$inferSelect;
+export type InsertPayrollRun = z.infer<typeof createInsertSchema<typeof payrollRuns>>;
+export type PayrollEntry = typeof payrollEntries.$inferSelect;
+export type InsertPayrollEntry = z.infer<typeof createInsertSchema<typeof payrollEntries>>;
+export type ComplianceRecord = typeof complianceRecords.$inferSelect;
+export type InsertComplianceRecord = z.infer<typeof createInsertSchema<typeof complianceRecords>>;
+export type FinanceAuditLog = typeof financeAuditLog.$inferSelect;
+export type InsertFinanceAuditLog = z.infer<typeof createInsertSchema<typeof financeAuditLog>>;
+export type PaymentReconciliation = typeof paymentReconciliation.$inferSelect;
+export type InsertPaymentReconciliation = z.infer<typeof createInsertSchema<typeof paymentReconciliation>>;
+export type FinanceAlert = typeof financeAlerts.$inferSelect;
+export type InsertFinanceAlert = z.infer<typeof createInsertSchema<typeof financeAlerts>>;
