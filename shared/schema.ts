@@ -2811,12 +2811,12 @@ export const financeInvoices = pgTable("finance_invoices", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
-  invoiceNumberIdx: uniqueIndex("invoice_number_unique_idx").on(table.invoiceNumber),
-  clientIdx: index("invoice_client_idx").on(table.clientId),
-  statusIdx: index("invoice_status_idx").on(table.status),
-  paymentStatusIdx: index("invoice_payment_status_idx").on(table.paymentStatus),
-  dateIdx: index("invoice_date_idx").on(table.invoiceDate),
-  dueDateIdx: index("invoice_due_date_idx").on(table.dueDate)
+  invoiceNumberIdx: uniqueIndex("finance_invoice_number_unique_idx").on(table.invoiceNumber),
+  clientIdx: index("finance_invoice_client_idx").on(table.clientId),
+  statusIdx: index("finance_invoice_status_idx").on(table.status),
+  paymentStatusIdx: index("finance_invoice_payment_status_idx").on(table.paymentStatus),
+  dateIdx: index("finance_invoice_date_idx").on(table.invoiceDate),
+  dueDateIdx: index("finance_invoice_due_date_idx").on(table.dueDate)
 }));
 
 // Staff payroll timesheets for payroll processing
@@ -2950,9 +2950,9 @@ export const financeAuditLog = pgTable("finance_audit_log", {
   userAgent: text("user_agent"),
   timestamp: timestamp("timestamp").defaultNow().notNull()
 }, (table) => ({
-  userIdx: index("audit_user_idx").on(table.userId),
-  entityIdx: index("audit_entity_idx").on(table.entityType, table.entityId),
-  timestampIdx: index("audit_timestamp_idx").on(table.timestamp)
+  userIdx: index("finance_audit_user_idx").on(table.userId),
+  entityIdx: index("finance_audit_entity_idx").on(table.entityType, table.entityId),
+  timestampIdx: index("finance_audit_timestamp_idx").on(table.timestamp)
 }));
 
 // Payment reconciliation records
@@ -3511,16 +3511,16 @@ export const hierarchicalNotifications = pgTable("hierarchical_notifications", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
-  typeIdx: index("notification_type_idx").on(table.notificationType),
-  targetUserIdx: index("notification_target_user_idx").on(table.targetUserId),
-  statusIdx: index("notification_status_idx").on(table.status),
-  priorityIdx: index("notification_priority_idx").on(table.priority),
-  hierarchyIdx: index("notification_hierarchy_idx").on(table.targetHierarchyLevel),
-  scheduledIdx: index("notification_scheduled_idx").on(table.scheduledFor),
-  organizationIdx: index("notification_organization_idx").on(table.organizationId),
-  franchiseIdx: index("notification_franchise_idx").on(table.franchiseId),
-  districtIdx: index("notification_district_idx").on(table.districtId),
-  branchIdx: index("notification_branch_idx").on(table.branchId)
+  typeIdx: index("hierarchical_notification_type_idx").on(table.notificationType),
+  targetUserIdx: index("hierarchical_notification_target_user_idx").on(table.targetUserId),
+  statusIdx: index("hierarchical_notification_status_idx").on(table.status),
+  priorityIdx: index("hierarchical_notification_priority_idx").on(table.priority),
+  hierarchyIdx: index("hierarchical_notification_hierarchy_idx").on(table.targetHierarchyLevel),
+  scheduledIdx: index("hierarchical_notification_scheduled_idx").on(table.scheduledFor),
+  organizationIdx: index("hierarchical_notification_organization_idx").on(table.organizationId),
+  franchiseIdx: index("hierarchical_notification_franchise_idx").on(table.franchiseId),
+  districtIdx: index("hierarchical_notification_district_idx").on(table.districtId),
+  branchIdx: index("hierarchical_notification_branch_idx").on(table.branchId)
 }));
 
 // Relations for Hierarchical System
