@@ -3236,3 +3236,412 @@ export type PaymentReconciliation = typeof paymentReconciliation.$inferSelect;
 export type InsertPaymentReconciliation = z.infer<typeof createInsertSchema<typeof paymentReconciliation>>;
 export type FinanceAlert = typeof financeAlerts.$inferSelect;
 export type InsertFinanceAlert = z.infer<typeof createInsertSchema<typeof financeAlerts>>;
+
+// Hierarchical Accountability and Task Management System
+
+// Hierarchical Accountability Tracking
+export const hierarchicalAccountability = pgTable("hierarchical_accountability", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Organizational Hierarchy Context
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  
+  // Accountability Definition
+  accountabilityArea: text("accountability_area").notNull(), // revenue, operations, quality, compliance, staff_performance
+  accountabilityType: text("accountability_type").notNull(), // kpi, task, compliance, review
+  title: text("title").notNull(),
+  description: text("description"),
+  
+  // Hierarchy Assignment
+  hierarchyLevel: text("hierarchy_level").notNull(), // organization, franchise, district, branch, team, individual
+  assignedToUserId: uuid("assigned_to_user_id").references(() => users.id),
+  assignedToRoleId: uuid("assigned_to_role_id").references(() => roles.id),
+  
+  // Performance Targets
+  targetValue: decimal("target_value", { precision: 10, scale: 2 }),
+  targetUnit: text("target_unit"), // percentage, amount, count, hours
+  currentValue: decimal("current_value", { precision: 10, scale: 2 }),
+  previousValue: decimal("previous_value", { precision: 10, scale: 2 }),
+  
+  // Timeline and Status
+  frequency: text("frequency").notNull(), // daily, weekly, monthly, quarterly, yearly
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  nextReviewDate: date("next_review_date"),
+  
+  status: text("status").default("active"), // active, paused, completed, overdue
+  priority: text("priority").default("medium"), // low, medium, high, critical
+  completionPercentage: decimal("completion_percentage", { precision: 5, scale: 2 }).default("0"),
+  
+  // Accountability Chain
+  reportingToUserId: uuid("reporting_to_user_id").references(() => users.id),
+  escalationLevel: integer("escalation_level").default(0),
+  escalatedAt: timestamp("escalated_at"),
+  
+  // Tracking
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  lastMeasured: timestamp("last_measured"),
+  completedAt: timestamp("completed_at")
+}, (table) => ({
+  hierarchyIdx: index("accountability_hierarchy_idx").on(table.hierarchyLevel),
+  assignedUserIdx: index("accountability_assigned_user_idx").on(table.assignedToUserId),
+  statusIdx: index("accountability_status_idx").on(table.status),
+  periodIdx: index("accountability_period_idx").on(table.periodStart, table.periodEnd),
+  organizationIdx: index("accountability_organization_idx").on(table.organizationId),
+  franchiseIdx: index("accountability_franchise_idx").on(table.franchiseId),
+  districtIdx: index("accountability_district_idx").on(table.districtId),
+  branchIdx: index("accountability_branch_idx").on(table.branchId)
+}));
+
+// Hierarchical Task Management
+export const hierarchicalTasks = pgTable("hierarchical_tasks", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Task Definition
+  taskCode: text("task_code").notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // operational, administrative, compliance, quality, strategic
+  taskType: text("task_type").notNull(), // recurring, one_time, milestone, approval, review
+  
+  // Hierarchy Context
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  
+  // Assignment
+  hierarchyLevel: text("hierarchy_level").notNull(), // organization, franchise, district, branch, team, individual
+  assignedToUserId: uuid("assigned_to_user_id").references(() => users.id),
+  assignedToRoleId: uuid("assigned_to_role_id").references(() => roles.id),
+  assignedBy: uuid("assigned_by").references(() => users.id),
+  
+  // Timeline
+  startDate: date("start_date"),
+  dueDate: date("due_date"),
+  estimatedHours: decimal("estimated_hours", { precision: 5, scale: 2 }),
+  actualHours: decimal("actual_hours", { precision: 5, scale: 2 }),
+  
+  // Status and Progress
+  status: text("status").default("pending"), // pending, in_progress, completed, cancelled, overdue, escalated
+  priority: text("priority").default("medium"), // low, medium, high, critical
+  completionPercentage: decimal("completion_percentage", { precision: 5, scale: 2 }).default("0"),
+  
+  // Accountability Chain
+  parentTaskId: uuid("parent_task_id").references(() => hierarchicalTasks.id),
+  reportingToUserId: uuid("reporting_to_user_id").references(() => users.id),
+  approvalRequired: boolean("approval_required").default(false),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  
+  // Dependencies and Impact
+  blockedBy: jsonb("blocked_by").$type<string[]>(), // IDs of blocking tasks
+  blocks: jsonb("blocks").$type<string[]>(), // IDs of tasks this blocks
+  impactLevel: text("impact_level").default("medium"), // low, medium, high, critical
+  
+  // Completion and Quality
+  qualityScore: decimal("quality_score", { precision: 3, scale: 1 }), // 1-10 quality rating
+  reviewComments: text("review_comments"),
+  completionNotes: text("completion_notes"),
+  
+  // Recurrence
+  isRecurring: boolean("is_recurring").default(false),
+  recurrencePattern: text("recurrence_pattern"), // daily, weekly, monthly, quarterly
+  nextOccurrence: date("next_occurrence"),
+  
+  // Tracking
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at")
+}, (table) => ({
+  taskCodeIdx: uniqueIndex("task_code_idx").on(table.taskCode),
+  hierarchyIdx: index("task_hierarchy_idx").on(table.hierarchyLevel),
+  assignedUserIdx: index("task_assigned_user_idx").on(table.assignedToUserId),
+  statusIdx: index("task_status_idx").on(table.status),
+  dueDateIdx: index("task_due_date_idx").on(table.dueDate),
+  priorityIdx: index("task_priority_idx").on(table.priority),
+  organizationIdx: index("task_organization_idx").on(table.organizationId),
+  franchiseIdx: index("task_franchise_idx").on(table.franchiseId),
+  districtIdx: index("task_district_idx").on(table.districtId),
+  branchIdx: index("task_branch_idx").on(table.branchId),
+  parentTaskIdx: index("task_parent_idx").on(table.parentTaskId)
+}));
+
+// Task Activity Log
+export const taskActivityLog = pgTable("task_activity_log", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  taskId: uuid("task_id").references(() => hierarchicalTasks.id).notNull(),
+  
+  // Activity Details
+  activityType: text("activity_type").notNull(), // created, assigned, started, updated, completed, escalated, commented
+  activityDescription: text("activity_description").notNull(),
+  
+  // Context Changes
+  previousValue: jsonb("previous_value"),
+  newValue: jsonb("new_value"),
+  changedField: text("changed_field"),
+  
+  // User Context
+  performedBy: uuid("performed_by").references(() => users.id).notNull(),
+  impactedUser: uuid("impacted_user").references(() => users.id),
+  
+  // Timing
+  activityTimestamp: timestamp("activity_timestamp").defaultNow(),
+  estimatedImpact: text("estimated_impact") // low, medium, high
+}, (table) => ({
+  taskIdx: index("activity_task_idx").on(table.taskId),
+  performedByIdx: index("activity_performed_by_idx").on(table.performedBy),
+  timestampIdx: index("activity_timestamp_idx").on(table.activityTimestamp),
+  typeIdx: index("activity_type_idx").on(table.activityType)
+}));
+
+// Hierarchical Performance Metrics
+export const hierarchicalMetrics = pgTable("hierarchical_metrics", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Hierarchy Context
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  userId: uuid("user_id").references(() => users.id),
+  
+  // Metric Definition
+  metricCode: text("metric_code").notNull(),
+  metricName: text("metric_name").notNull(),
+  metricCategory: text("metric_category").notNull(), // productivity, quality, compliance, revenue, satisfaction
+  hierarchyLevel: text("hierarchy_level").notNull(),
+  
+  // Performance Data
+  targetValue: decimal("target_value", { precision: 10, scale: 2 }),
+  actualValue: decimal("actual_value", { precision: 10, scale: 2 }),
+  previousValue: decimal("previous_value", { precision: 10, scale: 2 }),
+  variance: decimal("variance", { precision: 10, scale: 2 }),
+  variancePercentage: decimal("variance_percentage", { precision: 5, scale: 2 }),
+  
+  // Period and Frequency
+  measurementPeriod: text("measurement_period").notNull(), // daily, weekly, monthly, quarterly, yearly
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  
+  // Performance Status
+  performanceStatus: text("performance_status").notNull(), // excellent, good, meeting, below, poor
+  trendDirection: text("trend_direction"), // improving, stable, declining
+  
+  // Accountability
+  responsibleUserId: uuid("responsible_user_id").references(() => users.id),
+  reviewedBy: uuid("reviewed_by").references(() => users.id),
+  reviewedAt: timestamp("reviewed_at"),
+  
+  // Tracking
+  measuredAt: timestamp("measured_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  metricCodeIdx: index("metric_code_idx").on(table.metricCode),
+  hierarchyIdx: index("metric_hierarchy_idx").on(table.hierarchyLevel),
+  periodIdx: index("metric_period_idx").on(table.periodStart, table.periodEnd),
+  statusIdx: index("metric_status_idx").on(table.performanceStatus),
+  responsibleUserIdx: index("metric_responsible_user_idx").on(table.responsibleUserId),
+  organizationIdx: index("metric_organization_idx").on(table.organizationId),
+  franchiseIdx: index("metric_franchise_idx").on(table.franchiseId),
+  districtIdx: index("metric_district_idx").on(table.districtId),
+  branchIdx: index("metric_branch_idx").on(table.branchId)
+}));
+
+// Hierarchical Notifications
+export const hierarchicalNotifications = pgTable("hierarchical_notifications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Notification Context
+  notificationType: text("notification_type").notNull(), // task_due, task_overdue, accountability_alert, metric_alert, escalation
+  category: text("category").notNull(), // task, accountability, performance, compliance, system
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  
+  // Target and Source
+  targetHierarchyLevel: text("target_hierarchy_level").notNull(),
+  targetUserId: uuid("target_user_id").references(() => users.id),
+  targetRoleId: uuid("target_role_id").references(() => roles.id),
+  
+  // Hierarchy Context
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  
+  // Reference Context
+  referenceType: text("reference_type"), // task, accountability, metric, user
+  referenceId: text("reference_id"), // ID of the referenced entity
+  
+  // Priority and Status
+  priority: text("priority").default("medium"), // low, medium, high, critical
+  status: text("status").default("unread"), // unread, read, acknowledged, dismissed
+  requiresAction: boolean("requires_action").default(false),
+  
+  // Escalation
+  escalationLevel: integer("escalation_level").default(0),
+  escalatedFrom: uuid("escalated_from").references(() => users.id),
+  escalatedTo: uuid("escalated_to").references(() => users.id),
+  
+  // Interaction
+  readAt: timestamp("read_at"),
+  acknowledgedAt: timestamp("acknowledged_at"),
+  dismissedAt: timestamp("dismissed_at"),
+  actionTakenAt: timestamp("action_taken_at"),
+  
+  // Schedule and Expiry
+  scheduledFor: timestamp("scheduled_for"),
+  expiresAt: timestamp("expires_at"),
+  
+  // Metadata
+  metadata: jsonb("metadata"),
+  
+  // Tracking
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("notification_type_idx").on(table.notificationType),
+  targetUserIdx: index("notification_target_user_idx").on(table.targetUserId),
+  statusIdx: index("notification_status_idx").on(table.status),
+  priorityIdx: index("notification_priority_idx").on(table.priority),
+  hierarchyIdx: index("notification_hierarchy_idx").on(table.targetHierarchyLevel),
+  scheduledIdx: index("notification_scheduled_idx").on(table.scheduledFor),
+  organizationIdx: index("notification_organization_idx").on(table.organizationId),
+  franchiseIdx: index("notification_franchise_idx").on(table.franchiseId),
+  districtIdx: index("notification_district_idx").on(table.districtId),
+  branchIdx: index("notification_branch_idx").on(table.branchId)
+}));
+
+// Relations for Hierarchical System
+export const hierarchicalAccountabilityRelations = relations(hierarchicalAccountability, ({ one, many }) => ({
+  organization: one(organizations, {
+    fields: [hierarchicalAccountability.organizationId],
+    references: [organizations.id]
+  }),
+  franchise: one(franchises, {
+    fields: [hierarchicalAccountability.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [hierarchicalAccountability.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [hierarchicalAccountability.branchId],
+    references: [branches.id]
+  }),
+  assignedToUser: one(users, {
+    fields: [hierarchicalAccountability.assignedToUserId],
+    references: [users.id]
+  }),
+  assignedToRole: one(roles, {
+    fields: [hierarchicalAccountability.assignedToRoleId],
+    references: [roles.id]
+  }),
+  reportingToUser: one(users, {
+    fields: [hierarchicalAccountability.reportingToUserId],
+    references: [users.id]
+  }),
+  createdByUser: one(users, {
+    fields: [hierarchicalAccountability.createdBy],
+    references: [users.id]
+  })
+}));
+
+export const hierarchicalTasksRelations = relations(hierarchicalTasks, ({ one, many }) => ({
+  organization: one(organizations, {
+    fields: [hierarchicalTasks.organizationId],
+    references: [organizations.id]
+  }),
+  franchise: one(franchises, {
+    fields: [hierarchicalTasks.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [hierarchicalTasks.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [hierarchicalTasks.branchId],
+    references: [branches.id]
+  }),
+  assignedToUser: one(users, {
+    fields: [hierarchicalTasks.assignedToUserId],
+    references: [users.id]
+  }),
+  assignedToRole: one(roles, {
+    fields: [hierarchicalTasks.assignedToRoleId],
+    references: [roles.id]
+  }),
+  assignedByUser: one(users, {
+    fields: [hierarchicalTasks.assignedBy],
+    references: [users.id]
+  }),
+  parentTask: one(hierarchicalTasks, {
+    fields: [hierarchicalTasks.parentTaskId],
+    references: [hierarchicalTasks.id]
+  }),
+  subtasks: many(hierarchicalTasks),
+  activities: many(taskActivityLog)
+}));
+
+export const taskActivityLogRelations = relations(taskActivityLog, ({ one }) => ({
+  task: one(hierarchicalTasks, {
+    fields: [taskActivityLog.taskId],
+    references: [hierarchicalTasks.id]
+  }),
+  performedByUser: one(users, {
+    fields: [taskActivityLog.performedBy],
+    references: [users.id]
+  })
+}));
+
+export const hierarchicalNotificationsRelations = relations(hierarchicalNotifications, ({ one }) => ({
+  targetUser: one(users, {
+    fields: [hierarchicalNotifications.targetUserId],
+    references: [users.id]
+  }),
+  targetRole: one(roles, {
+    fields: [hierarchicalNotifications.targetRoleId],
+    references: [roles.id]
+  }),
+  organization: one(organizations, {
+    fields: [hierarchicalNotifications.organizationId],
+    references: [organizations.id]
+  }),
+  franchise: one(franchises, {
+    fields: [hierarchicalNotifications.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [hierarchicalNotifications.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [hierarchicalNotifications.branchId],
+    references: [branches.id]
+  })
+}));
+
+// Hierarchical Accountability and Task Management Types
+export type HierarchicalAccountability = typeof hierarchicalAccountability.$inferSelect;
+export type InsertHierarchicalAccountability = z.infer<typeof createInsertSchema<typeof hierarchicalAccountability>>;
+export type HierarchicalTask = typeof hierarchicalTasks.$inferSelect;
+export type InsertHierarchicalTask = z.infer<typeof createInsertSchema<typeof hierarchicalTasks>>;
+export type TaskActivityLog = typeof taskActivityLog.$inferSelect;
+export type InsertTaskActivityLog = z.infer<typeof createInsertSchema<typeof taskActivityLog>>;
+export type HierarchicalMetric = typeof hierarchicalMetrics.$inferSelect;
+export type InsertHierarchicalMetric = z.infer<typeof createInsertSchema<typeof hierarchicalMetrics>>;
+export type HierarchicalNotification = typeof hierarchicalNotifications.$inferSelect;
+export type InsertHierarchicalNotification = z.infer<typeof createInsertSchema<typeof hierarchicalNotifications>>;
