@@ -3045,9 +3045,9 @@ export const clientAssessments = pgTable("client_assessments", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
-  clientIdx: index("assessment_client_idx").on(table.clientId),
-  dateIdx: index("assessment_date_idx").on(table.assessmentDate),
-  statusIdx: index("assessment_status_idx").on(table.status)
+  clientIdx: index("client_assessment_client_idx").on(table.clientId),
+  dateIdx: index("client_assessment_date_idx").on(table.assessmentDate),
+  statusIdx: index("client_assessment_status_idx").on(table.status)
 }));
 
 // Medical Conditions for Assessment
@@ -3196,9 +3196,9 @@ export const assessmentCarePlans = pgTable("assessment_care_plans", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
-  assessmentIdx: index("care_plan_assessment_idx").on(table.assessmentId),
-  clientIdx: index("care_plan_client_idx").on(table.clientId),
-  statusIdx: index("care_plan_status_idx").on(table.status)
+  assessmentIdx: index("assessment_care_plan_assessment_idx").on(table.assessmentId),
+  clientIdx: index("assessment_care_plan_client_idx").on(table.clientId),
+  statusIdx: index("assessment_care_plan_status_idx").on(table.status)
 }));
 
 // Assessment Department Types
