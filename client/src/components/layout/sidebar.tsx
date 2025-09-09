@@ -287,6 +287,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <i className="fas fa-exclamation-triangle"></i>
               <span>Risk Assessments</span>
             </a>
+            <Link 
+              href="/accountability" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-hierarchical-accountability"
+            >
+              <i className="fas fa-sitemap"></i>
+              <span>Hierarchical Accountability</span>
+            </Link>
           </div>
 
           {/* Territory Management */}

@@ -17,6 +17,7 @@ import RecruitmentRequisitions from "@/pages/recruitment-requisitions";
 import SalesLeadInbox from "@/pages/sales-lead-inbox";
 import FinanceDashboard from "@/pages/finance-dashboard";
 import AssessmentDashboard from "@/pages/assessment-dashboard";
+import HierarchicalAccountabilityDashboard from "@/pages/hierarchical-accountability-dashboard";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -93,6 +94,11 @@ function Router() {
       <Route path="/assessments">
         <ProtectedRoute>
           <AssessmentDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/accountability">
+        <ProtectedRoute>
+          <HierarchicalAccountabilityDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/">
