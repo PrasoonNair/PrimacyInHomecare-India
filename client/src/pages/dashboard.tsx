@@ -9,6 +9,9 @@ import PendingApprovals from "@/components/dashboard/pending-approvals";
 import QuickActions from "@/components/dashboard/quick-actions";
 import ClientTable from "@/components/dashboard/client-table";
 import NewClientModal from "@/components/modals/new-client-modal";
+import { ProductivityDashboard } from "@/components/india-features/ProductivityDashboard";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 
 export default function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -47,10 +50,11 @@ export default function Dashboard() {
                   <p className="text-muted-foreground mt-1" data-testid="text-page-subtitle">
                     Mumbai North District - Real-time Overview
                   </p>
-                  <div className="mt-2 flex space-x-4">
+                  <div className="mt-2 flex items-center space-x-4">
                     <Link href="/exceptions" className="text-primary hover:underline text-sm">
                       View Exception Dashboard →
                     </Link>
+                    <Badge className="bg-green-500">India-Optimized</Badge>
                   </div>
                 </div>
                 <div className="mt-4 sm:mt-0 flex space-x-3">
@@ -71,23 +75,37 @@ export default function Dashboard() {
             {/* Key Metrics Cards */}
             <MetricsCards />
 
-            {/* Main Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-              {/* Left Column - Recent Activity */}
-              <div className="lg:col-span-2 space-y-6">
-                <ActivityFeed />
-              </div>
+            {/* Main Dashboard Tabs */}
+            <Tabs defaultValue="operations" className="mt-8">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="operations" data-testid="tab-operations">Operations</TabsTrigger>
+                <TabsTrigger value="productivity" data-testid="tab-productivity">Productivity Suite</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="operations" className="mt-6">
+                {/* Main Content Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {/* Left Column - Recent Activity */}
+                  <div className="lg:col-span-2 space-y-6">
+                    <ActivityFeed />
+                  </div>
 
-              {/* Right Column - Alerts & Actions */}
-              <div className="space-y-6">
-                <AlertsPanel />
-                <PendingApprovals />
-                <QuickActions onOpenClientModal={() => setIsClientModalOpen(true)} />
-              </div>
-            </div>
+                  {/* Right Column - Alerts & Actions */}
+                  <div className="space-y-6">
+                    <AlertsPanel />
+                    <PendingApprovals />
+                    <QuickActions onOpenClientModal={() => setIsClientModalOpen(true)} />
+                  </div>
+                </div>
 
-            {/* Client Management Table */}
-            <ClientTable />
+                {/* Client Management Table */}
+                <ClientTable />
+              </TabsContent>
+              
+              <TabsContent value="productivity" className="mt-6">
+                <ProductivityDashboard />
+              </TabsContent>
+            </Tabs>
           </div>
         </main>
       </div>
