@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, uuid, timestamp, integer, decimal, boolean, jsonb, index, real } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, uuid, timestamp, integer, decimal, boolean, jsonb, index, real, date, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -1787,3 +1787,221 @@ export type WorkflowOptimization = typeof workflowOptimizations.$inferSelect;
 export type InsertWorkflowOptimization = z.infer<typeof createInsertSchema<typeof workflowOptimizations>>;
 export type TaskEfficiencyMetric = typeof taskEfficiencyMetrics.$inferSelect;
 export type InsertTaskEfficiencyMetric = z.infer<typeof createInsertSchema<typeof taskEfficiencyMetrics>>;
+
+// Additional Recruitment & Hiring System Tables (to complement existing ones)
+
+export const referees = pgTable("referees", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
+  applicationId: uuid("application_id").references(() => applications.id),
+  name: text("name").notNull(),
+  jobTitle: text("job_title"),
+  company: text("company"),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  relationship: text("relationship"), // 'supervisor', 'colleague', 'client', 'other'
+  yearsKnown: integer("years_known"),
+  status: text("status").default('pending'), // 'pending', 'contacted', 'responded', 'completed', 'no_response'
+  requestSentAt: timestamp("request_sent_at"),
+  respondedAt: timestamp("responded_at"),
+  overallRating: integer("overall_rating"), // 1-5
+  workQuality: integer("work_quality"), // 1-5
+  reliability: integer("reliability"), // 1-5
+  teamwork: integer("teamwork"), // 1-5
+  communication: integer("communication"), // 1-5
+  recommendation: text("recommendation"), // 'strongly_recommend', 'recommend', 'neutral', 'not_recommend'
+  comments: text("comments"),
+  wouldRehire: boolean("would_rehire"),
+  reasonForLeaving: text("reason_for_leaving"),
+  attendanceIssues: boolean("attendance_issues").default(false),
+  performanceIssues: boolean("performance_issues").default(false),
+  verificationToken: text("verification_token"), // for secure reference check links
+  ipAddress: text("ip_address"),
+  responseTime: integer("response_time"), // seconds to complete
+  fraudFlags: text("fraud_flags").array(), // automatic fraud detection flags
+  verified: boolean("verified").default(false),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  candidateIdx: index("referee_candidate_idx").on(table.candidateId),
+  applicationIdx: index("referee_application_idx").on(table.applicationId),
+  statusIdx: index("referee_status_idx").on(table.status),
+  emailIdx: index("referee_email_idx").on(table.email)
+}));
+
+
+export const onboardingTasks = pgTable("onboarding_tasks", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
+  applicationId: uuid("application_id").references(() => applications.id),
+  offerId: uuid("offer_id").references(() => offers.id),
+  taskType: text("task_type").notNull(), // 'document_upload', 'form_completion', 'verification', 'training', 'system_access'
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // 'personal_details', 'work_rights', 'compliance', 'qualifications', 'induction', 'system_setup'
+  priority: text("priority").default('medium'), // 'low', 'medium', 'high', 'critical'
+  required: boolean("required").default(true),
+  dueDate: timestamp("due_date"),
+  status: text("status").default('pending'), // 'pending', 'in_progress', 'submitted', 'under_review', 'approved', 'rejected', 'overdue'
+  assignedTo: uuid("assigned_to").references(() => users.id), // HR person responsible
+  instructions: text("instructions"),
+  documentTypes: text("document_types").array(), // required document types
+  submittedDocuments: text("submitted_documents").array(), // URLs to uploaded documents
+  formData: jsonb("form_data"), // submitted form data
+  reviewNotes: text("review_notes"),
+  rejectionReason: text("rejection_reason"),
+  completedAt: timestamp("completed_at"),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id),
+  expiryDate: timestamp("expiry_date"), // for documents that expire
+  remindersSent: integer("reminders_sent").default(0),
+  lastReminderAt: timestamp("last_reminder_at"),
+  weight: integer("weight").default(1), // for calculating completion percentage
+  blockingTasks: uuid("blocking_tasks").array(), // task IDs that must be completed first
+  automationRules: jsonb("automation_rules"), // rules for automatic processing
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  candidateIdx: index("onboarding_candidate_idx").on(table.candidateId),
+  statusIdx: index("onboarding_status_idx").on(table.status),
+  categoryIdx: index("onboarding_category_idx").on(table.category),
+  dueDateIdx: index("onboarding_due_date_idx").on(table.dueDate),
+  assignedToIdx: index("onboarding_assigned_to_idx").on(table.assignedTo)
+}));
+
+export const inductionModules = pgTable("induction_modules", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // 'compliance', 'safety', 'policies', 'systems', 'client_care'
+  contentType: text("content_type").notNull(), // 'video', 'document', 'quiz', 'interactive', 'scorm'
+  contentUrl: text("content_url"),
+  duration: integer("duration"), // minutes
+  passingScore: integer("passing_score"), // percentage for quizzes
+  maxAttempts: integer("max_attempts").default(3),
+  required: boolean("required").default(true),
+  forRoles: uuid("for_roles").array(), // role IDs this module applies to
+  prerequisites: uuid("prerequisites").array(), // module IDs that must be completed first
+  status: text("status").default('active'), // 'draft', 'active', 'retired'
+  version: text("version").default('1.0'),
+  tags: text("tags").array(),
+  estimatedTime: integer("estimated_time"), // minutes
+  difficultyLevel: text("difficulty_level").default('beginner'), // 'beginner', 'intermediate', 'advanced'
+  createdBy: uuid("created_by").references(() => users.id),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  publishedAt: timestamp("published_at"),
+  retiredAt: timestamp("retired_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  categoryIdx: index("induction_category_idx").on(table.category),
+  statusIdx: index("induction_status_idx").on(table.status),
+  requiredIdx: index("induction_required_idx").on(table.required)
+}));
+
+export const inductionAttempts = pgTable("induction_attempts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
+  moduleId: uuid("module_id").references(() => inductionModules.id).notNull(),
+  attemptNumber: integer("attempt_number").default(1),
+  status: text("status").default('in_progress'), // 'in_progress', 'completed', 'passed', 'failed', 'abandoned'
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  timeSpent: integer("time_spent"), // minutes
+  score: integer("score"), // percentage
+  passed: boolean("passed").default(false),
+  answers: jsonb("answers"), // quiz answers if applicable
+  progress: integer("progress").default(0), // percentage
+  bookmarks: jsonb("bookmarks"), // saved positions in content
+  notes: text("notes"),
+  certificateUrl: text("certificate_url"), // generated certificate if passed
+  instructorFeedback: text("instructor_feedback"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  candidateIdx: index("induction_attempt_candidate_idx").on(table.candidateId),
+  moduleIdx: index("induction_attempt_module_idx").on(table.moduleId),
+  statusIdx: index("induction_attempt_status_idx").on(table.status),
+  uniqueAttempt: uniqueIndex("unique_candidate_module_attempt").on(table.candidateId, table.moduleId, table.attemptNumber)
+}));
+
+export const recruitmentMessages = pgTable("recruitment_messages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
+  applicationId: uuid("application_id").references(() => applications.id),
+  messageType: text("message_type").notNull(), // 'email', 'sms', 'system_notification'
+  direction: text("direction").notNull(), // 'inbound', 'outbound'
+  subject: text("subject"),
+  content: text("content").notNull(),
+  templateId: text("template_id"), // if using a template
+  templateData: jsonb("template_data"), // template variables
+  status: text("status").default('pending'), // 'pending', 'sent', 'delivered', 'read', 'failed', 'bounced'
+  externalId: text("external_id"), // ID from email/SMS provider
+  fromAddress: text("from_address"),
+  toAddress: text("to_address").notNull(),
+  ccAddresses: text("cc_addresses").array(),
+  bccAddresses: text("bcc_addresses").array(),
+  attachments: text("attachments").array(), // URLs to attached files
+  priority: text("priority").default('normal'), // 'low', 'normal', 'high'
+  scheduledFor: timestamp("scheduled_for"),
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  readAt: timestamp("read_at"),
+  clickedAt: timestamp("clicked_at"),
+  errorMessage: text("error_message"),
+  retryCount: integer("retry_count").default(0),
+  automationTriggered: boolean("automation_triggered").default(false),
+  sentBy: uuid("sent_by").references(() => users.id),
+  tags: text("tags").array(),
+  metadata: jsonb("metadata"), // additional message metadata
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  candidateIdx: index("recruitment_msg_candidate_idx").on(table.candidateId),
+  applicationIdx: index("recruitment_msg_application_idx").on(table.applicationId),
+  typeIdx: index("recruitment_msg_type_idx").on(table.messageType),
+  statusIdx: index("recruitment_msg_status_idx").on(table.status),
+  scheduledIdx: index("recruitment_msg_scheduled_idx").on(table.scheduledFor)
+}));
+
+export const recruitmentAuditLog = pgTable("recruitment_audit_log", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  entityType: text("entity_type").notNull(), // 'candidate', 'application', 'interview', 'offer', etc.
+  entityId: uuid("entity_id").notNull(),
+  action: text("action").notNull(), // 'created', 'updated', 'deleted', 'status_changed', 'document_uploaded'
+  actorId: uuid("actor_id").references(() => users.id),
+  actorType: text("actor_type").default('user'), // 'user', 'system', 'candidate'
+  description: text("description").notNull(),
+  oldValues: jsonb("old_values"),
+  newValues: jsonb("new_values"),
+  metadata: jsonb("metadata"), // additional context
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  sessionId: text("session_id"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  severity: text("severity").default('info'), // 'debug', 'info', 'warning', 'error', 'critical'
+  category: text("category"), // 'security', 'compliance', 'workflow', 'performance'
+  correlationId: text("correlation_id"), // for tracking related events
+  tags: text("tags").array()
+}, (table) => ({
+  entityIdx: index("recruitment_audit_entity_idx").on(table.entityType, table.entityId),
+  actorIdx: index("recruitment_audit_actor_idx").on(table.actorId),
+  timestampIdx: index("recruitment_audit_timestamp_idx").on(table.timestamp),
+  actionIdx: index("recruitment_audit_action_idx").on(table.action)
+}));
+
+// Additional Recruitment & Hiring Types (new tables only)
+export type Referee = typeof referees.$inferSelect;
+export type InsertReferee = z.infer<typeof createInsertSchema<typeof referees>>;
+export type OnboardingTask = typeof onboardingTasks.$inferSelect;
+export type InsertOnboardingTask = z.infer<typeof createInsertSchema<typeof onboardingTasks>>;
+export type InductionModule = typeof inductionModules.$inferSelect;
+export type InsertInductionModule = z.infer<typeof createInsertSchema<typeof inductionModules>>;
+export type InductionAttempt = typeof inductionAttempts.$inferSelect;
+export type InsertInductionAttempt = z.infer<typeof createInsertSchema<typeof inductionAttempts>>;
+export type RecruitmentMessage = typeof recruitmentMessages.$inferSelect;
+export type InsertRecruitmentMessage = z.infer<typeof createInsertSchema<typeof recruitmentMessages>>;
+export type RecruitmentAuditLog = typeof recruitmentAuditLog.$inferSelect;
+export type InsertRecruitmentAuditLog = z.infer<typeof createInsertSchema<typeof recruitmentAuditLog>>;
