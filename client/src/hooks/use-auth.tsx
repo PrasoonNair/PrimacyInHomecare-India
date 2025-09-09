@@ -26,17 +26,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isInitializing, setIsInitializing] = useState(true);
   const queryClient = useQueryClient();
 
-  // Auto-login effect
+  // Check authentication on mount (restore session if exists)
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        if (!authService.isAuthenticated()) {
-          const authResponse = await authService.autoLogin();
-          setUser(authResponse.user);
-          queryClient.setQueryData(["auth", "me"], authResponse.user);
+        // Only check if there's an existing valid session (no auto-login)
+        const existingAuth = await authService.checkAuth();
+        if (existingAuth) {
+          setUser(existingAuth.user);
+          queryClient.setQueryData(["auth", "me"], existingAuth.user);
         }
       } catch (error) {
-        console.error("Auto-login failed:", error);
+        console.error("Session restoration failed:", error);
       } finally {
         setIsInitializing(false);
       }
