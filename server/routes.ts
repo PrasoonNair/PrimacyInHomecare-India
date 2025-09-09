@@ -4,64 +4,9 @@ import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
 import { z } from "zod";
+import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog } from "./middleware/auth";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-
-// Auth middleware - Auto-login enabled, bypass authentication
-const authenticateToken = async (req: any, res: any, next: any) => {
-  // Auto-authenticate with demo user for development
-  const demoUser = {
-    id: "550e8400-e29b-41d4-a716-446655440000",
-    username: "demo-user",
-    email: "demo@careconnect.com",
-    name: "Demo User",
-    password: "mock-password",
-    phone: "+91-9876543210",
-    roleId: "550e8400-e29b-41d4-a716-446655440001",
-    franchiseId: "550e8400-e29b-41d4-a716-446655440002",
-    districtId: "550e8400-e29b-41d4-a716-446655440003",
-    branchId: "550e8400-e29b-41d4-a716-446655440004",
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    lastLoginAt: new Date()
-  };
-  
-  req.user = demoUser;
-  next();
-};
-
-// Role-based authorization middleware - Skip permission checks for auto-login
-const authorize = (requiredPermissions: string[]) => {
-  return async (req: any, res: any, next: any) => {
-    // Skip authorization for auto-login mode
-    next();
-  };
-};
-
-// Audit logging middleware
-const auditLog = (action: string, entity: string) => {
-  return async (req: any, res: any, next: any) => {
-    const originalSend = res.json;
-    
-    res.json = function(data: any) {
-      if (res.statusCode < 400 && data) {
-        storage.createAuditLog({
-          actorId: req.user?.id,
-          action,
-          entity,
-          entityId: data.id || req.params.id,
-          after: data,
-          ipAddress: req.ip,
-          userAgent: req.get('User-Agent')
-        }).catch(console.error);
-      }
-      return originalSend.call(this, data);
-    };
-    
-    next();
-  };
-};
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
