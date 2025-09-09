@@ -4044,6 +4044,936 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Finance Department Module - Indian CMS
+  
+  // Financial Clients Management
+  app.get("/api/finance/clients", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { billingType, status, page = 1, limit = 20 } = req.query;
+      
+      // Mock finance clients data
+      const mockFinanceClients = [
+        {
+          id: '1',
+          clientId: 'client-1',
+          client: {
+            name: 'Priya Sharma',
+            email: 'priya.sharma@email.com',
+            phone: '+91 98765 43210'
+          },
+          billingType: 'individual',
+          gstNumber: null,
+          billingAddress: {
+            street: '123 MG Road',
+            city: 'Mumbai',
+            state: 'Maharashtra',
+            postcode: '400001',
+            country: 'India'
+          },
+          paymentTerms: 30,
+          creditLimit: 100000,
+          autoInvoicing: true,
+          invoiceFrequency: 'monthly',
+          packageId: 'pkg-silver',
+          packageName: 'Silver Care Package',
+          contractValue: 300000,
+          packageBalance: 275000,
+          isActive: true,
+          createdAt: '2024-01-15T10:00:00Z'
+        },
+        {
+          id: '2',
+          clientId: 'client-2',
+          client: {
+            name: 'TechCorp Solutions',
+            email: 'accounts@techcorp.com',
+            phone: '+91 87654 32109'
+          },
+          billingType: 'corporate',
+          gstNumber: '27AABCT1332L1ZM',
+          billingAddress: {
+            street: 'Tech Park, Whitefield',
+            city: 'Bangalore',
+            state: 'Karnataka',
+            postcode: '560066',
+            country: 'India'
+          },
+          paymentTerms: 45,
+          creditLimit: 500000,
+          autoInvoicing: false,
+          invoiceFrequency: 'monthly',
+          packageId: 'pkg-corporate',
+          packageName: 'Corporate Wellness Package',
+          contractValue: 1200000,
+          packageBalance: 800000,
+          isActive: true,
+          createdAt: '2024-01-10T09:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredClients = mockFinanceClients;
+      if (billingType) filteredClients = filteredClients.filter(client => client.billingType === billingType);
+      if (status !== undefined) filteredClients = filteredClients.filter(client => client.isActive === (status === 'active'));
+      
+      res.json({
+        clients: filteredClients,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredClients.length,
+          totalPages: Math.ceil(filteredClients.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Finance clients error:", error);
+      res.status(500).json({ error: "Failed to fetch finance clients" });
+    }
+  });
+
+  app.post("/api/finance/clients", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const clientData = req.body;
+      
+      const newFinanceClient = {
+        id: `finance-client-${Date.now()}`,
+        ...clientData,
+        isActive: true,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newFinanceClient);
+    } catch (error) {
+      console.error("Create finance client error:", error);
+      res.status(500).json({ error: "Failed to create finance client" });
+    }
+  });
+
+  // Service Records for billing validation
+  app.get("/api/finance/service-records", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { clientId, status, dateFrom, dateTo, page = 1, limit = 50 } = req.query;
+      
+      // Mock service records
+      const mockServiceRecords = [
+        {
+          id: '1',
+          clientId: '1',
+          clientName: 'Priya Sharma',
+          staffId: user.id,
+          staffName: 'Care Assistant',
+          serviceDate: '2024-01-22',
+          startTime: '2024-01-22T09:00:00Z',
+          endTime: '2024-01-22T17:00:00Z',
+          hoursWorked: 8.0,
+          serviceType: 'elderly_care',
+          hourlyRate: 250.0,
+          totalAmount: 2000.0,
+          notes: 'Regular care assistance provided',
+          supervisorApproval: true,
+          approvedBy: user.id,
+          approvedAt: '2024-01-22T18:00:00Z',
+          billableStatus: 'approved',
+          invoiceId: null,
+          isOvertime: false,
+          overtimeMultiplier: 1.0,
+          packageDeduction: 2000.0,
+          createdAt: '2024-01-22T09:00:00Z'
+        },
+        {
+          id: '2',
+          clientId: '2',
+          clientName: 'TechCorp Solutions',
+          staffId: user.id,
+          staffName: 'Wellness Coordinator',
+          serviceDate: '2024-01-22',
+          startTime: '2024-01-22T10:00:00Z',
+          endTime: '2024-01-22T18:00:00Z',
+          hoursWorked: 8.0,
+          serviceType: 'employee_wellness',
+          hourlyRate: 500.0,
+          totalAmount: 4000.0,
+          notes: 'Corporate wellness session conducted',
+          supervisorApproval: true,
+          approvedBy: user.id,
+          approvedAt: '2024-01-22T19:00:00Z',
+          billableStatus: 'billed',
+          invoiceId: 'inv-1',
+          isOvertime: false,
+          overtimeMultiplier: 1.0,
+          packageDeduction: 4000.0,
+          createdAt: '2024-01-22T10:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredRecords = mockServiceRecords;
+      if (clientId) filteredRecords = filteredRecords.filter(record => record.clientId === clientId);
+      if (status) filteredRecords = filteredRecords.filter(record => record.billableStatus === status);
+      
+      res.json({
+        serviceRecords: filteredRecords,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredRecords.length,
+          totalPages: Math.ceil(filteredRecords.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Service records error:", error);
+      res.status(500).json({ error: "Failed to fetch service records" });
+    }
+  });
+
+  app.post("/api/finance/service-records/validate", authenticateToken, async (req, res) => {
+    try {
+      const { records } = req.body;
+      
+      // Mock validation - check for over-claims, missing notes, package overruns
+      const validationResults = records.map(record => {
+        const errors = [];
+        const warnings = [];
+        
+        // Check for missing notes
+        if (!record.notes || record.notes.trim().length < 10) {
+          errors.push("Service notes are too brief or missing");
+        }
+        
+        // Check for package overrun (mock check)
+        if (record.packageDeduction > 5000) {
+          warnings.push("High package deduction - verify service type");
+        }
+        
+        // Check for overtime hours
+        if (record.hoursWorked > 8) {
+          warnings.push("Overtime hours detected - verify overtime rate");
+        }
+        
+        return {
+          recordId: record.id,
+          status: errors.length > 0 ? 'error' : warnings.length > 0 ? 'warning' : 'valid',
+          errors,
+          warnings
+        };
+      });
+      
+      res.json({ validationResults });
+    } catch (error) {
+      console.error("Service record validation error:", error);
+      res.status(500).json({ error: "Failed to validate service records" });
+    }
+  });
+
+  // Finance Invoices with GST compliance
+  app.get("/api/finance/invoices", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, paymentStatus, clientId, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
+      
+      // Mock invoices data with GST compliance
+      const mockInvoices = [
+        {
+          id: '1',
+          invoiceNumber: 'INV-2024-001',
+          clientId: '1',
+          clientName: 'Priya Sharma',
+          clientType: 'individual',
+          invoiceDate: '2024-01-31',
+          dueDate: '2024-02-29',
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          subtotal: 25000.0,
+          gstRate: 0.0, // Healthcare services exempted for individuals
+          gstAmount: 0.0,
+          totalAmount: 25000.0,
+          currency: 'INR',
+          status: 'sent',
+          paymentStatus: 'partial',
+          amountPaid: 15000.0,
+          invoiceType: 'service',
+          gstExempt: true,
+          exemptionReason: 'Healthcare services - Individual client',
+          approvedBy: user.id,
+          approvedAt: '2024-01-31T15:00:00Z',
+          sentAt: '2024-01-31T16:00:00Z',
+          serviceItems: [
+            { description: 'Elderly Care Services - January 2024', hours: 100, rate: 250, amount: 25000 }
+          ],
+          createdAt: '2024-01-31T10:00:00Z'
+        },
+        {
+          id: '2',
+          invoiceNumber: 'INV-2024-002',
+          clientId: '2',
+          clientName: 'TechCorp Solutions',
+          clientType: 'corporate',
+          gstNumber: '27AABCT1332L1ZM',
+          invoiceDate: '2024-01-31',
+          dueDate: '2024-03-16', // 45 days payment terms
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          subtotal: 50000.0,
+          gstRate: 18.0, // 18% GST for corporate clients
+          gstAmount: 9000.0,
+          totalAmount: 59000.0,
+          currency: 'INR',
+          status: 'sent',
+          paymentStatus: 'pending',
+          amountPaid: 0.0,
+          invoiceType: 'corporate',
+          gstExempt: false,
+          approvedBy: user.id,
+          approvedAt: '2024-01-31T14:00:00Z',
+          sentAt: '2024-01-31T15:00:00Z',
+          serviceItems: [
+            { description: 'Employee Wellness Program - January 2024', hours: 100, rate: 500, amount: 50000 }
+          ],
+          createdAt: '2024-01-31T09:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredInvoices = mockInvoices;
+      if (status) filteredInvoices = filteredInvoices.filter(invoice => invoice.status === status);
+      if (paymentStatus) filteredInvoices = filteredInvoices.filter(invoice => invoice.paymentStatus === paymentStatus);
+      if (clientId) filteredInvoices = filteredInvoices.filter(invoice => invoice.clientId === clientId);
+      
+      res.json({
+        invoices: filteredInvoices,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredInvoices.length,
+          totalPages: Math.ceil(filteredInvoices.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Finance invoices error:", error);
+      res.status(500).json({ error: "Failed to fetch invoices" });
+    }
+  });
+
+  app.post("/api/finance/invoices", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const invoiceData = req.body;
+      
+      // Auto-generate invoice number
+      const invoiceNumber = `INV-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
+      
+      // Calculate GST based on client type
+      let gstRate = 18.0; // Default for corporate
+      let gstExempt = false;
+      let exemptionReason = null;
+      
+      if (invoiceData.clientType === 'individual') {
+        gstRate = 0.0;
+        gstExempt = true;
+        exemptionReason = 'Healthcare services - Individual client';
+      }
+      
+      const gstAmount = (invoiceData.subtotal * gstRate) / 100;
+      const totalAmount = invoiceData.subtotal + gstAmount;
+      
+      const newInvoice = {
+        id: `invoice-${Date.now()}`,
+        invoiceNumber,
+        ...invoiceData,
+        gstRate,
+        gstAmount,
+        totalAmount,
+        gstExempt,
+        exemptionReason,
+        status: 'draft',
+        paymentStatus: 'pending',
+        amountPaid: 0.0,
+        createdBy: user.id,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newInvoice);
+    } catch (error) {
+      console.error("Create invoice error:", error);
+      res.status(500).json({ error: "Failed to create invoice" });
+    }
+  });
+
+  app.post("/api/finance/invoices/:id/approve", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      // Mock invoice approval
+      const approvedInvoice = {
+        id,
+        status: 'approved',
+        approvedBy: user.id,
+        approvedAt: new Date().toISOString()
+      };
+      
+      res.json(approvedInvoice);
+    } catch (error) {
+      console.error("Approve invoice error:", error);
+      res.status(500).json({ error: "Failed to approve invoice" });
+    }
+  });
+
+  app.post("/api/finance/invoices/:id/send", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Mock invoice sending (PDF generation would happen here)
+      const sentInvoice = {
+        id,
+        status: 'sent',
+        sentAt: new Date().toISOString(),
+        pdfUrl: `/api/finance/invoices/${id}/pdf`
+      };
+      
+      res.json(sentInvoice);
+    } catch (error) {
+      console.error("Send invoice error:", error);
+      res.status(500).json({ error: "Failed to send invoice" });
+    }
+  });
+
+  // Payroll Management
+  app.get("/api/finance/payroll/timesheets", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { staffId, status, periodStart, periodEnd, page = 1, limit = 20 } = req.query;
+      
+      // Mock payroll timesheets
+      const mockTimesheets = [
+        {
+          id: '1',
+          staffId: user.id,
+          staffName: 'Care Assistant',
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          totalHours: 176.0,
+          billableHours: 160.0,
+          overtimeHours: 16.0,
+          leaveHours: 8.0,
+          holidayHours: 8.0,
+          status: 'approved',
+          submittedAt: '2024-02-01T10:00:00Z',
+          approvedBy: user.id,
+          approvedAt: '2024-02-01T14:00:00Z',
+          payrollRunId: null,
+          notes: 'Regular monthly timesheet',
+          serviceRecords: ['1', '2', '3'],
+          createdAt: '2024-02-01T09:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredTimesheets = mockTimesheets;
+      if (staffId) filteredTimesheets = filteredTimesheets.filter(timesheet => timesheet.staffId === staffId);
+      if (status) filteredTimesheets = filteredTimesheets.filter(timesheet => timesheet.status === status);
+      
+      res.json({
+        timesheets: filteredTimesheets,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredTimesheets.length,
+          totalPages: Math.ceil(filteredTimesheets.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Payroll timesheets error:", error);
+      res.status(500).json({ error: "Failed to fetch payroll timesheets" });
+    }
+  });
+
+  app.get("/api/finance/payroll/runs", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, year, month } = req.query;
+      
+      // Mock payroll runs
+      const mockPayrollRuns = [
+        {
+          id: '1',
+          runName: 'January 2024 Payroll',
+          payPeriodStart: '2024-01-01',
+          payPeriodEnd: '2024-01-31',
+          payDate: '2024-02-05',
+          status: 'approved',
+          totalStaff: 25,
+          totalGrossPay: 1250000.0,
+          totalDeductions: 275000.0,
+          totalNetPay: 975000.0,
+          totalEpfContribution: 150000.0,
+          totalEsiContribution: 37500.0,
+          totalTdsDeducted: 62500.0,
+          totalProfessionalTax: 25000.0,
+          bankFileGenerated: true,
+          processedBy: user.id,
+          processedAt: '2024-02-03T10:00:00Z',
+          approvedBy: user.id,
+          approvedAt: '2024-02-04T15:00:00Z',
+          entries: [
+            {
+              staffName: 'Care Assistant 1',
+              grossPay: 50000,
+              netPay: 39000,
+              epfTotal: 6000,
+              esiTotal: 1500,
+              tdsDeducted: 2500,
+              professionalTax: 1000
+            }
+          ],
+          createdAt: '2024-02-03T09:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredRuns = mockPayrollRuns;
+      if (status) filteredRuns = filteredRuns.filter(run => run.status === status);
+      
+      res.json(filteredRuns);
+    } catch (error) {
+      console.error("Payroll runs error:", error);
+      res.status(500).json({ error: "Failed to fetch payroll runs" });
+    }
+  });
+
+  app.post("/api/finance/payroll/runs", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const payrollData = req.body;
+      
+      // Mock payroll run creation with Indian compliance calculations
+      const newPayrollRun = {
+        id: `payroll-${Date.now()}`,
+        ...payrollData,
+        status: 'draft',
+        totalStaff: 0,
+        totalGrossPay: 0.0,
+        totalDeductions: 0.0,
+        totalNetPay: 0.0,
+        totalEpfContribution: 0.0,
+        totalEsiContribution: 0.0,
+        totalTdsDeducted: 0.0,
+        totalProfessionalTax: 0.0,
+        bankFileGenerated: false,
+        processedBy: user.id,
+        processedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newPayrollRun);
+    } catch (error) {
+      console.error("Create payroll run error:", error);
+      res.status(500).json({ error: "Failed to create payroll run" });
+    }
+  });
+
+  app.post("/api/finance/payroll/calculate", authenticateToken, async (req, res) => {
+    try {
+      const { staffId, basicSalary, overtimeHours, allowances, state } = req.body;
+      
+      // Mock Indian payroll calculation
+      const grossPay = basicSalary + (overtimeHours * (basicSalary / 160) * 1.5) + allowances;
+      
+      // EPF calculation (12% employee + 12% employer)
+      const epfEmployee = Math.min(grossPay * 0.12, 1800); // Capped at ₹1,800
+      const epfEmployer = epfEmployee;
+      
+      // ESI calculation (0.75% employee + 3.25% employer for salary ≤ ₹21,000)
+      const esiEmployee = grossPay <= 21000 ? grossPay * 0.0075 : 0;
+      const esiEmployer = grossPay <= 21000 ? grossPay * 0.0325 : 0;
+      
+      // TDS calculation (basic slab rates)
+      let tdsDeducted = 0;
+      const annualSalary = grossPay * 12;
+      if (annualSalary > 250000) {
+        tdsDeducted = (Math.min(annualSalary - 250000, 500000) * 0.05) / 12;
+        if (annualSalary > 750000) {
+          tdsDeducted += (Math.min(annualSalary - 750000, 500000) * 0.10) / 12;
+        }
+        if (annualSalary > 1250000) {
+          tdsDeducted += ((annualSalary - 1250000) * 0.15) / 12;
+        }
+      }
+      
+      // Professional Tax (state-specific)
+      const professionalTax = grossPay > 15000 ? 200 : grossPay > 10000 ? 150 : 0;
+      
+      const totalDeductions = epfEmployee + esiEmployee + tdsDeducted + professionalTax;
+      const netPay = grossPay - totalDeductions;
+      
+      const calculation = {
+        staffId,
+        grossPay,
+        deductions: {
+          epfEmployee,
+          epfEmployer,
+          esiEmployee,
+          esiEmployer,
+          tdsDeducted,
+          professionalTax,
+          totalDeductions
+        },
+        netPay,
+        calculatedAt: new Date().toISOString()
+      };
+      
+      res.json(calculation);
+    } catch (error) {
+      console.error("Payroll calculation error:", error);
+      res.status(500).json({ error: "Failed to calculate payroll" });
+    }
+  });
+
+  // Compliance Tracking
+  app.get("/api/finance/compliance", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { recordType, status, year, month } = req.query;
+      
+      // Mock compliance records
+      const mockCompliance = [
+        {
+          id: '1',
+          recordType: 'epf_return',
+          periodMonth: 1,
+          periodYear: 2024,
+          dueDate: '2024-02-15',
+          status: 'filed',
+          filedDate: '2024-02-10T10:00:00Z',
+          filedBy: user.id,
+          acknowledgeNumber: 'EPF-ACK-2024-001',
+          filingDetails: {
+            totalMembers: 25,
+            totalWages: 1250000,
+            totalContribution: 300000
+          },
+          penalties: 0.0,
+          payrollRunId: '1'
+        },
+        {
+          id: '2',
+          recordType: 'gst_filing',
+          periodMonth: 1,
+          periodYear: 2024,
+          dueDate: '2024-02-20',
+          status: 'pending',
+          filingDetails: {
+            totalTaxableValue: 500000,
+            totalGst: 90000,
+            inputCredit: 15000,
+            netGst: 75000
+          },
+          penalties: 0.0
+        },
+        {
+          id: '3',
+          recordType: 'tds_return',
+          periodMonth: 1,
+          periodYear: 2024,
+          dueDate: '2024-04-30',
+          status: 'pending',
+          filingDetails: {
+            totalDeducted: 62500,
+            totalDeposited: 62500,
+            certificates: 25
+          }
+        }
+      ];
+      
+      // Apply filters
+      let filteredCompliance = mockCompliance;
+      if (recordType) filteredCompliance = filteredCompliance.filter(record => record.recordType === recordType);
+      if (status) filteredCompliance = filteredCompliance.filter(record => record.status === status);
+      if (year) filteredCompliance = filteredCompliance.filter(record => record.periodYear === parseInt(year));
+      if (month) filteredCompliance = filteredCompliance.filter(record => record.periodMonth === parseInt(month));
+      
+      res.json(filteredCompliance);
+    } catch (error) {
+      console.error("Compliance records error:", error);
+      res.status(500).json({ error: "Failed to fetch compliance records" });
+    }
+  });
+
+  app.post("/api/finance/compliance/:id/file", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      const { acknowledgeNumber, filingDetails } = req.body;
+      
+      // Mock compliance filing
+      const filedRecord = {
+        id,
+        status: 'filed',
+        filedDate: new Date().toISOString(),
+        filedBy: user.id,
+        acknowledgeNumber,
+        filingDetails
+      };
+      
+      res.json(filedRecord);
+    } catch (error) {
+      console.error("File compliance error:", error);
+      res.status(500).json({ error: "Failed to file compliance record" });
+    }
+  });
+
+  // Finance Dashboard & Analytics
+  app.get("/api/finance/dashboard", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { role = 'finance', period = 'month' } = req.query;
+      
+      if (role === 'manager') {
+        // Finance Manager Dashboard
+        const managerDashboard = {
+          billing: {
+            totalInvoiced: 2450000,
+            totalReceived: 1980000,
+            collectionRate: 80.8,
+            overdueAmount: 320000,
+            avgCollectionDays: 42
+          },
+          payroll: {
+            totalStaff: 125,
+            totalGrossPay: 6250000,
+            totalNetPay: 4875000,
+            avgSalary: 50000,
+            overtimePercent: 12.5
+          },
+          compliance: {
+            epfStatus: 'filed',
+            esiStatus: 'filed',
+            gstStatus: 'pending',
+            tdsStatus: 'pending',
+            overdueFilings: 2
+          },
+          packages: [
+            { name: 'Bronze', utilization: 75, balance: 450000 },
+            { name: 'Silver', utilization: 85, balance: 720000 },
+            { name: 'Gold', utilization: 92, balance: 380000 }
+          ],
+          alerts: [
+            { type: 'compliance_deadline', message: 'GST filing due in 3 days', severity: 'high' },
+            { type: 'package_balance_low', message: 'Gold package balance low for 3 clients', severity: 'medium' }
+          ]
+        };
+        
+        res.json(managerDashboard);
+      } else {
+        // Finance Officer Dashboard
+        const officerDashboard = {
+          billing: {
+            draftInvoices: 8,
+            pendingApproval: 12,
+            sentInvoices: 45,
+            overdueInvoices: 15
+          },
+          payroll: {
+            pendingTimesheets: 18,
+            draftPayrolls: 2,
+            pendingPayments: 25,
+            completedPayments: 98
+          },
+          todaysTasks: [
+            { task: 'Review service records for TechCorp', priority: 'high' },
+            { task: 'Generate invoice for Priya Sharma', priority: 'medium' },
+            { task: 'Process overtime calculations', priority: 'medium' }
+          ],
+          recentActivity: [
+            { action: 'Invoice INV-2024-045 sent', time: '2 hours ago' },
+            { action: 'Payroll run January approved', time: '4 hours ago' },
+            { action: 'EPF return filed', time: '1 day ago' }
+          ]
+        };
+        
+        res.json(officerDashboard);
+      }
+    } catch (error) {
+      console.error("Finance dashboard error:", error);
+      res.status(500).json({ error: "Failed to fetch finance dashboard" });
+    }
+  });
+
+  // Payment Reconciliation
+  app.get("/api/finance/reconciliation", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, transactionType, dateFrom, dateTo } = req.query;
+      
+      // Mock payment reconciliation data
+      const mockReconciliation = [
+        {
+          id: '1',
+          invoiceId: '1',
+          invoiceNumber: 'INV-2024-001',
+          transactionType: 'receivable',
+          bankTransactionId: 'NEFT240122001',
+          amount: 15000.0,
+          transactionDate: '2024-01-22',
+          paymentMethod: 'neft',
+          referenceNumber: 'REF240122001',
+          reconciliationStatus: 'matched',
+          reconciledBy: user.id,
+          reconciledAt: '2024-01-22T16:00:00Z',
+          bankStatement: {
+            description: 'NEFT from Priya Sharma',
+            amount: 15000,
+            reference: 'INV-2024-001'
+          }
+        },
+        {
+          id: '2',
+          payrollEntryId: '1',
+          transactionType: 'payable',
+          amount: 39000.0,
+          transactionDate: '2024-02-05',
+          paymentMethod: 'bank_transfer',
+          referenceNumber: 'SAL240205001',
+          reconciliationStatus: 'pending',
+          bankStatement: {
+            description: 'Salary transfer - Care Assistant',
+            amount: 39000
+          }
+        }
+      ];
+      
+      // Apply filters
+      let filteredReconciliation = mockReconciliation;
+      if (status) filteredReconciliation = filteredReconciliation.filter(record => record.reconciliationStatus === status);
+      if (transactionType) filteredReconciliation = filteredReconciliation.filter(record => record.transactionType === transactionType);
+      
+      res.json(filteredReconciliation);
+    } catch (error) {
+      console.error("Payment reconciliation error:", error);
+      res.status(500).json({ error: "Failed to fetch payment reconciliation" });
+    }
+  });
+
+  app.post("/api/finance/reconciliation/:id/match", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      // Mock reconciliation matching
+      const matchedRecord = {
+        id,
+        reconciliationStatus: 'matched',
+        reconciledBy: user.id,
+        reconciledAt: new Date().toISOString()
+      };
+      
+      res.json(matchedRecord);
+    } catch (error) {
+      console.error("Match reconciliation error:", error);
+      res.status(500).json({ error: "Failed to match reconciliation record" });
+    }
+  });
+
+  // Finance Alerts System
+  app.get("/api/finance/alerts", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { alertType, severity, status } = req.query;
+      
+      // Mock finance alerts
+      const mockAlerts = [
+        {
+          id: '1',
+          alertType: 'compliance_deadline',
+          severity: 'high',
+          title: 'GST Filing Due Soon',
+          message: 'GST return for January 2024 is due on 2024-02-20',
+          targetEntityType: 'compliance_record',
+          targetEntityId: '2',
+          assignedTo: user.id,
+          status: 'active',
+          dueDate: '2024-02-20T23:59:59Z',
+          metadata: {
+            recordType: 'gst_filing',
+            period: 'January 2024'
+          },
+          createdAt: '2024-02-17T09:00:00Z'
+        },
+        {
+          id: '2',
+          alertType: 'package_balance_low',
+          severity: 'medium',
+          title: 'Low Package Balance Alert',
+          message: 'TechCorp Solutions package balance is below 20%',
+          targetEntityType: 'finance_client',
+          targetEntityId: '2',
+          assignedTo: user.id,
+          status: 'active',
+          metadata: {
+            clientName: 'TechCorp Solutions',
+            packageName: 'Corporate Wellness Package',
+            currentBalance: 150000,
+            threshold: 200000
+          },
+          createdAt: '2024-02-15T14:00:00Z'
+        },
+        {
+          id: '3',
+          alertType: 'overtime_threshold',
+          severity: 'medium',
+          title: 'Overtime Threshold Exceeded',
+          message: 'Care Assistant has exceeded 20% overtime limit',
+          targetEntityType: 'staff',
+          targetEntityId: user.id,
+          assignedTo: user.id,
+          status: 'acknowledged',
+          acknowledgedBy: user.id,
+          acknowledgedAt: '2024-02-10T11:00:00Z',
+          metadata: {
+            staffName: 'Care Assistant',
+            overtimeHours: 25,
+            threshold: 20
+          },
+          createdAt: '2024-02-10T10:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredAlerts = mockAlerts;
+      if (alertType) filteredAlerts = filteredAlerts.filter(alert => alert.alertType === alertType);
+      if (severity) filteredAlerts = filteredAlerts.filter(alert => alert.severity === severity);
+      if (status) filteredAlerts = filteredAlerts.filter(alert => alert.status === status);
+      
+      res.json(filteredAlerts);
+    } catch (error) {
+      console.error("Finance alerts error:", error);
+      res.status(500).json({ error: "Failed to fetch finance alerts" });
+    }
+  });
+
+  app.post("/api/finance/alerts/:id/acknowledge", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      // Mock alert acknowledgment
+      const acknowledgedAlert = {
+        id,
+        status: 'acknowledged',
+        acknowledgedBy: user.id,
+        acknowledgedAt: new Date().toISOString()
+      };
+      
+      res.json(acknowledgedAlert);
+    } catch (error) {
+      console.error("Acknowledge alert error:", error);
+      res.status(500).json({ error: "Failed to acknowledge alert" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
