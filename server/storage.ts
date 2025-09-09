@@ -81,6 +81,7 @@ export interface IStorage {
   
   // Staff Management
   getStaffByBranch(branchId: string): Promise<any[]>;
+  getStaffByUserId(userId: string): Promise<Staff | undefined>;
   getStaffCompliance(staffId: string): Promise<StaffCompliance[]>;
   getExpiringCompliance(days: number): Promise<any[]>;
   
@@ -133,8 +134,11 @@ export interface IStorage {
   
   // Geographic Data
   getBranches(districtId?: string): Promise<Branch[]>;
+  getBranch(id: string): Promise<Branch | undefined>;
   getDistricts(franchiseId?: string): Promise<District[]>;
+  getDistrict(id: string): Promise<District | undefined>;
   getFranchises(): Promise<Franchise[]>;
+  getFranchise(id: string): Promise<Franchise | undefined>;
   
   // Roles
   getRoles(): Promise<Role[]>;
@@ -715,6 +719,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.branchId, branchId));
   }
 
+  async getStaffByUserId(userId: string): Promise<Staff | undefined> {
+    const [staffMember] = await db.select().from(staff).where(eq(staff.userId, userId));
+    return staffMember || undefined;
+  }
+
   async getStaffCompliance(staffId: string): Promise<StaffCompliance[]> {
     return db.select().from(staffCompliance)
       .where(eq(staffCompliance.staffId, staffId))
@@ -851,6 +860,11 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(branches);
   }
 
+  async getBranch(id: string): Promise<Branch | undefined> {
+    const [branch] = await db.select().from(branches).where(eq(branches.id, id));
+    return branch || undefined;
+  }
+
   async getDistricts(franchiseId?: string): Promise<District[]> {
     if (franchiseId) {
       return db.select().from(districts).where(eq(districts.franchiseId, franchiseId));
@@ -858,8 +872,18 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(districts);
   }
 
+  async getDistrict(id: string): Promise<District | undefined> {
+    const [district] = await db.select().from(districts).where(eq(districts.id, id));
+    return district || undefined;
+  }
+
   async getFranchises(): Promise<Franchise[]> {
     return db.select().from(franchises);
+  }
+
+  async getFranchise(id: string): Promise<Franchise | undefined> {
+    const [franchise] = await db.select().from(franchises).where(eq(franchises.id, id));
+    return franchise || undefined;
   }
 
   async getRoles(): Promise<Role[]> {

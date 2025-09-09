@@ -114,6 +114,10 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
     }
 
     // Get user's role
+    if (!user.roleId) {
+      return res.status(401).json({ error: 'User role not assigned' });
+    }
+    
     const role = await storage.getRole(user.roleId);
     if (!role) {
       return res.status(401).json({ error: 'User role not found' });
@@ -218,26 +222,46 @@ export const checkEntityAccess = (entityType: string) => {
         }
         
         // Check if user has access based on hierarchy
-        hasAccess = (
-          (req.user.franchiseId && client.franchiseId === req.user.franchiseId) ||
-          (req.user.districtId && client.districtId === req.user.districtId) ||
-          (req.user.branchId && client.branchId === req.user.branchId)
-        );
+        // Client is assigned to a branch, check the branch's hierarchy
+        if (client.branchId) {
+          const branch = await storage.getBranch(client.branchId);
+          if (branch) {
+            const district = branch.districtId ? await storage.getDistrict(branch.districtId) : null;
+            const franchise = district && district.franchiseId ? await storage.getFranchise(district.franchiseId) : null;
+            
+            hasAccess = (
+              (req.user.franchiseId && franchise && franchise.id === req.user.franchiseId) ||
+              (req.user.districtId && district && district.id === req.user.districtId) ||
+              (req.user.branchId && branch.id === req.user.branchId)
+            );
+          }
+        }
         break;
 
       case 'staff':
-        const staff = await storage.getStaff(entityId);
-        if (!staff) {
-          return res.status(404).json({ error: 'Staff not found' });
+        const staffMember = await storage.getStaffByUserId(entityId);
+        if (!staffMember) {
+          // Try to get user directly
+          const user = await storage.getUser(entityId);
+          if (user) {
+            hasAccess = (
+              (req.user.franchiseId && user.franchiseId === req.user.franchiseId) ||
+              (req.user.districtId && user.districtId === req.user.districtId) ||
+              (req.user.branchId && user.branchId === req.user.branchId) ||
+              (user.id === req.user.id)
+            );
+          }
+        } else {
+          const staffUser = await storage.getUser(staffMember.userId);
+          if (staffUser) {
+            hasAccess = (
+              (req.user.franchiseId && staffUser.franchiseId === req.user.franchiseId) ||
+              (req.user.districtId && staffUser.districtId === req.user.districtId) ||
+              (req.user.branchId && staffUser.branchId === req.user.branchId) ||
+              (staffMember.userId === req.user.id)
+            );
+          }
         }
-        
-        const staffUser = await storage.getUser(staff.userId);
-        hasAccess = (
-          (req.user.franchiseId && staffUser.franchiseId === req.user.franchiseId) ||
-          (req.user.districtId && staffUser.districtId === req.user.districtId) ||
-          (req.user.branchId && staffUser.branchId === req.user.branchId) ||
-          (staff.userId === req.user.id)
-        );
         break;
 
       case 'franchise':
