@@ -68,7 +68,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialization endpoint to setup demo data and forms
   app.post("/api/init-demo-data", async (req, res) => {
     try {
-      console.log("Initializing demo data...");
       
       // Import default forms
       const { DEFAULT_FORMS } = await import("../client/src/lib/form-schemas");
@@ -85,10 +84,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               updatedBy: null
             });
             formsCreated++;
-            console.log(`Created form: ${formData.code}`);
           }
         } catch (error) {
-          console.log(`Form ${formData.code} creation skipped:`, error.message);
         }
       }
 
@@ -98,7 +95,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         formsCreated
       });
     } catch (error) {
-      console.error("Initialization error:", error);
       res.status(500).json({ 
         error: "Initialization failed", 
         details: error.message 
@@ -133,7 +129,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password: _, ...userWithoutPassword } = user;
       res.json({ token, user: userWithoutPassword });
     } catch (error) {
-      console.error("Login error:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });
@@ -154,7 +149,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       res.json(metrics);
     } catch (error) {
-      console.error("Dashboard metrics error:", error);
       res.status(500).json({ error: "Failed to fetch metrics" });
     }
   });
@@ -347,7 +341,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const forms = await storage.getForms();
       res.json(forms);
     } catch (error) {
-      console.error("Error fetching forms:", error);
       res.status(500).json({ error: "Failed to fetch forms" });
     }
   });
@@ -360,7 +353,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       res.json(form);
     } catch (error) {
-      console.error("Error creating form:", error);
       res.status(500).json({ error: "Failed to create form" });
     }
   });
@@ -389,7 +381,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ success: true, formsCreated });
     } catch (error) {
-      console.error("Forms initialization error:", error);
       res.status(500).json({ error: "Failed to initialize forms" });
     }
   });
@@ -402,7 +393,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       res.json(form);
     } catch (error) {
-      console.error("Error updating form:", error);
       res.status(500).json({ error: "Failed to update form" });
     }
   });
@@ -412,7 +402,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.deleteForm(req.params.id);
       res.json({ success: true });
     } catch (error) {
-      console.error("Error deleting form:", error);
       res.status(500).json({ error: "Failed to delete form" });
     }
   });
