@@ -5522,6 +5522,762 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Hierarchical Accountability and Task Management System
+  
+  // Hierarchical Accountability Management
+  app.get("/api/accountability", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { hierarchyLevel, status, accountabilityArea, page = 1, limit = 20 } = req.query;
+      
+      // Mock hierarchical accountability data
+      const mockAccountabilities = [
+        {
+          id: '1',
+          accountabilityArea: 'revenue',
+          accountabilityType: 'kpi',
+          title: 'Monthly Revenue Target - Mumbai District',
+          description: 'Achieve 85% of monthly revenue target for Mumbai district operations',
+          hierarchyLevel: 'district',
+          assignedToUserId: user.id,
+          assignedToUser: { name: 'District Manager', role: 'District Manager' },
+          targetValue: 500000.00,
+          targetUnit: 'INR',
+          currentValue: 420000.00,
+          previousValue: 380000.00,
+          completionPercentage: 84.0,
+          frequency: 'monthly',
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          nextReviewDate: '2024-02-05',
+          status: 'active',
+          priority: 'high',
+          reportingToUserId: user.id,
+          reportingToUser: { name: 'Regional Manager', role: 'Regional Manager' },
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: null,
+          escalationLevel: 0,
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-25T10:00:00Z',
+          lastMeasured: '2024-01-25T10:00:00Z'
+        },
+        {
+          id: '2',
+          accountabilityArea: 'operations',
+          accountabilityType: 'kpi',
+          title: 'Staff Utilization Rate - Branch Level',
+          description: 'Maintain staff utilization rate above 87% for optimal efficiency',
+          hierarchyLevel: 'branch',
+          assignedToUserId: user.id,
+          assignedToUser: { name: 'Branch Manager', role: 'Branch Manager' },
+          targetValue: 87.0,
+          targetUnit: 'percentage',
+          currentValue: 89.5,
+          previousValue: 85.2,
+          completionPercentage: 103.0,
+          frequency: 'weekly',
+          periodStart: '2024-01-22',
+          periodEnd: '2024-01-28',
+          nextReviewDate: '2024-01-30',
+          status: 'active',
+          priority: 'medium',
+          reportingToUserId: user.id,
+          reportingToUser: { name: 'District Manager', role: 'District Manager' },
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: user.branchId,
+          escalationLevel: 0,
+          createdAt: '2024-01-22T00:00:00Z',
+          updatedAt: '2024-01-28T15:00:00Z',
+          lastMeasured: '2024-01-28T15:00:00Z'
+        },
+        {
+          id: '3',
+          accountabilityArea: 'quality',
+          accountabilityType: 'review',
+          title: 'Client Satisfaction Scores - Service Quality',
+          description: 'Maintain client satisfaction scores above 4.5/5.0 through quality service delivery',
+          hierarchyLevel: 'franchise',
+          assignedToUserId: user.id,
+          assignedToUser: { name: 'Quality Manager', role: 'Quality Manager' },
+          targetValue: 4.5,
+          targetUnit: 'score',
+          currentValue: 4.7,
+          previousValue: 4.3,
+          completionPercentage: 104.4,
+          frequency: 'monthly',
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          nextReviewDate: '2024-02-10',
+          status: 'active',
+          priority: 'high',
+          reportingToUserId: user.id,
+          reportingToUser: { name: 'Regional Director', role: 'Regional Director' },
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: null,
+          branchId: null,
+          escalationLevel: 0,
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-30T14:00:00Z',
+          lastMeasured: '2024-01-30T14:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredAccountabilities = mockAccountabilities;
+      if (hierarchyLevel) filteredAccountabilities = filteredAccountabilities.filter(acc => acc.hierarchyLevel === hierarchyLevel);
+      if (status) filteredAccountabilities = filteredAccountabilities.filter(acc => acc.status === status);
+      if (accountabilityArea) filteredAccountabilities = filteredAccountabilities.filter(acc => acc.accountabilityArea === accountabilityArea);
+      
+      res.json({
+        accountabilities: filteredAccountabilities,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredAccountabilities.length,
+          totalPages: Math.ceil(filteredAccountabilities.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Accountability error:", error);
+      res.status(500).json({ error: "Failed to fetch accountability data" });
+    }
+  });
+
+  app.post("/api/accountability", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const accountabilityData = req.body;
+      
+      const newAccountability = {
+        id: `accountability-${Date.now()}`,
+        ...accountabilityData,
+        assignedToUserId: accountabilityData.assignedToUserId || user.id,
+        createdBy: user.id,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(newAccountability);
+    } catch (error) {
+      console.error("Create accountability error:", error);
+      res.status(500).json({ error: "Failed to create accountability" });
+    }
+  });
+
+  app.put("/api/accountability/:id", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      const user = req.user;
+      
+      const updatedAccountability = {
+        id,
+        ...updateData,
+        updatedBy: user.id,
+        updatedAt: new Date().toISOString(),
+        lastMeasured: new Date().toISOString()
+      };
+      
+      res.json(updatedAccountability);
+    } catch (error) {
+      console.error("Update accountability error:", error);
+      res.status(500).json({ error: "Failed to update accountability" });
+    }
+  });
+
+  // Hierarchical Task Management
+  app.get("/api/hierarchical-tasks", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { hierarchyLevel, status, priority, assignedToUserId, category, page = 1, limit = 20 } = req.query;
+      
+      // Mock hierarchical tasks data
+      const mockTasks = [
+        {
+          id: '1',
+          taskCode: 'DIST-REV-2024-001',
+          title: 'Monthly Revenue Analysis and Reporting',
+          description: 'Compile and analyze monthly revenue data across all branches, prepare comprehensive report for franchise leadership',
+          category: 'administrative',
+          taskType: 'recurring',
+          hierarchyLevel: 'district',
+          assignedToUserId: user.id,
+          assignedToUser: { name: 'District Manager', role: 'District Manager' },
+          assignedBy: user.id,
+          assignedByUser: { name: 'Regional Manager', role: 'Regional Manager' },
+          startDate: '2024-01-25',
+          dueDate: '2024-02-05',
+          estimatedHours: 8.0,
+          actualHours: 6.5,
+          status: 'in_progress',
+          priority: 'high',
+          completionPercentage: 75.0,
+          reportingToUserId: user.id,
+          reportingToUser: { name: 'Regional Manager', role: 'Regional Manager' },
+          approvalRequired: true,
+          impactLevel: 'high',
+          qualityScore: null,
+          isRecurring: true,
+          recurrencePattern: 'monthly',
+          nextOccurrence: '2024-03-05',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: null,
+          parentTaskId: null,
+          blockedBy: [],
+          blocks: ['2', '3'],
+          createdAt: '2024-01-25T09:00:00Z',
+          updatedAt: '2024-01-30T14:00:00Z',
+          startedAt: '2024-01-26T10:00:00Z'
+        },
+        {
+          id: '2',
+          taskCode: 'BRANCH-STAFF-2024-002',
+          title: 'Weekly Staff Schedule Optimization',
+          description: 'Review and optimize staff schedules to maximize utilization while ensuring adequate coverage',
+          category: 'operational',
+          taskType: 'recurring',
+          hierarchyLevel: 'branch',
+          assignedToUserId: user.id,
+          assignedToUser: { name: 'Branch Manager', role: 'Branch Manager' },
+          assignedBy: user.id,
+          assignedByUser: { name: 'District Manager', role: 'District Manager' },
+          startDate: '2024-01-28',
+          dueDate: '2024-02-01',
+          estimatedHours: 4.0,
+          actualHours: null,
+          status: 'pending',
+          priority: 'medium',
+          completionPercentage: 0.0,
+          reportingToUserId: user.id,
+          reportingToUser: { name: 'District Manager', role: 'District Manager' },
+          approvalRequired: false,
+          impactLevel: 'medium',
+          qualityScore: null,
+          isRecurring: true,
+          recurrencePattern: 'weekly',
+          nextOccurrence: '2024-02-08',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: user.branchId,
+          parentTaskId: '1',
+          blockedBy: ['1'],
+          blocks: [],
+          createdAt: '2024-01-28T10:00:00Z',
+          updatedAt: '2024-01-28T10:00:00Z'
+        },
+        {
+          id: '3',
+          taskCode: 'FRAN-COMP-2024-003',
+          title: 'Quarterly Compliance Audit - Q1 2024',
+          description: 'Conduct comprehensive compliance audit covering all regulatory requirements across franchise operations',
+          category: 'compliance',
+          taskType: 'milestone',
+          hierarchyLevel: 'franchise',
+          assignedToUserId: user.id,
+          assignedToUser: { name: 'Compliance Manager', role: 'Compliance Manager' },
+          assignedBy: user.id,
+          assignedByUser: { name: 'Franchise Director', role: 'Franchise Director' },
+          startDate: '2024-02-01',
+          dueDate: '2024-02-28',
+          estimatedHours: 40.0,
+          actualHours: null,
+          status: 'pending',
+          priority: 'critical',
+          completionPercentage: 0.0,
+          reportingToUserId: user.id,
+          reportingToUser: { name: 'Franchise Director', role: 'Franchise Director' },
+          approvalRequired: true,
+          impactLevel: 'critical',
+          qualityScore: null,
+          isRecurring: true,
+          recurrencePattern: 'quarterly',
+          nextOccurrence: '2024-05-01',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: null,
+          branchId: null,
+          parentTaskId: null,
+          blockedBy: ['1'],
+          blocks: [],
+          createdAt: '2024-01-15T09:00:00Z',
+          updatedAt: '2024-01-28T16:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredTasks = mockTasks;
+      if (hierarchyLevel) filteredTasks = filteredTasks.filter(task => task.hierarchyLevel === hierarchyLevel);
+      if (status) filteredTasks = filteredTasks.filter(task => task.status === status);
+      if (priority) filteredTasks = filteredTasks.filter(task => task.priority === priority);
+      if (assignedToUserId) filteredTasks = filteredTasks.filter(task => task.assignedToUserId === assignedToUserId);
+      if (category) filteredTasks = filteredTasks.filter(task => task.category === category);
+      
+      res.json({
+        tasks: filteredTasks,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredTasks.length,
+          totalPages: Math.ceil(filteredTasks.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Hierarchical tasks error:", error);
+      res.status(500).json({ error: "Failed to fetch hierarchical tasks" });
+    }
+  });
+
+  app.post("/api/hierarchical-tasks", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const taskData = req.body;
+      
+      const newTask = {
+        id: `task-${Date.now()}`,
+        taskCode: `${taskData.hierarchyLevel?.toUpperCase()}-${taskData.category?.toUpperCase()}-${new Date().getFullYear()}-${Date.now().toString().slice(-3)}`,
+        ...taskData,
+        assignedBy: user.id,
+        status: 'pending',
+        completionPercentage: 0.0,
+        createdBy: user.id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(newTask);
+    } catch (error) {
+      console.error("Create hierarchical task error:", error);
+      res.status(500).json({ error: "Failed to create hierarchical task" });
+    }
+  });
+
+  app.put("/api/hierarchical-tasks/:id", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      const user = req.user;
+      
+      // Handle status changes
+      let statusUpdateFields = {};
+      if (updateData.status === 'in_progress' && !updateData.startedAt) {
+        statusUpdateFields.startedAt = new Date().toISOString();
+      }
+      if (updateData.status === 'completed' && !updateData.completedAt) {
+        statusUpdateFields.completedAt = new Date().toISOString();
+        statusUpdateFields.completionPercentage = 100.0;
+      }
+      
+      const updatedTask = {
+        id,
+        ...updateData,
+        ...statusUpdateFields,
+        updatedBy: user.id,
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(updatedTask);
+    } catch (error) {
+      console.error("Update hierarchical task error:", error);
+      res.status(500).json({ error: "Failed to update hierarchical task" });
+    }
+  });
+
+  app.post("/api/hierarchical-tasks/:id/approve", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      const approvedTask = {
+        id,
+        status: 'completed',
+        approvedBy: user.id,
+        approvedAt: new Date().toISOString(),
+        completionPercentage: 100.0
+      };
+      
+      res.json(approvedTask);
+    } catch (error) {
+      console.error("Approve task error:", error);
+      res.status(500).json({ error: "Failed to approve task" });
+    }
+  });
+
+  // Hierarchical Notifications
+  app.get("/api/hierarchical-notifications", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { notificationType, status, priority, targetHierarchyLevel, page = 1, limit = 20 } = req.query;
+      
+      // Mock hierarchical notifications data
+      const mockNotifications = [
+        {
+          id: '1',
+          notificationType: 'task_due',
+          category: 'task',
+          title: 'Task Due Tomorrow',
+          message: 'Monthly Revenue Analysis and Reporting is due tomorrow (Feb 5, 2024)',
+          targetHierarchyLevel: 'district',
+          targetUserId: user.id,
+          targetUser: { name: 'District Manager', role: 'District Manager' },
+          priority: 'high',
+          status: 'unread',
+          requiresAction: true,
+          referenceType: 'task',
+          referenceId: '1',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: null,
+          escalationLevel: 0,
+          scheduledFor: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // Tomorrow
+          createdAt: '2024-02-04T09:00:00Z',
+          updatedAt: '2024-02-04T09:00:00Z',
+          metadata: {
+            taskTitle: 'Monthly Revenue Analysis and Reporting',
+            dueDate: '2024-02-05',
+            currentProgress: 75
+          }
+        },
+        {
+          id: '2',
+          notificationType: 'accountability_alert',
+          category: 'accountability',
+          title: 'Accountability Target Review Required',
+          message: 'Staff Utilization Rate has exceeded target. Performance review recommended.',
+          targetHierarchyLevel: 'branch',
+          targetUserId: user.id,
+          targetUser: { name: 'Branch Manager', role: 'Branch Manager' },
+          priority: 'medium',
+          status: 'unread',
+          requiresAction: true,
+          referenceType: 'accountability',
+          referenceId: '2',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: user.branchId,
+          escalationLevel: 0,
+          scheduledFor: new Date().toISOString(),
+          createdAt: '2024-02-04T15:00:00Z',
+          updatedAt: '2024-02-04T15:00:00Z',
+          metadata: {
+            accountabilityTitle: 'Staff Utilization Rate - Branch Level',
+            currentValue: 89.5,
+            targetValue: 87.0,
+            performance: 'exceeding'
+          }
+        },
+        {
+          id: '3',
+          notificationType: 'metric_alert',
+          category: 'performance',
+          title: 'Client Satisfaction Score Update',
+          message: 'Client satisfaction scores have improved to 4.7/5.0, exceeding monthly target.',
+          targetHierarchyLevel: 'franchise',
+          targetUserId: user.id,
+          targetUser: { name: 'Quality Manager', role: 'Quality Manager' },
+          priority: 'low',
+          status: 'read',
+          requiresAction: false,
+          referenceType: 'metric',
+          referenceId: '3',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: null,
+          branchId: null,
+          escalationLevel: 0,
+          scheduledFor: new Date().toISOString(),
+          readAt: '2024-02-04T16:30:00Z',
+          createdAt: '2024-02-04T16:00:00Z',
+          updatedAt: '2024-02-04T16:30:00Z',
+          metadata: {
+            metricName: 'Client Satisfaction Scores',
+            currentScore: 4.7,
+            targetScore: 4.5,
+            improvement: 0.4
+          }
+        }
+      ];
+      
+      // Apply filters
+      let filteredNotifications = mockNotifications;
+      if (notificationType) filteredNotifications = filteredNotifications.filter(notif => notif.notificationType === notificationType);
+      if (status) filteredNotifications = filteredNotifications.filter(notif => notif.status === status);
+      if (priority) filteredNotifications = filteredNotifications.filter(notif => notif.priority === priority);
+      if (targetHierarchyLevel) filteredNotifications = filteredNotifications.filter(notif => notif.targetHierarchyLevel === targetHierarchyLevel);
+      
+      res.json({
+        notifications: filteredNotifications,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredNotifications.length,
+          totalPages: Math.ceil(filteredNotifications.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Hierarchical notifications error:", error);
+      res.status(500).json({ error: "Failed to fetch hierarchical notifications" });
+    }
+  });
+
+  app.put("/api/hierarchical-notifications/:id/mark-read", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const updatedNotification = {
+        id,
+        status: 'read',
+        readAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(updatedNotification);
+    } catch (error) {
+      console.error("Mark notification read error:", error);
+      res.status(500).json({ error: "Failed to mark notification as read" });
+    }
+  });
+
+  app.put("/api/hierarchical-notifications/:id/acknowledge", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const acknowledgedNotification = {
+        id,
+        status: 'acknowledged',
+        acknowledgedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(acknowledgedNotification);
+    } catch (error) {
+      console.error("Acknowledge notification error:", error);
+      res.status(500).json({ error: "Failed to acknowledge notification" });
+    }
+  });
+
+  // Hierarchical Metrics and Performance
+  app.get("/api/hierarchical-metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { metricCategory, hierarchyLevel, performanceStatus, page = 1, limit = 20 } = req.query;
+      
+      // Mock hierarchical metrics data
+      const mockMetrics = [
+        {
+          id: '1',
+          metricCode: 'REVENUE_MONTHLY',
+          metricName: 'Monthly Revenue Target Achievement',
+          metricCategory: 'revenue',
+          hierarchyLevel: 'district',
+          targetValue: 500000.00,
+          actualValue: 420000.00,
+          previousValue: 380000.00,
+          variance: -80000.00,
+          variancePercentage: -16.0,
+          measurementPeriod: 'monthly',
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          performanceStatus: 'below',
+          trendDirection: 'improving',
+          responsibleUserId: user.id,
+          responsibleUser: { name: 'District Manager', role: 'District Manager' },
+          reviewedBy: user.id,
+          reviewedAt: '2024-01-31T17:00:00Z',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: null,
+          measuredAt: '2024-01-31T23:59:59Z',
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-31T17:00:00Z'
+        },
+        {
+          id: '2',
+          metricCode: 'STAFF_UTILIZATION',
+          metricName: 'Staff Utilization Rate',
+          metricCategory: 'productivity',
+          hierarchyLevel: 'branch',
+          targetValue: 87.0,
+          actualValue: 89.5,
+          previousValue: 85.2,
+          variance: 2.5,
+          variancePercentage: 2.87,
+          measurementPeriod: 'weekly',
+          periodStart: '2024-01-22',
+          periodEnd: '2024-01-28',
+          performanceStatus: 'excellent',
+          trendDirection: 'improving',
+          responsibleUserId: user.id,
+          responsibleUser: { name: 'Branch Manager', role: 'Branch Manager' },
+          reviewedBy: user.id,
+          reviewedAt: '2024-01-28T18:00:00Z',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: user.districtId,
+          branchId: user.branchId,
+          measuredAt: '2024-01-28T23:59:59Z',
+          createdAt: '2024-01-22T00:00:00Z',
+          updatedAt: '2024-01-28T18:00:00Z'
+        },
+        {
+          id: '3',
+          metricCode: 'CLIENT_SATISFACTION',
+          metricName: 'Client Satisfaction Score',
+          metricCategory: 'quality',
+          hierarchyLevel: 'franchise',
+          targetValue: 4.5,
+          actualValue: 4.7,
+          previousValue: 4.3,
+          variance: 0.2,
+          variancePercentage: 4.44,
+          measurementPeriod: 'monthly',
+          periodStart: '2024-01-01',
+          periodEnd: '2024-01-31',
+          performanceStatus: 'excellent',
+          trendDirection: 'improving',
+          responsibleUserId: user.id,
+          responsibleUser: { name: 'Quality Manager', role: 'Quality Manager' },
+          reviewedBy: user.id,
+          reviewedAt: '2024-01-31T16:00:00Z',
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          districtId: null,
+          branchId: null,
+          measuredAt: '2024-01-31T23:59:59Z',
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-31T16:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredMetrics = mockMetrics;
+      if (metricCategory) filteredMetrics = filteredMetrics.filter(metric => metric.metricCategory === metricCategory);
+      if (hierarchyLevel) filteredMetrics = filteredMetrics.filter(metric => metric.hierarchyLevel === hierarchyLevel);
+      if (performanceStatus) filteredMetrics = filteredMetrics.filter(metric => metric.performanceStatus === performanceStatus);
+      
+      res.json({
+        metrics: filteredMetrics,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredMetrics.length,
+          totalPages: Math.ceil(filteredMetrics.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Hierarchical metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch hierarchical metrics" });
+    }
+  });
+
+  // Dashboard Summary for Hierarchical System
+  app.get("/api/accountability-dashboard", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock dashboard summary
+      const dashboardData = {
+        summary: {
+          totalAccountabilities: 15,
+          activeAccountabilities: 12,
+          overdueAccountabilities: 2,
+          completedThisMonth: 8,
+          totalTasks: 45,
+          pendingTasks: 18,
+          inProgressTasks: 12,
+          completedTasks: 15,
+          overdueTasksCount: 3,
+          avgCompletionTime: 2.5, // days
+          avgQualityScore: 4.2
+        },
+        recentActivity: [
+          {
+            id: '1',
+            type: 'task_completed',
+            title: 'Weekly Staff Schedule Optimization completed',
+            timestamp: '2024-02-04T16:00:00Z',
+            user: 'Branch Manager',
+            hierarchyLevel: 'branch'
+          },
+          {
+            id: '2',
+            type: 'accountability_updated',
+            title: 'Staff Utilization Rate target exceeded',
+            timestamp: '2024-02-04T15:30:00Z',
+            user: 'Branch Manager',
+            hierarchyLevel: 'branch'
+          },
+          {
+            id: '3',
+            type: 'task_assigned',
+            title: 'New task assigned: Quarterly Compliance Audit',
+            timestamp: '2024-02-04T14:00:00Z',
+            user: 'Franchise Director',
+            hierarchyLevel: 'franchise'
+          }
+        ],
+        pendingApprovals: [
+          {
+            id: '1',
+            type: 'task',
+            title: 'Monthly Revenue Analysis and Reporting',
+            assignedTo: 'District Manager',
+            dueDate: '2024-02-05',
+            priority: 'high'
+          },
+          {
+            id: '2',
+            type: 'accountability',
+            title: 'Quality Review - Client Satisfaction',
+            assignedTo: 'Quality Manager',
+            dueDate: '2024-02-10',
+            priority: 'medium'
+          }
+        ],
+        upcomingDeadlines: [
+          {
+            id: '1',
+            title: 'Monthly Revenue Analysis',
+            dueDate: '2024-02-05',
+            daysRemaining: 1,
+            assignedTo: 'District Manager',
+            priority: 'high'
+          },
+          {
+            id: '2',
+            title: 'Quarterly Compliance Audit',
+            dueDate: '2024-02-28',
+            daysRemaining: 24,
+            assignedTo: 'Compliance Manager',
+            priority: 'critical'
+          }
+        ],
+        performanceMetrics: {
+          onTimeCompletion: 85.5,
+          qualityScore: 4.2,
+          escalationRate: 5.2,
+          userSatisfaction: 4.6
+        }
+      };
+      
+      res.json(dashboardData);
+    } catch (error) {
+      console.error("Accountability dashboard error:", error);
+      res.status(500).json({ error: "Failed to fetch accountability dashboard data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
