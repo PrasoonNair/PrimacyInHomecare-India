@@ -3007,6 +3007,214 @@ export const financeAlerts = pgTable("finance_alerts", {
   dueDateIdx: index("alert_due_date_idx").on(table.dueDate)
 }));
 
+// Client Assessments for Geriatric In-Home Care
+export const clientAssessments = pgTable("client_assessments", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id).notNull(),
+  assessmentDate: date("assessment_date").notNull(),
+  assessedBy: uuid("assessed_by").references(() => users.id).notNull(),
+  assessmentType: text("assessment_type").default("initial"), // initial, review, emergency
+  
+  // Client Information
+  nextOfKin: text("next_of_kin"),
+  nextOfKinRelationship: text("next_of_kin_relationship"),
+  emergencyContact: text("emergency_contact"),
+  languageSpoken: text("language_spoken"),
+  religion: text("religion"),
+  culturalConsiderations: text("cultural_considerations"),
+  referredBy: text("referred_by"),
+  
+  // Care Needs Summary
+  careNeedsSummary: text("care_needs_summary"),
+  proposedServices: jsonb("proposed_services").$type<string[]>(),
+  
+  // Preferred Schedule
+  preferredDays: jsonb("preferred_days").$type<string[]>(),
+  preferredTimes: text("preferred_times"),
+  minimumShiftHours: decimal("minimum_shift_hours", { precision: 4, scale: 2 }).default("2.0"),
+  
+  // Consent
+  consentGiven: boolean("consent_given").default(false),
+  consentGivenBy: text("consent_given_by"),
+  consentDate: date("consent_date"),
+  additionalNotes: text("additional_notes"),
+  
+  status: text("status").default("draft"), // draft, completed, approved, archived
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("assessment_client_idx").on(table.clientId),
+  dateIdx: index("assessment_date_idx").on(table.assessmentDate),
+  statusIdx: index("assessment_status_idx").on(table.status)
+}));
+
+// Medical Conditions for Assessment
+export const assessmentMedicalConditions = pgTable("assessment_medical_conditions", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  assessmentId: uuid("assessment_id").references(() => clientAssessments.id).notNull(),
+  condition: text("condition").notNull(), // hypertension, diabetes, etc.
+  isPresent: boolean("is_present").default(false),
+  comments: text("comments"),
+  severity: text("severity"), // mild, moderate, severe
+  medications: jsonb("medications").$type<string[]>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  assessmentIdx: index("med_condition_assessment_idx").on(table.assessmentId)
+}));
+
+// Functional Assessment (ADLs and IADLs)
+export const assessmentFunctional = pgTable("assessment_functional", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  assessmentId: uuid("assessment_id").references(() => clientAssessments.id).notNull(),
+  activityType: text("activity_type").notNull(), // adl, iadl
+  activity: text("activity").notNull(), // bathing, dressing, meal_preparation, etc.
+  dependencyLevel: text("dependency_level").notNull(), // independent, needs_assistance, fully_dependent
+  comments: text("comments"),
+  assistanceRequired: text("assistance_required"), // equipment, human, both
+  frequency: text("frequency"), // daily, weekly, as_needed
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  assessmentIdx: index("functional_assessment_idx").on(table.assessmentId),
+  typeIdx: index("functional_type_idx").on(table.activityType)
+}));
+
+// Risk Assessment
+export const assessmentRisks = pgTable("assessment_risks", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  assessmentId: uuid("assessment_id").references(() => clientAssessments.id).notNull(),
+  riskArea: text("risk_area").notNull(), // falls, medication_errors, pressure_sores, etc.
+  riskLevel: text("risk_level").notNull(), // low, medium, high
+  comments: text("comments"),
+  mitigationPlan: text("mitigation_plan"),
+  monitoringFrequency: text("monitoring_frequency"), // daily, weekly, monthly
+  reviewDate: date("review_date"),
+  riskScore: integer("risk_score"), // 1-10 scale
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  assessmentIdx: index("risk_assessment_idx").on(table.assessmentId),
+  levelIdx: index("risk_level_idx").on(table.riskLevel)
+}));
+
+// Care Notes for Shift Documentation
+export const assessmentCareNotes = pgTable("assessment_care_notes", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id).notNull(),
+  assessmentId: uuid("assessment_id").references(() => clientAssessments.id),
+  rosterId: uuid("roster_id").references(() => rosters.id),
+  
+  // Shift Information
+  visitDate: date("visit_date").notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time"),
+  staffId: uuid("staff_id").references(() => users.id).notNull(),
+  staffRole: text("staff_role").notNull(), // care_worker, nurse, physio, coordinator
+  shiftType: text("shift_type").default("routine"), // routine, unscheduled, emergency, follow_up
+  visitLocation: text("visit_location").default("home"), // home, hospital, other
+  
+  // Care Provided
+  careProvided: jsonb("care_provided").$type<string[]>(), // personal_hygiene, meal_prep, etc.
+  
+  // Client Observations
+  mood: text("mood"), // normal, anxious, agitated, confused, withdrawn
+  painLevel: text("pain_level"), // none, mild, moderate, severe
+  skinCondition: text("skin_condition"), // intact, redness, bruising, pressure_injury
+  cognition: text("cognition"), // alert, forgetful, confused, disoriented
+  mobility: text("mobility"), // stable, at_risk, fall_reported
+  hydration: text("hydration"), // adequate, poor_intake, refused
+  compliance: text("compliance"), // followed_plan, refused_care, partial_compliance
+  
+  // Notes
+  narrativeNotes: text("narrative_notes"),
+  
+  // Incident Reporting
+  incidentOccurred: boolean("incident_occurred").default(false),
+  incidentType: text("incident_type"), // falls, medication, behavioural, other
+  incidentDescription: text("incident_description"),
+  wasEscalated: boolean("was_escalated").default(false),
+  escalatedTo: text("escalated_to"),
+  escalationTime: timestamp("escalation_time"),
+  
+  // Follow-up Actions
+  followUpRequired: jsonb("follow_up_required").$type<string[]>(), // schedule_nurse, alert_coordinator, etc.
+  
+  status: text("status").default("draft"), // draft, completed, approved
+  completedAt: timestamp("completed_at"),
+  approvedBy: uuid("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("care_notes_client_idx").on(table.clientId),
+  visitDateIdx: index("care_notes_visit_date_idx").on(table.visitDate),
+  staffIdx: index("care_notes_staff_idx").on(table.staffId),
+  statusIdx: index("care_notes_status_idx").on(table.status)
+}));
+
+// Assessment Care Plans
+export const assessmentCarePlans = pgTable("assessment_care_plans", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  assessmentId: uuid("assessment_id").references(() => clientAssessments.id).notNull(),
+  clientId: uuid("client_id").references(() => clients.id).notNull(),
+  
+  // Services Requested
+  servicesRequested: jsonb("services_requested").$type<{
+    personalCare: boolean;
+    nursingCare: boolean;
+    physiotherapy: boolean;
+    mealPreparation: boolean;
+    housekeeping: boolean;
+    medicationManagement: boolean;
+    companionship: boolean;
+    onCall24x7: boolean;
+    careCoordination: boolean;
+  }>(),
+  
+  // Care Goals
+  shortTermGoals: jsonb("short_term_goals").$type<string[]>(),
+  longTermGoals: jsonb("long_term_goals").$type<string[]>(),
+  
+  // Care Team
+  primaryCaregiver: uuid("primary_caregiver").references(() => users.id),
+  backupCaregiver: uuid("backup_caregiver").references(() => users.id),
+  careCoordinator: uuid("care_coordinator").references(() => users.id),
+  consultingPhysician: text("consulting_physician"),
+  
+  // Package Recommendation
+  recommendedPackage: text("recommended_package"), // bronze, silver, gold
+  packageJustification: text("package_justification"),
+  estimatedHoursPerWeek: decimal("estimated_hours_per_week", { precision: 5, scale: 2 }),
+  estimatedCostPerMonth: decimal("estimated_cost_per_month", { precision: 10, scale: 2 }),
+  
+  // Review Schedule
+  reviewFrequency: text("review_frequency").default("monthly"), // weekly, monthly, quarterly
+  nextReviewDate: date("next_review_date"),
+  
+  status: text("status").default("draft"), // draft, active, suspended, completed
+  activatedAt: timestamp("activated_at"),
+  activatedBy: uuid("activated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  assessmentIdx: index("care_plan_assessment_idx").on(table.assessmentId),
+  clientIdx: index("care_plan_client_idx").on(table.clientId),
+  statusIdx: index("care_plan_status_idx").on(table.status)
+}));
+
+// Assessment Department Types
+export type ClientAssessment = typeof clientAssessments.$inferSelect;
+export type InsertClientAssessment = z.infer<typeof createInsertSchema<typeof clientAssessments>>;
+export type AssessmentMedicalCondition = typeof assessmentMedicalConditions.$inferSelect;
+export type InsertAssessmentMedicalCondition = z.infer<typeof createInsertSchema<typeof assessmentMedicalConditions>>;
+export type AssessmentFunctional = typeof assessmentFunctional.$inferSelect;
+export type InsertAssessmentFunctional = z.infer<typeof createInsertSchema<typeof assessmentFunctional>>;
+export type AssessmentRisk = typeof assessmentRisks.$inferSelect;
+export type InsertAssessmentRisk = z.infer<typeof createInsertSchema<typeof assessmentRisks>>;
+export type AssessmentCareNote = typeof assessmentCareNotes.$inferSelect;
+export type InsertAssessmentCareNote = z.infer<typeof createInsertSchema<typeof assessmentCareNotes>>;
+export type AssessmentCarePlan = typeof assessmentCarePlans.$inferSelect;
+export type InsertAssessmentCarePlan = z.infer<typeof createInsertSchema<typeof assessmentCarePlans>>;
+
 // Finance Department Types
 export type FinanceClient = typeof financeClients.$inferSelect;
 export type InsertFinanceClient = z.infer<typeof createInsertSchema<typeof financeClients>>;
