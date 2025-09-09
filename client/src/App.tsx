@@ -12,6 +12,8 @@ import KpiManagement from "@/pages/kpi-management";
 import ProductivityDashboard from "@/pages/productivity-dashboard";
 import EmailManagement from "@/pages/admin/email-management";
 import EmailClient from "@/pages/email-client";
+import RecruitmentDashboard from "@/pages/recruitment-dashboard";
+import RecruitmentRequisitions from "@/pages/recruitment-requisitions";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -63,6 +65,16 @@ function Router() {
       <Route path="/emails">
         <ProtectedRoute>
           <EmailClient />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/recruitment/requisitions">
+        <ProtectedRoute>
+          <RecruitmentRequisitions />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/recruitment">
+        <ProtectedRoute>
+          <RecruitmentDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/">
