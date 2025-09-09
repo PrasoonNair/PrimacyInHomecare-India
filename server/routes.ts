@@ -3274,6 +3274,776 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Sales & Marketing CRM System Routes
+  
+  // Lead Management - Core of the CRM system
+  app.get("/api/sales/leads", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, stage, source, ownerId, type, priority, page = 1, limit = 20 } = req.query;
+      
+      // Mock leads data with comprehensive lead information
+      const mockLeads = [
+        {
+          id: '1',
+          firstName: 'Priya',
+          lastName: 'Sharma',
+          email: 'priya.sharma@email.com',
+          phone: '+91 98765 43210',
+          whatsappNumber: '+91 98765 43210',
+          type: 'b2c',
+          source: 'website',
+          campaign: 'Home Care Digital Campaign',
+          status: 'qualified',
+          stage: 'assessment_booked',
+          priority: 'high',
+          score: 85,
+          qualification: 'sql',
+          serviceNeeded: 'elderly_care',
+          urgency: 'within_week',
+          budgetRange: '25000-35000',
+          city: 'Mumbai',
+          state: 'Maharashtra',
+          postcode: '400001',
+          slaTarget: 15,
+          slaBreached: false,
+          nextAction: 'assessment_call',
+          nextActionAt: '2024-01-23T10:00:00Z',
+          ownerId: user.id,
+          assignedAt: '2024-01-22T09:00:00Z',
+          createdAt: '2024-01-20T14:30:00Z',
+          lastContactAt: '2024-01-22T15:30:00Z',
+          consentGiven: true,
+          whatsappReplied: true,
+          emailOpened: true
+        },
+        {
+          id: '2',
+          firstName: 'Rajesh',
+          lastName: 'Kumar',
+          email: 'rajesh.kumar@techcorp.com',
+          phone: '+91 87654 32109',
+          companyName: 'TechCorp Solutions',
+          jobTitle: 'HR Director',
+          type: 'b2b',
+          source: 'linkedin',
+          campaign: 'Corporate Wellness Program',
+          status: 'new',
+          stage: 'discovery',
+          priority: 'medium',
+          score: 60,
+          qualification: 'mql',
+          serviceNeeded: 'employee_wellness',
+          urgency: 'exploring',
+          budgetRange: '50000-100000',
+          city: 'Bangalore',
+          state: 'Karnataka',
+          postcode: '560001',
+          slaTarget: 120, // 2 hours for B2B
+          slaBreached: false,
+          nextAction: 'discovery_call',
+          nextActionAt: '2024-01-23T14:00:00Z',
+          ownerId: user.id,
+          assignedAt: '2024-01-22T11:00:00Z',
+          createdAt: '2024-01-21T10:15:00Z',
+          consentGiven: true,
+          whatsappReplied: false,
+          emailOpened: true
+        },
+        {
+          id: '3',
+          firstName: 'Meera',
+          lastName: 'Patel',
+          email: 'meera.patel@gmail.com',
+          phone: '+91 76543 21098',
+          type: 'b2c',
+          source: 'referral',
+          campaign: null,
+          status: 'attempted',
+          stage: 'attempted',
+          priority: 'high',
+          score: 70,
+          qualification: 'mql',
+          serviceNeeded: 'disability_support',
+          urgency: 'immediate',
+          budgetRange: '20000-30000',
+          city: 'Delhi',
+          state: 'Delhi',
+          postcode: '110001',
+          slaTarget: 15,
+          slaBreached: true, // SLA breached
+          nextAction: 'urgent_call',
+          nextActionAt: '2024-01-22T16:00:00Z',
+          ownerId: user.id,
+          assignedAt: '2024-01-22T12:00:00Z',
+          createdAt: '2024-01-22T12:00:00Z',
+          consentGiven: true,
+          whatsappReplied: false,
+          emailOpened: false
+        }
+      ];
+      
+      // Apply filters
+      let filteredLeads = mockLeads;
+      if (status) filteredLeads = filteredLeads.filter(lead => lead.status === status);
+      if (stage) filteredLeads = filteredLeads.filter(lead => lead.stage === stage);
+      if (source) filteredLeads = filteredLeads.filter(lead => lead.source === source);
+      if (type) filteredLeads = filteredLeads.filter(lead => lead.type === type);
+      if (priority) filteredLeads = filteredLeads.filter(lead => lead.priority === priority);
+      
+      res.json({
+        leads: filteredLeads,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredLeads.length,
+          totalPages: Math.ceil(filteredLeads.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Leads error:", error);
+      res.status(500).json({ error: "Failed to fetch leads" });
+    }
+  });
+
+  app.post("/api/sales/leads", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const leadData = req.body;
+      
+      // Calculate lead score based on criteria
+      let score = 0;
+      if (leadData.type === 'b2c') {
+        // B2C scoring: Service area +10, Urgency +15, Budget known +10, WA reply +10
+        if (leadData.city) score += 10; // Service area
+        if (leadData.urgency === 'immediate') score += 15;
+        else if (leadData.urgency === 'within_week') score += 10;
+        else if (leadData.urgency === 'within_month') score += 5;
+        if (leadData.budgetRange) score += 10;
+        if (leadData.whatsappReplied) score += 10;
+      } else {
+        // B2B scoring: Segment match +10, Employee count +10, RFP +20, Meeting booked +15
+        if (leadData.companyName) score += 10;
+        if (leadData.employeeCount && leadData.employeeCount > 50) score += 10;
+        if (leadData.hasRfp) score += 20;
+        if (leadData.meetingBooked) score += 15;
+      }
+      
+      // Determine qualification level
+      let qualification = 'lead';
+      if (score >= 50) qualification = 'sql';
+      else if (score >= 30) qualification = 'mql';
+      
+      // Set SLA target based on lead type
+      const slaTarget = leadData.type === 'b2b' ? 120 : 15; // 2 hours B2B, 15 min B2C
+      
+      const newLead = {
+        id: `lead-${Date.now()}`,
+        ...leadData,
+        score,
+        qualification,
+        slaTarget,
+        status: 'new',
+        stage: 'new',
+        priority: score >= 70 ? 'high' : score >= 50 ? 'medium' : 'low',
+        ownerId: user.id,
+        assignedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        slaBreached: false,
+        nextAction: 'first_contact',
+        nextActionAt: new Date(Date.now() + slaTarget * 60 * 1000).toISOString()
+      };
+      
+      res.json(newLead);
+    } catch (error) {
+      console.error("Create lead error:", error);
+      res.status(500).json({ error: "Failed to create lead" });
+    }
+  });
+
+  app.put("/api/sales/leads/:id", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      const user = req.user;
+      
+      // Mock update lead
+      const updatedLead = {
+        id,
+        ...updateData,
+        updatedAt: new Date().toISOString(),
+        updatedBy: user.id
+      };
+      
+      res.json(updatedLead);
+    } catch (error) {
+      console.error("Update lead error:", error);
+      res.status(500).json({ error: "Failed to update lead" });
+    }
+  });
+
+  app.post("/api/sales/leads/:id/actions", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { action, notes, nextAction, nextActionAt } = req.body;
+      const user = req.user;
+      
+      // Mock lead action (call, email, whatsapp, etc.)
+      const actionRecord = {
+        id: `action-${Date.now()}`,
+        leadId: id,
+        type: action,
+        notes,
+        nextAction,
+        nextActionAt,
+        completedBy: user.id,
+        completedAt: new Date().toISOString()
+      };
+      
+      res.json(actionRecord);
+    } catch (error) {
+      console.error("Lead action error:", error);
+      res.status(500).json({ error: "Failed to record lead action" });
+    }
+  });
+
+  // Opportunities Management
+  app.get("/api/sales/opportunities", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { stage, status, type, ownerId } = req.query;
+      
+      // Mock opportunities data
+      const mockOpportunities = [
+        {
+          id: '1',
+          name: 'Mumbai Family Care Package',
+          type: 'b2c',
+          stage: 'proposal_sent',
+          status: 'open',
+          amount: 45000,
+          currency: 'INR',
+          probability: 75,
+          expectedCloseDate: '2024-02-15',
+          cycleDays: 12,
+          packageId: 'pkg-silver',
+          packageName: 'Silver Care Package',
+          contact: {
+            name: 'Priya Sharma',
+            email: 'priya.sharma@email.com',
+            phone: '+91 98765 43210'
+          },
+          account: null,
+          owner: {
+            id: user.id,
+            name: 'Sales Rep'
+          },
+          nextAction: 'follow_up_proposal',
+          nextActionAt: '2024-01-24T10:00:00Z',
+          serviceStartDate: '2024-02-01',
+          contractDuration: 12,
+          leadSource: 'website',
+          createdAt: '2024-01-20T14:30:00Z'
+        },
+        {
+          id: '2',
+          name: 'TechCorp Employee Wellness Program',
+          type: 'b2b',
+          stage: 'negotiation',
+          status: 'open',
+          amount: 150000,
+          currency: 'INR',
+          probability: 60,
+          expectedCloseDate: '2024-03-01',
+          cycleDays: 25,
+          packageId: 'pkg-corporate',
+          packageName: 'Corporate Wellness Package',
+          contact: {
+            name: 'Rajesh Kumar',
+            email: 'rajesh.kumar@techcorp.com',
+            phone: '+91 87654 32109'
+          },
+          account: {
+            name: 'TechCorp Solutions',
+            industry: 'Technology',
+            employeeCount: 250
+          },
+          owner: {
+            id: user.id,
+            name: 'Business Development Manager'
+          },
+          nextAction: 'contract_review',
+          nextActionAt: '2024-01-25T14:00:00Z',
+          serviceStartDate: '2024-03-15',
+          contractDuration: 24,
+          stakeholders: ['HR Director', 'CFO', 'Wellness Committee'],
+          decisionCriteria: 'Cost, Service Quality, Compliance',
+          competitorAnalysis: 'Competing with MedCare Corp',
+          leadSource: 'linkedin',
+          createdAt: '2024-01-15T10:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredOpportunities = mockOpportunities;
+      if (stage) filteredOpportunities = filteredOpportunities.filter(opp => opp.stage === stage);
+      if (status) filteredOpportunities = filteredOpportunities.filter(opp => opp.status === status);
+      if (type) filteredOpportunities = filteredOpportunities.filter(opp => opp.type === type);
+      
+      res.json(filteredOpportunities);
+    } catch (error) {
+      console.error("Opportunities error:", error);
+      res.status(500).json({ error: "Failed to fetch opportunities" });
+    }
+  });
+
+  app.post("/api/sales/opportunities", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const opportunityData = req.body;
+      
+      const newOpportunity = {
+        id: `opp-${Date.now()}`,
+        ...opportunityData,
+        status: 'open',
+        stage: 'discovery',
+        probability: 50,
+        ownerId: user.id,
+        createdAt: new Date().toISOString(),
+        cycleDays: 0
+      };
+      
+      res.json(newOpportunity);
+    } catch (error) {
+      console.error("Create opportunity error:", error);
+      res.status(500).json({ error: "Failed to create opportunity" });
+    }
+  });
+
+  app.put("/api/sales/opportunities/:id/stage", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { stage, notes } = req.body;
+      const user = req.user;
+      
+      // Mock stage update with probability adjustment
+      const stageMap = {
+        'discovery': 25,
+        'solution_fit': 40,
+        'proposal_sent': 65,
+        'negotiation': 80,
+        'won': 100,
+        'lost': 0
+      };
+      
+      const updatedOpportunity = {
+        id,
+        stage,
+        probability: stageMap[stage] || 50,
+        updatedAt: new Date().toISOString(),
+        stageHistory: [{
+          stage,
+          changedBy: user.id,
+          changedAt: new Date().toISOString(),
+          notes
+        }]
+      };
+      
+      res.json(updatedOpportunity);
+    } catch (error) {
+      console.error("Update opportunity stage error:", error);
+      res.status(500).json({ error: "Failed to update opportunity stage" });
+    }
+  });
+
+  // Campaigns Management
+  app.get("/api/sales/campaigns", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, type, channel } = req.query;
+      
+      // Mock campaigns data
+      const mockCampaigns = [
+        {
+          id: '1',
+          name: 'Mumbai Digital Home Care Campaign',
+          type: 'digital',
+          channel: 'google-ads',
+          status: 'active',
+          targetAudience: 'b2c',
+          budget: 50000,
+          spent: 32000,
+          costPerLead: 400,
+          costPerAcquisition: 2500,
+          roi: 180, // 180% ROI
+          roas: 3.2, // 3.2x Return on Ad Spend
+          startDate: '2024-01-01',
+          endDate: '2024-03-31',
+          leads: 80,
+          opportunities: 12,
+          conversions: 8,
+          revenue: 200000,
+          ownerId: user.id,
+          createdAt: '2023-12-20T10:00:00Z'
+        },
+        {
+          id: '2',
+          name: 'LinkedIn B2B Outreach',
+          type: 'digital',
+          channel: 'linkedin',
+          status: 'active',
+          targetAudience: 'b2b',
+          budget: 30000,
+          spent: 18000,
+          costPerLead: 600,
+          costPerAcquisition: 4500,
+          roi: 250,
+          roas: 4.1,
+          startDate: '2024-01-15',
+          endDate: '2024-04-15',
+          leads: 30,
+          opportunities: 8,
+          conversions: 4,
+          revenue: 180000,
+          ownerId: user.id,
+          createdAt: '2024-01-10T09:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredCampaigns = mockCampaigns;
+      if (status) filteredCampaigns = filteredCampaigns.filter(campaign => campaign.status === status);
+      if (type) filteredCampaigns = filteredCampaigns.filter(campaign => campaign.type === type);
+      if (channel) filteredCampaigns = filteredCampaigns.filter(campaign => campaign.channel === channel);
+      
+      res.json(filteredCampaigns);
+    } catch (error) {
+      console.error("Campaigns error:", error);
+      res.status(500).json({ error: "Failed to fetch campaigns" });
+    }
+  });
+
+  app.post("/api/sales/campaigns", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const campaignData = req.body;
+      
+      const newCampaign = {
+        id: `campaign-${Date.now()}`,
+        ...campaignData,
+        status: 'draft',
+        spent: 0,
+        leads: 0,
+        opportunities: 0,
+        conversions: 0,
+        revenue: 0,
+        ownerId: user.id,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newCampaign);
+    } catch (error) {
+      console.error("Create campaign error:", error);
+      res.status(500).json({ error: "Failed to create campaign" });
+    }
+  });
+
+  // Package Management
+  app.get("/api/sales/packages", authenticateToken, async (req, res) => {
+    try {
+      const { type, isActive } = req.query;
+      
+      // Mock packages data based on brief (Bronze, Silver, Gold)
+      const mockPackages = [
+        {
+          id: 'pkg-bronze',
+          name: 'Bronze',
+          type: 'b2c',
+          description: 'Basic in-home support services',
+          features: [
+            'Basic care assistance',
+            'Daily check-ins',
+            'Medication reminders',
+            'Light housekeeping'
+          ],
+          basePrice: 15000,
+          currency: 'INR',
+          billingCycle: 'monthly',
+          discountRules: {
+            duration: [
+              { months: 6, discount: 5 },
+              { months: 12, discount: 10 }
+            ]
+          },
+          depositRequired: false,
+          isActive: true
+        },
+        {
+          id: 'pkg-silver',
+          name: 'Silver',
+          type: 'b2c',
+          description: 'Bronze + Care coordination + Monthly reviews',
+          features: [
+            'All Bronze features',
+            'Care coordination',
+            'Monthly health reviews',
+            'Family communication',
+            'Emergency response'
+          ],
+          basePrice: 25000,
+          currency: 'INR',
+          billingCycle: 'monthly',
+          discountRules: {
+            duration: [
+              { months: 6, discount: 8 },
+              { months: 12, discount: 15 }
+            ]
+          },
+          depositRequired: true,
+          depositAmount: 5000,
+          isActive: true
+        },
+        {
+          id: 'pkg-gold',
+          name: 'Gold',
+          type: 'b2c',
+          description: 'Silver + 24/7 concierge services',
+          features: [
+            'All Silver features',
+            '24/7 concierge service',
+            'Weekly health assessments',
+            'Specialist consultations',
+            'Priority support',
+            'Family portal access'
+          ],
+          basePrice: 40000,
+          currency: 'INR',
+          billingCycle: 'monthly',
+          discountRules: {
+            duration: [
+              { months: 6, discount: 10 },
+              { months: 12, discount: 20 }
+            ],
+            corporate: [
+              { tier: 'startup', discount: 5 },
+              { tier: 'sme', discount: 10 },
+              { tier: 'enterprise', discount: 15 }
+            ]
+          },
+          depositRequired: true,
+          depositAmount: 10000,
+          isActive: true
+        },
+        {
+          id: 'pkg-corporate',
+          name: 'Corporate Wellness',
+          type: 'b2b',
+          description: 'Comprehensive employee wellness program',
+          features: [
+            'Employee health screenings',
+            'Wellness workshops',
+            'Mental health support',
+            'Nutrition counseling',
+            'Fitness programs',
+            'Health portal access',
+            'Analytics dashboard'
+          ],
+          basePrice: 500,
+          currency: 'INR',
+          billingCycle: 'monthly', // Per employee per month
+          discountRules: {
+            volume: [
+              { employees: 100, discount: 10 },
+              { employees: 500, discount: 20 },
+              { employees: 1000, discount: 30 }
+            ]
+          },
+          depositRequired: false,
+          isActive: true
+        }
+      ];
+      
+      // Apply filters
+      let filteredPackages = mockPackages;
+      if (type) filteredPackages = filteredPackages.filter(pkg => pkg.type === type);
+      if (isActive !== undefined) filteredPackages = filteredPackages.filter(pkg => pkg.isActive === (isActive === 'true'));
+      
+      res.json(filteredPackages);
+    } catch (error) {
+      console.error("Packages error:", error);
+      res.status(500).json({ error: "Failed to fetch packages" });
+    }
+  });
+
+  // Sales Dashboard & Analytics
+  app.get("/api/sales/dashboard", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { role = 'sales', period = 'month' } = req.query;
+      
+      if (role === 'executive') {
+        // Executive Dashboard: Revenue, pipeline, win rate, forecast, SLA compliance
+        const executiveDashboard = {
+          revenue: {
+            current: 1200000,
+            target: 1500000,
+            growth: 15.5,
+            forecast: 1450000
+          },
+          pipeline: {
+            value: 4500000,
+            coverage: 3.2, // 3.2x target coverage
+            weightedValue: 2800000,
+            deals: 45
+          },
+          performance: {
+            winRate: 25.8,
+            avgDealSize: 48000,
+            salesCycle: 35, // days
+            conversionRate: 18.5
+          },
+          slaCompliance: {
+            overall: 87,
+            b2c: 92, // 15 min target
+            b2b: 82  // 2 hour target
+          },
+          forecast: {
+            q1: { target: 4500000, predicted: 4200000, confidence: 85 },
+            q2: { target: 5000000, predicted: 4800000, confidence: 78 },
+            q3: { target: 5500000, predicted: 5100000, confidence: 65 },
+            q4: { target: 6000000, predicted: 5500000, confidence: 60 }
+          }
+        };
+        
+        res.json(executiveDashboard);
+      } else if (role === 'marketing') {
+        // Marketing Dashboard: Leads per campaign, CPL, CPA, ROI
+        const marketingDashboard = {
+          leads: {
+            total: 450,
+            mql: 158, // ≥35% MQL rate target
+            sql: 89,
+            conversion: 35.1 // MQL rate
+          },
+          campaigns: {
+            active: 8,
+            budget: 180000,
+            spent: 142000,
+            performance: [
+              { name: 'Google Ads Mumbai', leads: 85, cpl: 385, cpa: 2400, roi: 320 },
+              { name: 'LinkedIn B2B', leads: 32, cpl: 580, cpa: 4200, roi: 250 },
+              { name: 'Facebook Awareness', leads: 120, cpl: 320, cpa: 1800, roi: 180 }
+            ]
+          },
+          metrics: {
+            avgCpl: 395, // Target ≤₹400 B2C, ≤₹600 B2B
+            avgCpa: 2800,
+            avgRoas: 3.2, // Target ≥3.0
+            cacPayback: 2.5 // Target ≤3 months
+          },
+          channels: {
+            organic: { leads: 180, cost: 0, cpl: 0 },
+            paid_search: { leads: 145, cost: 56000, cpl: 386 },
+            social: { leads: 85, cost: 42000, cpl: 494 },
+            referral: { leads: 40, cost: 8000, cpl: 200 }
+          }
+        };
+        
+        res.json(marketingDashboard);
+      } else {
+        // Sales Dashboard: Pipeline Kanban, SLAs, leaderboard
+        const salesDashboard = {
+          metrics: {
+            totalLeads: 145,
+            qualifiedLeads: 87,
+            opportunities: 32,
+            closedWon: 8,
+            pipeline: 1200000
+          },
+          sla: {
+            responseTime: 12, // minutes avg
+            target: 15,
+            breached: 8,
+            compliance: 94.5
+          },
+          leaderboard: [
+            { name: 'Priya Singh', deals: 12, revenue: 480000, target: 500000 },
+            { name: 'Raj Patel', deals: 10, revenue: 420000, target: 450000 },
+            { name: 'Meera Shah', deals: 8, revenue: 380000, target: 400000 }
+          ],
+          pipeline: {
+            new: { count: 25, value: 150000 },
+            qualified: { count: 18, value: 280000 },
+            proposal: { count: 12, value: 450000 },
+            negotiation: { count: 8, value: 320000 },
+            closed_won: { count: 3, value: 180000 }
+          },
+          activities: [
+            { type: 'call', count: 45, success: 38 },
+            { type: 'email', count: 120, opened: 95 },
+            { type: 'whatsapp', count: 85, replied: 68 },
+            { type: 'meeting', count: 18, completed: 16 }
+          ]
+        };
+        
+        res.json(salesDashboard);
+      }
+    } catch (error) {
+      console.error("Sales dashboard error:", error);
+      res.status(500).json({ error: "Failed to fetch sales dashboard" });
+    }
+  });
+
+  // Lead Scoring System
+  app.post("/api/sales/leads/:id/score", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { type, data } = req.body;
+      
+      let score = 0;
+      let qualification = 'lead';
+      
+      if (type === 'b2c') {
+        // B2C: Service area +10, Urgency +15, Budget known +10, WA reply +10
+        if (data.serviceArea) score += 10;
+        if (data.urgency === 'immediate') score += 15;
+        else if (data.urgency === 'within_week') score += 10;
+        else if (data.urgency === 'within_month') score += 5;
+        if (data.budgetKnown) score += 10;
+        if (data.whatsappReply) score += 10;
+        
+        // ≥30=MQL, ≥50=SQL
+        if (score >= 50) qualification = 'sql';
+        else if (score >= 30) qualification = 'mql';
+      } else if (type === 'b2b') {
+        // B2B: Segment match +10, Employee count +10, RFP +20, Meeting booked +15, Multi-contact +10
+        if (data.segmentMatch) score += 10;
+        if (data.employeeCount && data.employeeCount > 50) score += 10;
+        if (data.hasRfp) score += 20;
+        if (data.meetingBooked) score += 15;
+        if (data.multiContactEngaged) score += 10;
+        
+        // Similar thresholds for B2B
+        if (score >= 50) qualification = 'sql';
+        else if (score >= 30) qualification = 'mql';
+      }
+      
+      const scoreResult = {
+        leadId: id,
+        score,
+        qualification,
+        previousScore: data.previousScore || 0,
+        factors: data,
+        calculatedAt: new Date().toISOString()
+      };
+      
+      res.json(scoreResult);
+    } catch (error) {
+      console.error("Lead scoring error:", error);
+      res.status(500).json({ error: "Failed to calculate lead score" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

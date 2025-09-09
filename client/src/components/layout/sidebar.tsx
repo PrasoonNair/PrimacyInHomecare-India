@@ -164,6 +164,45 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             <span>Recruitment</span>
           </Link>
 
+          {/* Sales & Marketing */}
+          <div className="pt-4 border-t border-border">
+            <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              Sales & Marketing
+            </h4>
+            <Link 
+              href="/sales/leads" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-lead-inbox"
+            >
+              <i className="fas fa-inbox"></i>
+              <span>Lead Inbox</span>
+            </Link>
+            <a 
+              href="#opportunities" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-opportunities"
+            >
+              <i className="fas fa-target"></i>
+              <span>Opportunities</span>
+            </a>
+            <a 
+              href="#campaigns" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-campaigns"
+            >
+              <i className="fas fa-bullhorn"></i>
+              <span>Campaigns</span>
+            </a>
+            <a 
+              href="#accounts" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-accounts"
+            >
+              <i className="fas fa-building"></i>
+              <span>Accounts</span>
+            </a>
+          </div>
+
           {/* Territory Management */}
           <div className="pt-4 border-t border-border">
             <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">

@@ -14,6 +14,7 @@ import EmailManagement from "@/pages/admin/email-management";
 import EmailClient from "@/pages/email-client";
 import RecruitmentDashboard from "@/pages/recruitment-dashboard";
 import RecruitmentRequisitions from "@/pages/recruitment-requisitions";
+import SalesLeadInbox from "@/pages/sales-lead-inbox";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -75,6 +76,11 @@ function Router() {
       <Route path="/recruitment">
         <ProtectedRoute>
           <RecruitmentDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/sales/leads">
+        <ProtectedRoute>
+          <SalesLeadInbox />
         </ProtectedRoute>
       </Route>
       <Route path="/">
