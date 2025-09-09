@@ -13,6 +13,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialization endpoint to setup demo data and forms
   app.post("/api/init-demo-data", async (req, res) => {
     try {
+      // Initialize database with demo data
+      const { initializeDatabase } = await import("./initDb");
+      const dbResult = await initializeDatabase();
+      
+      if (!dbResult.success) {
+        return res.status(500).json(dbResult);
+      }
       
       // Import default forms
       const { DEFAULT_FORMS } = await import("../client/src/lib/form-schemas");

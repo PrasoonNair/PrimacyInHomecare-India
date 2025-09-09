@@ -2669,16 +2669,16 @@ export const salesTasks = pgTable("sales_tasks", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
-  statusIdx: index("task_status_idx").on(table.status),
-  assignedIdx: index("task_assigned_idx").on(table.assignedToId),
-  dueDateIdx: index("task_due_date_idx").on(table.dueDate),
-  leadIdx: index("task_lead_idx").on(table.leadId),
-  contactIdx: index("task_contact_idx").on(table.contactId),
-  accountIdx: index("task_account_idx").on(table.accountId),
-  opportunityIdx: index("task_opportunity_idx").on(table.opportunityId),
-  priorityIdx: index("task_priority_idx").on(table.priority),
-  reminderIdx: index("task_reminder_idx").on(table.reminderAt),
-  slaIdx: index("task_sla_idx").on(table.slaBreached)
+  statusIdx: index("sales_task_status_idx").on(table.status),
+  assignedIdx: index("sales_task_assigned_idx").on(table.assignedToId),
+  dueDateIdx: index("sales_task_due_date_idx").on(table.dueDate),
+  leadIdx: index("sales_task_lead_idx").on(table.leadId),
+  contactIdx: index("sales_task_contact_idx").on(table.contactId),
+  accountIdx: index("sales_task_account_idx").on(table.accountId),
+  opportunityIdx: index("sales_task_opportunity_idx").on(table.opportunityId),
+  priorityIdx: index("sales_task_priority_idx").on(table.priority),
+  reminderIdx: index("sales_task_reminder_idx").on(table.reminderAt),
+  slaIdx: index("sales_task_sla_idx").on(table.slaBreached)
 }));
 
 // Additional Recruitment & Hiring Types (new tables only)
@@ -3363,17 +3363,17 @@ export const hierarchicalTasks = pgTable("hierarchical_tasks", {
   startedAt: timestamp("started_at"),
   completedAt: timestamp("completed_at")
 }, (table) => ({
-  taskCodeIdx: uniqueIndex("task_code_idx").on(table.taskCode),
-  hierarchyIdx: index("task_hierarchy_idx").on(table.hierarchyLevel),
-  assignedUserIdx: index("task_assigned_user_idx").on(table.assignedToUserId),
-  statusIdx: index("task_status_idx").on(table.status),
-  dueDateIdx: index("task_due_date_idx").on(table.dueDate),
-  priorityIdx: index("task_priority_idx").on(table.priority),
-  organizationIdx: index("task_organization_idx").on(table.organizationId),
-  franchiseIdx: index("task_franchise_idx").on(table.franchiseId),
-  districtIdx: index("task_district_idx").on(table.districtId),
-  branchIdx: index("task_branch_idx").on(table.branchId),
-  parentTaskIdx: index("task_parent_idx").on(table.parentTaskId)
+  taskCodeIdx: uniqueIndex("hierarchical_task_code_idx").on(table.taskCode),
+  hierarchyIdx: index("hierarchical_task_hierarchy_idx").on(table.hierarchyLevel),
+  assignedUserIdx: index("hierarchical_task_assigned_user_idx").on(table.assignedToUserId),
+  statusIdx: index("hierarchical_task_status_idx").on(table.status),
+  dueDateIdx: index("hierarchical_task_due_date_idx").on(table.dueDate),
+  priorityIdx: index("hierarchical_task_priority_idx").on(table.priority),
+  organizationIdx: index("hierarchical_task_organization_idx").on(table.organizationId),
+  franchiseIdx: index("hierarchical_task_franchise_idx").on(table.franchiseId),
+  districtIdx: index("hierarchical_task_district_idx").on(table.districtId),
+  branchIdx: index("hierarchical_task_branch_idx").on(table.branchId),
+  parentTaskIdx: index("hierarchical_task_parent_idx").on(table.parentTaskId)
 }));
 
 // Task Activity Log
@@ -3398,10 +3398,10 @@ export const taskActivityLog = pgTable("task_activity_log", {
   activityTimestamp: timestamp("activity_timestamp").defaultNow(),
   estimatedImpact: text("estimated_impact") // low, medium, high
 }, (table) => ({
-  taskIdx: index("activity_task_idx").on(table.taskId),
-  performedByIdx: index("activity_performed_by_idx").on(table.performedBy),
-  timestampIdx: index("activity_timestamp_idx").on(table.activityTimestamp),
-  typeIdx: index("activity_type_idx").on(table.activityType)
+  taskIdx: index("task_activity_task_idx").on(table.taskId),
+  performedByIdx: index("task_activity_performed_by_idx").on(table.performedBy),
+  timestampIdx: index("task_activity_timestamp_idx").on(table.activityTimestamp),
+  typeIdx: index("task_activity_type_idx").on(table.activityType)
 }));
 
 // Hierarchical Performance Metrics
