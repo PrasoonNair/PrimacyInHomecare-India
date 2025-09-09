@@ -1992,6 +1992,695 @@ export const recruitmentAuditLog = pgTable("recruitment_audit_log", {
   actionIdx: index("recruitment_audit_action_idx").on(table.action)
 }));
 
+// Sales & Marketing CRM Tables
+
+// Packages - Define before other tables that reference them
+export const packages = pgTable("packages", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(), // 'Bronze', 'Silver', 'Gold'
+  type: text("type").notNull(), // 'b2c', 'b2b', 'corporate'
+  description: text("description"),
+  features: jsonb("features").$type<string[]>(), // Array of features
+  basePrice: decimal("base_price", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").default('INR'),
+  billingCycle: text("billing_cycle").default('monthly'), // 'monthly', 'yearly'
+  discountRules: jsonb("discount_rules"), // Duration and corporate tier discounts
+  depositRequired: boolean("deposit_required").default(false),
+  depositAmount: decimal("deposit_amount", { precision: 10, scale: 2 }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  nameIdx: index("package_name_idx").on(table.name),
+  typeIdx: index("package_type_idx").on(table.type)
+}));
+
+// Campaigns
+export const campaigns = pgTable("campaigns", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'digital', 'traditional', 'referral', 'event'
+  channel: text("channel"), // 'google-ads', 'facebook', 'whatsapp', 'email', 'sms'
+  status: text("status").default('draft'), // 'draft', 'active', 'paused', 'completed'
+  targetAudience: text("target_audience"), // 'b2c', 'b2b', 'mixed'
+  budget: decimal("budget", { precision: 10, scale: 2 }),
+  spent: decimal("spent", { precision: 10, scale: 2 }).default('0'),
+  costPerLead: decimal("cost_per_lead", { precision: 10, scale: 2 }),
+  costPerAcquisition: decimal("cost_per_acquisition", { precision: 10, scale: 2 }),
+  roi: decimal("roi", { precision: 5, scale: 2 }), // Return on Investment percentage
+  roas: decimal("roas", { precision: 5, scale: 2 }), // Return on Ad Spend
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  ownerId: uuid("owner_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  metadata: jsonb("metadata"), // UTM parameters, tracking codes, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  statusIdx: index("campaign_status_idx").on(table.status),
+  ownerIdx: index("campaign_owner_idx").on(table.ownerId),
+  franchiseIdx: index("campaign_franchise_idx").on(table.franchiseId),
+  dateIdx: index("campaign_date_idx").on(table.startDate, table.endDate)
+}));
+
+// Accounts (Companies/Organizations for B2B)
+export const accounts = pgTable("accounts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").default('prospect'), // 'prospect', 'customer', 'partner'
+  industry: text("industry"),
+  size: text("size"), // 'startup', 'sme', 'enterprise'
+  employeeCount: integer("employee_count"),
+  annualRevenue: decimal("annual_revenue", { precision: 15, scale: 2 }),
+  website: text("website"),
+  description: text("description"),
+  
+  // Address fields
+  billingAddress: text("billing_address"),
+  billingCity: text("billing_city"),
+  billingState: text("billing_state"),
+  billingPostcode: text("billing_postcode"),
+  billingCountry: text("billing_country").default('India'),
+  
+  // Business details
+  gstNumber: text("gst_number"),
+  panNumber: text("pan_number"),
+  
+  // Relationship fields
+  ownerId: uuid("owner_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  parentAccountId: uuid("parent_account_id").references(() => accounts.id),
+  
+  // Health and engagement
+  healthScore: integer("health_score").default(50), // 0-100
+  engagementLevel: text("engagement_level").default('low'), // 'low', 'medium', 'high'
+  
+  // SLA and service
+  slaLevel: text("sla_level"), // 'standard', 'premium', 'enterprise'
+  nextReviewDate: date("next_review_date"),
+  
+  tags: text("tags").array(),
+  customFields: jsonb("custom_fields"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  nameIdx: index("account_name_idx").on(table.name),
+  ownerIdx: index("account_owner_idx").on(table.ownerId),
+  franchiseIdx: index("account_franchise_idx").on(table.franchiseId),
+  typeIdx: index("account_type_idx").on(table.type),
+  healthIdx: index("account_health_idx").on(table.healthScore),
+  nextReviewIdx: index("account_review_idx").on(table.nextReviewDate)
+}));
+
+// Contacts (Individual people)
+export const contacts = pgTable("contacts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Personal Information
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  title: text("title"), // Job title
+  email: text("email"),
+  phone: text("phone"),
+  whatsappNumber: text("whatsapp_number"),
+  alternatePhone: text("alternate_phone"),
+  
+  // Address
+  address: text("address"),
+  city: text("city"),
+  state: text("state"),
+  postcode: text("postcode"),
+  country: text("country").default('India'),
+  
+  // Professional details
+  accountId: uuid("account_id").references(() => accounts.id),
+  department: text("department"),
+  decisionMaker: boolean("decision_maker").default(false),
+  
+  // Relationship
+  ownerId: uuid("owner_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  
+  // Engagement
+  communicationPreference: text("communication_preference").default('email'), // 'email', 'phone', 'whatsapp'
+  dndStatus: boolean("dnd_status").default(false), // Do Not Disturb
+  consentGiven: boolean("consent_given").default(false),
+  consentDate: timestamp("consent_date"),
+  
+  // Lifecycle
+  lifecycleStage: text("lifecycle_stage").default('lead'), // 'lead', 'prospect', 'customer', 'evangelist'
+  lastContactDate: timestamp("last_contact_date"),
+  nextFollowUpDate: timestamp("next_follow_up_date"),
+  
+  tags: text("tags").array(),
+  customFields: jsonb("custom_fields"),
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  emailIdx: index("contact_email_idx").on(table.email),
+  phoneIdx: index("contact_phone_idx").on(table.phone),
+  ownerIdx: index("contact_owner_idx").on(table.ownerId),
+  accountIdx: index("contact_account_idx").on(table.accountId),
+  franchiseIdx: index("contact_franchise_idx").on(table.franchiseId),
+  stageIdx: index("contact_stage_idx").on(table.lifecycleStage),
+  followUpIdx: index("contact_followup_idx").on(table.nextFollowUpDate)
+}));
+
+// Leads
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Source and Campaign
+  source: text("source").notNull(), // 'website', 'referral', 'campaign', 'cold-call'
+  campaign: text("campaign"), // Campaign name or UTM campaign
+  campaignId: uuid("campaign_id").references(() => campaigns.id),
+  medium: text("medium"), // 'organic', 'paid', 'email', 'social'
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  utmTerm: text("utm_term"),
+  utmContent: text("utm_content"),
+  
+  // Lead Information
+  type: text("type").notNull(), // 'b2c', 'b2b'
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name"),
+  email: text("email"),
+  phone: text("phone"),
+  whatsappNumber: text("whatsapp_number"),
+  companyName: text("company_name"), // For B2B leads
+  jobTitle: text("job_title"),
+  
+  // Location
+  city: text("city"),
+  state: text("state"),
+  postcode: text("postcode"),
+  
+  // Lead Qualification
+  status: text("status").default('new'), // 'new', 'attempted', 'qualified', 'disqualified', 'converted'
+  stage: text("stage").default('new'), // Pipeline stage
+  priority: text("priority").default('medium'), // 'low', 'medium', 'high'
+  score: integer("score").default(0), // Lead score 0-100
+  qualification: text("qualification"), // 'mql', 'sql', 'opportunity'
+  
+  // Service Requirements
+  serviceNeeded: text("service_needed"), // Type of care service
+  urgency: text("urgency"), // 'immediate', 'within_week', 'within_month', 'exploring'
+  budgetRange: text("budget_range"),
+  preferredStartDate: date("preferred_start_date"),
+  
+  // Assignment and SLA
+  ownerId: uuid("owner_id").references(() => users.id),
+  assignedAt: timestamp("assigned_at"),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  
+  // SLA Tracking
+  slaTarget: integer("sla_target").default(15), // Minutes for first response
+  firstResponseAt: timestamp("first_response_at"),
+  slaBreached: boolean("sla_breached").default(false),
+  
+  // Next Actions
+  nextAction: text("next_action"), // 'call', 'email', 'whatsapp', 'meeting'
+  nextActionAt: timestamp("next_action_at"),
+  lastContactAt: timestamp("last_contact_at"),
+  
+  // Conversion tracking
+  convertedAt: timestamp("converted_at"),
+  convertedToContactId: uuid("converted_to_contact_id").references(() => contacts.id),
+  convertedToAccountId: uuid("converted_to_account_id").references(() => accounts.id),
+  
+  // Communication tracking
+  dndStatus: boolean("dnd_status").default(false),
+  consentGiven: boolean("consent_given").default(false),
+  whatsappReplied: boolean("whatsapp_replied").default(false),
+  emailOpened: boolean("email_opened").default(false),
+  
+  tags: text("tags").array(),
+  customFields: jsonb("custom_fields"),
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  statusIdx: index("lead_status_idx").on(table.status),
+  stageIdx: index("lead_stage_idx").on(table.stage),
+  scoreIdx: index("lead_score_idx").on(table.score),
+  ownerIdx: index("lead_owner_idx").on(table.ownerId),
+  franchiseIdx: index("lead_franchise_idx").on(table.franchiseId),
+  campaignIdx: index("lead_campaign_idx").on(table.campaignId),
+  sourceIdx: index("lead_source_idx").on(table.source),
+  slaIdx: index("lead_sla_idx").on(table.nextActionAt),
+  phoneIdx: index("lead_phone_idx").on(table.phone),
+  emailIdx: index("lead_email_idx").on(table.email),
+  typeIdx: index("lead_type_idx").on(table.type),
+  createdAtIdx: index("lead_created_idx").on(table.createdAt)
+}));
+
+// Opportunities
+export const opportunities = pgTable("opportunities", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Basic Information
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'b2c', 'b2b'
+  stage: text("stage").notNull().default('discovery'), // Pipeline stage
+  
+  // Relationships
+  accountId: uuid("account_id").references(() => accounts.id),
+  contactId: uuid("contact_id").references(() => contacts.id),
+  ownerId: uuid("owner_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  
+  // Financial
+  amount: decimal("amount", { precision: 10, scale: 2 }),
+  currency: text("currency").default('INR'),
+  probability: integer("probability").default(50), // 0-100%
+  packageId: uuid("package_id").references(() => packages.id),
+  
+  // Timeline
+  expectedCloseDate: date("expected_close_date"),
+  actualCloseDate: date("actual_close_date"),
+  cycleDays: integer("cycle_days"), // Days in pipeline
+  
+  // B2B Specific
+  decisionCriteria: text("decision_criteria"),
+  competitorAnalysis: text("competitor_analysis"),
+  stakeholders: jsonb("stakeholders").$type<string[]>(),
+  
+  // Service Details
+  serviceStartDate: date("service_start_date"),
+  contractDuration: integer("contract_duration"), // Months
+  specialRequirements: text("special_requirements"),
+  
+  // Status and tracking
+  status: text("status").default('open'), // 'open', 'won', 'lost', 'on-hold'
+  lostReason: text("lost_reason"),
+  winReason: text("win_reason"),
+  
+  // SLA and Next Actions
+  nextAction: text("next_action"),
+  nextActionAt: timestamp("next_action_at"),
+  lastActivityAt: timestamp("last_activity_at"),
+  
+  // Lead source tracking
+  leadSource: text("lead_source"),
+  campaignId: uuid("campaign_id").references(() => campaigns.id),
+  
+  tags: text("tags").array(),
+  customFields: jsonb("custom_fields"),
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  stageIdx: index("opportunity_stage_idx").on(table.stage),
+  statusIdx: index("opportunity_status_idx").on(table.status),
+  ownerIdx: index("opportunity_owner_idx").on(table.ownerId),
+  accountIdx: index("opportunity_account_idx").on(table.accountId),
+  contactIdx: index("opportunity_contact_idx").on(table.contactId),
+  franchiseIdx: index("opportunity_franchise_idx").on(table.franchiseId),
+  amountIdx: index("opportunity_amount_idx").on(table.amount),
+  closeDateIdx: index("opportunity_close_date_idx").on(table.expectedCloseDate),
+  nextActionIdx: index("opportunity_next_action_idx").on(table.nextActionAt),
+  campaignIdx: index("opportunity_campaign_idx").on(table.campaignId)
+}));
+
+// Activities (Calls, Emails, Meetings, etc.)
+export const activities = pgTable("activities", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Activity Type
+  type: text("type").notNull(), // 'call', 'email', 'whatsapp', 'meeting', 'task', 'note'
+  subject: text("subject").notNull(),
+  description: text("description"),
+  
+  // Relationships
+  leadId: uuid("lead_id").references(() => leads.id),
+  contactId: uuid("contact_id").references(() => contacts.id),
+  accountId: uuid("account_id").references(() => accounts.id),
+  opportunityId: uuid("opportunity_id").references(() => opportunities.id),
+  ownerId: uuid("owner_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  
+  // Status and Timing
+  status: text("status").default('completed'), // 'scheduled', 'completed', 'cancelled'
+  priority: text("priority").default('medium'), // 'low', 'medium', 'high'
+  scheduledAt: timestamp("scheduled_at"),
+  completedAt: timestamp("completed_at"),
+  durationMinutes: integer("duration_minutes"),
+  
+  // Communication Details
+  direction: text("direction"), // 'inbound', 'outbound' for calls/emails
+  channel: text("channel"), // 'phone', 'email', 'whatsapp', 'in-person', 'video'
+  outcome: text("outcome"), // 'successful', 'no-answer', 'callback-requested', 'interested', 'not-interested'
+  
+  // Follow-up
+  followUpRequired: boolean("follow_up_required").default(false),
+  followUpDate: timestamp("follow_up_date"),
+  followUpNotes: text("follow_up_notes"),
+  
+  // Attachments and links
+  attachments: jsonb("attachments").$type<string[]>(),
+  recordingUrl: text("recording_url"), // For call recordings
+  emailThreadId: text("email_thread_id"),
+  
+  tags: text("tags").array(),
+  metadata: jsonb("metadata"), // Additional data like call duration, email open rate, etc.
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("activity_type_idx").on(table.type),
+  statusIdx: index("activity_status_idx").on(table.status),
+  ownerIdx: index("activity_owner_idx").on(table.ownerId),
+  leadIdx: index("activity_lead_idx").on(table.leadId),
+  contactIdx: index("activity_contact_idx").on(table.contactId),
+  accountIdx: index("activity_account_idx").on(table.accountId),
+  opportunityIdx: index("activity_opportunity_idx").on(table.opportunityId),
+  scheduledIdx: index("activity_scheduled_idx").on(table.scheduledAt),
+  followUpIdx: index("activity_followup_idx").on(table.followUpDate)
+}));
+
+// Proposals
+export const proposals = pgTable("proposals", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Basic Information
+  proposalNumber: text("proposal_number").notNull(),
+  title: text("title").notNull(),
+  
+  // Relationships
+  opportunityId: uuid("opportunity_id").references(() => opportunities.id),
+  accountId: uuid("account_id").references(() => accounts.id),
+  contactId: uuid("contact_id").references(() => contacts.id),
+  packageId: uuid("package_id").references(() => packages.id),
+  ownerId: uuid("owner_id").references(() => users.id),
+  
+  // Content
+  description: text("description"),
+  scope: text("scope"),
+  deliverables: text("deliverables"),
+  timeline: text("timeline"),
+  terms: text("terms"),
+  
+  // Financial
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").default('INR'),
+  discountAmount: decimal("discount_amount", { precision: 10, scale: 2 }).default('0'),
+  finalAmount: decimal("final_amount", { precision: 10, scale: 2 }),
+  taxAmount: decimal("tax_amount", { precision: 10, scale: 2 }),
+  
+  // Deposit
+  depositRequired: boolean("deposit_required").default(false),
+  depositAmount: decimal("deposit_amount", { precision: 10, scale: 2 }),
+  depositPaid: boolean("deposit_paid").default(false),
+  depositPaidAt: timestamp("deposit_paid_at"),
+  
+  // Status and Workflow
+  status: text("status").default('draft'), // 'draft', 'sent', 'viewed', 'accepted', 'rejected', 'expired'
+  sentAt: timestamp("sent_at"),
+  viewedAt: timestamp("viewed_at"),
+  responseAt: timestamp("response_at"),
+  expiryDate: date("expiry_date"),
+  
+  // E-signature
+  requiresSignature: boolean("requires_signature").default(true),
+  signatureStatus: text("signature_status").default('pending'), // 'pending', 'signed', 'rejected'
+  signedAt: timestamp("signed_at"),
+  signedBy: text("signed_by"),
+  signatureDocumentUrl: text("signature_document_url"),
+  
+  // Documents
+  documentUrl: text("document_url"),
+  templateId: text("template_id"),
+  
+  notes: text("notes"),
+  metadata: jsonb("metadata"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  numberIdx: uniqueIndex("proposal_number_unique").on(table.proposalNumber),
+  statusIdx: index("proposal_status_idx").on(table.status),
+  ownerIdx: index("proposal_owner_idx").on(table.ownerId),
+  opportunityIdx: index("proposal_opportunity_idx").on(table.opportunityId),
+  expiryIdx: index("proposal_expiry_idx").on(table.expiryDate),
+  signatureIdx: index("proposal_signature_idx").on(table.signatureStatus)
+}));
+
+// Contracts
+export const contracts = pgTable("contracts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Basic Information
+  contractNumber: text("contract_number").notNull(),
+  title: text("title").notNull(),
+  type: text("type").default('service'), // 'service', 'subscription', 'one-time'
+  
+  // Relationships
+  proposalId: uuid("proposal_id").references(() => proposals.id),
+  opportunityId: uuid("opportunity_id").references(() => opportunities.id),
+  accountId: uuid("account_id").references(() => accounts.id),
+  contactId: uuid("contact_id").references(() => contacts.id),
+  packageId: uuid("package_id").references(() => packages.id),
+  ownerId: uuid("owner_id").references(() => users.id),
+  
+  // Contract Details
+  description: text("description"),
+  scope: text("scope"),
+  deliverables: text("deliverables"),
+  slaTerms: text("sla_terms"),
+  
+  // Financial
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").default('INR'),
+  billingCycle: text("billing_cycle").default('monthly'), // 'monthly', 'quarterly', 'annually'
+  paymentTerms: text("payment_terms"),
+  
+  // Timeline
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date"),
+  duration: integer("duration"), // Duration in months
+  autoRenewal: boolean("auto_renewal").default(false),
+  noticePeriod: integer("notice_period"), // Days
+  
+  // Status
+  status: text("status").default('draft'), // 'draft', 'active', 'expired', 'cancelled', 'renewed'
+  signedAt: timestamp("signed_at"),
+  activatedAt: timestamp("activated_at"),
+  
+  // Renewal tracking
+  renewalDate: date("renewal_date"),
+  renewalNotificationSent: boolean("renewal_notification_sent").default(false),
+  renewalStatus: text("renewal_status"), // 'pending', 'confirmed', 'declined'
+  
+  // Health Score
+  healthScore: integer("health_score").default(100), // 0-100
+  healthFactors: jsonb("health_factors"), // Factors affecting health
+  
+  // SLA Tracking
+  slaCompliance: decimal("sla_compliance", { precision: 5, scale: 2 }), // Percentage
+  lastQbrDate: date("last_qbr_date"), // Quarterly Business Review
+  nextQbrDate: date("next_qbr_date"),
+  
+  // Documents
+  documentUrl: text("document_url"),
+  signedDocumentUrl: text("signed_document_url"),
+  
+  notes: text("notes"),
+  metadata: jsonb("metadata"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  numberIdx: uniqueIndex("contract_number_unique").on(table.contractNumber),
+  statusIdx: index("contract_status_idx").on(table.status),
+  ownerIdx: index("contract_owner_idx").on(table.ownerId),
+  accountIdx: index("contract_account_idx").on(table.accountId),
+  renewalIdx: index("contract_renewal_idx").on(table.renewalDate),
+  healthIdx: index("contract_health_idx").on(table.healthScore),
+  startDateIdx: index("contract_start_date_idx").on(table.startDate),
+  endDateIdx: index("contract_end_date_idx").on(table.endDate)
+}));
+
+// Sales Invoices (separate from care service invoices)
+export const salesInvoices = pgTable("sales_invoices", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Basic Information
+  invoiceNumber: text("invoice_number").notNull(),
+  type: text("type").default('standard'), // 'standard', 'recurring', 'credit', 'deposit'
+  
+  // Relationships
+  contractId: uuid("contract_id").references(() => contracts.id),
+  accountId: uuid("account_id").references(() => accounts.id),
+  contactId: uuid("contact_id").references(() => contacts.id),
+  packageId: uuid("package_id").references(() => packages.id),
+  ownerId: uuid("owner_id").references(() => users.id),
+  
+  // Financial Details
+  subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
+  taxRate: decimal("tax_rate", { precision: 5, scale: 2 }), // GST rate
+  taxAmount: decimal("tax_amount", { precision: 10, scale: 2 }),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").default('INR'),
+  
+  // GST Details (India compliance)
+  gstNumber: text("gst_number"),
+  placeOfSupply: text("place_of_supply"),
+  gstType: text("gst_type"), // 'cgst_sgst', 'igst', 'exempt'
+  
+  // Status and Timeline
+  status: text("status").default('draft'), // 'draft', 'sent', 'paid', 'overdue', 'cancelled'
+  issueDate: date("issue_date").notNull(),
+  dueDate: date("due_date").notNull(),
+  paidDate: date("paid_date"),
+  
+  // Payment tracking
+  paymentMethod: text("payment_method"), // 'bank_transfer', 'upi', 'cheque', 'cash'
+  paymentReference: text("payment_reference"),
+  paymentNotes: text("payment_notes"),
+  
+  // Recurring invoice details
+  isRecurring: boolean("is_recurring").default(false),
+  recurringFrequency: text("recurring_frequency"), // 'monthly', 'quarterly', 'annually'
+  nextInvoiceDate: date("next_invoice_date"),
+  
+  // Line items (stored as JSON for flexibility)
+  lineItems: jsonb("line_items").notNull(), // Array of {description, quantity, rate, amount}
+  
+  // Documents
+  documentUrl: text("document_url"),
+  
+  description: text("description"),
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  numberIdx: uniqueIndex("invoice_number_unique").on(table.invoiceNumber),
+  statusIdx: index("invoice_status_idx").on(table.status),
+  ownerIdx: index("invoice_owner_idx").on(table.ownerId),
+  accountIdx: index("invoice_account_idx").on(table.accountId),
+  contractIdx: index("invoice_contract_idx").on(table.contractId),
+  dueDateIdx: index("invoice_due_date_idx").on(table.dueDate),
+  issueDateIdx: index("invoice_issue_date_idx").on(table.issueDate),
+  recurringIdx: index("invoice_recurring_idx").on(table.nextInvoiceDate)
+}));
+
+// Referrals
+export const referrals = pgTable("referrals", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Referrer Information
+  referrerType: text("referrer_type").notNull(), // 'contact', 'account', 'partner', 'employee'
+  referrerContactId: uuid("referrer_contact_id").references(() => contacts.id),
+  referrerAccountId: uuid("referrer_account_id").references(() => accounts.id),
+  referrerUserId: uuid("referrer_user_id").references(() => users.id),
+  referrerName: text("referrer_name"),
+  referrerEmail: text("referrer_email"),
+  referrerPhone: text("referrer_phone"),
+  
+  // Referred Lead Information
+  referredName: text("referred_name").notNull(),
+  referredEmail: text("referred_email"),
+  referredPhone: text("referred_phone"),
+  referredCompany: text("referred_company"),
+  relationship: text("relationship"), // How they know each other
+  
+  // Tracking
+  leadId: uuid("lead_id").references(() => leads.id), // Created lead
+  status: text("status").default('pending'), // 'pending', 'contacted', 'qualified', 'converted', 'lost'
+  convertedOpportunityId: uuid("converted_opportunity_id").references(() => opportunities.id),
+  
+  // Rewards and Commission
+  rewardProgram: text("reward_program"),
+  rewardAmount: decimal("reward_amount", { precision: 10, scale: 2 }),
+  rewardStatus: text("reward_status").default('pending'), // 'pending', 'earned', 'paid'
+  rewardPaidAt: timestamp("reward_paid_at"),
+  
+  // Assignment
+  ownerId: uuid("owner_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  statusIdx: index("referral_status_idx").on(table.status),
+  referrerContactIdx: index("referral_referrer_contact_idx").on(table.referrerContactId),
+  referrerAccountIdx: index("referral_referrer_account_idx").on(table.referrerAccountId),
+  leadIdx: index("referral_lead_idx").on(table.leadId),
+  ownerIdx: index("referral_owner_idx").on(table.ownerId),
+  rewardStatusIdx: index("referral_reward_status_idx").on(table.rewardStatus)
+}));
+
+// Sales Tasks (To-dos, follow-ups, reminders) - separate from general tasks
+export const salesTasks = pgTable("sales_tasks", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  
+  // Basic Information
+  title: text("title").notNull(),
+  description: text("description"),
+  type: text("type").default('follow_up'), // 'follow_up', 'call', 'email', 'meeting', 'reminder', 'cadence'
+  priority: text("priority").default('medium'), // 'low', 'medium', 'high', 'urgent'
+  
+  // Relationships
+  leadId: uuid("lead_id").references(() => leads.id),
+  contactId: uuid("contact_id").references(() => contacts.id),
+  accountId: uuid("account_id").references(() => accounts.id),
+  opportunityId: uuid("opportunity_id").references(() => opportunities.id),
+  
+  // Assignment
+  assignedToId: uuid("assigned_to_id").references(() => users.id),
+  createdById: uuid("created_by_id").references(() => users.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  
+  // Status and Timeline
+  status: text("status").default('pending'), // 'pending', 'in_progress', 'completed', 'cancelled'
+  dueDate: timestamp("due_date"),
+  completedAt: timestamp("completed_at"),
+  
+  // Automation
+  isAutomated: boolean("is_automated").default(false),
+  cadenceId: text("cadence_id"), // Reference to automation cadence
+  triggerEvent: text("trigger_event"), // What triggered this task
+  
+  // SLA
+  slaMinutes: integer("sla_minutes"), // SLA for completion
+  slaBreached: boolean("sla_breached").default(false),
+  
+  // Results
+  outcome: text("outcome"),
+  outcomeNotes: text("outcome_notes"),
+  nextTaskId: uuid("next_task_id").references(() => salesTasks.id), // Chained tasks
+  
+  // Reminders
+  reminderAt: timestamp("reminder_at"),
+  reminderSent: boolean("reminder_sent").default(false),
+  
+  tags: text("tags").array(),
+  metadata: jsonb("metadata"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  statusIdx: index("task_status_idx").on(table.status),
+  assignedIdx: index("task_assigned_idx").on(table.assignedToId),
+  dueDateIdx: index("task_due_date_idx").on(table.dueDate),
+  leadIdx: index("task_lead_idx").on(table.leadId),
+  contactIdx: index("task_contact_idx").on(table.contactId),
+  accountIdx: index("task_account_idx").on(table.accountId),
+  opportunityIdx: index("task_opportunity_idx").on(table.opportunityId),
+  priorityIdx: index("task_priority_idx").on(table.priority),
+  reminderIdx: index("task_reminder_idx").on(table.reminderAt),
+  slaIdx: index("task_sla_idx").on(table.slaBreached)
+}));
+
 // Additional Recruitment & Hiring Types (new tables only)
 export type Referee = typeof referees.$inferSelect;
 export type InsertReferee = z.infer<typeof createInsertSchema<typeof referees>>;
@@ -2005,3 +2694,29 @@ export type RecruitmentMessage = typeof recruitmentMessages.$inferSelect;
 export type InsertRecruitmentMessage = z.infer<typeof createInsertSchema<typeof recruitmentMessages>>;
 export type RecruitmentAuditLog = typeof recruitmentAuditLog.$inferSelect;
 export type InsertRecruitmentAuditLog = z.infer<typeof createInsertSchema<typeof recruitmentAuditLog>>;
+
+// Sales & Marketing CRM Types
+export type Package = typeof packages.$inferSelect;
+export type InsertPackage = z.infer<typeof createInsertSchema<typeof packages>>;
+export type Campaign = typeof campaigns.$inferSelect;
+export type InsertCampaign = z.infer<typeof createInsertSchema<typeof campaigns>>;
+export type Account = typeof accounts.$inferSelect;
+export type InsertAccount = z.infer<typeof createInsertSchema<typeof accounts>>;
+export type Contact = typeof contacts.$inferSelect;
+export type InsertContact = z.infer<typeof createInsertSchema<typeof contacts>>;
+export type Lead = typeof leads.$inferSelect;
+export type InsertLead = z.infer<typeof createInsertSchema<typeof leads>>;
+export type Opportunity = typeof opportunities.$inferSelect;
+export type InsertOpportunity = z.infer<typeof createInsertSchema<typeof opportunities>>;
+export type Activity = typeof activities.$inferSelect;
+export type InsertActivity = z.infer<typeof createInsertSchema<typeof activities>>;
+export type Proposal = typeof proposals.$inferSelect;
+export type InsertProposal = z.infer<typeof createInsertSchema<typeof proposals>>;
+export type Contract = typeof contracts.$inferSelect;
+export type InsertContract = z.infer<typeof createInsertSchema<typeof contracts>>;
+export type SalesInvoice = typeof salesInvoices.$inferSelect;
+export type InsertSalesInvoice = z.infer<typeof createInsertSchema<typeof salesInvoices>>;
+export type Referral = typeof referrals.$inferSelect;
+export type InsertReferral = z.infer<typeof createInsertSchema<typeof referrals>>;
+export type SalesTask = typeof salesTasks.$inferSelect;
+export type InsertSalesTask = z.infer<typeof createInsertSchema<typeof salesTasks>>;
