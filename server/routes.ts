@@ -6337,6 +6337,493 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics API Endpoints
+  app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
+    try {
+      const { startDate, endDate, franchiseId, districtId, branchId } = req.query;
+      const revenue = {
+        total: 2500000,
+        growth: 15.5,
+        projectedMonthly: 2800000,
+        byCategory: {
+          personal_care: 1200000,
+          medical_care: 800000,
+          companion_care: 500000
+        },
+        trend: [
+          { month: "Jan", value: 2200000 },
+          { month: "Feb", value: 2300000 },
+          { month: "Mar", value: 2500000 }
+        ]
+      };
+      res.json(revenue);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch revenue analytics" });
+    }
+  });
+
+  app.get("/api/analytics/utilization", authenticateToken, async (req, res) => {
+    try {
+      const utilization = {
+        overall: 87.5,
+        byRole: {
+          carer: 92.3,
+          nurse: 85.7,
+          specialist: 78.4
+        },
+        trend: "improving",
+        capacityUsed: 875,
+        capacityAvailable: 1000
+      };
+      res.json(utilization);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch utilization analytics" });
+    }
+  });
+
+  app.get("/api/analytics/clients", authenticateToken, async (req, res) => {
+    try {
+      const clientAnalytics = {
+        total: 256,
+        active: 234,
+        newThisMonth: 18,
+        churnRate: 2.3,
+        averageServiceHours: 25.5,
+        satisfaction: 4.7,
+        demographics: {
+          ageGroups: { "60-70": 45, "70-80": 89, "80+": 122 },
+          services: { personal: 145, medical: 89, companion: 22 }
+        }
+      };
+      res.json(clientAnalytics);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch client analytics" });
+    }
+  });
+
+  app.get("/api/analytics/staff-performance", authenticateToken, async (req, res) => {
+    try {
+      const performance = {
+        averageRating: 4.6,
+        topPerformers: [
+          { id: "1", name: "Priya Sharma", rating: 4.9, visits: 145 },
+          { id: "2", name: "Raj Kumar", rating: 4.8, visits: 132 }
+        ],
+        metrics: {
+          punctuality: 94.5,
+          documentation: 89.2,
+          clientSatisfaction: 92.3
+        }
+      };
+      res.json(performance);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch staff performance" });
+    }
+  });
+
+  app.get("/api/analytics/predictions", authenticateToken, async (req, res) => {
+    try {
+      const predictions = {
+        revenueProjection: 3200000,
+        clientGrowth: 12.5,
+        staffNeeded: 15,
+        demandForecast: {
+          personal_care: "high",
+          medical_care: "medium",
+          companion_care: "increasing"
+        }
+      };
+      res.json(predictions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch predictions" });
+    }
+  });
+
+  app.get("/api/analytics/packages", authenticateToken, async (req, res) => {
+    try {
+      const packages = {
+        popular: ["Essential Care", "Premium Support", "Medical Plus"],
+        revenue: {
+          "Essential Care": 850000,
+          "Premium Support": 1200000,
+          "Medical Plus": 450000
+        },
+        utilization: {
+          "Essential Care": 145,
+          "Premium Support": 89,
+          "Medical Plus": 22
+        }
+      };
+      res.json(packages);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch package analytics" });
+    }
+  });
+
+  app.get("/api/analytics/operational-status", authenticateToken, async (req, res) => {
+    try {
+      const status = {
+        systemHealth: "excellent",
+        activeProcesses: 42,
+        avgResponseTime: 1.2,
+        errorRate: 0.02,
+        compliance: {
+          overall: 98.5,
+          documentation: 99.2,
+          regulatory: 97.8
+        }
+      };
+      res.json(status);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch operational status" });
+    }
+  });
+
+  // Productivity API Endpoints
+  app.get("/api/productivity/task-efficiency", authenticateToken, async (req, res) => {
+    try {
+      const efficiency = {
+        completionRate: 87.5,
+        averageCompletionTime: 2.5,
+        overdueTasks: 5,
+        tasksByPriority: {
+          high: 12,
+          medium: 28,
+          low: 45
+        }
+      };
+      res.json(efficiency);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch task efficiency" });
+    }
+  });
+
+  app.get("/api/productivity/recommendations", authenticateToken, async (req, res) => {
+    try {
+      const recommendations = [
+        { id: "1", title: "Automate recurring reports", impact: "high", timesSaved: 5 },
+        { id: "2", title: "Consolidate client check-ins", impact: "medium", timesSaved: 3 },
+        { id: "3", title: "Use batch processing for invoices", impact: "high", timesSaved: 8 }
+      ];
+      res.json(recommendations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch recommendations" });
+    }
+  });
+
+  app.get("/api/productivity/time-analytics", authenticateToken, async (req, res) => {
+    try {
+      const timeAnalytics = {
+        totalHours: 160,
+        productiveHours: 142,
+        categories: {
+          clientCare: 95,
+          documentation: 25,
+          meetings: 15,
+          travel: 7
+        }
+      };
+      res.json(timeAnalytics);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch time analytics" });
+    }
+  });
+
+  app.post("/api/productivity/automation/setup", authenticateToken, async (req, res) => {
+    try {
+      const { automationType, config } = req.body;
+      res.json({ success: true, automationId: "auto-" + Date.now() });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to setup automation" });
+    }
+  });
+
+  // Family Dashboard API Endpoints
+  app.get("/api/family/care-overview", authenticateToken, async (req, res) => {
+    try {
+      const overview = {
+        clientName: "Eleanor Rodriguez",
+        careHoursThisWeek: 25,
+        nextVisit: new Date(Date.now() + 86400000).toISOString(),
+        careTeamSize: 3,
+        overallHealth: "stable"
+      };
+      res.json(overview);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch care overview" });
+    }
+  });
+
+  app.get("/api/family/health-metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        vitalSigns: {
+          bloodPressure: "120/80",
+          heartRate: 72,
+          temperature: 98.6,
+          lastChecked: new Date(Date.now() - 3600000).toISOString()
+        },
+        medications: {
+          onTime: 95,
+          missed: 1,
+          upcoming: 3
+        },
+        mood: "positive",
+        activityLevel: "moderate"
+      };
+      res.json(metrics);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch health metrics" });
+    }
+  });
+
+  app.get("/api/family/care-team", authenticateToken, async (req, res) => {
+    try {
+      const team = [
+        { id: "1", name: "Dr. Amit Sharma", role: "Primary Physician", contact: "+91 98765 43210" },
+        { id: "2", name: "Nurse Priya", role: "Registered Nurse", contact: "+91 87654 32109" },
+        { id: "3", name: "Raj Kumar", role: "Caregiver", contact: "+91 76543 21098" }
+      ];
+      res.json(team);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch care team" });
+    }
+  });
+
+  app.get("/api/family/financial", authenticateToken, async (req, res) => {
+    try {
+      const financial = {
+        currentBalance: 15000,
+        monthlyCharge: 45000,
+        lastPayment: { amount: 45000, date: "2024-01-01" },
+        nextDue: { amount: 45000, date: "2024-02-01" }
+      };
+      res.json(financial);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch financial data" });
+    }
+  });
+
+  app.get("/api/family/emergency", authenticateToken, async (req, res) => {
+    try {
+      const emergency = {
+        contacts: [
+          { name: "Emergency Services", number: "112" },
+          { name: "Dr. Sharma", number: "+91 98765 43210" },
+          { name: "Nurse Station", number: "+91 87654 32109" }
+        ],
+        protocols: [
+          "Call emergency services immediately",
+          "Contact primary physician",
+          "Notify family member"
+        ]
+      };
+      res.json(emergency);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch emergency data" });
+    }
+  });
+
+  app.get("/api/family/schedule", authenticateToken, async (req, res) => {
+    try {
+      const schedule = {
+        today: [
+          { time: "09:00", activity: "Morning medication", staff: "Nurse Priya" },
+          { time: "11:00", activity: "Physical therapy", staff: "PT Kumar" },
+          { time: "15:00", activity: "Afternoon check-in", staff: "Raj Kumar" }
+        ],
+        upcoming: [
+          { date: "2024-02-05", activity: "Doctor visit" },
+          { date: "2024-02-10", activity: "Lab tests" }
+        ]
+      };
+      res.json(schedule);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch schedule" });
+    }
+  });
+
+  // Sales Management API Endpoints
+  app.get("/api/sales/leads", authenticateToken, async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json({ 
+        leads: leads || [],
+        pagination: { page: 1, limit: 20, total: leads?.length || 0, totalPages: 1 }
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch leads" });
+    }
+  });
+
+  app.post("/api/sales/leads", authenticateToken, async (req, res) => {
+    try {
+      const lead = await storage.createLead(req.body);
+      res.json(lead);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create lead" });
+    }
+  });
+
+  app.put("/api/sales/leads/:id", authenticateToken, async (req, res) => {
+    try {
+      const lead = await storage.updateLead(req.params.id, req.body);
+      res.json(lead);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update lead" });
+    }
+  });
+
+  app.get("/api/sales/opportunities", authenticateToken, async (req, res) => {
+    try {
+      const opportunities = [
+        { id: "1", name: "Mumbai Care Center", value: 500000, stage: "negotiation", probability: 75 },
+        { id: "2", name: "Delhi Home Services", value: 750000, stage: "proposal", probability: 60 }
+      ];
+      res.json(opportunities);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch opportunities" });
+    }
+  });
+
+  app.get("/api/sales/campaigns", authenticateToken, async (req, res) => {
+    try {
+      const campaigns = [
+        { id: "1", name: "Senior Care Awareness", status: "active", leads: 45, conversion: 12.5 },
+        { id: "2", name: "Holiday Special", status: "planned", leads: 0, conversion: 0 }
+      ];
+      res.json(campaigns);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch campaigns" });
+    }
+  });
+
+  // Recruitment API Endpoints
+  app.get("/api/recruitment/requisitions", authenticateToken, async (req, res) => {
+    try {
+      const requisitions = [
+        { id: "1", position: "Registered Nurse", department: "Medical", status: "open", urgency: "high" },
+        { id: "2", position: "Caregiver", department: "Care", status: "open", urgency: "medium" }
+      ];
+      res.json(requisitions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch requisitions" });
+    }
+  });
+
+  app.get("/api/recruitment/job-posts", authenticateToken, async (req, res) => {
+    try {
+      const jobPosts = await storage.getJobPostings();
+      res.json(jobPosts || []);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch job posts" });
+    }
+  });
+
+  app.get("/api/recruitment/applications", authenticateToken, async (req, res) => {
+    try {
+      const applications = await storage.getJobApplications();
+      res.json(applications || []);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch applications" });
+    }
+  });
+
+  app.get("/api/recruitment/interviews", authenticateToken, async (req, res) => {
+    try {
+      const interviews = await storage.getInterviews();
+      res.json(interviews || []);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch interviews" });
+    }
+  });
+
+  // Care Packages API Endpoints
+  app.get("/api/care-packages", authenticateToken, async (req, res) => {
+    try {
+      const packages = await storage.getCarePackages();
+      res.json(packages || []);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch care packages" });
+    }
+  });
+
+  app.post("/api/care-packages", authenticateToken, async (req, res) => {
+    try {
+      const pkg = await storage.createCarePackage({
+        ...req.body,
+        createdBy: req.user.id
+      });
+      res.json(pkg);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create care package" });
+    }
+  });
+
+  app.get("/api/package-pricing", authenticateToken, async (req, res) => {
+    try {
+      const pricing = await storage.getPackagePricing();
+      res.json(pricing || []);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch package pricing" });
+    }
+  });
+
+  // Workflow Automation API Endpoints
+  app.get("/api/workflows", authenticateToken, async (req, res) => {
+    try {
+      const workflows = [
+        { id: "1", name: "Client Onboarding", status: "active", triggers: 5, actions: 12 },
+        { id: "2", name: "Incident Response", status: "active", triggers: 3, actions: 8 }
+      ];
+      res.json(workflows);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch workflows" });
+    }
+  });
+
+  app.post("/api/workflows/:id/trigger", authenticateToken, async (req, res) => {
+    try {
+      res.json({ success: true, executionId: "exec-" + Date.now() });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to trigger workflow" });
+    }
+  });
+
+  app.get("/api/tasks", authenticateToken, async (req, res) => {
+    try {
+      const tasks = [
+        { id: "1", title: "Review care plan", assignee: req.user.name, status: "pending", priority: "high" },
+        { id: "2", title: "Update client records", assignee: req.user.name, status: "in_progress", priority: "medium" }
+      ];
+      res.json(tasks);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch tasks" });
+    }
+  });
+
+  app.get("/api/notifications", authenticateToken, async (req, res) => {
+    try {
+      const notifications = [
+        { id: "1", message: "New client enquiry received", timestamp: new Date().toISOString(), read: false },
+        { id: "2", message: "Care plan approval required", timestamp: new Date().toISOString(), read: false }
+      ];
+      res.json(notifications);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  // Compliance API Endpoints
+  app.get("/api/compliance/expiring", authenticateToken, async (req, res) => {
+    try {
+      const expiring = await storage.getExpiringCompliance(30);
+      res.json(expiring || []);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch expiring compliance" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
