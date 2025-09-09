@@ -1727,3 +1727,63 @@ export type EmailTemplate = typeof emailTemplates.$inferSelect;
 export type InsertEmailTemplate = z.infer<typeof createInsertSchema<typeof emailTemplates>>;
 export type EmailAuditLog = typeof emailAuditLog.$inferSelect;
 export type InsertEmailAuditLog = z.infer<typeof createInsertSchema<typeof emailAuditLog>>;
+
+// Add new tables for productivity and efficiency tracking
+export const productivityMetrics = pgTable("productivity_metrics", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  roleId: uuid("role_id").references(() => roles.id),
+  userId: uuid("user_id").references(() => users.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  metricType: text("metric_type").notNull(), // 'task_completion', 'time_efficiency', 'quality_score'
+  value: real("value").notNull(),
+  target: real("target"),
+  period: text("period").notNull(), // '2024-01-15', '2024-W03', '2024-01'
+  calculatedAt: timestamp("calculated_at").defaultNow().notNull(),
+  source: text("source").default('system') // 'system', 'manual', 'automated'
+}, (table) => ({
+  roleIdx: index("productivity_role_idx").on(table.roleId),
+  userIdx: index("productivity_user_idx").on(table.userId),
+  periodIdx: index("productivity_period_idx").on(table.period),
+  metricTypeIdx: index("productivity_metric_type_idx").on(table.metricType)
+}));
+
+export const workflowOptimizations = pgTable("workflow_optimizations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  workflowId: uuid("workflow_id").references(() => workflows.id),
+  optimizationType: text("optimization_type").notNull(), // 'automation', 'parallel_processing', 'condition_optimization'
+  automationLevel: integer("automation_level").default(0), // 0-100%
+  timeSavedMinutes: integer("time_saved_minutes").default(0),
+  errorReduction: integer("error_reduction").default(0), // percentage
+  status: text("status").default('pending'), // 'pending', 'active', 'optimized', 'failed'
+  implementedAt: timestamp("implemented_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  optimizedBy: uuid("optimized_by").references(() => users.id)
+}, (table) => ({
+  workflowIdx: index("optimization_workflow_idx").on(table.workflowId),
+  statusIdx: index("optimization_status_idx").on(table.status)
+}));
+
+export const taskEfficiencyMetrics = pgTable("task_efficiency_metrics", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  taskType: text("task_type").notNull(),
+  userId: uuid("user_id").references(() => users.id),
+  roleId: uuid("role_id").references(() => roles.id),
+  avgCompletionTime: integer("avg_completion_time"), // minutes
+  targetTime: integer("target_time"), // minutes
+  efficiency: real("efficiency"), // percentage
+  completedCount: integer("completed_count").default(0),
+  period: text("period").notNull(), // '2024-01-15', '2024-W03'
+  calculatedAt: timestamp("calculated_at").defaultNow()
+}, (table) => ({
+  taskTypeIdx: index("task_efficiency_type_idx").on(table.taskType),
+  userIdx: index("task_efficiency_user_idx").on(table.userId),
+  periodIdx: index("task_efficiency_period_idx").on(table.period)
+}));
+
+// Productivity Types
+export type ProductivityMetric = typeof productivityMetrics.$inferSelect;
+export type InsertProductivityMetric = z.infer<typeof createInsertSchema<typeof productivityMetrics>>;
+export type WorkflowOptimization = typeof workflowOptimizations.$inferSelect;
+export type InsertWorkflowOptimization = z.infer<typeof createInsertSchema<typeof workflowOptimizations>>;
+export type TaskEfficiencyMetric = typeof taskEfficiencyMetrics.$inferSelect;
+export type InsertTaskEfficiencyMetric = z.infer<typeof createInsertSchema<typeof taskEfficiencyMetrics>>;
