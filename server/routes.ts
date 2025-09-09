@@ -2635,6 +2635,645 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Recruitment & Hiring System Routes
+  
+  // Job Requisitions
+  app.get("/api/recruitment/requisitions", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, department, urgency } = req.query;
+      
+      // Mock job requisitions data
+      const mockRequisitions = [
+        {
+          id: '1',
+          title: 'Senior Care Coordinator',
+          department: 'Care Services',
+          location: 'Melbourne CBD',
+          employmentType: 'full-time',
+          status: 'approved',
+          urgency: 'high',
+          positionsCount: 2,
+          requestedBy: 'John Manager',
+          approvedAt: '2024-01-15T09:00:00Z',
+          createdAt: '2024-01-10T14:30:00Z'
+        },
+        {
+          id: '2',
+          title: 'Registered Nurse',
+          department: 'Clinical Services',
+          location: 'Sydney North',
+          employmentType: 'part-time',
+          status: 'pending_approval',
+          urgency: 'medium',
+          positionsCount: 3,
+          requestedBy: 'Sarah Director',
+          createdAt: '2024-01-12T10:15:00Z'
+        }
+      ];
+      
+      res.json(mockRequisitions);
+    } catch (error) {
+      console.error("Requisitions error:", error);
+      res.status(500).json({ error: "Failed to fetch job requisitions" });
+    }
+  });
+
+  app.post("/api/recruitment/requisitions", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const requisitionData = req.body;
+      
+      // Mock create requisition
+      const newRequisition = {
+        id: `req-${Date.now()}`,
+        ...requisitionData,
+        status: 'draft',
+        requestedBy: user.id,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newRequisition);
+    } catch (error) {
+      console.error("Create requisition error:", error);
+      res.status(500).json({ error: "Failed to create job requisition" });
+    }
+  });
+
+  // Job Posts
+  app.get("/api/recruitment/job-posts", authenticateToken, async (req, res) => {
+    try {
+      const { status, location } = req.query;
+      
+      // Mock job posts data
+      const mockJobPosts = [
+        {
+          id: '1',
+          title: 'Senior Care Coordinator',
+          location: 'Melbourne CBD',
+          employmentType: 'full-time',
+          salaryRange: '$65,000 - $75,000',
+          status: 'published',
+          publishedOn: ['website', 'seek'],
+          applicationCount: 12,
+          publishedAt: '2024-01-16T09:00:00Z'
+        },
+        {
+          id: '2',
+          title: 'Disability Support Worker',
+          location: 'Brisbane South',
+          employmentType: 'casual',
+          salaryRange: '$28 - $32 per hour',
+          status: 'published',
+          publishedOn: ['website', 'indeed'],
+          applicationCount: 8,
+          publishedAt: '2024-01-14T11:30:00Z'
+        }
+      ];
+      
+      res.json(mockJobPosts);
+    } catch (error) {
+      console.error("Job posts error:", error);
+      res.status(500).json({ error: "Failed to fetch job posts" });
+    }
+  });
+
+  app.post("/api/recruitment/job-posts/:id/publish", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { platforms } = req.body; // ['website', 'seek', 'indeed']
+      
+      // Mock publishing
+      const publishResult = {
+        jobPostId: id,
+        publishedOn: platforms,
+        externalPostIds: {
+          seek: platforms.includes('seek') ? `seek-${Date.now()}` : null,
+          indeed: platforms.includes('indeed') ? `indeed-${Date.now()}` : null
+        },
+        publishedAt: new Date().toISOString(),
+        success: true
+      };
+      
+      res.json(publishResult);
+    } catch (error) {
+      console.error("Publish job error:", error);
+      res.status(500).json({ error: "Failed to publish job post" });
+    }
+  });
+
+  // Applications & Candidates
+  app.get("/api/recruitment/applications", authenticateToken, async (req, res) => {
+    try {
+      const { status, jobPostId, assignedTo } = req.query;
+      
+      // Mock applications data
+      const mockApplications = [
+        {
+          id: '1',
+          candidateId: 'cand-1',
+          candidate: {
+            firstName: 'Sarah',
+            lastName: 'Johnson',
+            email: 'sarah.johnson@email.com',
+            phone: '+61 400 123 456'
+          },
+          jobPost: {
+            id: '1',
+            title: 'Senior Care Coordinator'
+          },
+          status: 'shortlisted',
+          source: 'website',
+          screeningScore: 85,
+          appliedAt: '2024-01-18T10:30:00Z',
+          priority: 'high'
+        },
+        {
+          id: '2',
+          candidateId: 'cand-2',
+          candidate: {
+            firstName: 'Michael',
+            lastName: 'Chen',
+            email: 'michael.chen@email.com',
+            phone: '+61 400 234 567'
+          },
+          jobPost: {
+            id: '2',
+            title: 'Disability Support Worker'
+          },
+          status: 'interview_scheduled',
+          source: 'seek',
+          screeningScore: 92,
+          appliedAt: '2024-01-17T14:15:00Z',
+          priority: 'medium'
+        }
+      ];
+      
+      res.json(mockApplications);
+    } catch (error) {
+      console.error("Applications error:", error);
+      res.status(500).json({ error: "Failed to fetch applications" });
+    }
+  });
+
+  app.post("/api/recruitment/applications/:id/shortlist", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      // Mock shortlisting
+      const result = {
+        applicationId: id,
+        status: 'shortlisted',
+        shortlistedBy: user.id,
+        shortlistedAt: new Date().toISOString(),
+        message: 'Application shortlisted successfully'
+      };
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Shortlist error:", error);
+      res.status(500).json({ error: "Failed to shortlist application" });
+    }
+  });
+
+  app.post("/api/recruitment/applications/:id/reject", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { reason } = req.body;
+      const user = req.user;
+      
+      // Mock rejection
+      const result = {
+        applicationId: id,
+        status: 'rejected',
+        rejectedBy: user.id,
+        rejectedAt: new Date().toISOString(),
+        rejectionReason: reason,
+        message: 'Application rejected'
+      };
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Reject application error:", error);
+      res.status(500).json({ error: "Failed to reject application" });
+    }
+  });
+
+  // Interview Scheduling
+  app.get("/api/recruitment/interviews", authenticateToken, async (req, res) => {
+    try {
+      const { applicationId, status, dateFrom, dateTo } = req.query;
+      
+      // Mock interviews data
+      const mockInterviews = [
+        {
+          id: '1',
+          applicationId: 'app-1',
+          candidate: {
+            name: 'Sarah Johnson',
+            email: 'sarah.johnson@email.com'
+          },
+          jobTitle: 'Senior Care Coordinator',
+          type: 'video',
+          round: 1,
+          scheduledDate: '2024-01-22T14:00:00Z',
+          duration: 60,
+          meetingLink: 'https://meet.google.com/abc-def-ghi',
+          interviewers: ['John Manager', 'Lisa Director'],
+          status: 'scheduled',
+          candidateConfirmed: false
+        },
+        {
+          id: '2',
+          applicationId: 'app-2',
+          candidate: {
+            name: 'Michael Chen',
+            email: 'michael.chen@email.com'
+          },
+          jobTitle: 'Disability Support Worker',
+          type: 'in_person',
+          round: 1,
+          scheduledDate: '2024-01-23T10:30:00Z',
+          duration: 45,
+          location: 'Brisbane Office, Level 2',
+          interviewers: ['Sarah Coordinator'],
+          status: 'confirmed',
+          candidateConfirmed: true
+        }
+      ];
+      
+      res.json(mockInterviews);
+    } catch (error) {
+      console.error("Interviews error:", error);
+      res.status(500).json({ error: "Failed to fetch interviews" });
+    }
+  });
+
+  app.post("/api/recruitment/interviews", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const interviewData = req.body;
+      
+      // Mock create interview
+      const newInterview = {
+        id: `int-${Date.now()}`,
+        ...interviewData,
+        status: 'scheduled',
+        scheduledBy: user.id,
+        createdAt: new Date().toISOString(),
+        candidateConfirmed: false,
+        reminderSent: false
+      };
+      
+      res.json(newInterview);
+    } catch (error) {
+      console.error("Create interview error:", error);
+      res.status(500).json({ error: "Failed to schedule interview" });
+    }
+  });
+
+  app.post("/api/recruitment/interviews/:id/feedback", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { rating, recommendation, feedback, strengths, concerns } = req.body;
+      const user = req.user;
+      
+      // Mock feedback submission
+      const result = {
+        interviewId: id,
+        rating,
+        recommendation,
+        feedback,
+        strengths,
+        concerns,
+        completedBy: user.id,
+        completedAt: new Date().toISOString(),
+        status: 'completed'
+      };
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Interview feedback error:", error);
+      res.status(500).json({ error: "Failed to submit interview feedback" });
+    }
+  });
+
+  // Reference Checks
+  app.get("/api/recruitment/referees", authenticateToken, async (req, res) => {
+    try {
+      const { candidateId, applicationId, status } = req.query;
+      
+      // Mock referees data
+      const mockReferees = [
+        {
+          id: '1',
+          candidateId: 'cand-1',
+          name: 'Jennifer Wilson',
+          jobTitle: 'Team Leader',
+          company: 'Previous Care Company',
+          email: 'j.wilson@prevcare.com',
+          relationship: 'supervisor',
+          status: 'completed',
+          overallRating: 4,
+          recommendation: 'strongly_recommend',
+          respondedAt: '2024-01-20T16:30:00Z'
+        },
+        {
+          id: '2',
+          candidateId: 'cand-1',
+          name: 'Robert Davis',
+          jobTitle: 'HR Manager',
+          company: 'Healthcare Solutions',
+          email: 'r.davis@healthsol.com',
+          relationship: 'supervisor',
+          status: 'pending',
+          requestSentAt: '2024-01-19T09:00:00Z'
+        }
+      ];
+      
+      res.json(mockReferees);
+    } catch (error) {
+      console.error("Referees error:", error);
+      res.status(500).json({ error: "Failed to fetch referees" });
+    }
+  });
+
+  app.post("/api/recruitment/referees", authenticateToken, async (req, res) => {
+    try {
+      const refereeData = req.body;
+      
+      // Mock create referee
+      const newReferee = {
+        id: `ref-${Date.now()}`,
+        ...refereeData,
+        status: 'pending',
+        verificationToken: `token-${Date.now()}`,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newReferee);
+    } catch (error) {
+      console.error("Create referee error:", error);
+      res.status(500).json({ error: "Failed to add referee" });
+    }
+  });
+
+  app.post("/api/recruitment/referees/:id/request", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Mock send reference request
+      const result = {
+        refereeId: id,
+        status: 'contacted',
+        requestSentAt: new Date().toISOString(),
+        verificationLink: `https://yourapp.com/reference-check/${id}/token-${Date.now()}`,
+        message: 'Reference check request sent successfully'
+      };
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Reference request error:", error);
+      res.status(500).json({ error: "Failed to send reference request" });
+    }
+  });
+
+  // Offers & Contracts
+  app.get("/api/recruitment/offers", authenticateToken, async (req, res) => {
+    try {
+      const { applicationId, status } = req.query;
+      
+      // Mock offers data
+      const mockOffers = [
+        {
+          id: '1',
+          applicationId: 'app-1',
+          candidate: {
+            name: 'Sarah Johnson',
+            email: 'sarah.johnson@email.com'
+          },
+          jobTitle: 'Senior Care Coordinator',
+          salary: 70000,
+          salaryPeriod: 'annually',
+          employmentType: 'full-time',
+          startDate: '2024-02-01',
+          status: 'sent',
+          sentAt: '2024-01-21T10:00:00Z',
+          expiryDate: '2024-01-28T23:59:59Z'
+        }
+      ];
+      
+      res.json(mockOffers);
+    } catch (error) {
+      console.error("Offers error:", error);
+      res.status(500).json({ error: "Failed to fetch offers" });
+    }
+  });
+
+  app.post("/api/recruitment/offers", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const offerData = req.body;
+      
+      // Mock create offer
+      const newOffer = {
+        id: `offer-${Date.now()}`,
+        ...offerData,
+        status: 'draft',
+        createdBy: user.id,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newOffer);
+    } catch (error) {
+      console.error("Create offer error:", error);
+      res.status(500).json({ error: "Failed to create offer" });
+    }
+  });
+
+  app.post("/api/recruitment/offers/:id/send", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Mock send offer
+      const result = {
+        offerId: id,
+        status: 'sent',
+        sentAt: new Date().toISOString(),
+        offerLetterUrl: `https://docs.yourapp.com/offers/${id}/letter.pdf`,
+        contractUrl: `https://docs.yourapp.com/offers/${id}/contract.pdf`,
+        eSignatureRequestId: `esign-${Date.now()}`,
+        message: 'Offer sent successfully with e-signature request'
+      };
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Send offer error:", error);
+      res.status(500).json({ error: "Failed to send offer" });
+    }
+  });
+
+  // Onboarding Tasks
+  app.get("/api/recruitment/onboarding/:candidateId", authenticateToken, async (req, res) => {
+    try {
+      const { candidateId } = req.params;
+      
+      // Mock onboarding tasks
+      const mockTasks = [
+        {
+          id: '1',
+          title: 'Upload Right to Work Documents',
+          category: 'work_rights',
+          taskType: 'document_upload',
+          required: true,
+          status: 'completed',
+          completedAt: '2024-01-22T14:30:00Z',
+          priority: 'critical'
+        },
+        {
+          id: '2',
+          title: 'Complete Tax File Number Declaration',
+          category: 'personal_details',
+          taskType: 'form_completion',
+          required: true,
+          status: 'in_progress',
+          priority: 'high'
+        },
+        {
+          id: '3',
+          title: 'Upload WWCC Certificate',
+          category: 'compliance',
+          taskType: 'document_upload',
+          required: true,
+          status: 'pending',
+          dueDate: '2024-02-01T00:00:00Z',
+          priority: 'critical'
+        },
+        {
+          id: '4',
+          title: 'First Aid Training Completion',
+          category: 'qualifications',
+          taskType: 'training',
+          required: true,
+          status: 'pending',
+          dueDate: '2024-02-15T00:00:00Z',
+          priority: 'high'
+        }
+      ];
+      
+      res.json(mockTasks);
+    } catch (error) {
+      console.error("Onboarding tasks error:", error);
+      res.status(500).json({ error: "Failed to fetch onboarding tasks" });
+    }
+  });
+
+  app.post("/api/recruitment/onboarding/:candidateId/tasks", authenticateToken, async (req, res) => {
+    try {
+      const { candidateId } = req.params;
+      const taskData = req.body;
+      
+      // Mock create onboarding task
+      const newTask = {
+        id: `task-${Date.now()}`,
+        candidateId,
+        ...taskData,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newTask);
+    } catch (error) {
+      console.error("Create onboarding task error:", error);
+      res.status(500).json({ error: "Failed to create onboarding task" });
+    }
+  });
+
+  // Recruitment Dashboard & Analytics
+  app.get("/api/recruitment/dashboard", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock dashboard metrics
+      const dashboardData = {
+        metrics: {
+          activeRequisitions: 5,
+          publishedJobs: 8,
+          totalApplications: 47,
+          shortlistedCandidates: 12,
+          scheduledInterviews: 6,
+          pendingOffers: 3,
+          newHires: 2
+        },
+        recentActivity: [
+          {
+            type: 'application',
+            message: 'New application received for Senior Care Coordinator',
+            timestamp: '2024-01-22T10:30:00Z'
+          },
+          {
+            type: 'interview',
+            message: 'Interview completed for Michael Chen',
+            timestamp: '2024-01-22T09:00:00Z'
+          },
+          {
+            type: 'offer',
+            message: 'Offer accepted by Sarah Johnson',
+            timestamp: '2024-01-21T16:45:00Z'
+          }
+        ],
+        upcomingInterviews: [
+          {
+            id: '1',
+            candidateName: 'David Wilson',
+            jobTitle: 'Support Worker',
+            scheduledAt: '2024-01-23T14:00:00Z',
+            type: 'video'
+          }
+        ],
+        expiringOffers: [
+          {
+            id: '1',
+            candidateName: 'Sarah Johnson',
+            jobTitle: 'Senior Care Coordinator',
+            expiryDate: '2024-01-28T23:59:59Z'
+          }
+        ]
+      };
+      
+      res.json(dashboardData);
+    } catch (error) {
+      console.error("Recruitment dashboard error:", error);
+      res.status(500).json({ error: "Failed to fetch recruitment dashboard" });
+    }
+  });
+
+  // Communication & Messaging
+  app.post("/api/recruitment/messages", authenticateToken, async (req, res) => {
+    try {
+      const { candidateId, messageType, content, templateId } = req.body;
+      const user = req.user;
+      
+      // Mock send message
+      const message = {
+        id: `msg-${Date.now()}`,
+        candidateId,
+        messageType,
+        content,
+        templateId,
+        status: 'sent',
+        sentAt: new Date().toISOString(),
+        sentBy: user.id
+      };
+      
+      res.json(message);
+    } catch (error) {
+      console.error("Send message error:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
