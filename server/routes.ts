@@ -4974,6 +4974,554 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Assessment Management Module
+  
+  // Client Assessments
+  app.get("/api/assessments", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { clientId, status, assessmentType, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
+      
+      // Mock assessments data
+      const mockAssessments = [
+        {
+          id: '1',
+          clientId: '1',
+          client: {
+            name: 'Eleanor Rodriguez',
+            age: 78,
+            address: '456 Oak Avenue, Mumbai 400001'
+          },
+          assessmentDate: '2024-01-15',
+          assessedBy: user.id,
+          assessor: {
+            name: 'Care Coordinator',
+            role: 'Care Coordinator'
+          },
+          assessmentType: 'initial',
+          
+          // Client Information
+          nextOfKin: 'Maria Rodriguez',
+          nextOfKinRelationship: 'Daughter',
+          emergencyContact: '+91 98765 43210',
+          languageSpoken: 'Hindi, English',
+          religion: 'Catholic',
+          culturalConsiderations: 'Vegetarian diet, prayer time at 6 AM and 6 PM',
+          referredBy: 'Dr. Amit Sharma, Mumbai General Hospital',
+          
+          // Care Needs Summary
+          careNeedsSummary: 'Elderly client with diabetes and mild cognitive decline requiring personal care assistance, medication management, and safety monitoring.',
+          proposedServices: ['personal_care', 'medication_management', 'meal_preparation', 'safety_monitoring'],
+          
+          // Preferred Schedule
+          preferredDays: ['monday', 'wednesday', 'friday', 'saturday'],
+          preferredTimes: 'Morning 8-12 PM, Evening 6-8 PM',
+          minimumShiftHours: 4.0,
+          
+          // Consent
+          consentGiven: true,
+          consentGivenBy: 'Eleanor Rodriguez (Client)',
+          consentDate: '2024-01-15',
+          additionalNotes: 'Client prefers female caregivers. Has a small dog (friendly).',
+          
+          status: 'completed',
+          approvedBy: user.id,
+          approvedAt: '2024-01-16T14:00:00Z',
+          createdAt: '2024-01-15T10:00:00Z',
+          updatedAt: '2024-01-16T14:00:00Z'
+        },
+        {
+          id: '2',
+          clientId: '2',
+          client: {
+            name: 'Raj Patel',
+            age: 82,
+            address: '789 Main Street, Delhi 110001'
+          },
+          assessmentDate: '2024-01-20',
+          assessedBy: user.id,
+          assessor: {
+            name: 'Senior Nurse',
+            role: 'Registered Nurse'
+          },
+          assessmentType: 'review',
+          
+          nextOfKin: 'Priya Patel',
+          nextOfKinRelationship: 'Son',
+          emergencyContact: '+91 87654 32109',
+          languageSpoken: 'Hindi, Gujarati',
+          religion: 'Hindu',
+          culturalConsiderations: 'Vegetarian, requires daily temple prayers',
+          referredBy: 'Dr. Sunita Verma, Delhi Care Clinic',
+          
+          careNeedsSummary: '6-month review assessment. Client has shown improvement in mobility. Continuing current care plan with minor adjustments.',
+          proposedServices: ['personal_care', 'physiotherapy', 'companionship'],
+          
+          preferredDays: ['tuesday', 'thursday', 'sunday'],
+          preferredTimes: 'Morning 9-1 PM',
+          minimumShiftHours: 4.0,
+          
+          consentGiven: true,
+          consentGivenBy: 'Raj Patel (Client)',
+          consentDate: '2024-01-20',
+          additionalNotes: 'Client has improved significantly since initial assessment.',
+          
+          status: 'approved',
+          approvedBy: user.id,
+          approvedAt: '2024-01-21T10:00:00Z',
+          createdAt: '2024-01-20T09:00:00Z',
+          updatedAt: '2024-01-21T10:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredAssessments = mockAssessments;
+      if (clientId) filteredAssessments = filteredAssessments.filter(assessment => assessment.clientId === clientId);
+      if (status) filteredAssessments = filteredAssessments.filter(assessment => assessment.status === status);
+      if (assessmentType) filteredAssessments = filteredAssessments.filter(assessment => assessment.assessmentType === assessmentType);
+      
+      res.json({
+        assessments: filteredAssessments,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredAssessments.length,
+          totalPages: Math.ceil(filteredAssessments.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Assessments error:", error);
+      res.status(500).json({ error: "Failed to fetch assessments" });
+    }
+  });
+
+  app.post("/api/assessments", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const assessmentData = req.body;
+      
+      const newAssessment = {
+        id: `assessment-${Date.now()}`,
+        ...assessmentData,
+        assessedBy: user.id,
+        status: 'draft',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(newAssessment);
+    } catch (error) {
+      console.error("Create assessment error:", error);
+      res.status(500).json({ error: "Failed to create assessment" });
+    }
+  });
+
+  app.get("/api/assessments/:id", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      // Mock detailed assessment data
+      const mockAssessment = {
+        id,
+        clientId: '1',
+        client: {
+          name: 'Eleanor Rodriguez',
+          age: 78,
+          gender: 'Female',
+          address: '456 Oak Avenue, Mumbai 400001',
+          phone: '+91 98765 43210',
+          email: 'eleanor.rodriguez@email.com'
+        },
+        assessmentDate: '2024-01-15',
+        assessedBy: user.id,
+        assessor: {
+          name: 'Care Coordinator',
+          role: 'Care Coordinator'
+        },
+        assessmentType: 'initial',
+        careNeedsSummary: 'Comprehensive geriatric assessment completed. Client requires assistance with daily activities.',
+        status: 'completed',
+        
+        // Medical Conditions
+        medicalConditions: [
+          { condition: 'hypertension', isPresent: true, severity: 'moderate', comments: 'Well controlled with medication', medications: ['Amlodipine 5mg'] },
+          { condition: 'diabetes', isPresent: true, severity: 'mild', comments: 'Type 2, diet controlled', medications: ['Metformin 500mg'] },
+          { condition: 'dementia', isPresent: true, severity: 'mild', comments: 'Early stage cognitive decline', medications: [] },
+          { condition: 'arthritis', isPresent: true, severity: 'moderate', comments: 'Joint pain in knees and hands', medications: ['Ibuprofen as needed'] }
+        ],
+        
+        // Functional Assessment - ADLs
+        functionalADLs: [
+          { activity: 'bathing', dependencyLevel: 'needs_assistance', comments: 'Requires help getting in/out of tub', assistanceRequired: 'human' },
+          { activity: 'dressing', dependencyLevel: 'needs_assistance', comments: 'Difficulty with buttons and zippers', assistanceRequired: 'human' },
+          { activity: 'toileting', dependencyLevel: 'independent', comments: 'No assistance needed', assistanceRequired: 'none' },
+          { activity: 'eating', dependencyLevel: 'independent', comments: 'Able to feed self', assistanceRequired: 'none' },
+          { activity: 'mobility', dependencyLevel: 'needs_assistance', comments: 'Uses walker, risk of falls', assistanceRequired: 'equipment' },
+          { activity: 'transferring', dependencyLevel: 'needs_assistance', comments: 'Needs help getting up from chairs', assistanceRequired: 'human' }
+        ],
+        
+        // Functional Assessment - IADLs
+        functionalIADLs: [
+          { activity: 'meal_preparation', dependencyLevel: 'fully_dependent', comments: 'Cannot safely use stove', assistanceRequired: 'human' },
+          { activity: 'medication_management', dependencyLevel: 'needs_assistance', comments: 'Forgets doses, needs supervision', assistanceRequired: 'human' },
+          { activity: 'housekeeping', dependencyLevel: 'fully_dependent', comments: 'Cannot perform cleaning tasks', assistanceRequired: 'human' },
+          { activity: 'transportation', dependencyLevel: 'fully_dependent', comments: 'No longer drives', assistanceRequired: 'human' },
+          { activity: 'shopping', dependencyLevel: 'fully_dependent', comments: 'Unable to go shopping alone', assistanceRequired: 'human' },
+          { activity: 'phone_communication', dependencyLevel: 'independent', comments: 'Can use phone without difficulty', assistanceRequired: 'none' }
+        ],
+        
+        // Risk Assessment
+        riskAssessments: [
+          { riskArea: 'falls_risk', riskLevel: 'high', riskScore: 8, comments: 'History of falls, uses walker', mitigationPlan: 'Remove trip hazards, install grab bars, supervise transfers' },
+          { riskArea: 'medication_errors', riskLevel: 'medium', riskScore: 6, comments: 'Mild cognitive decline affecting memory', mitigationPlan: 'Medication supervision and pill organizer' },
+          { riskArea: 'pressure_sores', riskLevel: 'low', riskScore: 3, comments: 'Good mobility, no current issues', mitigationPlan: 'Regular position changes during long sitting' },
+          { riskArea: 'wandering', riskLevel: 'low', riskScore: 2, comments: 'Mild dementia but good orientation', mitigationPlan: 'Monitor during confusion episodes' },
+          { riskArea: 'nutrition_risk', riskLevel: 'medium', riskScore: 5, comments: 'Diabetes management, appetite changes', mitigationPlan: 'Meal planning and monitoring' }
+        ],
+        
+        createdAt: '2024-01-15T10:00:00Z',
+        updatedAt: '2024-01-16T14:00:00Z'
+      };
+      
+      res.json(mockAssessment);
+    } catch (error) {
+      console.error("Get assessment error:", error);
+      res.status(500).json({ error: "Failed to fetch assessment" });
+    }
+  });
+
+  app.put("/api/assessments/:id", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      
+      const updatedAssessment = {
+        id,
+        ...updateData,
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(updatedAssessment);
+    } catch (error) {
+      console.error("Update assessment error:", error);
+      res.status(500).json({ error: "Failed to update assessment" });
+    }
+  });
+
+  app.post("/api/assessments/:id/approve", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      const approvedAssessment = {
+        id,
+        status: 'approved',
+        approvedBy: user.id,
+        approvedAt: new Date().toISOString()
+      };
+      
+      res.json(approvedAssessment);
+    } catch (error) {
+      console.error("Approve assessment error:", error);
+      res.status(500).json({ error: "Failed to approve assessment" });
+    }
+  });
+
+  // Assessment Care Notes
+  app.get("/api/assessments/care-notes", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { clientId, dateFrom, dateTo, status, page = 1, limit = 20 } = req.query;
+      
+      // Mock care notes data
+      const mockCareNotes = [
+        {
+          id: '1',
+          clientId: '1',
+          clientName: 'Eleanor Rodriguez',
+          assessmentId: '1',
+          rosterId: 'roster-1',
+          
+          // Shift Information
+          visitDate: '2024-01-22',
+          startTime: '2024-01-22T08:00:00Z',
+          endTime: '2024-01-22T12:00:00Z',
+          staffId: user.id,
+          staffName: 'Care Assistant',
+          staffRole: 'care_worker',
+          shiftType: 'routine',
+          visitLocation: 'home',
+          
+          // Care Provided
+          careProvided: ['personal_hygiene', 'meal_preparation', 'medication_supervision', 'companionship'],
+          
+          // Client Observations
+          mood: 'normal',
+          painLevel: 'mild',
+          skinCondition: 'intact',
+          cognition: 'alert',
+          mobility: 'stable',
+          hydration: 'adequate',
+          compliance: 'followed_plan',
+          
+          // Notes
+          narrativeNotes: 'Client was cooperative and in good spirits. Assisted with morning hygiene routine and breakfast preparation. Supervised medication intake - all medications taken as prescribed. Spent time in conversation, client showed good cognitive function today.',
+          
+          // Incident Reporting
+          incidentOccurred: false,
+          incidentType: null,
+          incidentDescription: null,
+          wasEscalated: false,
+          
+          // Follow-up Actions
+          followUpRequired: [],
+          
+          status: 'completed',
+          completedAt: '2024-01-22T12:00:00Z',
+          createdAt: '2024-01-22T08:00:00Z'
+        },
+        {
+          id: '2',
+          clientId: '1',
+          clientName: 'Eleanor Rodriguez',
+          assessmentId: '1',
+          rosterId: 'roster-2',
+          
+          visitDate: '2024-01-23',
+          startTime: '2024-01-23T18:00:00Z',
+          endTime: '2024-01-23T20:00:00Z',
+          staffId: user.id,
+          staffName: 'Care Assistant',
+          staffRole: 'care_worker',
+          shiftType: 'routine',
+          visitLocation: 'home',
+          
+          careProvided: ['meal_preparation', 'medication_supervision', 'safety_check'],
+          
+          mood: 'anxious',
+          painLevel: 'moderate',
+          skinCondition: 'intact',
+          cognition: 'confused',
+          mobility: 'at_risk',
+          hydration: 'poor_intake',
+          compliance: 'partial_compliance',
+          
+          narrativeNotes: 'Client seemed confused this evening and was reluctant to take medications. Had to encourage fluid intake as she had not drunk much water today. Reminded about walker use after she attempted to walk without it.',
+          
+          incidentOccurred: true,
+          incidentType: 'falls',
+          incidentDescription: 'Client attempted to walk to bathroom without walker, stumbled but caught herself on doorframe. No injury sustained.',
+          wasEscalated: true,
+          escalatedTo: 'Care Coordinator',
+          escalationTime: '2024-01-23T19:30:00Z',
+          
+          followUpRequired: ['alert_coordinator', 'review_care_plan'],
+          
+          status: 'completed',
+          completedAt: '2024-01-23T20:00:00Z',
+          createdAt: '2024-01-23T18:00:00Z'
+        }
+      ];
+      
+      // Apply filters
+      let filteredNotes = mockCareNotes;
+      if (clientId) filteredNotes = filteredNotes.filter(note => note.clientId === clientId);
+      if (status) filteredNotes = filteredNotes.filter(note => note.status === status);
+      
+      res.json({
+        careNotes: filteredNotes,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: filteredNotes.length,
+          totalPages: Math.ceil(filteredNotes.length / parseInt(limit))
+        }
+      });
+    } catch (error) {
+      console.error("Care notes error:", error);
+      res.status(500).json({ error: "Failed to fetch care notes" });
+    }
+  });
+
+  app.post("/api/assessments/care-notes", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const noteData = req.body;
+      
+      const newCareNote = {
+        id: `note-${Date.now()}`,
+        ...noteData,
+        staffId: user.id,
+        status: 'draft',
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(newCareNote);
+    } catch (error) {
+      console.error("Create care note error:", error);
+      res.status(500).json({ error: "Failed to create care note" });
+    }
+  });
+
+  // Assessment Care Plans
+  app.get("/api/assessments/:assessmentId/care-plan", authenticateToken, async (req, res) => {
+    try {
+      const { assessmentId } = req.params;
+      const user = req.user;
+      
+      // Mock care plan data
+      const mockCarePlan = {
+        id: 'plan-1',
+        assessmentId,
+        clientId: '1',
+        
+        // Services Requested
+        servicesRequested: {
+          personalCare: true,
+          nursingCare: false,
+          physiotherapy: false,
+          mealPreparation: true,
+          housekeeping: true,
+          medicationManagement: true,
+          companionship: true,
+          onCall24x7: false,
+          careCoordination: true
+        },
+        
+        // Care Goals
+        shortTermGoals: [
+          'Improve medication compliance to 100%',
+          'Reduce fall risk through mobility assistance',
+          'Maintain current level of independence in ADLs'
+        ],
+        longTermGoals: [
+          'Maintain safe independent living at home',
+          'Prevent cognitive decline progression',
+          'Improve overall quality of life and social engagement'
+        ],
+        
+        // Care Team
+        primaryCaregiver: user.id,
+        backupCaregiver: null,
+        careCoordinator: user.id,
+        consultingPhysician: 'Dr. Amit Sharma',
+        
+        // Package Recommendation
+        recommendedPackage: 'silver',
+        packageJustification: 'Client requires regular personal care assistance, medication management, and care coordination due to mild cognitive decline and fall risk. Silver package provides appropriate level of support.',
+        estimatedHoursPerWeek: 20.0,
+        estimatedCostPerMonth: 25000.0,
+        
+        // Review Schedule
+        reviewFrequency: 'monthly',
+        nextReviewDate: '2024-02-15',
+        
+        status: 'active',
+        activatedAt: '2024-01-16T10:00:00Z',
+        activatedBy: user.id,
+        createdAt: '2024-01-16T09:00:00Z',
+        updatedAt: '2024-01-16T10:00:00Z'
+      };
+      
+      res.json(mockCarePlan);
+    } catch (error) {
+      console.error("Care plan error:", error);
+      res.status(500).json({ error: "Failed to fetch care plan" });
+    }
+  });
+
+  app.post("/api/assessments/:assessmentId/care-plan", authenticateToken, async (req, res) => {
+    try {
+      const { assessmentId } = req.params;
+      const user = req.user;
+      const carePlanData = req.body;
+      
+      const newCarePlan = {
+        id: `plan-${Date.now()}`,
+        assessmentId,
+        ...carePlanData,
+        status: 'draft',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(newCarePlan);
+    } catch (error) {
+      console.error("Create care plan error:", error);
+      res.status(500).json({ error: "Failed to create care plan" });
+    }
+  });
+
+  // Risk Assessment Calculator
+  app.post("/api/assessments/calculate-risk", authenticateToken, async (req, res) => {
+    try {
+      const { riskFactors } = req.body;
+      
+      // Mock risk calculation logic
+      let totalRiskScore = 0;
+      const riskResults = [];
+      
+      // Falls Risk Calculation
+      let fallsRiskScore = 0;
+      if (riskFactors.age > 75) fallsRiskScore += 2;
+      if (riskFactors.mobilityAid) fallsRiskScore += 3;
+      if (riskFactors.previousFalls) fallsRiskScore += 4;
+      if (riskFactors.medicationSideEffects) fallsRiskScore += 2;
+      if (riskFactors.cognitiveImpairment) fallsRiskScore += 2;
+      
+      const fallsRiskLevel = fallsRiskScore >= 8 ? 'high' : fallsRiskScore >= 5 ? 'medium' : 'low';
+      riskResults.push({
+        riskArea: 'falls_risk',
+        riskScore: fallsRiskScore,
+        riskLevel: fallsRiskLevel,
+        factors: riskFactors,
+        recommendations: fallsRiskLevel === 'high' ? 
+          ['Install grab bars', 'Remove trip hazards', 'Provide mobility supervision'] :
+          fallsRiskLevel === 'medium' ?
+          ['Assess home safety', 'Consider mobility aids', 'Regular monitoring'] :
+          ['Maintain current precautions', 'Annual reassessment']
+      });
+      
+      // Medication Risk Calculation
+      let medicationRiskScore = 0;
+      if (riskFactors.multiplemedications > 5) medicationRiskScore += 3;
+      if (riskFactors.cognitiveImpairment) medicationRiskScore += 3;
+      if (riskFactors.complexRegimen) medicationRiskScore += 2;
+      if (riskFactors.sideEffectHistory) medicationRiskScore += 2;
+      
+      const medicationRiskLevel = medicationRiskScore >= 7 ? 'high' : medicationRiskScore >= 4 ? 'medium' : 'low';
+      riskResults.push({
+        riskArea: 'medication_errors',
+        riskScore: medicationRiskScore,
+        riskLevel: medicationRiskLevel,
+        factors: riskFactors,
+        recommendations: medicationRiskLevel === 'high' ?
+          ['Daily medication supervision', 'Simplified regimen', 'Pill organizer with alarms'] :
+          medicationRiskLevel === 'medium' ?
+          ['Weekly pill organizer', 'Regular medication review', 'Family involvement'] :
+          ['Monthly medication check', 'Self-management support']
+      });
+      
+      totalRiskScore = Math.round((fallsRiskScore + medicationRiskScore) / 2);
+      const overallRiskLevel = totalRiskScore >= 7 ? 'high' : totalRiskScore >= 4 ? 'medium' : 'low';
+      
+      const riskAssessmentResult = {
+        totalRiskScore,
+        overallRiskLevel,
+        riskResults,
+        calculatedAt: new Date().toISOString(),
+        recommendedPackage: overallRiskLevel === 'high' ? 'gold' : overallRiskLevel === 'medium' ? 'silver' : 'bronze',
+        packageJustification: `Based on ${overallRiskLevel} overall risk level requiring appropriate supervision and care coordination.`
+      };
+      
+      res.json(riskAssessmentResult);
+    } catch (error) {
+      console.error("Risk calculation error:", error);
+      res.status(500).json({ error: "Failed to calculate risk assessment" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
