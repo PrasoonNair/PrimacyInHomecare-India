@@ -9,6 +9,7 @@ import FormsManagement from "@/pages/forms-management";
 import PackageManagement from "@/pages/package-management";
 import WorkflowAutomation from "@/pages/workflow-automation";
 import KpiManagement from "@/pages/kpi-management";
+import ProductivityDashboard from "@/pages/productivity-dashboard";
 import EmailManagement from "@/pages/admin/email-management";
 import EmailClient from "@/pages/email-client";
 import Login from "@/pages/login";
@@ -47,6 +48,11 @@ function Router() {
       <Route path="/kpis">
         <ProtectedRoute>
           <KpiManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/productivity">
+        <ProtectedRoute>
+          <ProductivityDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/emails">

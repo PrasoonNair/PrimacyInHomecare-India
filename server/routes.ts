@@ -2329,6 +2329,312 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Productivity Dashboard Routes
+  app.get("/api/productivity/metrics", authenticateToken, async (req, res) => {
+    try {
+      const { period = 'week', role = 'all' } = req.query;
+      const user = req.user;
+      
+      // Mock productivity metrics data for now
+      const mockMetrics = [
+        {
+          id: '1',
+          name: 'Task Completion Rate',
+          value: 87.5,
+          target: 85,
+          unit: '%',
+          trend: 2.1,
+          status: 'exceeded'
+        },
+        {
+          id: '2',
+          name: 'Response Time',
+          value: 1.2,
+          target: 2.0,
+          unit: 'hours',
+          trend: -15.3,
+          status: 'on-track'
+        },
+        {
+          id: '3',
+          name: 'Client Satisfaction',
+          value: 4.6,
+          target: 4.5,
+          unit: '/5',
+          trend: 3.2,
+          status: 'exceeded'
+        },
+        {
+          id: '4',
+          name: 'Resource Utilization',
+          value: 78.3,
+          target: 80,
+          unit: '%',
+          trend: -1.7,
+          status: 'at-risk'
+        }
+      ];
+      
+      res.json(mockMetrics);
+    } catch (error) {
+      console.error("Productivity metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch productivity metrics" });
+    }
+  });
+
+  app.get("/api/productivity/task-efficiency", authenticateToken, async (req, res) => {
+    try {
+      const { period = 'week' } = req.query;
+      
+      // Mock task efficiency data
+      const mockTaskEfficiency = [
+        {
+          taskType: 'Client Assessment',
+          avgCompletionTime: 45,
+          targetTime: 60,
+          efficiency: 92.5,
+          completedToday: 8
+        },
+        {
+          taskType: 'Care Plan Review',
+          avgCompletionTime: 35,
+          targetTime: 30,
+          efficiency: 78.6,
+          completedToday: 12
+        },
+        {
+          taskType: 'Documentation',
+          avgCompletionTime: 15,
+          targetTime: 20,
+          efficiency: 88.3,
+          completedToday: 25
+        },
+        {
+          taskType: 'Family Consultation',
+          avgCompletionTime: 25,
+          targetTime: 30,
+          efficiency: 95.2,
+          completedToday: 6
+        }
+      ];
+      
+      res.json(mockTaskEfficiency);
+    } catch (error) {
+      console.error("Task efficiency error:", error);
+      res.status(500).json({ error: "Failed to fetch task efficiency data" });
+    }
+  });
+
+  app.get("/api/productivity/workflow-optimizations", authenticateToken, async (req, res) => {
+    try {
+      // Mock workflow optimization data
+      const mockOptimizations = [
+        {
+          workflowName: 'Client Onboarding',
+          automationLevel: 75,
+          timesSaved: 4.5,
+          errorReduction: 35,
+          status: 'active'
+        },
+        {
+          workflowName: 'Schedule Management',
+          automationLevel: 85,
+          timesSaved: 8.2,
+          errorReduction: 45,
+          status: 'optimized'
+        },
+        {
+          workflowName: 'Report Generation',
+          automationLevel: 60,
+          timesSaved: 2.1,
+          errorReduction: 25,
+          status: 'pending'
+        },
+        {
+          workflowName: 'Staff Allocation',
+          automationLevel: 90,
+          timesSaved: 6.8,
+          errorReduction: 55,
+          status: 'optimized'
+        }
+      ];
+      
+      res.json(mockOptimizations);
+    } catch (error) {
+      console.error("Workflow optimizations error:", error);
+      res.status(500).json({ error: "Failed to fetch workflow optimizations" });
+    }
+  });
+
+  app.get("/api/productivity/time-analytics", authenticateToken, async (req, res) => {
+    try {
+      const { period = 'week' } = req.query;
+      
+      // Mock time analytics data
+      const mockTimeAnalytics = {
+        directCare: 65,
+        documentation: 20,
+        travel: 10,
+        admin: 5,
+        breakdown: {
+          productive: 85,
+          idle: 10,
+          training: 5
+        },
+        trends: {
+          efficiency: 3.2,
+          completion: 1.8,
+          satisfaction: 2.5,
+          utilization: 4.1
+        }
+      };
+      
+      res.json(mockTimeAnalytics);
+    } catch (error) {
+      console.error("Time analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch time analytics" });
+    }
+  });
+
+  app.post("/api/workflows/:id/optimize", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user;
+      
+      // Mock workflow optimization
+      const optimization = {
+        workflowId: id,
+        optimizationType: 'automation',
+        automationLevel: Math.floor(Math.random() * 30) + 70, // 70-100%
+        timeSavedMinutes: Math.floor(Math.random() * 120) + 60, // 60-180 minutes
+        errorReduction: Math.floor(Math.random() * 40) + 20, // 20-60%
+        status: 'active',
+        implementedAt: new Date(),
+        optimizedBy: user.id
+      };
+      
+      res.json({
+        success: true,
+        optimization,
+        message: `Workflow ${id} optimization initiated successfully`
+      });
+    } catch (error) {
+      console.error("Workflow optimization error:", error);
+      res.status(500).json({ error: "Failed to optimize workflow" });
+    }
+  });
+
+  // Role-specific efficiency endpoints
+  app.get("/api/productivity/role-efficiency/:roleId", authenticateToken, async (req, res) => {
+    try {
+      const { roleId } = req.params;
+      const { period = 'week' } = req.query;
+      
+      // Mock role-specific efficiency data
+      const mockRoleEfficiency = {
+        roleId,
+        period,
+        overallEfficiency: Math.floor(Math.random() * 20) + 80, // 80-100%
+        keyMetrics: [
+          { name: 'Task Completion', value: Math.floor(Math.random() * 15) + 85 },
+          { name: 'Quality Score', value: Math.floor(Math.random() * 10) + 90 },
+          { name: 'Time Management', value: Math.floor(Math.random() * 20) + 75 },
+          { name: 'Client Satisfaction', value: Math.floor(Math.random() * 10) + 88 }
+        ],
+        recommendations: [
+          'Focus on reducing documentation time',
+          'Improve scheduling efficiency',
+          'Enhance client communication protocols'
+        ],
+        automationOpportunities: [
+          'Automate routine assessments',
+          'Streamline reporting process',
+          'Optimize travel routes'
+        ]
+      };
+      
+      res.json(mockRoleEfficiency);
+    } catch (error) {
+      console.error("Role efficiency error:", error);
+      res.status(500).json({ error: "Failed to fetch role efficiency data" });
+    }
+  });
+
+  // Automation setup endpoints
+  app.post("/api/productivity/automation/setup", authenticateToken, async (req, res) => {
+    try {
+      const { automationType, targetProcess, settings } = req.body;
+      const user = req.user;
+      
+      // Mock automation setup
+      const automation = {
+        id: `automation-${Date.now()}`,
+        type: automationType,
+        process: targetProcess,
+        settings,
+        status: 'configuring',
+        createdBy: user.id,
+        createdAt: new Date(),
+        estimatedTimeSaving: Math.floor(Math.random() * 5) + 2 // 2-7 hours per week
+      };
+      
+      res.json({
+        success: true,
+        automation,
+        message: `${automationType} automation setup initiated for ${targetProcess}`
+      });
+    } catch (error) {
+      console.error("Automation setup error:", error);
+      res.status(500).json({ error: "Failed to setup automation" });
+    }
+  });
+
+  // Efficiency recommendations
+  app.get("/api/productivity/recommendations", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock efficiency recommendations
+      const recommendations = [
+        {
+          id: '1',
+          type: 'time_optimization',
+          title: 'Optimize Client Visit Scheduling',
+          description: 'Use AI-powered scheduling to reduce travel time by 25%',
+          impact: 'high',
+          effort: 'medium',
+          estimatedSaving: '3.2 hours/week',
+          category: 'scheduling'
+        },
+        {
+          id: '2',
+          type: 'automation',
+          title: 'Automate Care Plan Updates',
+          description: 'Set up automatic care plan adjustments based on assessment data',
+          impact: 'medium',
+          effort: 'low',
+          estimatedSaving: '1.8 hours/week',
+          category: 'documentation'
+        },
+        {
+          id: '3',
+          type: 'process_improvement',
+          title: 'Streamline Client Communication',
+          description: 'Implement standardized communication templates and workflows',
+          impact: 'high',
+          effort: 'high',
+          estimatedSaving: '4.5 hours/week',
+          category: 'communication'
+        }
+      ];
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Recommendations error:", error);
+      res.status(500).json({ error: "Failed to fetch recommendations" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

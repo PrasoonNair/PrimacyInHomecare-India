@@ -146,6 +146,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             <span>Email Administration</span>
           </Link>
 
+          <Link 
+            href="/productivity" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-productivity"
+          >
+            <i className="fas fa-chart-line"></i>
+            <span>Productivity</span>
+          </Link>
+
           {/* Territory Management */}
           <div className="pt-4 border-t border-border">
             <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
