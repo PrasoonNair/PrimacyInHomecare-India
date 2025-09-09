@@ -250,6 +250,45 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             </a>
           </div>
 
+          {/* Assessment Department */}
+          <div className="pt-4 border-t border-border">
+            <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              Assessment Department
+            </h4>
+            <Link 
+              href="/assessments" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-assessments"
+            >
+              <i className="fas fa-clipboard-list"></i>
+              <span>Client Assessments</span>
+            </Link>
+            <a 
+              href="#care-notes" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-care-notes"
+            >
+              <i className="fas fa-notes-medical"></i>
+              <span>Care Notes</span>
+            </a>
+            <a 
+              href="#care-plans" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-care-plans"
+            >
+              <i className="fas fa-user-md"></i>
+              <span>Care Plans</span>
+            </a>
+            <a 
+              href="#risk-assessments" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-risk-assessments"
+            >
+              <i className="fas fa-exclamation-triangle"></i>
+              <span>Risk Assessments</span>
+            </a>
+          </div>
+
           {/* Territory Management */}
           <div className="pt-4 border-t border-border">
             <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
