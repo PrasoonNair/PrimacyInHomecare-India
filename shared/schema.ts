@@ -1793,7 +1793,7 @@ export type InsertTaskEfficiencyMetric = z.infer<typeof createInsertSchema<typeo
 export const referees = pgTable("referees", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
-  applicationId: uuid("application_id").references(() => applications.id),
+  applicationId: uuid("application_id").references(() => jobApplications.id),
   name: text("name").notNull(),
   jobTitle: text("job_title"),
   company: text("company"),
@@ -1834,8 +1834,8 @@ export const referees = pgTable("referees", {
 export const onboardingTasks = pgTable("onboarding_tasks", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
-  applicationId: uuid("application_id").references(() => applications.id),
-  offerId: uuid("offer_id").references(() => offers.id),
+  applicationId: uuid("application_id").references(() => jobApplications.id),
+  // offerId: uuid("offer_id").references(() => offers.id), // TODO: Uncomment when offers table is implemented
   taskType: text("task_type").notNull(), // 'document_upload', 'form_completion', 'verification', 'training', 'system_access'
   title: text("title").notNull(),
   description: text("description"),
@@ -1930,7 +1930,7 @@ export const inductionAttempts = pgTable("induction_attempts", {
 export const recruitmentMessages = pgTable("recruitment_messages", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   candidateId: uuid("candidate_id").references(() => candidates.id).notNull(),
-  applicationId: uuid("application_id").references(() => applications.id),
+  applicationId: uuid("application_id").references(() => jobApplications.id),
   messageType: text("message_type").notNull(), // 'email', 'sms', 'system_notification'
   direction: text("direction").notNull(), // 'inbound', 'outbound'
   subject: text("subject"),
@@ -2561,14 +2561,14 @@ export const salesInvoices = pgTable("sales_invoices", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 }, (table) => ({
-  numberIdx: uniqueIndex("invoice_number_unique").on(table.invoiceNumber),
-  statusIdx: index("invoice_status_idx").on(table.status),
-  ownerIdx: index("invoice_owner_idx").on(table.ownerId),
-  accountIdx: index("invoice_account_idx").on(table.accountId),
-  contractIdx: index("invoice_contract_idx").on(table.contractId),
-  dueDateIdx: index("invoice_due_date_idx").on(table.dueDate),
-  issueDateIdx: index("invoice_issue_date_idx").on(table.issueDate),
-  recurringIdx: index("invoice_recurring_idx").on(table.nextInvoiceDate)
+  numberIdx: uniqueIndex("sales_invoice_number_unique").on(table.invoiceNumber),
+  statusIdx: index("sales_invoice_status_idx").on(table.status),
+  ownerIdx: index("sales_invoice_owner_idx").on(table.ownerId),
+  accountIdx: index("sales_invoice_account_idx").on(table.accountId),
+  contractIdx: index("sales_invoice_contract_idx").on(table.contractId),
+  dueDateIdx: index("sales_invoice_due_date_idx").on(table.dueDate),
+  issueDateIdx: index("sales_invoice_issue_date_idx").on(table.issueDate),
+  recurringIdx: index("sales_invoice_recurring_idx").on(table.nextInvoiceDate)
 }));
 
 // Referrals
