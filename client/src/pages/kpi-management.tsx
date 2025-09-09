@@ -108,75 +108,78 @@ export default function KpiManagement() {
         description: "KPI created successfully"
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Error",
-        description: "Failed to create KPI",
+        description: error?.message || "Failed to create KPI",
         variant: "destructive"
       });
     }
   });
 
   const updateKpiMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<z.infer<typeof kpiSchema>> }) => {
+    mutationFn: async ({ id, data }: { id: string; data: z.infer<typeof kpiSchema> }) => {
       const response = await apiRequest('PUT', `/api/kpis/${id}`, data);
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
-      setSelectedKpi(null);
       toast({
         title: "Success",
         description: "KPI updated successfully"
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Error",
-        description: "Failed to update KPI",
+        description: error?.message || "Failed to update KPI",
         variant: "destructive"
       });
     }
   });
 
-  const deactivateKpiMutation = useMutation({
-    mutationFn: async ({ id, reason }: { id: string; reason?: string }) => {
-      const response = await apiRequest('DELETE', `/api/kpis/${id}`, { reason });
+  const deleteKpiMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest('DELETE', `/api/kpis/${id}`);
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       toast({
         title: "Success",
-        description: "KPI deactivated successfully"
+        description: "KPI deleted successfully"
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Error",
-        description: "Failed to deactivate KPI",
+        description: error?.message || "Failed to delete KPI",
         variant: "destructive"
       });
     }
   });
 
   const assignKpiMutation = useMutation({
-    mutationFn: async ({ roleId, kpiId, data }: { roleId: string; kpiId: string; data: z.infer<typeof roleAssignmentSchema> }) => {
-      const response = await apiRequest('POST', `/api/roles/${roleId}/kpis`, { kpiId, ...data });
+    mutationFn: async ({ roleId, kpiId, data }: { 
+      roleId: string; 
+      kpiId: string; 
+      data: z.infer<typeof roleAssignmentSchema> 
+    }) => {
+      const response = await apiRequest('POST', `/api/roles/${roleId}/kpis/${kpiId}`, data);
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/roles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/kpis'] });
       setShowRoleAssignDialog(false);
       toast({
         title: "Success",
         description: "KPI assigned to role successfully"
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Error",
-        description: "Failed to assign KPI to role",
+        description: error?.message || "Failed to assign KPI",
         variant: "destructive"
       });
     }
@@ -189,7 +192,7 @@ export default function KpiManagement() {
       name: "",
       description: "",
       category: "productivity",
-      unit: "",
+      unit: "%",
       target: 0,
       frequency: "monthly",
       isHigherBetter: true
@@ -273,159 +276,143 @@ export default function KpiManagement() {
                 Create KPI
               </Button>
             </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Create New KPI</DialogTitle>
+              </DialogHeader>
+              <Form {...createForm}>
+                <form onSubmit={createForm.handleSubmit(handleCreateKpi)} className="space-y-4">
+                  <FormField
+                    control={createForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>KPI Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Client Satisfaction Rate" {...field} data-testid="input-kpi-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Describe what this KPI measures..." {...field} data-testid="input-kpi-description" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={createForm.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Category</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-kpi-category">
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="productivity">Productivity</SelectItem>
+                              <SelectItem value="quality">Quality</SelectItem>
+                              <SelectItem value="efficiency">Efficiency</SelectItem>
+                              <SelectItem value="engagement">Engagement</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={createForm.control}
+                      name="unit"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Unit</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., %, number, hours" {...field} data-testid="input-kpi-unit" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={createForm.control}
+                      name="target"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Target Value</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              placeholder="e.g., 95" 
+                              {...field} 
+                              onChange={e => field.onChange(Number(e.target.value))}
+                              data-testid="input-kpi-target"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={createForm.control}
+                      name="frequency"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Frequency</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-kpi-frequency">
+                                <SelectValue placeholder="Select frequency" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="daily">Daily</SelectItem>
+                              <SelectItem value="weekly">Weekly</SelectItem>
+                              <SelectItem value="monthly">Monthly</SelectItem>
+                              <SelectItem value="quarterly">Quarterly</SelectItem>
+                              <SelectItem value="yearly">Yearly</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="flex justify-end space-x-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowCreateDialog(false)}
+                      data-testid="button-cancel-create"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={createKpiMutation.isPending}
+                      data-testid="button-submit-create"
+                    >
+                      {createKpiMutation.isPending ? "Creating..." : "Create KPI"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
           </Dialog>
         </div>
-      </div>
-
-      <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-        <TabsList>
-          <TabsTrigger value="all">All Categories</TabsTrigger>
-          {categories.map((category) => (
-            <TabsTrigger key={category} value={category}>
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Create New KPI</DialogTitle>
-            </DialogHeader>
-            <Form {...createForm}>
-              <form onSubmit={createForm.handleSubmit(handleCreateKpi)} className="space-y-4">
-                <FormField
-                  control={createForm.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>KPI Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Client Satisfaction Rate" {...field} data-testid="input-kpi-name" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={createForm.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Describe what this KPI measures..." {...field} data-testid="input-kpi-description" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={createForm.control}
-                    name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger data-testid="select-kpi-category">
-                              <SelectValue placeholder="Select category" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="productivity">Productivity</SelectItem>
-                            <SelectItem value="quality">Quality</SelectItem>
-                            <SelectItem value="efficiency">Efficiency</SelectItem>
-                            <SelectItem value="engagement">Engagement</SelectItem>
-                            <SelectItem value="financial">Financial</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createForm.control}
-                    name="unit"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Unit</FormLabel>
-                        <FormControl>
-                          <Input placeholder="%, count, score" {...field} data-testid="input-kpi-unit" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={createForm.control}
-                    name="target"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Target Value</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            placeholder="100" 
-                            {...field} 
-                            onChange={(e) => field.onChange(Number(e.target.value))}
-                            data-testid="input-kpi-target"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createForm.control}
-                    name="frequency"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Frequency</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger data-testid="select-kpi-frequency">
-                              <SelectValue placeholder="Select frequency" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="daily">Daily</SelectItem>
-                            <SelectItem value="weekly">Weekly</SelectItem>
-                            <SelectItem value="monthly">Monthly</SelectItem>
-                            <SelectItem value="quarterly">Quarterly</SelectItem>
-                            <SelectItem value="yearly">Yearly</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="flex justify-end space-x-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setShowCreateDialog(false)}
-                    data-testid="button-cancel-create"
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    disabled={createKpiMutation.isPending}
-                    data-testid="button-submit-create"
-                  >
-                    {createKpiMutation.isPending ? "Creating..." : "Create KPI"}
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
       </div>
 
       <Tabs defaultValue="kpis" className="space-y-4">
@@ -467,33 +454,35 @@ export default function KpiManagement() {
                         {getCategoryIcon(kpi.category)}
                         <CardTitle className="text-lg">{kpi.name}</CardTitle>
                       </div>
-                      <Badge className={getStatusColor(kpi.isActive ?? false)}>
+                      <Badge className={getStatusColor(kpi.isActive)} data-testid={`badge-status-${kpi.id}`}>
                         {kpi.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </div>
+                    {kpi.description && (
+                      <p className="text-sm text-muted-foreground">{kpi.description}</p>
+                    )}
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <p className="text-sm text-muted-foreground">{kpi.description}</p>
-                    
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Target:</span>
-                      <span className="font-medium">{kpi.target} {kpi.unit}</span>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Category:</span>
+                        <Badge variant="outline" data-testid={`badge-category-${kpi.id}`}>
+                          {kpi.category}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span>Target:</span>
+                        <span data-testid={`text-target-${kpi.id}`}>{kpi.target}{kpi.unit}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span>Frequency:</span>
+                        <span data-testid={`text-frequency-${kpi.id}`}>{kpi.frequency}</span>
+                      </div>
                     </div>
-                    
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Frequency:</span>
-                      <span className="font-medium capitalize">{kpi.frequency}</span>
-                    </div>
-                    
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Category:</span>
-                      <Badge variant="outline" className="capitalize">{kpi.category}</Badge>
-                    </div>
-
-                    <div className="flex justify-end space-x-2 pt-2">
-                      <Button
+                    <div className="flex space-x-2 mt-4">
+                      <Button 
+                        size="sm" 
                         variant="outline"
-                        size="sm"
                         onClick={() => {
                           setSelectedKpi(kpi);
                           setShowRoleAssignDialog(true);
@@ -503,43 +492,24 @@ export default function KpiManagement() {
                         <Users className="w-4 h-4 mr-1" />
                         Assign
                       </Button>
-                      <Button
+                      <Button 
+                        size="sm" 
                         variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedKpi(kpi);
-                          editForm.reset({
-                            name: kpi.name,
-                            target: kpi.target ?? 0,
-                            category: kpi.category,
-                            frequency: kpi.frequency as "daily" | "weekly" | "monthly" | "quarterly" | "yearly",
-                            unit: kpi.unit || "",
-                            isHigherBetter: true, // default value since not in schema
-                            description: kpi.description || "",
-                            thresholds: kpi.threshold ? {
-                              critical: kpi.threshold,
-                              warning: kpi.threshold * 0.8,
-                              good: kpi.threshold * 1.2
-                            } : undefined
-                          });
-                        }}
+                        onClick={() => setSelectedKpi(kpi)}
                         data-testid={`button-edit-${kpi.id}`}
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4 mr-1" />
+                        Edit
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          deactivateKpiMutation.mutate({ 
-                            id: kpi.id, 
-                            reason: "Deactivated by admin" 
-                          });
-                        }}
-                        disabled={!kpi.isActive}
-                        data-testid={`button-deactivate-${kpi.id}`}
+                      <Button 
+                        size="sm" 
+                        variant="destructive"
+                        onClick={() => deleteKpiMutation.mutate(kpi.id)}
+                        disabled={deleteKpiMutation.isPending}
+                        data-testid={`button-delete-${kpi.id}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4 mr-1" />
+                        Delete
                       </Button>
                     </div>
                   </CardContent>
@@ -549,65 +519,50 @@ export default function KpiManagement() {
           )}
         </TabsContent>
 
-        <TabsContent value="assignments">
-          <Card>
-            <CardHeader>
-              <CardTitle>Role KPI Assignments</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-muted-foreground text-center py-8">
-                Role assignment management interface coming soon...
-              </div>
-            </CardContent>
-          </Card>
+        <TabsContent value="assignments" className="space-y-4">
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">Role assignment functionality will be displayed here</p>
+          </div>
         </TabsContent>
 
-        <TabsContent value="tracking">
-          <Card>
-            <CardHeader>
-              <CardTitle>Performance Tracking</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-muted-foreground text-center py-8">
-                Performance tracking dashboard coming soon...
-              </div>
-            </CardContent>
-          </Card>
+        <TabsContent value="tracking" className="space-y-4">
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">Performance tracking data will be displayed here</p>
+          </div>
         </TabsContent>
 
-        <TabsContent value="audit">
-          <Card>
-            <CardHeader>
-              <CardTitle>Audit Log</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!auditLog || auditLog.length === 0 ? (
-                <div className="text-muted-foreground text-center py-8">
-                  No audit entries found
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {(auditLog || []).slice(0, 10).map((entry: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <Badge variant="outline">{entry.action}</Badge>
-                        <span className="text-sm">{entry.reason}</span>
+        <TabsContent value="audit" className="space-y-4">
+          <div className="space-y-4">
+            {auditLog.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">No audit log entries found</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {auditLog.map((entry: any) => (
+                  <Card key={entry.id} data-testid={`audit-entry-${entry.id}`}>
+                    <CardContent className="py-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-medium">{entry.action}</span>
+                          <span className="text-muted-foreground ml-2">{entry.details}</span>
+                        </div>
+                        <span className="text-sm text-muted-foreground">
+                          {new Date(entry.timestamp).toLocaleString()}
+                        </span>
                       </div>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(entry.performedAt).toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 
       {/* Role Assignment Dialog */}
       <Dialog open={showRoleAssignDialog} onOpenChange={setShowRoleAssignDialog}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Assign KPI to Role</DialogTitle>
           </DialogHeader>
@@ -619,14 +574,14 @@ export default function KpiManagement() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Role</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger data-testid="select-assign-role">
+                        <SelectTrigger data-testid="select-role">
                           <SelectValue placeholder="Select a role" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {(roles as Role[]).map((role: Role) => (
+                        {roles.map((role: Role) => (
                           <SelectItem key={role.id} value={role.id}>
                             {role.name}
                           </SelectItem>
@@ -647,11 +602,11 @@ export default function KpiManagement() {
                       <Input 
                         type="number" 
                         min="0" 
-                        max="100"
-                        placeholder="100" 
+                        max="100" 
+                        placeholder="e.g., 25" 
                         {...field} 
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                        data-testid="input-assign-weight"
+                        onChange={e => field.onChange(Number(e.target.value))}
+                        data-testid="input-weight"
                       />
                     </FormControl>
                     <FormMessage />
