@@ -203,6 +203,53 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             </a>
           </div>
 
+          {/* Finance Department */}
+          <div className="pt-4 border-t border-border">
+            <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              Finance Department
+            </h4>
+            <Link 
+              href="/finance" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-finance-dashboard"
+            >
+              <i className="fas fa-rupee-sign"></i>
+              <span>Finance Dashboard</span>
+            </Link>
+            <a 
+              href="#billing" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-billing"
+            >
+              <i className="fas fa-file-invoice-dollar"></i>
+              <span>Billing & Invoices</span>
+            </a>
+            <a 
+              href="#payroll" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-payroll"
+            >
+              <i className="fas fa-users-cog"></i>
+              <span>Payroll Management</span>
+            </a>
+            <a 
+              href="#compliance" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-compliance"
+            >
+              <i className="fas fa-clipboard-check"></i>
+              <span>Indian Compliance</span>
+            </a>
+            <a 
+              href="#reconciliation" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-reconciliation"
+            >
+              <i className="fas fa-balance-scale"></i>
+              <span>Payment Reconciliation</span>
+            </a>
+          </div>
+
           {/* Territory Management */}
           <div className="pt-4 border-t border-border">
             <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
