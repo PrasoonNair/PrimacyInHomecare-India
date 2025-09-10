@@ -11443,3 +11443,249 @@ async function getFamilyReports(clientId: string, reportType: any, timeRange: an
     { type: "Care Summary", client: clientId, data: "Family care report", generatedAt: new Date() }
   ];
 }
+
+  // Sales & Marketing Dashboard API Endpoints
+  
+  // Sales metrics endpoint
+  app.get("/api/sales/metrics", authenticateToken, async (req, res) => {
+    try {
+      const { timeframe = "thisMonth" } = req.query;
+      
+      // Mock sales metrics data based on timeframe
+      const metrics = {
+        totalLeads: 247,
+        qualifiedLeads: 89,
+        convertedLeads: 23,
+        totalRevenue: 1250000,
+        pipelineValue: 3400000,
+        conversionRate: 26.4,
+        avgDealSize: 54347,
+        salesCycleLength: 23
+      };
+      
+      res.json(metrics);
+    } catch (error) {
+      console.error('Sales metrics error:', error);
+      res.status(500).json({ error: 'Failed to fetch sales metrics' });
+    }
+  });
+
+  // Leads endpoint
+  app.get("/api/leads", authenticateToken, async (req, res) => {
+    try {
+      const { timeframe = "thisMonth" } = req.query;
+      
+      // Mock leads data
+      const leads = [
+        {
+          id: "lead-001",
+          leadId: "LD-2024-001",
+          enquirerName: "Rajesh Sharma",
+          contactPhone: "+91 98765 43210",
+          contactEmail: "rajesh.sharma@email.com",
+          leadSource: "Website",
+          pipelineStage: "Qualified",
+          leadScore: 75,
+          estimatedValue: 45000,
+          assignedTo: "sales-exec-001",
+          nextFollowUpAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          id: "lead-002",
+          leadId: "LD-2024-002",
+          enquirerName: "Priya Patel",
+          contactPhone: "+91 98765 54321",
+          contactEmail: "priya.patel@email.com",
+          leadSource: "WhatsApp",
+          pipelineStage: "Assessment Booked",
+          leadScore: 85,
+          estimatedValue: 65000,
+          assignedTo: "sales-exec-002",
+          nextFollowUpAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
+          createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          id: "lead-003",
+          leadId: "LD-2024-003",
+          enquirerName: "Ankit Gupta",
+          contactPhone: "+91 98765 98765",
+          contactEmail: "ankit.gupta@email.com",
+          leadSource: "Referral",
+          pipelineStage: "Proposal Sent",
+          leadScore: 92,
+          estimatedValue: 85000,
+          assignedTo: "sales-exec-001",
+          nextFollowUpAt: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+          createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+        }
+      ];
+      
+      res.json(leads);
+    } catch (error) {
+      console.error('Leads fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch leads' });
+    }
+  });
+
+  // Opportunities endpoint
+  app.get("/api/opportunities", authenticateToken, async (req, res) => {
+    try {
+      const { timeframe = "thisMonth" } = req.query;
+      
+      // Mock opportunities data
+      const opportunities = [
+        {
+          id: "opp-001",
+          opportunityId: "OP-2024-001",
+          name: "Mumbai Corporate Package - TechCorp",
+          stage: "negotiation",
+          probability: 75,
+          estimatedValue: 120000,
+          expectedCloseDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+          ownerId: "sales-exec-001",
+          ownerName: "Amit Sharma"
+        },
+        {
+          id: "opp-002",
+          opportunityId: "OP-2024-002",
+          name: "Senior Care Package - Patel Family",
+          stage: "proposal",
+          probability: 60,
+          estimatedValue: 85000,
+          expectedCloseDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          ownerId: "sales-exec-002",
+          ownerName: "Priya Verma"
+        },
+        {
+          id: "opp-003",
+          opportunityId: "OP-2024-003",
+          name: "Extended Care - Kumar Family",
+          stage: "closed_won",
+          probability: 100,
+          estimatedValue: 95000,
+          expectedCloseDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+          ownerId: "sales-exec-003",
+          ownerName: "Rahul Singh"
+        }
+      ];
+      
+      res.json(opportunities);
+    } catch (error) {
+      console.error('Opportunities fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch opportunities' });
+    }
+  });
+
+  // Marketing metrics endpoint
+  app.get("/api/marketing/metrics", authenticateToken, async (req, res) => {
+    try {
+      const { timeframe = "thisMonth" } = req.query;
+      
+      // Mock marketing metrics data
+      const metrics = {
+        totalCampaigns: 12,
+        activeCampaigns: 5,
+        totalBudget: 500000,
+        spentBudget: 347500,
+        leadsGenerated: 247,
+        costPerLead: 1407,
+        roi: 23.8,
+        roas: 2.85
+      };
+      
+      res.json(metrics);
+    } catch (error) {
+      console.error('Marketing metrics error:', error);
+      res.status(500).json({ error: 'Failed to fetch marketing metrics' });
+    }
+  });
+
+  // Campaigns endpoint
+  app.get("/api/campaigns", authenticateToken, async (req, res) => {
+    try {
+      const { timeframe = "thisMonth", status = "all" } = req.query;
+      
+      // Mock campaigns data
+      let campaigns = [
+        {
+          id: "camp-001",
+          name: "Summer Care Campaign 2024",
+          type: "digital",
+          channel: "google-ads",
+          status: "active",
+          budget: 75000,
+          spent: 52000,
+          leadsGenerated: 89,
+          conversions: 23,
+          costPerLead: 584,
+          roi: 31.2,
+          startDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+          endDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+          targetAudience: "B2C Individual"
+        },
+        {
+          id: "camp-002",
+          name: "Corporate Wellness Drive",
+          type: "digital",
+          channel: "facebook",
+          status: "active",
+          budget: 125000,
+          spent: 89000,
+          leadsGenerated: 156,
+          conversions: 45,
+          costPerLead: 570,
+          roi: 28.7,
+          startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          targetAudience: "B2B Corporate"
+        },
+        {
+          id: "camp-003",
+          name: "WhatsApp Outreach Campaign",
+          type: "traditional",
+          channel: "whatsapp",
+          status: "completed",
+          budget: 35000,
+          spent: 34200,
+          leadsGenerated: 67,
+          conversions: 18,
+          costPerLead: 510,
+          roi: 42.5,
+          startDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+          endDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+          targetAudience: "B2C Individual"
+        },
+        {
+          id: "camp-004",
+          name: "Referral Program Launch",
+          type: "referral",
+          channel: "email",
+          status: "paused",
+          budget: 50000,
+          spent: 28000,
+          leadsGenerated: 45,
+          conversions: 12,
+          costPerLead: 622,
+          roi: 18.9,
+          startDate: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString(),
+          endDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+          targetAudience: "B2C Individual"
+        }
+      ];
+      
+      // Filter by status if not "all"
+      if (status !== "all") {
+        campaigns = campaigns.filter(campaign => campaign.status === status);
+      }
+      
+      res.json(campaigns);
+    } catch (error) {
+      console.error('Campaigns fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch campaigns' });
+    }
+  });
+
+  const httpServer = createServer(app);
+
+  return httpServer;
