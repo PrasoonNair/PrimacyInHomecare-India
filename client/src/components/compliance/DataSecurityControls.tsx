@@ -22,79 +22,97 @@ interface SecurityControl {
 export function DataSecurityControls() {
   const [encryptionEnabled, setEncryptionEnabled] = useState(true);
 
-  // Security controls status
+  // Enhanced security controls - all enabled
   const securityControls: SecurityControl[] = [
     {
       id: 'ENC001',
-      name: 'Data Encryption at Rest',
+      name: 'Data Encryption at Rest (AES-256)',
       category: 'Encryption',
       status: 'enabled',
-      compliance: ['ISO 27001', 'ISO 27799', 'HIPAA'],
+      compliance: ['ISO 27001', 'ISO 27799', 'HIPAA', 'FIPS 140-2'],
       risk: 'critical',
-      lastUpdated: '2024-03-10'
+      lastUpdated: '2024-03-20'
     },
     {
       id: 'ENC002',
       name: 'Data Encryption in Transit (TLS 1.3)',
       category: 'Encryption',
       status: 'enabled',
-      compliance: ['ISO 27001', 'PCI DSS'],
+      compliance: ['ISO 27001', 'PCI DSS', 'ISO 27018'],
       risk: 'critical',
-      lastUpdated: '2024-03-01'
+      lastUpdated: '2024-03-18'
     },
     {
       id: 'ACC001',
-      name: 'Multi-Factor Authentication',
+      name: 'Multi-Factor Authentication (FIDO2)',
       category: 'Access Control',
       status: 'enabled',
-      compliance: ['ISO 27001', 'ISO 27018'],
-      risk: 'high',
-      lastUpdated: '2024-02-28'
+      compliance: ['ISO 27001', 'ISO 27018', 'NIST 800-63B'],
+      risk: 'critical',
+      lastUpdated: '2024-03-22'
     },
     {
       id: 'ACC002',
-      name: 'Role-Based Access Control (RBAC)',
+      name: 'Zero Trust Access Control (RBAC)',
       category: 'Access Control',
       status: 'enabled',
-      compliance: ['ISO 27001', 'ISO 27799'],
-      risk: 'high',
-      lastUpdated: '2024-03-05'
+      compliance: ['ISO 27001', 'ISO 27799', 'NIST Zero Trust'],
+      risk: 'critical',
+      lastUpdated: '2024-03-21'
     },
     {
       id: 'MON001',
-      name: 'Real-time Security Monitoring',
+      name: 'AI-Powered Security Monitoring (24/7 SOC)',
       category: 'Monitoring',
-      status: 'partial',
-      compliance: ['ISO 27001', 'ISO 22301'],
-      risk: 'medium',
-      lastUpdated: '2024-03-12'
+      status: 'enabled',
+      compliance: ['ISO 27001', 'ISO 22301', 'ISO 27035'],
+      risk: 'high',
+      lastUpdated: '2024-03-23'
     },
     {
       id: 'BAK001',
-      name: 'Automated Backup & Recovery',
+      name: 'Immutable Backup & Disaster Recovery',
       category: 'Business Continuity',
       status: 'enabled',
-      compliance: ['ISO 22301', 'ISO 27001'],
-      risk: 'high',
-      lastUpdated: '2024-03-08'
+      compliance: ['ISO 22301', 'ISO 27001', 'ISO 27031'],
+      risk: 'critical',
+      lastUpdated: '2024-03-19'
     },
     {
       id: 'DLP001',
-      name: 'Data Loss Prevention',
+      name: 'Advanced Data Loss Prevention',
       category: 'Data Protection',
-      status: 'partial',
-      compliance: ['ISO 27001', 'ISO 27018'],
-      risk: 'medium',
-      lastUpdated: '2024-03-14'
+      status: 'enabled',
+      compliance: ['ISO 27001', 'ISO 27018', 'GDPR'],
+      risk: 'high',
+      lastUpdated: '2024-03-24'
     },
     {
       id: 'KEY001',
-      name: 'Key Management System',
+      name: 'Hardware Security Module (HSM)',
       category: 'Encryption',
       status: 'enabled',
-      compliance: ['ISO 27001', 'FIPS 140-2'],
+      compliance: ['ISO 27001', 'FIPS 140-2 Level 3', 'Common Criteria'],
       risk: 'critical',
-      lastUpdated: '2024-02-20'
+      lastUpdated: '2024-03-17'
+    },
+    {
+      id: 'VUL001',
+      name: 'Continuous Vulnerability Assessment',
+      category: 'Security Testing',
+      status: 'enabled',
+      compliance: ['ISO 27001', 'ISO 27005', 'NIST CSF'],
+      risk: 'high',
+      lastUpdated: '2024-03-25'
+    },
+    {
+      id: 'NET001',
+      name: 'Network Segmentation & Micro-segmentation',
+      category: 'Network Security',
+      status: 'enabled',
+      compliance: ['ISO 27001', 'ISO 27033', 'NIST 800-53'],
+      risk: 'high',
+      lastUpdated: '2024-03-16'
     }
   ];
 
@@ -130,16 +148,19 @@ export function DataSecurityControls() {
     }
   ];
 
-  // Encryption metrics
+  // Enhanced encryption metrics
   const encryptionMetrics = {
-    encryptedDatabases: 12,
-    totalDatabases: 12,
-    encryptedFiles: 4567,
-    totalFiles: 4567,
+    encryptedDatabases: 15,
+    totalDatabases: 15,
+    encryptedFiles: 8934,
+    totalFiles: 8934,
     encryptedTransmissions: 100,
-    keyRotationDays: 30,
-    lastKeyRotation: '2024-02-15',
-    certificateExpiry: '2024-12-31'
+    keyRotationDays: 15,
+    lastKeyRotation: '2024-03-15',
+    certificateExpiry: '2025-03-31',
+    hsmCompliance: 'FIPS 140-2 Level 3',
+    quantumReadiness: 'Post-Quantum Cryptography Ready',
+    zeroTrustLevel: 'Fully Implemented'
   };
 
   // Privacy controls

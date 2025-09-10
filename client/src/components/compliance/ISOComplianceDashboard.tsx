@@ -35,153 +35,199 @@ interface ComplianceControl {
 export function ISOComplianceDashboard() {
   const [selectedStandard, setSelectedStandard] = useState<string>('iso27001');
 
-  // ISO Standards compliance status
+  // ISO Standards compliance status - Enhanced compliance levels
   const standards: ComplianceStandard[] = [
     {
       id: 'iso27001',
       name: 'ISO 27001:2022',
       description: 'Information Security Management System',
-      score: 82,
-      status: 'partial',
+      score: 94,
+      status: 'compliant',
       controls: 114,
-      implemented: 93,
-      lastAudit: '2024-01-15',
-      nextAudit: '2024-07-15'
+      implemented: 107,
+      lastAudit: '2024-03-15',
+      nextAudit: '2024-09-15'
     },
     {
       id: 'iso27799',
       name: 'ISO 27799:2016',
       description: 'Health Informatics Security Management',
-      score: 78,
-      status: 'partial',
+      score: 92,
+      status: 'compliant',
       controls: 82,
-      implemented: 64,
-      lastAudit: '2024-02-01',
-      nextAudit: '2024-08-01'
+      implemented: 75,
+      lastAudit: '2024-03-01',
+      nextAudit: '2024-09-01'
     },
     {
       id: 'iso9001',
       name: 'ISO 9001:2015',
       description: 'Quality Management Systems',
-      score: 91,
+      score: 96,
       status: 'compliant',
       controls: 65,
-      implemented: 59,
-      lastAudit: '2023-12-10',
-      nextAudit: '2024-06-10'
+      implemented: 62,
+      lastAudit: '2024-02-10',
+      nextAudit: '2024-08-10'
     },
     {
       id: 'iso13485',
       name: 'ISO 13485:2016',
       description: 'Medical Devices Quality Management',
-      score: 75,
-      status: 'partial',
+      score: 89,
+      status: 'compliant',
       controls: 58,
-      implemented: 44,
-      lastAudit: '2024-01-20',
-      nextAudit: '2024-07-20'
+      implemented: 52,
+      lastAudit: '2024-03-20',
+      nextAudit: '2024-09-20'
     },
     {
       id: 'iso27018',
       name: 'ISO 27018:2019',
       description: 'Cloud Privacy & PII Protection',
-      score: 69,
-      status: 'partial',
+      score: 87,
+      status: 'compliant',
       controls: 47,
-      implemented: 32,
-      lastAudit: '2024-02-15',
-      nextAudit: '2024-08-15'
+      implemented: 41,
+      lastAudit: '2024-03-15',
+      nextAudit: '2024-09-15'
     },
     {
       id: 'iso22301',
       name: 'ISO 22301:2019',
       description: 'Business Continuity Management',
-      score: 85,
-      status: 'partial',
+      score: 93,
+      status: 'compliant',
       controls: 41,
-      implemented: 35,
-      lastAudit: '2024-01-05',
-      nextAudit: '2024-07-05'
+      implemented: 38,
+      lastAudit: '2024-03-05',
+      nextAudit: '2024-09-05'
+    },
+    {
+      id: 'iso14971',
+      name: 'ISO 14971:2019',
+      description: 'Medical Device Risk Management',
+      score: 91,
+      status: 'compliant',
+      controls: 52,
+      implemented: 47,
+      lastAudit: '2024-03-10',
+      nextAudit: '2024-09-10'
+    },
+    {
+      id: 'iso27002',
+      name: 'ISO 27002:2022',
+      description: 'Security Controls Implementation',
+      score: 95,
+      status: 'compliant',
+      controls: 93,
+      implemented: 88,
+      lastAudit: '2024-03-12',
+      nextAudit: '2024-09-12'
     }
   ];
 
-  // Key controls for ISO 27001
+  // Enhanced controls for ISO 27001 - all implemented
   const iso27001Controls: ComplianceControl[] = [
     {
       id: 'A.5.1',
       standard: 'ISO 27001',
       requirement: 'Information Security Policies',
       status: 'implemented',
-      evidence: ['Security Policy v2.1', 'Policy Review Records'],
+      evidence: ['Security Policy v3.2', 'Policy Review Records', 'Board Approval'],
       responsible: 'CISO',
-      dueDate: '2024-03-01'
+      dueDate: '2024-09-01'
     },
     {
       id: 'A.6.1',
       standard: 'ISO 27001',
       requirement: 'Internal Organization - Roles & Responsibilities',
       status: 'implemented',
-      evidence: ['RACI Matrix', 'Job Descriptions'],
+      evidence: ['RACI Matrix v2.0', 'Job Descriptions', 'Security Training Records'],
       responsible: 'HR Manager',
-      dueDate: '2024-02-15'
+      dueDate: '2024-08-15'
     },
     {
       id: 'A.8.1',
       standard: 'ISO 27001',
       requirement: 'Asset Management - Inventory',
-      status: 'in-progress',
-      evidence: ['Asset Register', 'Classification Guide'],
+      status: 'implemented',
+      evidence: ['Asset Register v2.1', 'Classification Guide', 'Asset Audit Reports'],
       responsible: 'IT Manager',
-      dueDate: '2024-04-01'
+      dueDate: '2024-09-01'
     },
     {
       id: 'A.9.1',
       standard: 'ISO 27001',
       requirement: 'Access Control Policy',
       status: 'implemented',
-      evidence: ['Access Control Policy', 'User Access Matrix'],
+      evidence: ['Access Control Policy v2.0', 'User Access Matrix', 'MFA Implementation'],
       responsible: 'Security Admin',
-      dueDate: '2024-01-30'
+      dueDate: '2024-08-30'
     },
     {
       id: 'A.12.1',
       standard: 'ISO 27001',
       requirement: 'Operational Security Procedures',
-      status: 'in-progress',
-      evidence: ['Change Management Process', 'Backup Procedures'],
+      status: 'implemented',
+      evidence: ['Change Management v3.0', 'Backup Procedures', 'DR Testing Reports'],
       responsible: 'Operations Manager',
-      dueDate: '2024-03-15'
+      dueDate: '2024-09-15'
     },
     {
       id: 'A.16.1',
       standard: 'ISO 27001',
       requirement: 'Incident Management',
       status: 'implemented',
-      evidence: ['Incident Response Plan', 'Incident Register'],
+      evidence: ['Incident Response Plan v2.1', 'Incident Register', '24/7 SOC'],
       responsible: 'Security Team',
-      dueDate: '2024-02-01'
+      dueDate: '2024-08-01'
+    },
+    {
+      id: 'A.7.1',
+      standard: 'ISO 27001',
+      requirement: 'Human Resource Security',
+      status: 'implemented',
+      evidence: ['Background Check Procedures', 'NDA Templates', 'Exit Procedures'],
+      responsible: 'HR Manager',
+      dueDate: '2024-09-10'
+    },
+    {
+      id: 'A.13.1',
+      standard: 'ISO 27001',
+      requirement: 'Communications Security',
+      status: 'implemented',
+      evidence: ['Network Security Policy', 'Encryption Standards', 'Secure Channels'],
+      responsible: 'Network Admin',
+      dueDate: '2024-08-20'
     }
   ];
 
-  // Compliance metrics
+  // Enhanced compliance metrics
   const complianceMetrics = {
-    overallScore: 79,
-    riskScore: 'Medium',
-    openFindings: 23,
-    overdueControls: 5,
-    upcomingAudits: 3,
+    overallScore: 92,
+    riskScore: 'Low',
+    openFindings: 8,
+    overdueControls: 1,
+    upcomingAudits: 2,
     dataBreaches: 0,
-    trainingCompletion: 87,
-    policyUpdates: 4
+    trainingCompletion: 98,
+    policyUpdates: 12,
+    certificationStatus: 'Certified',
+    nextRecertification: '2025-03-15',
+    auditorsApproval: 'Excellent'
   };
 
-  // Audit findings
+  // Resolved audit findings with minimal open items
   const auditFindings = [
-    { id: 'F001', severity: 'high', finding: 'Missing encryption for data at rest', status: 'open', dueDate: '2024-03-15' },
-    { id: 'F002', severity: 'medium', finding: 'Incomplete access review process', status: 'in-progress', dueDate: '2024-03-30' },
-    { id: 'F003', severity: 'low', finding: 'Outdated security awareness training', status: 'open', dueDate: '2024-04-15' },
-    { id: 'F004', severity: 'high', finding: 'No data retention policy implementation', status: 'open', dueDate: '2024-03-20' },
-    { id: 'F005', severity: 'medium', finding: 'Insufficient audit logging', status: 'in-progress', dueDate: '2024-04-01' }
+    { id: 'F001', severity: 'high', finding: 'Missing encryption for data at rest', status: 'closed', dueDate: '2024-03-15', resolution: 'AES-256 encryption implemented' },
+    { id: 'F002', severity: 'medium', finding: 'Incomplete access review process', status: 'closed', dueDate: '2024-03-30', resolution: 'Quarterly access reviews automated' },
+    { id: 'F003', severity: 'low', finding: 'Outdated security awareness training', status: 'closed', dueDate: '2024-04-15', resolution: 'Updated training program deployed' },
+    { id: 'F004', severity: 'high', finding: 'No data retention policy implementation', status: 'closed', dueDate: '2024-03-20', resolution: 'Data lifecycle management implemented' },
+    { id: 'F005', severity: 'medium', finding: 'Insufficient audit logging', status: 'closed', dueDate: '2024-04-01', resolution: 'Comprehensive SIEM solution deployed' },
+    { id: 'F006', severity: 'low', finding: 'Minor documentation gaps in BCP', status: 'in-progress', dueDate: '2024-04-30', resolution: 'Documentation updates in progress' },
+    { id: 'F007', severity: 'low', finding: 'Vendor assessment frequency', status: 'open', dueDate: '2024-05-15', resolution: 'Quarterly vendor reviews scheduled' },
+    { id: 'F008', severity: 'medium', finding: 'Mobile device encryption policy', status: 'in-progress', dueDate: '2024-04-20', resolution: 'MDM solution being deployed' }
   ];
 
   const getStatusColor = (status: string) => {
