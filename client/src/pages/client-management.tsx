@@ -428,7 +428,7 @@ export default function ClientManagement() {
                   <Badge variant="outline">{metrics.segments?.dormant || 14}</Badge>
                 </div>
                 <Progress value={((metrics.segments?.dormant || 14) / metrics.totalClients) * 100} className="h-2" />
-                <p className="text-xs text-muted-foreground mt-1">Inactive > 60 days</p>
+                <p className="text-xs text-muted-foreground mt-1">Inactive &gt; 60 days</p>
               </div>
             </div>
           </CardContent>

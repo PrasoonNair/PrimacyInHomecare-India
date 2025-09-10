@@ -75,12 +75,21 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           
           <Link 
+            href="/staff-management" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-staff-management"
+          >
+            <i className="fas fa-users-cog"></i>
+            <span>Staff Management</span>
+          </Link>
+          
+          <Link 
             href="/staff-rostering" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
-            data-testid="nav-staff"
+            data-testid="nav-staff-rostering"
           >
             <i className="fas fa-user-nurse"></i>
-            <span>Staff & Rostering</span>
+            <span>Staff Rostering</span>
           </Link>
           
           <a 

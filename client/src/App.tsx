@@ -29,6 +29,7 @@ import HierarchicalAccountabilityDashboard from "@/pages/hierarchical-accountabi
 import FitForWork from "@/pages/fit-for-work";
 import ClientManagement from "@/pages/client-management";
 import StaffRostering from "@/pages/staff-rostering";
+import StaffManagement from "@/pages/staff-management";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -167,6 +168,11 @@ function Router() {
       <Route path="/staff-rostering">
         <ProtectedRoute>
           <StaffRostering />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/staff-management">
+        <ProtectedRoute>
+          <StaffManagement />
         </ProtectedRoute>
       </Route>
       <Route path="/">
