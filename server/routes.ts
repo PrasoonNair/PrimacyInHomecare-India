@@ -1636,6 +1636,449 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Assessment Management
+  app.get("/api/assessments/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced assessment metrics
+      const metrics = {
+        totalAssessments: 287,
+        pendingReview: 23,
+        completedToday: 12,
+        averageScore: 78.5,
+        highRiskClients: 31,
+        onTimeCompletion: 89.2,
+        qualityIndex: 91.5,
+        reassessmentDue: 18,
+        avgCompletionTime: 2.4
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/assessments/enhanced", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, type, priority, search } = req.query;
+      
+      // Mock enhanced assessment data
+      const assessments = [
+        {
+          id: 'assess-001',
+          clientId: 'client-001',
+          client: {
+            id: 'client-001',
+            name: 'Priya Sharma',
+            age: 72,
+            address: '123 MG Road, Pune',
+            phone: '+91 98765 43210',
+            emergencyContact: 'Rajesh Sharma (Son) - +91 98765 43211',
+            primaryDiagnosis: 'Diabetes Type 2, Hypertension',
+            riskLevel: 'medium'
+          },
+          assessmentDate: '2024-03-15T09:00:00Z',
+          assessedBy: 'assessor-001',
+          assessor: {
+            id: 'assessor-001',
+            name: 'Dr. Meera Patel',
+            role: 'Clinical Assessor',
+            qualifications: ['RN', 'MSc Geriatric Care', 'Certified Care Manager'],
+            licenseNumber: 'RN-12345-MH'
+          },
+          assessmentType: 'initial',
+          careNeedsSummary: 'Comprehensive initial assessment required for diabetes management and fall prevention. Client shows good cognitive function but needs assistance with medication management and mobility support.',
+          status: 'completed',
+          priority: 'medium',
+          completionPercentage: 100,
+          estimatedDuration: 3,
+          actualDuration: 2.5,
+          nextReviewDate: '2024-06-15',
+          careScore: 78,
+          riskScore: 45,
+          independenceScore: 65,
+          qualityScore: 85,
+          createdAt: '2024-03-14T14:30:00Z',
+          updatedAt: '2024-03-15T11:30:00Z',
+          version: 1
+        },
+        {
+          id: 'assess-002',
+          clientId: 'client-002',
+          client: {
+            id: 'client-002',
+            name: 'Ramesh Kumar',
+            age: 76,
+            address: '456 Park Street, Mumbai',
+            phone: '+91 98123 45678',
+            emergencyContact: 'Sunita Kumar (Wife) - +91 98123 45679',
+            primaryDiagnosis: 'Post-stroke, Parkinson\'s disease',
+            riskLevel: 'high'
+          },
+          assessmentDate: '2024-03-16T10:30:00Z',
+          assessedBy: 'assessor-002',
+          assessor: {
+            id: 'assessor-002',
+            name: 'Dr. Ravi Singh',
+            role: 'Neurological Specialist',
+            qualifications: ['MD Neurology', 'Certified Stroke Specialist'],
+            licenseNumber: 'MD-67890-MH'
+          },
+          assessmentType: 'review',
+          careNeedsSummary: 'Post-stroke care review showing improvement in speech therapy outcomes. Parkinson\'s symptoms stable with current medication regime. Requires continued physiotherapy and occupational therapy.',
+          status: 'pending-review',
+          priority: 'high',
+          completionPercentage: 95,
+          estimatedDuration: 4,
+          actualDuration: 3.8,
+          nextReviewDate: '2024-05-16',
+          careScore: 82,
+          riskScore: 65,
+          independenceScore: 55,
+          qualityScore: 88,
+          createdAt: '2024-03-15T16:45:00Z',
+          updatedAt: '2024-03-16T12:30:00Z',
+          version: 2,
+          previousVersionId: 'assess-002-v1'
+        },
+        {
+          id: 'assess-003',
+          clientId: 'client-003',
+          client: {
+            id: 'client-003',
+            name: 'Lakshmi Devi',
+            age: 69,
+            address: '789 Anna Nagar, Chennai',
+            phone: '+91 97654 32109',
+            emergencyContact: 'Karthik Devi (Son) - +91 97654 32108',
+            primaryDiagnosis: 'Mild osteoporosis, Regular health monitoring',
+            riskLevel: 'low'
+          },
+          assessmentDate: '2024-03-17T14:00:00Z',
+          assessedBy: 'assessor-003',
+          assessor: {
+            id: 'assessor-003',
+            name: 'Ms. Priya Nair',
+            role: 'Social Care Assessor',
+            qualifications: ['BSW', 'MSW Gerontology', 'Certified Social Worker'],
+            licenseNumber: 'SW-11223-TN'
+          },
+          assessmentType: 'update',
+          careNeedsSummary: 'Minor update assessment for preventive care. Client remains independent with good social support. Recommendations for continued exercise program and regular health checkups.',
+          status: 'in-progress',
+          priority: 'low',
+          completionPercentage: 75,
+          estimatedDuration: 2,
+          nextReviewDate: '2024-09-17',
+          careScore: 85,
+          riskScore: 25,
+          independenceScore: 90,
+          qualityScore: 82,
+          createdAt: '2024-03-16T10:30:00Z',
+          updatedAt: '2024-03-17T15:30:00Z',
+          version: 1
+        },
+        {
+          id: 'assess-004',
+          clientId: 'client-004',
+          client: {
+            id: 'client-004',
+            name: 'Abdul Rahman',
+            age: 74,
+            address: '321 Brigade Road, Bangalore',
+            phone: '+91 99887 76543',
+            emergencyContact: 'Fatima Rahman (Daughter) - +91 99887 76544',
+            primaryDiagnosis: 'Chronic kidney disease, Mild dementia',
+            riskLevel: 'high'
+          },
+          assessmentDate: '2024-03-18T11:00:00Z',
+          assessedBy: 'assessor-004',
+          assessor: {
+            id: 'assessor-004',
+            name: 'Dr. Anand Kumar',
+            role: 'Geriatrician',
+            qualifications: ['MD Geriatrics', 'Fellowship in Dementia Care'],
+            licenseNumber: 'MD-33445-KA'
+          },
+          assessmentType: 'emergency',
+          careNeedsSummary: 'Emergency assessment following recent hospitalization. Kidney function decline noted. Dementia progression requires immediate care plan adjustment and family support enhancement.',
+          status: 'approved',
+          priority: 'urgent',
+          completionPercentage: 100,
+          estimatedDuration: 2.5,
+          actualDuration: 3.2,
+          approvedBy: 'manager-001',
+          approvedAt: '2024-03-18T16:00:00Z',
+          nextReviewDate: '2024-04-18',
+          careScore: 65,
+          riskScore: 78,
+          independenceScore: 45,
+          qualityScore: 75,
+          createdAt: '2024-03-18T08:30:00Z',
+          updatedAt: '2024-03-18T16:00:00Z',
+          version: 1
+        },
+        {
+          id: 'assess-005',
+          clientId: 'client-005',
+          client: {
+            id: 'client-005',
+            name: 'Saroja Nair',
+            age: 71,
+            address: '654 Marine Drive, Kochi',
+            phone: '+91 98456 78901',
+            emergencyContact: 'Suresh Nair (Husband) - +91 98456 78902',
+            primaryDiagnosis: 'Recovered from hip surgery, Physiotherapy completed',
+            riskLevel: 'low'
+          },
+          assessmentDate: '2024-03-19T15:30:00Z',
+          assessedBy: 'assessor-005',
+          assessor: {
+            id: 'assessor-005',
+            name: 'Ms. Deepika Sharma',
+            role: 'Rehabilitation Specialist',
+            qualifications: ['BPT', 'MPT Orthopedics', 'Certified Geriatric Therapist'],
+            licenseNumber: 'PT-55667-KL'
+          },
+          assessmentType: 'discharge',
+          careNeedsSummary: 'Discharge assessment following successful hip surgery recovery. Client has regained full mobility and independence. Recommending transition to community-based wellness program.',
+          status: 'draft',
+          priority: 'low',
+          completionPercentage: 40,
+          estimatedDuration: 1.5,
+          nextReviewDate: '2024-12-19',
+          careScore: 92,
+          riskScore: 15,
+          independenceScore: 95,
+          qualityScore: 90,
+          createdAt: '2024-03-19T12:00:00Z',
+          updatedAt: '2024-03-19T16:30:00Z',
+          version: 1
+        }
+      ];
+
+      // Apply filters
+      let filteredAssessments = assessments;
+      
+      if (status && status !== 'all') {
+        filteredAssessments = filteredAssessments.filter(assessment => assessment.status === status);
+      }
+      
+      if (type && type !== 'all') {
+        filteredAssessments = filteredAssessments.filter(assessment => assessment.assessmentType === type);
+      }
+      
+      if (priority && priority !== 'all') {
+        filteredAssessments = filteredAssessments.filter(assessment => assessment.priority === priority);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredAssessments = filteredAssessments.filter(assessment => 
+          assessment.client.name.toLowerCase().includes(searchTerm) ||
+          assessment.assessor.name.toLowerCase().includes(searchTerm) ||
+          assessment.careNeedsSummary.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredAssessments);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/assessments/:id/detail", authenticateToken, async (req, res) => {
+    try {
+      const assessmentId = req.params.id;
+      
+      // Mock detailed assessment data
+      const assessmentDetail = {
+        id: assessmentId,
+        clientId: 'client-001',
+        client: {
+          id: 'client-001',
+          name: 'Priya Sharma',
+          age: 72,
+          address: '123 MG Road, Pune',
+          phone: '+91 98765 43210',
+          emergencyContact: 'Rajesh Sharma (Son) - +91 98765 43211',
+          primaryDiagnosis: 'Diabetes Type 2, Hypertension',
+          riskLevel: 'medium'
+        },
+        assessmentDate: '2024-03-15T09:00:00Z',
+        assessedBy: 'assessor-001',
+        assessor: {
+          id: 'assessor-001',
+          name: 'Dr. Meera Patel',
+          role: 'Clinical Assessor',
+          qualifications: ['RN', 'MSc Geriatric Care', 'Certified Care Manager'],
+          licenseNumber: 'RN-12345-MH'
+        },
+        assessmentType: 'initial',
+        careNeedsSummary: 'Comprehensive initial assessment for diabetes management and fall prevention.',
+        status: 'completed',
+        priority: 'medium',
+        completionPercentage: 100,
+        careScore: 78,
+        riskScore: 45,
+        independenceScore: 65,
+        qualityScore: 85,
+        medicalConditions: [
+          {
+            condition: 'diabetes_type_2',
+            isPresent: true,
+            severity: 'moderate',
+            onsetDate: '2020-01-15',
+            diagnosis: 'Type 2 Diabetes Mellitus with good control',
+            comments: 'Well-controlled with medication, requires regular monitoring',
+            medications: [
+              { name: 'Metformin', dosage: '500mg', frequency: 'Twice daily', prescribedBy: 'Dr. Kumar' },
+              { name: 'Insulin', dosage: '10 units', frequency: 'Before meals', prescribedBy: 'Dr. Kumar' }
+            ],
+            lastReview: '2024-03-10'
+          },
+          {
+            condition: 'hypertension',
+            isPresent: true,
+            severity: 'mild',
+            onsetDate: '2018-06-20',
+            diagnosis: 'Essential hypertension, well-controlled',
+            comments: 'Stable on current medication regime',
+            medications: [
+              { name: 'Amlodipine', dosage: '5mg', frequency: 'Once daily', prescribedBy: 'Dr. Sharma' }
+            ],
+            lastReview: '2024-03-10'
+          }
+        ],
+        functionalADLs: [
+          {
+            activity: 'bathing',
+            dependencyLevel: 'needs_assistance',
+            assistanceType: 'Supervision and setup',
+            equipmentNeeded: ['Grab bars', 'Shower chair'],
+            comments: 'Requires setup and supervision for safety',
+            score: 75,
+            lastAssessed: '2024-03-15'
+          },
+          {
+            activity: 'dressing',
+            dependencyLevel: 'independent',
+            assistanceType: 'None',
+            equipmentNeeded: [],
+            comments: 'Independent with adaptive clothing',
+            score: 90,
+            lastAssessed: '2024-03-15'
+          }
+        ],
+        functionalIADLs: [
+          {
+            activity: 'medication_management',
+            dependencyLevel: 'needs_assistance',
+            assistanceType: 'Daily reminders and setup',
+            adaptations: ['Pill organizer', 'Medication alarms'],
+            comments: 'Requires daily assistance with complex medication regime',
+            score: 60,
+            lastAssessed: '2024-03-15'
+          }
+        ],
+        riskAssessments: [
+          {
+            riskArea: 'falls',
+            riskLevel: 'medium',
+            riskScore: 55,
+            likelihood: 3,
+            impact: 4,
+            comments: 'History of balance issues, environmental hazards present',
+            mitigationPlan: 'Install grab bars, remove trip hazards, balance exercises',
+            responsiblePerson: 'Physiotherapist',
+            reviewDate: '2024-06-15',
+            interventions: ['Balance training', 'Home safety assessment', 'Vision check']
+          }
+        ],
+        cognitiveAssessment: {
+          overallScore: 85,
+          memory: 80,
+          orientation: 90,
+          attention: 85,
+          language: 88,
+          executiveFunction: 82,
+          recommendations: ['Continue cognitive stimulation activities', 'Regular mental health check-ups'],
+          testDate: '2024-03-15',
+          nextTestDue: '2024-09-15'
+        },
+        socialAssessment: {
+          livingArrangement: 'Lives alone, family nearby',
+          familySupport: 85,
+          socialConnections: 70,
+          communityEngagement: 60,
+          isolationRisk: 30,
+          culturalConsiderations: ['Vegetarian diet', 'Hindi speaking', 'Religious practices'],
+          supportNetwork: [
+            {
+              name: 'Rajesh Sharma',
+              relationship: 'Son',
+              contactFrequency: 'Daily',
+              supportType: ['Emotional support', 'Transportation', 'Medical appointments']
+            }
+          ]
+        },
+        environmentalAssessment: {
+          homeType: 'Independent apartment',
+          accessibility: 70,
+          safetyHazards: ['Loose rugs', 'Poor lighting in bathroom'],
+          modifications: ['Grab bars needed', 'Improved lighting required'],
+          equipment: ['Walking frame', 'Blood glucose monitor'],
+          fallRisk: 45,
+          recommendations: ['Install safety equipment', 'Improve lighting', 'Remove trip hazards']
+        },
+        careGoals: [
+          {
+            id: 'goal-001',
+            category: 'Medical Management',
+            description: 'Maintain HbA1c levels below 7%',
+            targetDate: '2024-06-15',
+            priority: 'high',
+            progress: 80,
+            measurableOutcomes: ['HbA1c < 7%', 'Daily glucose readings within range'],
+            interventions: ['Medication adherence', 'Dietary counseling', 'Regular monitoring'],
+            responsibleParty: 'Primary Care Physician'
+          }
+        ],
+        recommendations: [
+          {
+            id: 'rec-001',
+            category: 'Safety',
+            recommendation: 'Install bathroom grab bars and improve lighting',
+            priority: 'high',
+            implementationDate: '2024-04-01',
+            cost: 5000,
+            provider: 'Home modification service'
+          }
+        ],
+        attachments: [
+          {
+            id: 'att-001',
+            name: 'Medical History Summary.pdf',
+            type: 'application/pdf',
+            url: '/documents/medical-history-001.pdf',
+            uploadedBy: 'Dr. Meera Patel',
+            uploadedAt: '2024-03-15T10:30:00Z'
+          }
+        ],
+        createdAt: '2024-03-14T14:30:00Z',
+        updatedAt: '2024-03-15T11:30:00Z',
+        version: 1
+      };
+      
+      res.json(assessmentDetail);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({

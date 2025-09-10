@@ -17,6 +17,7 @@ import RecruitmentRequisitions from "@/pages/recruitment-requisitions";
 import SalesLeadInbox from "@/pages/sales-lead-inbox";
 import FinanceDashboard from "@/pages/finance-dashboard";
 import AssessmentDashboard from "@/pages/assessment-dashboard";
+import AssessmentDashboardUpgraded from "@/pages/assessment-dashboard-upgraded";
 import HierarchicalAccountabilityDashboard from "@/pages/hierarchical-accountability-dashboard";
 import FitForWork from "@/pages/fit-for-work";
 import ClientManagement from "@/pages/client-management";
@@ -97,6 +98,11 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/assessments">
+        <ProtectedRoute>
+          <AssessmentDashboardUpgraded />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/assessments/legacy">
         <ProtectedRoute>
           <AssessmentDashboard />
         </ProtectedRoute>
