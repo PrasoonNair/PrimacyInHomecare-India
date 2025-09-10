@@ -49,6 +49,9 @@ import AdminDashboard from "@/pages/dashboards/admin-dashboard";
 import NurseDashboard from "@/pages/dashboards/nurse-dashboard";
 import CarerDashboard from "@/pages/dashboards/carer-dashboard";
 import FamilyMemberDashboard from "@/pages/dashboards/family-member-dashboard";
+import Messages from "@/pages/messages";
+import EmergencyProtocol from "@/pages/emergency-protocol";
+import ShiftHandover from "@/pages/shift-handover";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -285,6 +288,21 @@ function Router() {
       <Route path="/dashboards/family-member">
         <ProtectedRoute>
           <FamilyMemberDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/messages">
+        <ProtectedRoute>
+          <Messages />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/emergency-protocol">
+        <ProtectedRoute>
+          <EmergencyProtocol />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/shift-handover">
+        <ProtectedRoute>
+          <ShiftHandover />
         </ProtectedRoute>
       </Route>
       <Route path="/">
