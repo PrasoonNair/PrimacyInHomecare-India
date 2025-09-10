@@ -1066,6 +1066,296 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Advanced Client Management
+  app.get("/api/clients/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced client metrics
+      const metrics = {
+        totalClients: 1247,
+        activeClients: 1156,
+        newThisMonth: 47,
+        retentionRate: 94.2,
+        avgSatisfaction: 4.7,
+        avgMonthlyValue: 15200,
+        highRiskClients: 23,
+        pendingOnboarding: 12
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/clients/advanced", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, risk, search } = req.query;
+      
+      // Mock enhanced client data
+      const clients = [
+        {
+          id: 'client-001',
+          clientCode: 'CL001',
+          fullName: 'Priya Sharma',
+          dateOfBirth: '1952-03-15',
+          age: 72,
+          phone: '+91 98765 43210',
+          email: 'priya.sharma@email.com',
+          address: '123 MG Road, Pune',
+          postcode: '411001',
+          emergencyContact: 'Rajesh Sharma (Son)',
+          emergencyPhone: '+91 98765 43211',
+          status: 'active',
+          carePackage: 'Silver Care Premium',
+          assignedStaff: 'Nurse Meera',
+          nextVisit: 'Tomorrow 10:00 AM',
+          lastVisit: '3 days ago',
+          riskLevel: 'medium',
+          satisfactionScore: 4.8,
+          totalVisits: 127,
+          monthlySpend: 18500,
+          joinDate: '2023-01-15',
+          preferences: {
+            language: 'Hindi',
+            gender: 'Female',
+            dietaryRestrictions: ['Vegetarian', 'Low sodium']
+          },
+          medicalHistory: 'Hypertension, Diabetes Type 2, Mild arthritis',
+          carePlan: {
+            id: 'cp-001',
+            status: 'active',
+            goals: 5,
+            progress: 78
+          },
+          communications: {
+            lastContact: '2 days ago',
+            preferredMethod: 'phone',
+            responsiveness: 95
+          }
+        },
+        {
+          id: 'client-002',
+          clientCode: 'CL002',
+          fullName: 'Ramesh Kumar',
+          dateOfBirth: '1948-07-22',
+          age: 76,
+          phone: '+91 98123 45678',
+          email: 'ramesh.kumar@email.com',
+          address: '456 Park Street, Mumbai',
+          postcode: '400001',
+          emergencyContact: 'Sunita Kumar (Wife)',
+          emergencyPhone: '+91 98123 45679',
+          status: 'active',
+          carePackage: 'Gold Care Plus',
+          assignedStaff: 'Caregiver Ravi',
+          nextVisit: 'Today 2:00 PM',
+          lastVisit: '1 day ago',
+          riskLevel: 'high',
+          satisfactionScore: 4.9,
+          totalVisits: 203,
+          monthlySpend: 25800,
+          joinDate: '2022-08-10',
+          preferences: {
+            language: 'English',
+            gender: 'Male',
+            dietaryRestrictions: ['Diabetic diet']
+          },
+          medicalHistory: 'Post-stroke care, Parkinson\'s disease, Chronic heart condition',
+          carePlan: {
+            id: 'cp-002',
+            status: 'active',
+            goals: 8,
+            progress: 65
+          },
+          communications: {
+            lastContact: '1 day ago',
+            preferredMethod: 'email',
+            responsiveness: 88
+          }
+        },
+        {
+          id: 'client-003',
+          clientCode: 'CL003',
+          fullName: 'Lakshmi Devi',
+          dateOfBirth: '1955-11-08',
+          age: 69,
+          phone: '+91 97654 32109',
+          email: null,
+          address: '789 Anna Nagar, Chennai',
+          postcode: '600040',
+          emergencyContact: 'Karthik Devi (Son)',
+          emergencyPhone: '+91 97654 32108',
+          status: 'pending',
+          carePackage: 'Bronze Care Basic',
+          assignedStaff: null,
+          nextVisit: null,
+          lastVisit: null,
+          riskLevel: 'low',
+          satisfactionScore: 4.5,
+          totalVisits: 0,
+          monthlySpend: 8500,
+          joinDate: '2024-02-28',
+          preferences: {
+            language: 'Tamil',
+            gender: 'Female',
+            dietaryRestrictions: ['Vegetarian']
+          },
+          medicalHistory: 'Mild osteoporosis, Regular health checkups',
+          carePlan: null,
+          communications: {
+            lastContact: '5 days ago',
+            preferredMethod: 'phone',
+            responsiveness: 72
+          }
+        },
+        {
+          id: 'client-004',
+          clientCode: 'CL004',
+          fullName: 'Abdul Rahman',
+          dateOfBirth: '1950-04-12',
+          age: 74,
+          phone: '+91 99887 76543',
+          email: 'abdul.rahman@email.com',
+          address: '321 Brigade Road, Bangalore',
+          postcode: '560001',
+          emergencyContact: 'Fatima Rahman (Daughter)',
+          emergencyPhone: '+91 99887 76544',
+          status: 'active',
+          carePackage: 'Silver Care Standard',
+          assignedStaff: 'Therapist Anand',
+          nextVisit: 'Next week Monday',
+          lastVisit: '1 week ago',
+          riskLevel: 'medium',
+          satisfactionScore: 4.6,
+          totalVisits: 89,
+          monthlySpend: 16200,
+          joinDate: '2023-06-20',
+          preferences: {
+            language: 'English',
+            gender: 'Male',
+            dietaryRestrictions: ['Halal']
+          },
+          medicalHistory: 'Chronic kidney disease, Mild dementia, Joint pain',
+          carePlan: {
+            id: 'cp-004',
+            status: 'active',
+            goals: 6,
+            progress: 82
+          },
+          communications: {
+            lastContact: '3 days ago',
+            preferredMethod: 'phone',
+            responsiveness: 91
+          }
+        },
+        {
+          id: 'client-005',
+          clientCode: 'CL005',
+          fullName: 'Saroja Nair',
+          dateOfBirth: '1953-09-30',
+          age: 71,
+          phone: '+91 98456 78901',
+          email: 'saroja.nair@email.com',
+          address: '654 Marine Drive, Kochi',
+          postcode: '682001',
+          emergencyContact: 'Suresh Nair (Husband)',
+          emergencyPhone: '+91 98456 78902',
+          status: 'inactive',
+          carePackage: 'Silver Care Premium',
+          assignedStaff: 'Nurse Priya',
+          nextVisit: null,
+          lastVisit: '2 months ago',
+          riskLevel: 'low',
+          satisfactionScore: 4.4,
+          totalVisits: 156,
+          monthlySpend: 0,
+          joinDate: '2022-11-05',
+          preferences: {
+            language: 'Malayalam',
+            gender: 'Female',
+            dietaryRestrictions: ['Vegetarian', 'Low sugar']
+          },
+          medicalHistory: 'Recovered from hip surgery, Regular physiotherapy completed',
+          carePlan: {
+            id: 'cp-005',
+            status: 'completed',
+            goals: 4,
+            progress: 100
+          },
+          communications: {
+            lastContact: '1 month ago',
+            preferredMethod: 'phone',
+            responsiveness: 85
+          }
+        }
+      ];
+
+      // Apply filters
+      let filteredClients = clients;
+      
+      if (status && status !== 'all') {
+        filteredClients = filteredClients.filter(client => client.status === status);
+      }
+      
+      if (risk && risk !== 'all') {
+        filteredClients = filteredClients.filter(client => client.riskLevel === risk);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredClients = filteredClients.filter(client => 
+          client.fullName.toLowerCase().includes(searchTerm) ||
+          client.clientCode.toLowerCase().includes(searchTerm) ||
+          client.phone.includes(searchTerm) ||
+          (client.email && client.email.toLowerCase().includes(searchTerm))
+        );
+      }
+      
+      res.json(filteredClients);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/clients/:id/care-summary", authenticateToken, async (req, res) => {
+    try {
+      const clientId = req.params.id;
+      
+      // Mock detailed care summary
+      const careSummary = {
+        client: {
+          id: clientId,
+          name: 'Priya Sharma',
+          carePackage: 'Silver Care Premium'
+        },
+        currentPlan: {
+          id: 'cp-001',
+          goals: [
+            { id: 1, description: 'Medication adherence', progress: 90, status: 'on-track' },
+            { id: 2, description: 'Daily exercise routine', progress: 75, status: 'on-track' },
+            { id: 3, description: 'Social engagement', progress: 60, status: 'needs-attention' }
+          ],
+          overallProgress: 78
+        },
+        recentVisits: [
+          { date: '2024-03-10', staff: 'Nurse Meera', duration: 60, notes: 'Regular checkup completed' },
+          { date: '2024-03-07', staff: 'Caregiver Ravi', duration: 90, notes: 'Assistance with daily activities' }
+        ],
+        upcomingVisits: [
+          { date: '2024-03-15', staff: 'Nurse Meera', type: 'Medical checkup', duration: 60 },
+          { date: '2024-03-18', staff: 'Physiotherapist', type: 'Exercise therapy', duration: 45 }
+        ]
+      };
+      
+      res.json(careSummary);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
