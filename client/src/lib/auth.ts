@@ -4,40 +4,23 @@ import type { User } from "@/types";
 export interface LoginCredentials {
   username: string;
   password: string;
+  role?: string; // Optional role for demo mode
 }
 
 export interface AuthResponse {
   token: string;
-  user: User;
+  user: any; // Enhanced user with role information
 }
 
 class AuthService {
   private tokenKey = "careconnect_token";
   private userKey = "careconnect_user";
 
-  // Auto-login for testing - always return authenticated test user
+  // Enhanced role-based demo authentication
   async checkAuth(): Promise<AuthResponse | null> {
-    // Auto-login with test user for development
-    const testUser = {
-      id: "test-user-1",
-      username: "admin@demo",
-      fullName: "Test Admin User",
-      email: "admin@demo.com",
-      roleId: "super-admin",
-      isActive: true,
-      franchiseId: "franchise-1",
-      districtId: "district-1", 
-      branchId: "branch-1",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      role: {
-        id: "super-admin",
-        code: "super-admin",
-        name: "Super Administrator",
-        permissions: ["*"]
-      },
-      permissions: ["*"]
-    };
+    // Check for stored role preference
+    const storedRole = localStorage.getItem('demo_role') || 'district-manager';
+    const testUser = this.generateDemoUser(storedRole);
     
     const testToken = "test-token-auto-login";
     
@@ -46,6 +29,123 @@ class AuthService {
     localStorage.setItem(this.userKey, JSON.stringify(testUser));
     
     return { token: testToken, user: testUser };
+  }
+
+  // Generate demo user based on role for comprehensive testing
+  private generateDemoUser(roleCode: string) {
+    const baseUser = {
+      id: `demo-${roleCode}-user`,
+      username: `${roleCode}@demo.com`,
+      fullName: `Demo ${roleCode.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} User`,
+      email: `${roleCode}@demo.com`,
+      roleId: roleCode,
+      isActive: true,
+      lastLoginAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      role: {
+        id: roleCode,
+        code: roleCode,
+        name: roleCode.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+        permissions: this.getRolePermissions(roleCode)
+      },
+      permissions: this.getRolePermissions(roleCode)
+    };
+
+    // Add hierarchical assignments based on role
+    switch (roleCode) {
+      case 'super-admin':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1',
+          fullName: 'System Administrator'
+        };
+      case 'org-admin':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1',
+          fullName: 'Organization Administrator'
+        };
+      case 'franchise-owner':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1', 
+          franchiseId: 'franchise-1',
+          fullName: 'Franchise Owner - Mumbai Region'
+        };
+      case 'district-manager':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1', 
+          franchiseId: 'franchise-1', 
+          districtId: 'district-1',
+          fullName: 'District Manager - Mumbai Central'
+        };
+      case 'branch-manager':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1', 
+          franchiseId: 'franchise-1', 
+          districtId: 'district-1', 
+          branchId: 'branch-1',
+          fullName: 'Branch Manager - Bandra Branch'
+        };
+      case 'care-coordinator':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1', 
+          franchiseId: 'franchise-1', 
+          districtId: 'district-1', 
+          branchId: 'branch-1',
+          fullName: 'Care Coordinator - Bandra Team'
+        };
+      case 'caregiver':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1', 
+          franchiseId: 'franchise-1', 
+          districtId: 'district-1', 
+          branchId: 'branch-1',
+          staffId: 'staff-1',
+          fullName: 'Senior Caregiver - Priya Sharma'
+        };
+      case 'family-member':
+        return { 
+          ...baseUser, 
+          organizationId: 'org-1', 
+          franchiseId: 'franchise-1', 
+          districtId: 'district-1', 
+          branchId: 'branch-1',
+          clientId: 'client-1',
+          familyMemberId: 'family-1',
+          fullName: 'Family Member - Raj Patel'
+        };
+      default:
+        return baseUser;
+    }
+  }
+
+  private getRolePermissions(roleCode: string): string[] {
+    switch (roleCode) {
+      case 'super-admin':
+        return ['*'];
+      case 'org-admin':
+        return ['manage_organizations', 'view_all_reports', 'manage_franchises', 'view_system_analytics'];
+      case 'franchise-owner':
+        return ['manage_franchise', 'view_franchise_reports', 'manage_districts', 'view_franchise_analytics'];
+      case 'district-manager':
+        return ['manage_district', 'view_district_reports', 'manage_branches', 'manage_district_staff'];
+      case 'branch-manager':
+        return ['manage_branch', 'view_branch_reports', 'manage_branch_staff', 'manage_clients'];
+      case 'care-coordinator':
+        return ['manage_care_plans', 'view_assigned_clients', 'manage_assessments', 'view_team_reports'];
+      case 'caregiver':
+        return ['view_assigned_clients', 'manage_care_notes', 'view_personal_schedule', 'update_care_status'];
+      case 'family-member':
+        return ['view_family_member_data', 'view_care_updates', 'manage_appointments', 'view_billing'];
+      default:
+        return ['view_basic_data'];
+    }
   }
 
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
@@ -66,38 +166,28 @@ class AuthService {
     // await apiRequest("POST", "/api/auth/logout");
   }
 
-  async getCurrentUser(): Promise<User | null> {
-    // Return test user for auto-login
-    const testUser = {
-      id: "test-user-1",
-      username: "admin@demo",
-      fullName: "Test Admin User",
-      email: "admin@demo.com",
-      roleId: "super-admin",
-      isActive: true,
-      franchiseId: "franchise-1",
-      districtId: "district-1", 
-      branchId: "branch-1",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      role: {
-        id: "super-admin",
-        code: "super-admin",
-        name: "Super Administrator",
-        permissions: ["*"]
-      },
-      permissions: ["*"]
-    };
+  async getCurrentUser(): Promise<any | null> {
+    // Get current user from stored data or default to district-manager
+    const storedRole = localStorage.getItem('demo_role') || 'district-manager';
+    const testUser = this.generateDemoUser(storedRole);
     
     localStorage.setItem(this.userKey, JSON.stringify(testUser));
     return testUser;
+  }
+
+  // Method to switch demo role
+  switchDemoRole(roleCode: string): any {
+    localStorage.setItem('demo_role', roleCode);
+    const newUser = this.generateDemoUser(roleCode);
+    localStorage.setItem(this.userKey, JSON.stringify(newUser));
+    return newUser;
   }
 
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
   }
 
-  getStoredUser(): User | null {
+  getStoredUser(): any | null {
     const userData = localStorage.getItem(this.userKey);
     if (!userData) return null;
     

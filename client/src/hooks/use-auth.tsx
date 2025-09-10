@@ -4,7 +4,7 @@ import { authService, type LoginCredentials, type AuthResponse } from "@/lib/aut
 import type { User } from "@/types";
 
 interface AuthContextType {
-  user: User | null;
+  user: any | null; // Enhanced user with role information
   currentRole: string;
   isLoading: boolean;
   isAuthenticated: boolean;
@@ -21,7 +21,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(authService.getStoredUser());
+  const [user, setUser] = useState<any | null>(authService.getStoredUser());
   const [currentRole, setCurrentRole] = useState<string>("district-manager"); // Default role
   const [isInitializing, setIsInitializing] = useState(true);
   const queryClient = useQueryClient();
