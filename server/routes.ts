@@ -2643,6 +2643,525 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Reporting System
+  app.get("/api/reports/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced reporting metrics
+      const metrics = {
+        totalReports: 89,
+        scheduledReports: 23,
+        generatedToday: 12,
+        pendingReports: 5,
+        exportRequests: 18,
+        avgGenerationTime: 4.2,
+        dataAccuracy: 96.8,
+        systemUptime: 99.2,
+        userEngagement: 87.5
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/reports/enhanced", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { category, status, type, search, startDate, endDate } = req.query;
+      
+      // Mock enhanced reports data
+      const reports = [
+        {
+          id: 'report-001',
+          name: 'Monthly Client Care Summary',
+          description: 'Comprehensive monthly summary of client care delivery, quality metrics, and satisfaction scores across all service locations.',
+          category: 'operational',
+          type: 'summary',
+          status: 'active',
+          priority: 'high',
+          frequency: 'monthly',
+          dataSource: ['client_data', 'care_notes', 'quality_scores', 'satisfaction_surveys'],
+          metrics: [
+            {
+              id: 'metric-001',
+              name: 'Total Clients Served',
+              value: 487,
+              target: 500,
+              unit: 'clients',
+              trend: 'up',
+              trendPercentage: 8.5
+            },
+            {
+              id: 'metric-002',
+              name: 'Care Hours Delivered',
+              value: 12450,
+              target: 12000,
+              unit: 'hours',
+              trend: 'up',
+              trendPercentage: 3.8
+            },
+            {
+              id: 'metric-003',
+              name: 'Client Satisfaction',
+              value: 94.2,
+              target: 90,
+              unit: '%',
+              trend: 'up',
+              trendPercentage: 2.1
+            },
+            {
+              id: 'metric-004',
+              name: 'Quality Score',
+              value: 91.7,
+              target: 85,
+              unit: '%',
+              trend: 'stable',
+              trendPercentage: 0.3
+            }
+          ],
+          chartData: [
+            { label: 'Jan', value: 450, category: 'clients' },
+            { label: 'Feb', value: 462, category: 'clients' },
+            { label: 'Mar', value: 487, category: 'clients' }
+          ],
+          filters: {
+            dateRange: {
+              start: '2024-01-01',
+              end: '2024-03-31'
+            },
+            locations: ['Mumbai', 'Pune', 'Bangalore'],
+            departments: ['Home Care', 'Clinical Care'],
+            staff: [],
+            clients: [],
+            services: ['Personal Care', 'Medical Care', 'Companionship']
+          },
+          permissions: {
+            viewRoles: ['admin', 'manager', 'coordinator'],
+            editRoles: ['admin', 'manager'],
+            exportRoles: ['admin', 'manager', 'coordinator']
+          },
+          schedule: {
+            enabled: true,
+            frequency: 'monthly',
+            time: '09:00',
+            recipients: [
+              {
+                email: 'admin@careservice.in',
+                role: 'admin',
+                format: 'pdf'
+              },
+              {
+                email: 'manager@careservice.in',
+                role: 'manager',
+                format: 'excel'
+              }
+            ],
+            lastSent: '2024-03-01T09:00:00Z',
+            nextScheduled: '2024-04-01T09:00:00Z'
+          },
+          performance: {
+            generationTime: 3.8,
+            dataFreshness: 98.5,
+            accuracy: 96.2,
+            usage: 145,
+            lastUpdated: '2024-03-31T18:00:00Z'
+          },
+          insights: [
+            {
+              id: 'insight-001',
+              type: 'trend',
+              title: 'Client satisfaction trending upward',
+              description: 'Client satisfaction scores have improved by 2.1% over the past month, indicating improved service quality.',
+              priority: 'medium',
+              actionRequired: false,
+              timestamp: '2024-03-31T15:30:00Z'
+            },
+            {
+              id: 'insight-002',
+              type: 'recommendation',
+              title: 'Consider expanding service capacity',
+              description: 'Current demand is approaching capacity limits. Consider hiring additional staff or extending service hours.',
+              priority: 'high',
+              actionRequired: true,
+              timestamp: '2024-03-31T14:20:00Z'
+            }
+          ],
+          createdBy: 'admin-001',
+          createdAt: '2024-01-15T10:00:00Z',
+          updatedAt: '2024-03-31T18:00:00Z',
+          lastGenerated: '2024-03-31T18:00:00Z',
+          version: 3
+        },
+        {
+          id: 'report-002',
+          name: 'Financial Performance Dashboard',
+          description: 'Real-time financial performance tracking including revenue, costs, billing efficiency, and profitability analysis.',
+          category: 'financial',
+          type: 'dashboard',
+          status: 'active',
+          priority: 'critical',
+          frequency: 'real-time',
+          dataSource: ['billing_data', 'payments', 'expenses', 'payroll'],
+          metrics: [
+            {
+              id: 'metric-005',
+              name: 'Monthly Revenue',
+              value: 2450000,
+              target: 2400000,
+              unit: '₹',
+              trend: 'up',
+              trendPercentage: 2.1
+            },
+            {
+              id: 'metric-006',
+              name: 'Billing Efficiency',
+              value: 94.8,
+              target: 95,
+              unit: '%',
+              trend: 'down',
+              trendPercentage: -0.7
+            },
+            {
+              id: 'metric-007',
+              name: 'Operating Margin',
+              value: 18.5,
+              target: 20,
+              unit: '%',
+              trend: 'stable',
+              trendPercentage: 0.2
+            },
+            {
+              id: 'metric-008',
+              name: 'Outstanding Invoices',
+              value: 156000,
+              target: 120000,
+              unit: '₹',
+              trend: 'down',
+              trendPercentage: -5.2
+            }
+          ],
+          chartData: [
+            { label: 'Revenue', value: 2450000, category: 'income' },
+            { label: 'Costs', value: 1998750, category: 'expense' },
+            { label: 'Profit', value: 451250, category: 'profit' }
+          ],
+          filters: {
+            dateRange: {
+              start: '2024-03-01',
+              end: '2024-03-31'
+            },
+            locations: ['Mumbai', 'Pune'],
+            departments: ['Operations', 'Clinical'],
+            staff: [],
+            clients: [],
+            services: []
+          },
+          permissions: {
+            viewRoles: ['admin', 'finance_manager'],
+            editRoles: ['admin'],
+            exportRoles: ['admin', 'finance_manager']
+          },
+          schedule: {
+            enabled: true,
+            frequency: 'weekly',
+            time: '08:00',
+            recipients: [
+              {
+                email: 'cfo@careservice.in',
+                role: 'finance_manager',
+                format: 'dashboard-link'
+              }
+            ],
+            lastSent: '2024-03-29T08:00:00Z',
+            nextScheduled: '2024-04-05T08:00:00Z'
+          },
+          performance: {
+            generationTime: 1.2,
+            dataFreshness: 99.8,
+            accuracy: 98.9,
+            usage: 89,
+            lastUpdated: '2024-03-31T23:59:00Z'
+          },
+          insights: [
+            {
+              id: 'insight-003',
+              type: 'anomaly',
+              title: 'Unusual spike in equipment costs',
+              description: 'Equipment expenses increased by 15% this month. Investigation recommended.',
+              priority: 'high',
+              actionRequired: true,
+              timestamp: '2024-03-31T16:45:00Z'
+            }
+          ],
+          createdBy: 'finance-manager-001',
+          createdAt: '2024-02-01T09:00:00Z',
+          updatedAt: '2024-03-31T23:59:00Z',
+          lastGenerated: '2024-03-31T23:59:00Z',
+          version: 1
+        },
+        {
+          id: 'report-003',
+          name: 'Clinical Quality Assurance Report',
+          description: 'Comprehensive clinical quality metrics including care outcomes, medication management, incident tracking, and compliance scores.',
+          category: 'clinical',
+          type: 'detailed',
+          status: 'scheduled',
+          priority: 'high',
+          frequency: 'weekly',
+          dataSource: ['care_notes', 'incidents', 'medications', 'assessments'],
+          metrics: [
+            {
+              id: 'metric-009',
+              name: 'Medication Errors',
+              value: 3,
+              target: 0,
+              unit: 'incidents',
+              trend: 'down',
+              trendPercentage: -40
+            },
+            {
+              id: 'metric-010',
+              name: 'Care Plan Compliance',
+              value: 96.8,
+              target: 95,
+              unit: '%',
+              trend: 'up',
+              trendPercentage: 1.8
+            },
+            {
+              id: 'metric-011',
+              name: 'Incident Response Time',
+              value: 12,
+              target: 15,
+              unit: 'minutes',
+              trend: 'up',
+              trendPercentage: 20
+            },
+            {
+              id: 'metric-012',
+              name: 'Clinical Assessments',
+              value: 234,
+              target: 220,
+              unit: 'completed',
+              trend: 'up',
+              trendPercentage: 6.4
+            }
+          ],
+          chartData: [
+            { label: 'Week 1', value: 98.2, category: 'compliance' },
+            { label: 'Week 2', value: 97.5, category: 'compliance' },
+            { label: 'Week 3', value: 96.8, category: 'compliance' }
+          ],
+          filters: {
+            dateRange: {
+              start: '2024-03-01',
+              end: '2024-03-31'
+            },
+            locations: ['All'],
+            departments: ['Clinical Care', 'Nursing'],
+            staff: ['clinical_staff'],
+            clients: [],
+            services: ['Medical Care', 'Medication Management']
+          },
+          permissions: {
+            viewRoles: ['admin', 'clinical_manager', 'nurse'],
+            editRoles: ['admin', 'clinical_manager'],
+            exportRoles: ['admin', 'clinical_manager']
+          },
+          schedule: {
+            enabled: true,
+            frequency: 'weekly',
+            time: '07:00',
+            recipients: [
+              {
+                email: 'clinical.manager@careservice.in',
+                role: 'clinical_manager',
+                format: 'pdf'
+              }
+            ],
+            lastSent: '2024-03-25T07:00:00Z',
+            nextScheduled: '2024-04-01T07:00:00Z'
+          },
+          performance: {
+            generationTime: 5.6,
+            dataFreshness: 95.2,
+            accuracy: 97.8,
+            usage: 67,
+            lastUpdated: '2024-03-31T06:00:00Z'
+          },
+          insights: [
+            {
+              id: 'insight-004',
+              type: 'forecast',
+              title: 'Predicted improvement in medication safety',
+              description: 'Based on current trends, medication error rates are expected to decrease by 60% next month.',
+              priority: 'medium',
+              actionRequired: false,
+              timestamp: '2024-03-31T12:00:00Z'
+            }
+          ],
+          createdBy: 'clinical-manager-001',
+          createdAt: '2024-02-15T11:00:00Z',
+          updatedAt: '2024-03-30T17:30:00Z',
+          lastGenerated: '2024-03-31T07:00:00Z',
+          version: 2
+        }
+      ];
+
+      // Apply filters
+      let filteredReports = reports;
+      
+      if (category && category !== 'all') {
+        filteredReports = filteredReports.filter(report => report.category === category);
+      }
+      
+      if (status && status !== 'all') {
+        filteredReports = filteredReports.filter(report => report.status === status);
+      }
+      
+      if (type && type !== 'all') {
+        filteredReports = filteredReports.filter(report => report.type === type);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredReports = filteredReports.filter(report => 
+          report.name.toLowerCase().includes(searchTerm) ||
+          report.description.toLowerCase().includes(searchTerm) ||
+          report.category.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredReports);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/reports/templates", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock report templates
+      const templates = [
+        {
+          id: 'template-001',
+          name: 'Client Care Summary',
+          description: 'Standard monthly client care performance report',
+          category: 'operational',
+          complexity: 'simple',
+          estimatedTime: 5,
+          requiredData: ['client_data', 'care_notes'],
+          tags: ['monthly', 'care', 'performance'],
+          preview: '/templates/client-care-summary.png',
+          isPopular: true
+        },
+        {
+          id: 'template-002',
+          name: 'Financial Dashboard',
+          description: 'Real-time financial performance tracking',
+          category: 'financial',
+          complexity: 'intermediate',
+          estimatedTime: 10,
+          requiredData: ['billing_data', 'expenses', 'revenue'],
+          tags: ['real-time', 'financial', 'dashboard'],
+          preview: '/templates/financial-dashboard.png',
+          isPopular: true
+        },
+        {
+          id: 'template-003',
+          name: 'Quality Assurance Report',
+          description: 'Comprehensive quality metrics and compliance tracking',
+          category: 'quality',
+          complexity: 'advanced',
+          estimatedTime: 15,
+          requiredData: ['quality_scores', 'incidents', 'compliance'],
+          tags: ['quality', 'compliance', 'detailed'],
+          preview: '/templates/quality-assurance.png',
+          isPopular: false
+        },
+        {
+          id: 'template-004',
+          name: 'Staff Performance Review',
+          description: 'Individual and team performance analytics',
+          category: 'hr',
+          complexity: 'intermediate',
+          estimatedTime: 8,
+          requiredData: ['staff_data', 'timesheets', 'performance'],
+          tags: ['hr', 'performance', 'analytics'],
+          preview: '/templates/staff-performance.png',
+          isPopular: false
+        }
+      ];
+      
+      res.json(templates);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/reports/:id/detail", authenticateToken, async (req, res) => {
+    try {
+      const reportId = req.params.id;
+      
+      // Return detailed report data (would typically fetch from database)
+      // For simplicity, using the first report from enhanced endpoint
+      const reportDetail = {
+        id: reportId,
+        // ... include full detailed report data structure here
+      };
+      
+      res.json(reportDetail);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/reports/:id/generate", authenticateToken, async (req, res) => {
+    try {
+      const reportId = req.params.id;
+      const user = req.user;
+      
+      // Mock report generation
+      const generation = {
+        reportId,
+        generatedBy: user.id,
+        generatedAt: new Date().toISOString(),
+        status: 'completed',
+        generationTime: 4.2
+      };
+      
+      res.json(generation);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/reports/:id/export", authenticateToken, async (req, res) => {
+    try {
+      const reportId = req.params.id;
+      const { format } = req.body;
+      const user = req.user;
+      
+      // Mock export request
+      const exportRequest = {
+        reportId,
+        format,
+        requestedBy: user.id,
+        requestedAt: new Date().toISOString(),
+        status: 'processing',
+        estimatedCompletion: new Date(Date.now() + 5 * 60 * 1000).toISOString()
+      };
+      
+      res.json(exportRequest);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
