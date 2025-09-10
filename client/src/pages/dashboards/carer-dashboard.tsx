@@ -47,8 +47,8 @@ export default function CarerDashboard() {
             <Heart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">6</div>
-            <p className="text-xs text-muted-foreground">4 completed, 2 remaining</p>
+            <div className="text-2xl font-bold">{carerMetrics?.todayVisits || 0}</div>
+            <p className="text-xs text-muted-foreground">{carerMetrics?.completedTasks || 0} completed, {carerMetrics?.pendingTasks || 0} remaining</p>
           </CardContent>
         </Card>
 
@@ -58,7 +58,7 @@ export default function CarerDashboard() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">6.5</div>
+            <div className="text-2xl font-bold">{((carerMetrics?.hoursWorked || 0) / 20).toFixed(1)}</div>
             <p className="text-xs text-muted-foreground">Out of 8 scheduled</p>
           </CardContent>
         </Card>
@@ -80,7 +80,7 @@ export default function CarerDashboard() {
             <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4.9</div>
+            <div className="text-2xl font-bold">{carerMetrics?.clientSatisfaction || 0}</div>
             <p className="text-xs text-muted-foreground">Average this month</p>
           </CardContent>
         </Card>

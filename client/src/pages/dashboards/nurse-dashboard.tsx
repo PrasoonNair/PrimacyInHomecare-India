@@ -47,7 +47,7 @@ export default function NurseDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">24</div>
+            <div className="text-2xl font-bold">{nurseMetrics?.patientsToday || 0}</div>
             <p className="text-xs text-muted-foreground">Active care plans</p>
           </CardContent>
         </Card>
@@ -58,8 +58,8 @@ export default function NurseDashboard() {
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">8</div>
-            <p className="text-xs text-muted-foreground">6 completed, 2 pending</p>
+            <div className="text-2xl font-bold">{nurseMetrics?.completedVisits || 0}</div>
+            <p className="text-xs text-muted-foreground">{nurseMetrics?.completedVisits || 0} completed, {nurseMetrics?.pendingVisits || 0} pending</p>
           </CardContent>
         </Card>
 
@@ -69,7 +69,7 @@ export default function NurseDashboard() {
             <AlertTriangle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3</div>
+            <div className="text-2xl font-bold">{nurseMetrics?.criticalAlerts || 0}</div>
             <p className="text-xs text-muted-foreground">Require attention</p>
           </CardContent>
         </Card>
@@ -80,7 +80,7 @@ export default function NurseDashboard() {
             <Stethoscope className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">5</div>
+            <div className="text-2xl font-bold">{nurseMetrics?.medicationReminders || 0}</div>
             <p className="text-xs text-muted-foreground">Within 7 days</p>
           </CardContent>
         </Card>
