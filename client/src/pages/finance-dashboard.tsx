@@ -387,61 +387,284 @@ export default function FinanceDashboard() {
           </TabsContent>
 
           <TabsContent value="payroll" className="space-y-4">
-            {/* Payroll Calculator */}
-            <Card data-testid="payroll-calculator">
+            {/* Enhanced Payroll Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <Card data-testid="payroll-budget">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Monthly Payroll</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">₹{dashboardData?.payroll?.monthlyPayroll ? (dashboardData.payroll.monthlyPayroll / 10000000).toFixed(2) : '1.05'}Cr</div>
+                  <p className="text-xs text-muted-foreground">{dashboardData?.payroll?.totalStaff || 234} employees</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="average-salary">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Average Salary</CardTitle>
+                  <IndianRupee className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">₹{dashboardData?.payroll?.avgSalary ? (dashboardData.payroll.avgSalary / 1000).toFixed(0) : '45'}K</div>
+                  <p className="text-xs text-muted-foreground">+8.2% from last year</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="pending-timesheets">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pending Reviews</CardTitle>
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{dashboardData?.payroll?.pendingTimesheets || 18}</div>
+                  <p className="text-xs text-muted-foreground">Timesheets & Leave requests</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="compliance-score">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Compliance Score</CardTitle>
+                  <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-600">96%</div>
+                  <p className="text-xs text-muted-foreground">EPF, ESI, TDS compliant</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Advanced Payroll Calculator */}
+            <Card data-testid="advanced-payroll-calculator">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calculator className="h-5 w-5" />
-                  Indian Payroll Calculator
+                  Advanced Indian Payroll Calculator
                 </CardTitle>
-                <CardDescription>Calculate salary with EPF, ESI, TDS, and Professional Tax</CardDescription>
+                <CardDescription>Calculate comprehensive salary with EPF, ESI, TDS, Professional Tax, Leave, and Performance bonuses</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="basic-salary">Basic Salary (₹)</Label>
-                    <Input id="basic-salary" placeholder="50000" type="number" data-testid="input-basic-salary" />
+                <div className="space-y-6">
+                  {/* Basic Salary Details */}
+                  <div>
+                    <h4 className="font-medium mb-3">Basic Salary Components</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="basic-salary">Basic Salary (₹)</Label>
+                        <Input id="basic-salary" placeholder="50000" type="number" data-testid="input-basic-salary" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="hra">HRA (₹)</Label>
+                        <Input id="hra" placeholder="20000" type="number" data-testid="input-hra" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="medical-allowance">Medical Allowance (₹)</Label>
+                        <Input id="medical-allowance" placeholder="1250" type="number" data-testid="input-medical-allowance" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="transport-allowance">Transport Allowance (₹)</Label>
+                        <Input id="transport-allowance" placeholder="1600" type="number" data-testid="input-transport-allowance" />
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="overtime-hours">Overtime Hours</Label>
-                    <Input id="overtime-hours" placeholder="0" type="number" data-testid="input-overtime-hours" />
+
+                  {/* Variable Components */}
+                  <div>
+                    <h4 className="font-medium mb-3">Variable Components</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="overtime-hours">Overtime Hours</Label>
+                        <Input id="overtime-hours" placeholder="0" type="number" data-testid="input-overtime-hours" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="performance-bonus">Performance Bonus (%)</Label>
+                        <Input id="performance-bonus" placeholder="10" type="number" data-testid="input-performance-bonus" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="shift-allowance">Shift Allowance (₹)</Label>
+                        <Input id="shift-allowance" placeholder="2000" type="number" data-testid="input-shift-allowance" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="incentives">Incentives (₹)</Label>
+                        <Input id="incentives" placeholder="3000" type="number" data-testid="input-incentives" />
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="allowances">Allowances (₹)</Label>
-                    <Input id="allowances" placeholder="5000" type="number" data-testid="input-allowances" />
+
+                  {/* Leave & Attendance */}
+                  <div>
+                    <h4 className="font-medium mb-3">Leave & Attendance</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="working-days">Working Days</Label>
+                        <Input id="working-days" placeholder="22" type="number" data-testid="input-working-days" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="present-days">Present Days</Label>
+                        <Input id="present-days" placeholder="20" type="number" data-testid="input-present-days" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="paid-leaves">Paid Leaves Taken</Label>
+                        <Input id="paid-leaves" placeholder="2" type="number" data-testid="input-paid-leaves" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button className="flex-1" data-testid="calculate-advanced-payroll-button">
+                      <Calculator className="h-4 w-4 mr-2" />
+                      Calculate Advanced Payroll
+                    </Button>
+                    <Button variant="outline" data-testid="save-template-button">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Save Template
+                    </Button>
                   </div>
                 </div>
-                <Button className="mt-4" data-testid="calculate-payroll-button">Calculate Payroll</Button>
               </CardContent>
             </Card>
 
-            {/* Recent Payroll Runs */}
-            {payrollData && (
-              <Card data-testid="recent-payroll">
+            {/* Payroll Analytics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card data-testid="department-payroll-breakdown">
                 <CardHeader>
-                  <CardTitle>Recent Payroll Runs</CardTitle>
-                  <CardDescription>Latest payroll processing activity</CardDescription>
+                  <CardTitle>Department-wise Payroll</CardTitle>
+                  <CardDescription>Monthly payroll distribution by department</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    {payrollData.map((run: any) => (
-                      <div key={run.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="space-y-1">
-                          <span className="font-medium">{run.runName}</span>
-                          <p className="text-sm text-muted-foreground">
-                            {run.totalStaff} staff • Pay Date: {new Date(run.payDate).toLocaleDateString()}
-                          </p>
-                          <div className="flex gap-4 text-xs text-muted-foreground">
-                            <span>EPF: ₹{(run.totalEpfContribution / 1000).toFixed(0)}K</span>
-                            <span>ESI: ₹{(run.totalEsiContribution / 1000).toFixed(0)}K</span>
-                            <span>TDS: ₹{(run.totalTdsDeducted / 1000).toFixed(0)}K</span>
+                  <div className="space-y-4">
+                    {[
+                      { dept: 'Care Services', amount: 4500000, staff: 89, percentage: 43 },
+                      { dept: 'Medical Team', amount: 2800000, staff: 34, percentage: 27 },
+                      { dept: 'Administration', amount: 1200000, staff: 28, percentage: 11 },
+                      { dept: 'Operations', amount: 980000, staff: 45, percentage: 9 },
+                      { dept: 'Support Staff', amount: 720000, staff: 38, percentage: 7 },
+                      { dept: 'Management', amount: 330000, staff: 8, percentage: 3 }
+                    ].map((item, index) => (
+                      <div key={index} className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm font-medium">{item.dept}</span>
+                          <div className="text-right">
+                            <span className="text-sm font-bold">₹{(item.amount / 100000).toFixed(1)}L</span>
+                            <p className="text-xs text-muted-foreground">{item.staff} staff</p>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-bold">₹{(run.totalNetPay / 100000).toFixed(1)}L</p>
-                          <Badge variant={run.status === 'approved' ? 'default' : 'secondary'}>
-                            {run.status}
-                          </Badge>
+                        <Progress value={item.percentage} className="h-2" />
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="payroll-trends">
+                <CardHeader>
+                  <CardTitle>Payroll Trends & Benefits</CardTitle>
+                  <CardDescription>Monthly trends and benefits analysis</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium">EPF Contributions</span>
+                        <span className="text-sm font-bold">₹1.26L</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Employee: ₹63K | Employer: ₹63K
+                      </div>
+                    </div>
+                    
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium">ESI Contributions</span>
+                        <span className="text-sm font-bold">₹31.5K</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Employee: ₹10.5K | Employer: ₹21K
+                      </div>
+                    </div>
+                    
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium">TDS Deducted</span>
+                        <span className="text-sm font-bold">₹1.89L</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Average rate: 18% | 156 employees affected
+                      </div>
+                    </div>
+                    
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium">Professional Tax</span>
+                        <span className="text-sm font-bold">₹46.8K</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        ₹200 per employee (234 eligible)
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Payroll Runs - Enhanced */}
+            {payrollData && (
+              <Card data-testid="enhanced-payroll-runs">
+                <CardHeader>
+                  <CardTitle>Recent Payroll Processing</CardTitle>
+                  <CardDescription>Latest payroll runs with detailed breakdown and compliance status</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {payrollData.map((run: any) => (
+                      <div key={run.id} className="p-4 border rounded-lg">
+                        <div className="flex items-center justify-between mb-3">
+                          <div>
+                            <span className="font-medium text-lg">{run.runName}</span>
+                            <p className="text-sm text-muted-foreground">
+                              {run.totalStaff} staff • Pay Date: {new Date(run.payDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-xl">₹{(run.totalNetPay / 100000).toFixed(1)}L</p>
+                            <Badge variant={run.status === 'approved' ? 'default' : 'secondary'}>
+                              {run.status}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3">
+                          <div className="text-center p-2 bg-green-50 rounded">
+                            <p className="text-xs text-muted-foreground">EPF Contribution</p>
+                            <p className="font-medium">₹{(run.totalEpfContribution / 1000).toFixed(0)}K</p>
+                          </div>
+                          <div className="text-center p-2 bg-blue-50 rounded">
+                            <p className="text-xs text-muted-foreground">ESI Contribution</p>
+                            <p className="font-medium">₹{(run.totalEsiContribution / 1000).toFixed(0)}K</p>
+                          </div>
+                          <div className="text-center p-2 bg-orange-50 rounded">
+                            <p className="text-xs text-muted-foreground">TDS Deducted</p>
+                            <p className="font-medium">₹{(run.totalTdsDeducted / 1000).toFixed(0)}K</p>
+                          </div>
+                          <div className="text-center p-2 bg-purple-50 rounded">
+                            <p className="text-xs text-muted-foreground">Professional Tax</p>
+                            <p className="font-medium">₹{((run.totalStaff * 200) / 1000).toFixed(0)}K</p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex gap-2 mt-3">
+                          <Button size="sm" variant="outline" data-testid={`view-details-${run.id}`}>
+                            <Eye className="h-4 w-4 mr-1" />
+                            View Details
+                          </Button>
+                          <Button size="sm" variant="outline" data-testid={`download-payslips-${run.id}`}>
+                            <Download className="h-4 w-4 mr-1" />
+                            Download Payslips
+                          </Button>
+                          <Button size="sm" variant="outline" data-testid={`compliance-report-${run.id}`}>
+                            <FileText className="h-4 w-4 mr-1" />
+                            Compliance Report
+                          </Button>
                         </div>
                       </div>
                     ))}
