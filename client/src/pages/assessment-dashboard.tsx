@@ -94,8 +94,8 @@ const riskColors = {
 
 export default function AssessmentDashboard() {
   const [selectedAssessment, setSelectedAssessment] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [typeFilter, setTypeFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const { toast } = useToast();
 
@@ -154,11 +154,17 @@ export default function AssessmentDashboard() {
 
   const assessments = assessmentsData?.assessments || [];
 
-  // Filter assessments based on search term
-  const filteredAssessments = assessments.filter((assessment: Assessment) =>
-    assessment.client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    assessment.assessor.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter assessments based on search term, status, and type
+  const filteredAssessments = assessments.filter((assessment: Assessment) => {
+    const matchesSearch = searchTerm === "" || 
+      assessment.client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      assessment.assessor.name.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || assessment.status === statusFilter;
+    const matchesType = typeFilter === "all" || assessment.assessmentType === typeFilter;
+    
+    return matchesSearch && matchesStatus && matchesType;
+  });
 
   const stats = {
     total: assessments.length,
@@ -259,7 +265,7 @@ export default function AssessmentDashboard() {
                       <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Status</SelectItem>
+                      <SelectItem value="all">All Status</SelectItem>
                       <SelectItem value="draft">Draft</SelectItem>
                       <SelectItem value="pending">Pending</SelectItem>
                       <SelectItem value="completed">Completed</SelectItem>
@@ -271,7 +277,7 @@ export default function AssessmentDashboard() {
                       <SelectValue placeholder="Type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Types</SelectItem>
+                      <SelectItem value="all">All Types</SelectItem>
                       <SelectItem value="initial">Initial</SelectItem>
                       <SelectItem value="review">Review</SelectItem>
                       <SelectItem value="update">Update</SelectItem>
