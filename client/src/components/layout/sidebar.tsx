@@ -65,14 +65,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             <span>Dashboard</span>
           </a>
           
-          <a 
-            href="#clients" 
+          <Link 
+            href="/client-management" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-clients"
           >
             <i className="fas fa-users"></i>
             <span>Client Management</span>
-          </a>
+          </Link>
           
           <a 
             href="#staff" 
@@ -294,6 +294,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             >
               <i className="fas fa-sitemap"></i>
               <span>Hierarchical Accountability</span>
+            </Link>
+            <Link 
+              href="/fit-for-work" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-fit-for-work"
+            >
+              <i className="fas fa-user-shield"></i>
+              <span>Fit for Work</span>
             </Link>
           </div>
 
