@@ -3162,6 +3162,469 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Email Management System
+  app.get("/api/emails/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced email metrics
+      const metrics = {
+        totalEmails: 12847,
+        sentToday: 156,
+        deliveryRate: 97.8,
+        openRate: 42.3,
+        clickRate: 12.7,
+        bounceRate: 2.2,
+        templateUsage: 67,
+        activeAccounts: 48,
+        automationRuns: 234
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/emails/accounts/enhanced", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, type, search } = req.query;
+      
+      // Mock enhanced email accounts data
+      const accounts = [
+        {
+          id: 'acc-001',
+          userId: 'user-001',
+          emailAddress: 'admin@careservice.in',
+          displayName: 'System Administrator',
+          accountType: 'system',
+          status: 'active',
+          isVerified: true,
+          department: 'IT Administration',
+          role: 'System Admin',
+          permissions: ['manage_all', 'send_broadcasts', 'manage_templates'],
+          quota: {
+            dailyLimit: 1000,
+            monthlyLimit: 25000,
+            currentDailyUsage: 45,
+            currentMonthlyUsage: 1248
+          },
+          settings: {
+            signatureEnabled: true,
+            autoReplyEnabled: false,
+            forwardingEnabled: false,
+            notificationsEnabled: true,
+            spamFilterLevel: 'high'
+          },
+          stats: {
+            emailsSent: 1248,
+            emailsReceived: 456,
+            lastActivity: '2024-03-31T14:30:00Z',
+            averageResponseTime: 45
+          },
+          createdAt: '2024-01-15T09:00:00Z',
+          updatedAt: '2024-03-31T14:30:00Z'
+        },
+        {
+          id: 'acc-002',
+          userId: 'user-002',
+          emailAddress: 'notifications@careservice.in',
+          displayName: 'Automated Notifications',
+          accountType: 'noreply',
+          status: 'active',
+          isVerified: true,
+          department: 'System',
+          role: 'Automation',
+          permissions: ['send_notifications', 'automated_emails'],
+          quota: {
+            dailyLimit: 5000,
+            monthlyLimit: 150000,
+            currentDailyUsage: 234,
+            currentMonthlyUsage: 6789
+          },
+          settings: {
+            signatureEnabled: false,
+            autoReplyEnabled: false,
+            forwardingEnabled: false,
+            notificationsEnabled: false,
+            spamFilterLevel: 'medium'
+          },
+          stats: {
+            emailsSent: 6789,
+            emailsReceived: 0,
+            lastActivity: '2024-03-31T16:45:00Z',
+            averageResponseTime: 0
+          },
+          createdAt: '2024-01-15T09:00:00Z',
+          updatedAt: '2024-03-31T16:45:00Z'
+        },
+        {
+          id: 'acc-003',
+          userId: 'user-003',
+          emailAddress: 'support@careservice.in',
+          displayName: 'Customer Support',
+          accountType: 'department',
+          status: 'active',
+          isVerified: true,
+          department: 'Customer Support',
+          role: 'Support Team',
+          permissions: ['reply_to_clients', 'send_support_emails'],
+          quota: {
+            dailyLimit: 500,
+            monthlyLimit: 15000,
+            currentDailyUsage: 67,
+            currentMonthlyUsage: 1890
+          },
+          settings: {
+            signatureEnabled: true,
+            autoReplyEnabled: true,
+            forwardingEnabled: true,
+            notificationsEnabled: true,
+            spamFilterLevel: 'medium'
+          },
+          stats: {
+            emailsSent: 1890,
+            emailsReceived: 2134,
+            lastActivity: '2024-03-31T17:15:00Z',
+            averageResponseTime: 120
+          },
+          createdAt: '2024-02-01T10:00:00Z',
+          updatedAt: '2024-03-31T17:15:00Z'
+        }
+      ];
+
+      // Apply filters
+      let filteredAccounts = accounts;
+      
+      if (status && status !== 'all') {
+        filteredAccounts = filteredAccounts.filter(account => account.status === status);
+      }
+      
+      if (type && type !== 'all') {
+        filteredAccounts = filteredAccounts.filter(account => account.accountType === type);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredAccounts = filteredAccounts.filter(account => 
+          account.displayName.toLowerCase().includes(searchTerm) ||
+          account.emailAddress.toLowerCase().includes(searchTerm) ||
+          account.department.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredAccounts);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/emails/templates/enhanced", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { category } = req.query;
+      
+      // Mock enhanced email templates data
+      const templates = [
+        {
+          id: 'tmpl-001',
+          name: 'Staff Welcome Email',
+          description: 'Welcome email template for new staff members with login credentials and getting started information',
+          category: 'onboarding',
+          type: 'html',
+          subject: 'Welcome to CareService - Your Account is Ready!',
+          content: 'Dear {{staffName}}, Welcome to our healthcare team...',
+          htmlContent: '<html><body><h1>Welcome {{staffName}}</h1><p>Your account has been created...</p></body></html>',
+          variables: [
+            { name: 'staffName', description: 'Staff member full name', required: true },
+            { name: 'email', description: 'Staff member email address', required: true },
+            { name: 'temporaryPassword', description: 'Temporary login password', required: true },
+            { name: 'loginUrl', description: 'Login portal URL', required: true }
+          ],
+          language: 'multi',
+          isActive: true,
+          usage: {
+            timesUsed: 156,
+            lastUsed: '2024-03-30T14:20:00Z',
+            successRate: 96.8
+          },
+          permissions: {
+            viewRoles: ['admin', 'hr_manager'],
+            editRoles: ['admin'],
+            useRoles: ['admin', 'hr_manager', 'branch_manager']
+          },
+          tags: ['onboarding', 'staff', 'credentials', 'welcome'],
+          createdBy: 'admin-001',
+          createdAt: '2024-01-20T11:00:00Z',
+          updatedAt: '2024-03-15T16:30:00Z',
+          version: 3
+        },
+        {
+          id: 'tmpl-002',
+          name: 'Client Care Update Notification',
+          description: 'Template for notifying family members about client care updates, medication changes, and important information',
+          category: 'notification',
+          type: 'html',
+          subject: 'Care Update for {{clientName}} - {{updateType}}',
+          content: 'Dear {{familyName}}, We are writing to inform you about an important update regarding {{clientName}}...',
+          htmlContent: '<html><body><h2>Care Update for {{clientName}}</h2><p>Update Type: {{updateType}}</p><p>{{details}}</p></body></html>',
+          variables: [
+            { name: 'clientName', description: 'Client full name', required: true },
+            { name: 'familyName', description: 'Family member name', required: true },
+            { name: 'updateType', description: 'Type of care update', required: true },
+            { name: 'details', description: 'Detailed information about the update', required: true },
+            { name: 'contactInfo', description: 'Support contact information', required: false, defaultValue: 'support@careservice.in' }
+          ],
+          language: 'multi',
+          isActive: true,
+          usage: {
+            timesUsed: 423,
+            lastUsed: '2024-03-31T09:45:00Z',
+            successRate: 94.2
+          },
+          permissions: {
+            viewRoles: ['admin', 'nurse', 'coordinator'],
+            editRoles: ['admin', 'clinical_manager'],
+            useRoles: ['admin', 'nurse', 'coordinator', 'carer']
+          },
+          tags: ['notification', 'family', 'care-update', 'medical'],
+          createdBy: 'clinical-manager-001',
+          createdAt: '2024-02-05T13:20:00Z',
+          updatedAt: '2024-03-20T10:15:00Z',
+          version: 2
+        },
+        {
+          id: 'tmpl-003',
+          name: 'Appointment Reminder',
+          description: 'Automated reminder template for upcoming appointments and care visits',
+          category: 'reminder',
+          type: 'text',
+          subject: 'Reminder: Upcoming Appointment for {{clientName}} on {{appointmentDate}}',
+          content: 'Dear {{clientName}}, This is a reminder that you have an appointment scheduled for {{appointmentDate}} at {{appointmentTime}}...',
+          htmlContent: null,
+          variables: [
+            { name: 'clientName', description: 'Client full name', required: true },
+            { name: 'appointmentDate', description: 'Appointment date', required: true },
+            { name: 'appointmentTime', description: 'Appointment time', required: true },
+            { name: 'caregiverName', description: 'Assigned caregiver name', required: true },
+            { name: 'serviceType', description: 'Type of care service', required: true }
+          ],
+          language: 'english',
+          isActive: true,
+          usage: {
+            timesUsed: 892,
+            lastUsed: '2024-03-31T18:30:00Z',
+            successRate: 98.1
+          },
+          permissions: {
+            viewRoles: ['admin', 'coordinator', 'scheduler'],
+            editRoles: ['admin', 'coordinator'],
+            useRoles: ['admin', 'coordinator', 'scheduler', 'system']
+          },
+          tags: ['reminder', 'appointment', 'scheduling', 'automated'],
+          createdBy: 'coordinator-001',
+          createdAt: '2024-01-30T15:45:00Z',
+          updatedAt: '2024-03-10T12:20:00Z',
+          version: 1
+        }
+      ];
+
+      // Apply filters
+      let filteredTemplates = templates;
+      
+      if (category && category !== 'all') {
+        filteredTemplates = filteredTemplates.filter(template => template.category === category);
+      }
+      
+      res.json(filteredTemplates);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/emails/campaigns", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock email campaigns data
+      const campaigns = [
+        {
+          id: 'camp-001',
+          name: 'Monthly Staff Newsletter',
+          description: 'Monthly newsletter with company updates, training opportunities, and recognition',
+          templateId: 'tmpl-004',
+          recipientGroups: [
+            { type: 'role', criteria: { roles: ['nurse', 'carer', 'therapist'] }, count: 145 },
+            { type: 'department', criteria: { departments: ['clinical', 'operations'] }, count: 67 }
+          ],
+          schedule: {
+            type: 'recurring',
+            recurringPattern: 'monthly',
+            timezone: 'Asia/Kolkata'
+          },
+          status: 'sent',
+          analytics: {
+            sent: 212,
+            delivered: 208,
+            opened: 156,
+            clicked: 89,
+            bounced: 4,
+            unsubscribed: 2,
+            complaintsReported: 0
+          },
+          approval: {
+            required: true,
+            approvedBy: 'admin-001',
+            approvedAt: '2024-03-01T10:00:00Z',
+            comments: 'Approved for monthly distribution'
+          },
+          createdBy: 'hr-manager-001',
+          createdAt: '2024-02-25T14:30:00Z',
+          updatedAt: '2024-03-01T11:00:00Z'
+        }
+      ];
+      
+      res.json(campaigns);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/emails/automations", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock email automations data
+      const automations = [
+        {
+          id: 'auto-001',
+          name: 'New Client Welcome Series',
+          description: 'Automated welcome email series for new clients over 7 days',
+          trigger: {
+            type: 'event',
+            eventType: 'client_onboarded'
+          },
+          actions: [
+            {
+              type: 'send_email',
+              templateId: 'tmpl-welcome-001',
+              recipient: 'client_email',
+              delay: 0
+            },
+            {
+              type: 'send_email',
+              templateId: 'tmpl-welcome-002',
+              recipient: 'client_email',
+              delay: 86400 // 24 hours
+            },
+            {
+              type: 'send_email',
+              templateId: 'tmpl-welcome-003',
+              recipient: 'client_email',
+              delay: 604800 // 7 days
+            }
+          ],
+          isActive: true,
+          stats: {
+            totalRuns: 89,
+            successfulRuns: 87,
+            failedRuns: 2,
+            lastRun: '2024-03-30T16:20:00Z',
+            nextRun: null
+          },
+          createdBy: 'marketing-manager-001',
+          createdAt: '2024-02-10T11:00:00Z',
+          updatedAt: '2024-03-25T09:30:00Z'
+        },
+        {
+          id: 'auto-002',
+          name: 'Care Plan Review Reminders',
+          description: 'Automated reminders for care plan reviews 7 days before due date',
+          trigger: {
+            type: 'schedule',
+            schedule: '0 9 * * *' // Daily at 9 AM
+          },
+          actions: [
+            {
+              type: 'send_email',
+              templateId: 'tmpl-review-reminder',
+              recipient: 'coordinator_email',
+              conditions: { days_until_review: 7 }
+            }
+          ],
+          isActive: true,
+          stats: {
+            totalRuns: 156,
+            successfulRuns: 154,
+            failedRuns: 2,
+            lastRun: '2024-03-31T09:00:00Z',
+            nextRun: '2024-04-01T09:00:00Z'
+          },
+          createdBy: 'clinical-manager-001',
+          createdAt: '2024-01-25T14:15:00Z',
+          updatedAt: '2024-03-20T16:45:00Z'
+        }
+      ];
+      
+      res.json(automations);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/emails/templates/:id/test", authenticateToken, async (req, res) => {
+    try {
+      const templateId = req.params.id;
+      const { recipient } = req.body;
+      const user = req.user;
+      
+      // Mock test email sending
+      const testResult = {
+        templateId,
+        recipient,
+        sentBy: user.id,
+        sentAt: new Date().toISOString(),
+        status: 'sent',
+        messageId: `test_${Date.now()}`
+      };
+      
+      res.json(testResult);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/emails/campaigns", authenticateToken, async (req, res) => {
+    try {
+      const campaignData = req.body;
+      const user = req.user;
+      
+      // Mock campaign creation
+      const campaign = {
+        id: `camp-${Date.now()}`,
+        ...campaignData,
+        status: 'draft',
+        analytics: {
+          sent: 0,
+          delivered: 0,
+          opened: 0,
+          clicked: 0,
+          bounced: 0,
+          unsubscribed: 0,
+          complaintsReported: 0
+        },
+        createdBy: user.id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(campaign);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
