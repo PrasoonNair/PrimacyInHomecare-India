@@ -84,6 +84,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           
           <Link 
+            href="/advanced-rostering" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-advanced-rostering"
+          >
+            <i className="fas fa-calendar-check"></i>
+            <span>Advanced Rostering</span>
+          </Link>
+          
+          <Link 
             href="/staff-rostering" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-staff-rostering"

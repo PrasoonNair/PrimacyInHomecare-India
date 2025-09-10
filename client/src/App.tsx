@@ -30,6 +30,7 @@ import FitForWork from "@/pages/fit-for-work";
 import ClientManagement from "@/pages/client-management";
 import StaffRostering from "@/pages/staff-rostering";
 import StaffManagement from "@/pages/staff-management";
+import AdvancedRostering from "@/pages/advanced-rostering";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -173,6 +174,11 @@ function Router() {
       <Route path="/staff-management">
         <ProtectedRoute>
           <StaffManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/advanced-rostering">
+        <ProtectedRoute>
+          <AdvancedRostering />
         </ProtectedRoute>
       </Route>
       <Route path="/">
