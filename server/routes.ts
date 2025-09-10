@@ -2079,6 +2079,570 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Care Plan Management
+  app.get("/api/care-plans/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced care plan metrics
+      const metrics = {
+        totalPlans: 156,
+        activePlans: 89,
+        pendingApproval: 12,
+        avgGoalCompletion: 78.5,
+        highRiskPlans: 18,
+        onTimeReviews: 92.3,
+        qualityScore: 87.6,
+        clientSatisfaction: 94.2,
+        costPerHour: 485
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/care-plans/enhanced", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, type, priority, search } = req.query;
+      
+      // Mock enhanced care plan data
+      const carePlans = [
+        {
+          id: 'plan-001',
+          clientId: 'client-001',
+          assessmentId: 'assess-001',
+          client: {
+            id: 'client-001',
+            name: 'Priya Sharma',
+            age: 72,
+            address: '123 MG Road, Pune',
+            phone: '+91 98765 43210',
+            primaryDiagnosis: 'Diabetes Type 2, Hypertension',
+            riskLevel: 'medium',
+            independenceLevel: 65,
+            mobilityStatus: 'Limited mobility with walking aid',
+            cognitiveStatus: 'Mild cognitive impairment'
+          },
+          planType: 'initial',
+          status: 'active',
+          priority: 'medium',
+          version: 1,
+          title: 'Comprehensive Diabetes and Mobility Support Plan',
+          description: 'Comprehensive care plan focusing on diabetes management, fall prevention, and maintaining independence through structured support services.',
+          startDate: '2024-03-20T00:00:00Z',
+          endDate: '2024-09-20T00:00:00Z',
+          nextReviewDate: '2024-06-20T00:00:00Z',
+          duration: 26,
+          totalHours: 520,
+          approvalStatus: 'approved',
+          approvedBy: 'Dr. Rajesh Gupta',
+          approvedAt: '2024-03-18T14:30:00Z',
+          familyApproval: true,
+          familyApprovedBy: 'Rajesh Sharma (Son)',
+          familyApprovedAt: '2024-03-19T10:15:00Z',
+          createdBy: 'care-coordinator-001',
+          coordinator: {
+            id: 'care-coordinator-001',
+            name: 'Ms. Kavitha Menon',
+            role: 'Senior Care Coordinator',
+            phone: '+91 98123 45678',
+            email: 'kavitha.menon@careservice.in'
+          },
+          primaryCarer: {
+            id: 'carer-001',
+            name: 'Nurse Priya Nair',
+            role: 'Registered Nurse',
+            qualifications: ['RN', 'Diabetes Care Specialist', 'Geriatric Care Certificate'],
+            experience: 8
+          },
+          goals: [
+            {
+              id: 'goal-001',
+              category: 'Medical Management',
+              description: 'Maintain stable blood glucose levels (HbA1c < 7%)',
+              priority: 'high',
+              targetDate: '2024-06-20',
+              progress: 85,
+              status: 'in-progress',
+              measurableOutcomes: ['HbA1c test results', 'Daily glucose logs', 'Medication adherence'],
+              interventions: ['Daily medication management', 'Blood glucose monitoring', 'Dietary counseling'],
+              responsibleParty: 'Primary Nurse',
+              reviewNotes: 'Good progress, glucose levels stable'
+            },
+            {
+              id: 'goal-002',
+              category: 'Mobility & Safety',
+              description: 'Prevent falls and maintain safe mobility',
+              priority: 'high',
+              targetDate: '2024-05-20',
+              progress: 70,
+              status: 'in-progress',
+              measurableOutcomes: ['Fall risk assessment score', 'Mobility test results', 'Equipment usage'],
+              interventions: ['Physiotherapy sessions', 'Home safety modifications', 'Walking aid training'],
+              responsibleParty: 'Physiotherapist'
+            }
+          ],
+          interventions: [
+            {
+              id: 'int-001',
+              type: 'Medical Care',
+              category: 'Diabetes Management',
+              description: 'Daily blood glucose monitoring and medication administration',
+              frequency: 'Daily - Morning and Evening',
+              duration: 30,
+              priority: 'high',
+              requiredSkills: ['Medication administration', 'Blood glucose testing', 'Diabetes knowledge'],
+              equipment: ['Glucometer', 'Test strips', 'Medication organizer'],
+              safety: ['Check for hypoglycemia symptoms', 'Proper needle disposal', 'Emergency protocols'],
+              instructions: 'Monitor blood glucose before meals and bedtime. Administer insulin as prescribed.',
+              outcomes: ['Stable glucose levels', 'Medication compliance', 'Symptom management'],
+              assignedStaff: ['carer-001'],
+              completionRate: 95
+            },
+            {
+              id: 'int-002',
+              type: 'Physical Care',
+              category: 'Mobility Support',
+              description: 'Assistance with safe mobility and fall prevention',
+              frequency: 'Daily - As needed',
+              duration: 20,
+              priority: 'medium',
+              requiredSkills: ['Transfer techniques', 'Fall prevention', 'Equipment usage'],
+              equipment: ['Walking frame', 'Grab bars', 'Non-slip mats'],
+              safety: ['Proper body mechanics', 'Environmental assessment', 'Emergency response'],
+              instructions: 'Assist with transfers, encourage mobility, monitor for fall risks.',
+              outcomes: ['Safe mobility', 'Fall prevention', 'Independence maintenance'],
+              assignedStaff: ['carer-001', 'carer-002'],
+              completionRate: 88
+            }
+          ],
+          serviceSchedule: {
+            frequency: 'Daily',
+            hoursPerWeek: 20,
+            preferredTimes: ['8:00 AM - 10:00 AM', '6:00 PM - 8:00 PM'],
+            flexibleScheduling: true,
+            weekendCare: true,
+            overnightCare: false,
+            splitVisits: true,
+            blackoutDates: []
+          },
+          staffRequirements: {
+            minimumQualifications: ['Basic Care Certificate', 'First Aid'],
+            preferredQualifications: ['Registered Nurse', 'Diabetes Care Training'],
+            languageRequirements: ['Hindi', 'English'],
+            genderPreference: 'female',
+            culturalRequirements: ['Understanding of Hindu dietary practices', 'Cultural sensitivity'],
+            continuityOfCare: true,
+            maxCarers: 2
+          },
+          riskManagement: [
+            {
+              id: 'risk-001',
+              riskType: 'Medical',
+              description: 'Hypoglycemic episodes due to diabetes medication',
+              likelihood: 3,
+              impact: 4,
+              riskScore: 12,
+              level: 'medium',
+              mitigation: ['Regular glucose monitoring', 'Emergency glucose supplies', 'Staff training'],
+              monitoring: 'Daily glucose checks and symptom monitoring',
+              escalation: 'Contact emergency services if unconscious, call family if symptomatic',
+              responsibleParty: 'Primary Nurse',
+              reviewDate: '2024-05-01'
+            }
+          ],
+          contingencyPlans: [
+            {
+              id: 'cont-001',
+              scenario: 'Medical Emergency - Severe Hypoglycemia',
+              triggerConditions: ['Blood glucose < 70 mg/dL', 'Confusion or unconsciousness', 'Inability to swallow'],
+              actions: ['Call emergency services immediately', 'Administer glucagon if trained', 'Contact family', 'Document incident'],
+              contacts: [
+                { name: 'Emergency Services', role: 'Emergency', phone: '108', priority: 1 },
+                { name: 'Rajesh Sharma', role: 'Son', phone: '+91 98765 43211', priority: 2 },
+                { name: 'Dr. Kumar', role: 'Primary Physician', phone: '+91 98123 78901', priority: 3 }
+              ],
+              resources: ['Glucagon kit', 'Emergency medication list', 'Medical history summary'],
+              timeframe: 'Immediate response within 5 minutes'
+            }
+          ],
+          equipment: [
+            {
+              id: 'eq-001',
+              name: 'Blood Glucose Monitor',
+              type: 'Medical Device',
+              supplier: 'MedTech Supplies',
+              cost: 2500,
+              maintenanceSchedule: 'Monthly calibration',
+              safetyRequirements: ['Proper storage', 'Regular cleaning', 'Test strip expiry monitoring'],
+              trainingRequired: true,
+              deliveryDate: '2024-03-15',
+              status: 'delivered'
+            }
+          ],
+          budgetAllocation: {
+            totalBudget: 180000,
+            staffCosts: 140000,
+            equipmentCosts: 15000,
+            transportCosts: 12000,
+            additionalCosts: 13000,
+            fundingSource: 'Family + Insurance',
+            approvalRequired: false,
+            costCenter: 'Home Care Division'
+          },
+          qualityMetrics: {
+            clientSatisfaction: 92,
+            familySatisfaction: 89,
+            goalAchievement: 78,
+            serviceDelivery: 94,
+            safetyRecord: 98,
+            staffFeedback: 87,
+            overallScore: 90,
+            lastReview: '2024-03-15',
+            nextReview: '2024-04-15'
+          },
+          documentation: [
+            {
+              id: 'doc-001',
+              type: 'Assessment Report',
+              name: 'Initial Assessment Report',
+              url: '/documents/assessment-report-001.pdf',
+              uploadedBy: 'Dr. Meera Patel',
+              uploadedAt: '2024-03-15T10:30:00Z',
+              version: 1,
+              category: 'Medical'
+            }
+          ],
+          communicationPlan: {
+            familyUpdateFrequency: 'Weekly',
+            reportingSchedule: 'Monthly progress reports',
+            emergencyContacts: [
+              {
+                name: 'Rajesh Sharma',
+                relationship: 'Son',
+                phone: '+91 98765 43211',
+                priority: 1,
+                notificationMethods: ['Phone call', 'SMS', 'WhatsApp']
+              }
+            ],
+            preferredCommunicationMethods: ['Phone', 'WhatsApp'],
+            languagePreferences: ['Hindi', 'English']
+          },
+          outcomes: [
+            {
+              id: 'out-001',
+              date: '2024-03-25',
+              type: 'Medical',
+              description: 'Blood glucose level stabilization',
+              measuredValue: 6.8,
+              targetValue: 7.0,
+              achievementPercentage: 97,
+              notes: 'HbA1c improved from 8.2% to 6.8%',
+              recordedBy: 'Nurse Priya Nair'
+            }
+          ],
+          createdAt: '2024-03-14T09:00:00Z',
+          updatedAt: '2024-03-25T15:30:00Z',
+          lastModifiedBy: 'care-coordinator-001'
+        },
+        {
+          id: 'plan-002',
+          clientId: 'client-002',
+          assessmentId: 'assess-002',
+          client: {
+            id: 'client-002',
+            name: 'Ramesh Kumar',
+            age: 76,
+            address: '456 Park Street, Mumbai',
+            phone: '+91 98123 45678',
+            primaryDiagnosis: 'Post-stroke, Parkinson\'s disease',
+            riskLevel: 'high',
+            independenceLevel: 45,
+            mobilityStatus: 'Wheelchair dependent',
+            cognitiveStatus: 'Mild speech difficulties'
+          },
+          planType: 'review',
+          status: 'pending-approval',
+          priority: 'high',
+          version: 2,
+          title: 'Post-Stroke Recovery and Parkinson\'s Management Plan',
+          description: 'Specialized care plan for post-stroke rehabilitation and Parkinson\'s disease management with focus on speech therapy and mobility improvement.',
+          startDate: '2024-04-01T00:00:00Z',
+          endDate: '2024-10-01T00:00:00Z',
+          nextReviewDate: '2024-07-01T00:00:00Z',
+          duration: 26,
+          totalHours: 780,
+          approvalStatus: 'pending',
+          familyApproval: true,
+          familyApprovedBy: 'Sunita Kumar (Wife)',
+          familyApprovedAt: '2024-03-28T16:20:00Z',
+          createdBy: 'care-coordinator-002',
+          coordinator: {
+            id: 'care-coordinator-002',
+            name: 'Dr. Anand Krishnan',
+            role: 'Clinical Care Coordinator',
+            phone: '+91 98234 56789',
+            email: 'anand.krishnan@careservice.in'
+          },
+          primaryCarer: {
+            id: 'carer-003',
+            name: 'Therapist Rakesh Singh',
+            role: 'Occupational Therapist',
+            qualifications: ['BOT', 'Neurological Rehabilitation', 'Stroke Care Specialist'],
+            experience: 12
+          },
+          goals: [
+            {
+              id: 'goal-003',
+              category: 'Speech & Communication',
+              description: 'Improve speech clarity and communication skills',
+              priority: 'high',
+              targetDate: '2024-07-01',
+              progress: 60,
+              status: 'in-progress',
+              measurableOutcomes: ['Speech assessment scores', 'Communication frequency', 'Family feedback'],
+              interventions: ['Daily speech therapy', 'Communication aids', 'Family training'],
+              responsibleParty: 'Speech Therapist'
+            }
+          ],
+          interventions: [
+            {
+              id: 'int-003',
+              type: 'Therapeutic Care',
+              category: 'Speech Therapy',
+              description: 'Daily speech and language therapy sessions',
+              frequency: 'Daily - 45 minutes',
+              duration: 45,
+              priority: 'high',
+              requiredSkills: ['Speech therapy', 'Neurological rehabilitation', 'Patient communication'],
+              equipment: ['Speech therapy materials', 'Communication boards', 'Recording device'],
+              safety: ['Patient positioning', 'Swallowing assessment', 'Emergency protocols'],
+              instructions: 'Conduct structured speech exercises, practice communication strategies.',
+              outcomes: ['Improved speech clarity', 'Better communication', 'Increased confidence'],
+              assignedStaff: ['carer-003'],
+              completionRate: 92
+            }
+          ],
+          serviceSchedule: {
+            frequency: 'Daily',
+            hoursPerWeek: 30,
+            preferredTimes: ['10:00 AM - 1:00 PM', '3:00 PM - 6:00 PM'],
+            flexibleScheduling: true,
+            weekendCare: true,
+            overnightCare: false,
+            splitVisits: true,
+            blackoutDates: []
+          },
+          staffRequirements: {
+            minimumQualifications: ['Healthcare Certificate', 'Neurological Care Training'],
+            preferredQualifications: ['Occupational Therapist', 'Speech Therapist', 'Stroke Specialist'],
+            languageRequirements: ['Hindi', 'English', 'Marathi'],
+            genderPreference: 'no-preference',
+            culturalRequirements: ['Sensitivity to elderly care', 'Patience with communication difficulties'],
+            continuityOfCare: true,
+            maxCarers: 3
+          },
+          riskManagement: [
+            {
+              id: 'risk-002',
+              riskType: 'Physical',
+              description: 'Risk of falls due to mobility limitations and Parkinson\'s',
+              likelihood: 4,
+              impact: 5,
+              riskScore: 20,
+              level: 'high',
+              mitigation: ['Wheelchair safety', 'Transfer assistance', 'Environmental modifications', 'Emergency alert system'],
+              monitoring: 'Continuous mobility assessment and fall prevention protocols',
+              escalation: 'Immediate medical attention for any falls, family notification',
+              responsibleParty: 'Primary Therapist',
+              reviewDate: '2024-05-01'
+            }
+          ],
+          contingencyPlans: [
+            {
+              id: 'cont-002',
+              scenario: 'Parkinson\'s Freezing Episode',
+              triggerConditions: ['Sudden inability to move', 'Tremor increase', 'Speech difficulties'],
+              actions: ['Remain calm and patient', 'Use visual/auditory cues', 'Assist gently', 'Document episode'],
+              contacts: [
+                { name: 'Sunita Kumar', role: 'Wife', phone: '+91 98123 45679', priority: 1 },
+                { name: 'Dr. Neurologist', role: 'Specialist', phone: '+91 98234 67890', priority: 2 }
+              ],
+              resources: ['Medication schedule', 'Emergency protocols', 'Movement cue cards'],
+              timeframe: 'Patience and gentle assistance until episode passes'
+            }
+          ],
+          equipment: [
+            {
+              id: 'eq-002',
+              name: 'Electric Wheelchair',
+              type: 'Mobility Aid',
+              supplier: 'Mobility Solutions Ltd',
+              cost: 45000,
+              maintenanceSchedule: 'Quarterly service',
+              safetyRequirements: ['Battery monitoring', 'Brake testing', 'Weight limit adherence'],
+              trainingRequired: true,
+              deliveryDate: '2024-03-28',
+              status: 'delivered'
+            }
+          ],
+          budgetAllocation: {
+            totalBudget: 280000,
+            staffCosts: 220000,
+            equipmentCosts: 35000,
+            transportCosts: 15000,
+            additionalCosts: 10000,
+            fundingSource: 'Insurance + Family',
+            approvalRequired: true,
+            costCenter: 'Neurological Care Division'
+          },
+          qualityMetrics: {
+            clientSatisfaction: 88,
+            familySatisfaction: 91,
+            goalAchievement: 65,
+            serviceDelivery: 89,
+            safetyRecord: 95,
+            staffFeedback: 92,
+            overallScore: 87,
+            lastReview: '2024-03-20',
+            nextReview: '2024-04-20'
+          },
+          documentation: [
+            {
+              id: 'doc-002',
+              type: 'Medical Report',
+              name: 'Neurological Assessment Report',
+              url: '/documents/neuro-assessment-002.pdf',
+              uploadedBy: 'Dr. Ravi Singh',
+              uploadedAt: '2024-03-20T14:15:00Z',
+              version: 1,
+              category: 'Medical'
+            }
+          ],
+          communicationPlan: {
+            familyUpdateFrequency: 'Bi-weekly',
+            reportingSchedule: 'Fortnightly progress reports',
+            emergencyContacts: [
+              {
+                name: 'Sunita Kumar',
+                relationship: 'Wife',
+                phone: '+91 98123 45679',
+                priority: 1,
+                notificationMethods: ['Phone call', 'SMS']
+              }
+            ],
+            preferredCommunicationMethods: ['Phone', 'In-person meetings'],
+            languagePreferences: ['Hindi', 'English']
+          },
+          outcomes: [
+            {
+              id: 'out-002',
+              date: '2024-03-30',
+              type: 'Therapeutic',
+              description: 'Speech therapy progress evaluation',
+              measuredValue: 65,
+              targetValue: 80,
+              achievementPercentage: 81,
+              notes: 'Significant improvement in speech clarity and communication confidence',
+              recordedBy: 'Therapist Rakesh Singh'
+            }
+          ],
+          createdAt: '2024-03-18T11:00:00Z',
+          updatedAt: '2024-03-30T10:45:00Z',
+          lastModifiedBy: 'care-coordinator-002'
+        }
+      ];
+
+      // Apply filters
+      let filteredPlans = carePlans;
+      
+      if (status && status !== 'all') {
+        filteredPlans = filteredPlans.filter(plan => plan.status === status);
+      }
+      
+      if (type && type !== 'all') {
+        filteredPlans = filteredPlans.filter(plan => plan.planType === type);
+      }
+      
+      if (priority && priority !== 'all') {
+        filteredPlans = filteredPlans.filter(plan => plan.priority === priority);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredPlans = filteredPlans.filter(plan => 
+          plan.client.name.toLowerCase().includes(searchTerm) ||
+          plan.coordinator.name.toLowerCase().includes(searchTerm) ||
+          plan.title.toLowerCase().includes(searchTerm) ||
+          plan.description.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredPlans);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/care-plans/:id/detail", authenticateToken, async (req, res) => {
+    try {
+      const planId = req.params.id;
+      
+      // Return the same detailed data as in the enhanced endpoint but for specific plan
+      // This would typically fetch from database by ID
+      const planDetail = {
+        id: planId,
+        // ... include full detailed care plan data structure here
+        // For brevity, using the first plan from enhanced endpoint
+      };
+      
+      res.json(planDetail);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/care-plans/:id/approve", authenticateToken, async (req, res) => {
+    try {
+      const planId = req.params.id;
+      const user = req.user;
+      
+      // Mock approval logic
+      const approval = {
+        planId,
+        approvedBy: user.id,
+        approvedAt: new Date().toISOString(),
+        status: 'approved'
+      };
+      
+      res.json(approval);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/care-plans/:id/activate", authenticateToken, async (req, res) => {
+    try {
+      const planId = req.params.id;
+      const user = req.user;
+      
+      // Mock activation logic
+      const activation = {
+        planId,
+        activatedBy: user.id,
+        activatedAt: new Date().toISOString(),
+        status: 'active'
+      };
+      
+      res.json(activation);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
