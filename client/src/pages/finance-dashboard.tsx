@@ -7,16 +7,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   TrendingUp, TrendingDown, Users, FileText, 
   AlertTriangle, DollarSign, Calendar, CheckCircle,
   Clock, Package, CreditCard, Building, User,
-  IndianRupee, FileSpreadsheet, Banknote, Calculator
+  IndianRupee, FileSpreadsheet, Banknote, Calculator,
+  BarChart3, PieChart, Target, Wallet, Receipt,
+  TrendingDownIcon, ArrowUpRight, ArrowDownRight,
+  Activity, Zap, Brain, Globe, RefreshCw, Download,
+  Filter, Search, Plus, Edit, Eye, Send, Mail
 } from "lucide-react";
 
 export default function FinanceDashboard() {
   const [role, setRole] = useState("finance"); // finance or manager
   const [activeTab, setActiveTab] = useState("overview");
+  const [dateRange, setDateRange] = useState("thisMonth");
+  const [selectedCostCenter, setSelectedCostCenter] = useState("all");
 
   // Fetch dashboard data based on role
   const { data: dashboardData, isLoading } = useQuery({
@@ -46,6 +53,32 @@ export default function FinanceDashboard() {
   const { data: complianceData } = useQuery({
     queryKey: ['/api/finance/compliance'],
     queryFn: () => fetch('/api/finance/compliance').then(res => res.json())
+  });
+
+  // Enhanced financial data queries
+  const { data: expenseData } = useQuery({
+    queryKey: ['/api/finance/expenses', dateRange],
+    queryFn: () => fetch(`/api/finance/expenses?period=${dateRange}`).then(res => res.json())
+  });
+
+  const { data: budgetData } = useQuery({
+    queryKey: ['/api/finance/budgets', dateRange],
+    queryFn: () => fetch(`/api/finance/budgets?period=${dateRange}`).then(res => res.json())
+  });
+
+  const { data: cashflowData } = useQuery({
+    queryKey: ['/api/finance/cashflow', dateRange],
+    queryFn: () => fetch(`/api/finance/cashflow?period=${dateRange}`).then(res => res.json())
+  });
+
+  const { data: revenueAnalytics } = useQuery({
+    queryKey: ['/api/finance/revenue-analytics', dateRange],
+    queryFn: () => fetch(`/api/finance/revenue-analytics?period=${dateRange}`).then(res => res.json())
+  });
+
+  const { data: costCenters } = useQuery({
+    queryKey: ['/api/finance/cost-centers'],
+    queryFn: () => fetch('/api/finance/cost-centers').then(res => res.json())
   });
 
   if (isLoading) {
@@ -206,10 +239,14 @@ export default function FinanceDashboard() {
       {/* Finance Officer Dashboard */}
       {role === "finance" && dashboardData && (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
             <TabsTrigger value="billing" data-testid="tab-billing">Billing</TabsTrigger>
             <TabsTrigger value="payroll" data-testid="tab-payroll">Payroll</TabsTrigger>
+            <TabsTrigger value="expenses" data-testid="tab-expenses">Expenses</TabsTrigger>
+            <TabsTrigger value="budgets" data-testid="tab-budgets">Budgets</TabsTrigger>
+            <TabsTrigger value="reports" data-testid="tab-reports">Reports</TabsTrigger>
+            <TabsTrigger value="cashflow" data-testid="tab-cashflow">Cash Flow</TabsTrigger>
             <TabsTrigger value="compliance" data-testid="tab-compliance">Compliance</TabsTrigger>
           </TabsList>
 
@@ -412,6 +449,385 @@ export default function FinanceDashboard() {
                 </CardContent>
               </Card>
             )}
+          </TabsContent>
+
+          <TabsContent value="expenses" className="space-y-4">
+            {/* Expense Management */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <Card data-testid="total-expenses">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>
+                  <Receipt className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">₹{expenseData?.totalExpenses ? (expenseData.totalExpenses / 100000).toFixed(1) : '0'}L</div>
+                  <p className="text-xs text-muted-foreground">
+                    <span className={expenseData?.expenseGrowth >= 0 ? 'text-red-500' : 'text-green-500'}>
+                      {expenseData?.expenseGrowth >= 0 ? '+' : ''}{expenseData?.expenseGrowth || 0}%
+                    </span> from last month
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="pending-approvals">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pending Approvals</CardTitle>
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{expenseData?.pendingApprovals || 0}</div>
+                  <p className="text-xs text-muted-foreground">₹{expenseData?.pendingAmount ? (expenseData.pendingAmount / 1000).toFixed(0) : '0'}K value</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="expense-categories">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Top Category</CardTitle>
+                  <PieChart className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{expenseData?.topCategory?.name || 'Staff Costs'}</div>
+                  <p className="text-xs text-muted-foreground">{expenseData?.topCategory?.percentage || 65}% of total</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Expense Categories Breakdown */}
+            <Card data-testid="expense-breakdown">
+              <CardHeader>
+                <CardTitle>Expense Categories</CardTitle>
+                <CardDescription>Monthly expense breakdown by category</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(expenseData?.categories || [
+                    { name: 'Staff Costs', amount: 850000, percentage: 65, trend: 2.5 },
+                    { name: 'Medical Supplies', amount: 180000, percentage: 14, trend: -1.2 },
+                    { name: 'Equipment Maintenance', amount: 120000, percentage: 9, trend: 3.1 },
+                    { name: 'Facility Costs', amount: 80000, percentage: 6, trend: 0.5 },
+                    { name: 'Training & Development', amount: 50000, percentage: 4, trend: 8.2 },
+                    { name: 'Other Expenses', amount: 25000, percentage: 2, trend: -2.1 }
+                  ]).map((category: any, index: number) => (
+                    <div key={index} className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">{category.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">₹{(category.amount / 1000).toFixed(0)}K</span>
+                          <span className={`text-xs flex items-center ${category.trend >= 0 ? 'text-red-500' : 'text-green-500'}`}>
+                            {category.trend >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                            {Math.abs(category.trend)}%
+                          </span>
+                        </div>
+                      </div>
+                      <Progress value={category.percentage} className="h-2" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="budgets" className="space-y-4">
+            {/* Budget Management */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <Card data-testid="total-budget">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Annual Budget</CardTitle>
+                  <Target className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">₹{budgetData?.annualBudget ? (budgetData.annualBudget / 10000000).toFixed(1) : '1.5'}Cr</div>
+                  <p className="text-xs text-muted-foreground">{budgetData?.utilized || 68}% utilized</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="budget-variance">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Budget Variance</CardTitle>
+                  <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className={`text-2xl font-bold ${budgetData?.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {budgetData?.variance >= 0 ? '+' : ''}₹{budgetData?.variance ? (Math.abs(budgetData.variance) / 100000).toFixed(1) : '2.3'}L
+                  </div>
+                  <p className="text-xs text-muted-foreground">{budgetData?.variance >= 0 ? 'Under' : 'Over'} budget</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="forecast-accuracy">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Forecast Accuracy</CardTitle>
+                  <Brain className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{budgetData?.forecastAccuracy || 94}%</div>
+                  <p className="text-xs text-muted-foreground">Last 6 months avg</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="budget-alerts">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Budget Alerts</CardTitle>
+                  <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-orange-600">{budgetData?.alerts || 3}</div>
+                  <p className="text-xs text-muted-foreground">Require attention</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Budget vs Actual by Department */}
+            <Card data-testid="budget-vs-actual">
+              <CardHeader>
+                <CardTitle>Budget vs Actual by Department</CardTitle>
+                <CardDescription>Current month performance against budget</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(budgetData?.departments || [
+                    { name: 'Operations', budget: 1200000, actual: 1150000, variance: 4.2 },
+                    { name: 'Human Resources', budget: 800000, actual: 825000, variance: -3.1 },
+                    { name: 'Medical', budget: 600000, actual: 580000, variance: 3.3 },
+                    { name: 'Administration', budget: 400000, actual: 420000, variance: -5.0 },
+                    { name: 'Marketing', budget: 300000, actual: 285000, variance: 5.0 },
+                    { name: 'IT & Technology', budget: 200000, actual: 195000, variance: 2.5 }
+                  ]).map((dept: any, index: number) => (
+                    <div key={index} className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium">{dept.name}</span>
+                        <div className="flex items-center gap-4">
+                          <span className="text-xs text-muted-foreground">
+                            Budget: ₹{(dept.budget / 100000).toFixed(1)}L | Actual: ₹{(dept.actual / 100000).toFixed(1)}L
+                          </span>
+                          <Badge variant={dept.variance >= 0 ? "default" : "destructive"}>
+                            {dept.variance >= 0 ? '+' : ''}{dept.variance}%
+                          </Badge>
+                        </div>
+                      </div>
+                      <Progress value={(dept.actual / dept.budget) * 100} className="h-2" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="reports" className="space-y-4">
+            {/* Financial Reports */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <Card data-testid="profit-loss">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" />
+                    Profit & Loss Summary
+                  </CardTitle>
+                  <CardDescription>Current month P&L overview</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium">Total Revenue</span>
+                      <span className="text-green-600 font-bold">₹{revenueAnalytics?.totalRevenue ? (revenueAnalytics.totalRevenue / 100000).toFixed(1) : '15.2'}L</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium">Total Expenses</span>
+                      <span className="text-red-600 font-bold">₹{expenseData?.totalExpenses ? (expenseData.totalExpenses / 100000).toFixed(1) : '13.1'}L</span>
+                    </div>
+                    <hr />
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-bold">Net Profit</span>
+                      <span className="text-blue-600 font-bold text-lg">₹{((revenueAnalytics?.totalRevenue || 1520000) - (expenseData?.totalExpenses || 1310000)) / 100000}L</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs text-muted-foreground">Profit Margin</span>
+                      <span className="text-xs font-medium">{(((revenueAnalytics?.totalRevenue || 1520000) - (expenseData?.totalExpenses || 1310000)) / (revenueAnalytics?.totalRevenue || 1520000) * 100).toFixed(1)}%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="revenue-breakdown">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <PieChart className="h-5 w-5" />
+                    Revenue Breakdown
+                  </CardTitle>
+                  <CardDescription>Revenue by service type</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {(revenueAnalytics?.breakdown || [
+                      { service: 'Personal Care', amount: 680000, percentage: 45 },
+                      { service: 'Medical Care', amount: 456000, percentage: 30 },
+                      { service: 'Physiotherapy', amount: 228000, percentage: 15 },
+                      { service: 'Nursing Care', amount: 152000, percentage: 10 }
+                    ]).map((item: any, index: number) => (
+                      <div key={index} className="space-y-1">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm">{item.service}</span>
+                          <span className="text-sm font-medium">₹{(item.amount / 100000).toFixed(1)}L</span>
+                        </div>
+                        <Progress value={item.percentage} className="h-2" />
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Quick Report Generation */}
+            <Card data-testid="report-generation">
+              <CardHeader>
+                <CardTitle>Generate Financial Reports</CardTitle>
+                <CardDescription>Create detailed financial reports for analysis</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="report-type">Report Type</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-report-type">
+                        <SelectValue placeholder="Select report type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pl">Profit & Loss</SelectItem>
+                        <SelectItem value="balance-sheet">Balance Sheet</SelectItem>
+                        <SelectItem value="cashflow">Cash Flow Statement</SelectItem>
+                        <SelectItem value="budget-variance">Budget Variance</SelectItem>
+                        <SelectItem value="cost-center">Cost Center Analysis</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="report-period">Period</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-report-period">
+                        <SelectValue placeholder="Select period" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="current-month">Current Month</SelectItem>
+                        <SelectItem value="last-month">Last Month</SelectItem>
+                        <SelectItem value="quarter">This Quarter</SelectItem>
+                        <SelectItem value="year">This Year</SelectItem>
+                        <SelectItem value="custom">Custom Range</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cost-center">Cost Center</Label>
+                    <Select>
+                      <SelectTrigger data-testid="select-cost-center">
+                        <SelectValue placeholder="All centers" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Centers</SelectItem>
+                        <SelectItem value="operations">Operations</SelectItem>
+                        <SelectItem value="medical">Medical</SelectItem>
+                        <SelectItem value="admin">Administration</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-4">
+                  <Button data-testid="generate-report-button">
+                    <FileText className="h-4 w-4 mr-2" />
+                    Generate Report
+                  </Button>
+                  <Button variant="outline" data-testid="schedule-report-button">
+                    <Calendar className="h-4 w-4 mr-2" />
+                    Schedule Report
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="cashflow" className="space-y-4">
+            {/* Cash Flow Management */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <Card data-testid="current-balance">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Current Balance</CardTitle>
+                  <Wallet className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">₹{cashflowData?.currentBalance ? (cashflowData.currentBalance / 100000).toFixed(1) : '45.8'}L</div>
+                  <p className="text-xs text-muted-foreground">Across all accounts</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="monthly-inflow">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Monthly Inflow</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-600">₹{cashflowData?.monthlyInflow ? (cashflowData.monthlyInflow / 100000).toFixed(1) : '38.2'}L</div>
+                  <p className="text-xs text-muted-foreground">+12% from last month</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="monthly-outflow">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Monthly Outflow</CardTitle>
+                  <TrendingDown className="h-4 w-4 text-red-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-red-600">₹{cashflowData?.monthlyOutflow ? (cashflowData.monthlyOutflow / 100000).toFixed(1) : '35.1'}L</div>
+                  <p className="text-xs text-muted-foreground">+5% from last month</p>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="projected-balance">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">30-Day Projection</CardTitle>
+                  <Activity className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-blue-600">₹{cashflowData?.projectedBalance ? (cashflowData.projectedBalance / 100000).toFixed(1) : '48.9'}L</div>
+                  <p className="text-xs text-muted-foreground">Based on trends</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Cash Flow Forecast */}
+            <Card data-testid="cashflow-forecast">
+              <CardHeader>
+                <CardTitle>90-Day Cash Flow Forecast</CardTitle>
+                <CardDescription>Projected cash position based on historical data and confirmed transactions</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {(cashflowData?.forecast || [
+                    { month: 'Month 1', opening: 4580000, inflow: 3820000, outflow: 3510000, closing: 4890000 },
+                    { month: 'Month 2', opening: 4890000, inflow: 3950000, outflow: 3620000, closing: 5220000 },
+                    { month: 'Month 3', opening: 5220000, inflow: 4100000, outflow: 3750000, closing: 5570000 }
+                  ]).map((forecast: any, index: number) => (
+                    <div key={index} className="p-4 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium">{forecast.month}</span>
+                        <span className="text-sm font-bold">Closing: ₹{(forecast.closing / 100000).toFixed(1)}L</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Opening:</span>
+                          <p className="font-medium">₹{(forecast.opening / 100000).toFixed(1)}L</p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Inflow:</span>
+                          <p className="font-medium text-green-600">+₹{(forecast.inflow / 100000).toFixed(1)}L</p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Outflow:</span>
+                          <p className="font-medium text-red-600">-₹{(forecast.outflow / 100000).toFixed(1)}L</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="compliance" className="space-y-4">

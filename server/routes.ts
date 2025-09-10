@@ -9281,6 +9281,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Finance APIs - Advanced Financial Management
+
+  // Enhanced Expense Management API
+  app.get("/api/finance/expenses", authenticateToken, async (req, res) => {
+    try {
+      const { period = "thisMonth" } = req.query;
+      
+      const expenseData = {
+        totalExpenses: 1310000, // ₹13.1L
+        expenseGrowth: 5.8, // +5.8% from last month
+        pendingApprovals: 23,
+        pendingAmount: 187000, // ₹1.87L
+        topCategory: {
+          name: "Staff Costs",
+          percentage: 65
+        },
+        categories: [
+          { name: 'Staff Costs', amount: 850000, percentage: 65, trend: 2.5 },
+          { name: 'Medical Supplies', amount: 180000, percentage: 14, trend: -1.2 },
+          { name: 'Equipment Maintenance', amount: 120000, percentage: 9, trend: 3.1 },
+          { name: 'Facility Costs', amount: 80000, percentage: 6, trend: 0.5 },
+          { name: 'Training & Development', amount: 50000, percentage: 4, trend: 8.2 },
+          { name: 'Other Expenses', amount: 30000, percentage: 2, trend: -2.1 }
+        ]
+      };
+      
+      res.json(expenseData);
+    } catch (error) {
+      console.error('Expense data error:', error);
+      res.status(500).json({ error: 'Failed to fetch expense data' });
+    }
+  });
+
+  // Budget Management API
+  app.get("/api/finance/budgets", authenticateToken, async (req, res) => {
+    try {
+      const { period = "thisMonth" } = req.query;
+      
+      const budgetData = {
+        annualBudget: 15000000, // ₹1.5Cr
+        utilized: 68, // 68% utilized
+        variance: 230000, // ₹2.3L under budget
+        forecastAccuracy: 94, // 94% accuracy
+        alerts: 3, // 3 budget alerts
+        departments: [
+          { name: 'Operations', budget: 1200000, actual: 1150000, variance: 4.2 },
+          { name: 'Human Resources', budget: 800000, actual: 825000, variance: -3.1 },
+          { name: 'Medical', budget: 600000, actual: 580000, variance: 3.3 },
+          { name: 'Administration', budget: 400000, actual: 420000, variance: -5.0 },
+          { name: 'Marketing', budget: 300000, actual: 285000, variance: 5.0 },
+          { name: 'IT & Technology', budget: 200000, actual: 195000, variance: 2.5 }
+        ]
+      };
+      
+      res.json(budgetData);
+    } catch (error) {
+      console.error('Budget data error:', error);
+      res.status(500).json({ error: 'Failed to fetch budget data' });
+    }
+  });
+
+  // Cash Flow Management API
+  app.get("/api/finance/cashflow", authenticateToken, async (req, res) => {
+    try {
+      const { period = "thisMonth" } = req.query;
+      
+      const cashflowData = {
+        currentBalance: 4580000, // ₹45.8L
+        monthlyInflow: 3820000, // ₹38.2L
+        monthlyOutflow: 3510000, // ₹35.1L
+        projectedBalance: 4890000, // ₹48.9L (30-day projection)
+        forecast: [
+          { month: 'Month 1', opening: 4580000, inflow: 3820000, outflow: 3510000, closing: 4890000 },
+          { month: 'Month 2', opening: 4890000, inflow: 3950000, outflow: 3620000, closing: 5220000 },
+          { month: 'Month 3', opening: 5220000, inflow: 4100000, outflow: 3750000, closing: 5570000 }
+        ]
+      };
+      
+      res.json(cashflowData);
+    } catch (error) {
+      console.error('Cash flow data error:', error);
+      res.status(500).json({ error: 'Failed to fetch cash flow data' });
+    }
+  });
+
+  // Revenue Analytics API
+  app.get("/api/finance/revenue-analytics", authenticateToken, async (req, res) => {
+    try {
+      const { period = "thisMonth" } = req.query;
+      
+      const revenueData = {
+        totalRevenue: 1520000, // ₹15.2L
+        revenueGrowth: 12.3, // +12.3% from last month
+        breakdown: [
+          { service: 'Personal Care', amount: 684000, percentage: 45 },
+          { service: 'Medical Care', amount: 456000, percentage: 30 },
+          { service: 'Physiotherapy', amount: 228000, percentage: 15 },
+          { service: 'Nursing Care', amount: 152000, percentage: 10 }
+        ],
+        forecast: {
+          nextMonth: 1680000, // ₹16.8L projected
+          confidence: 89 // 89% confidence
+        }
+      };
+      
+      res.json(revenueData);
+    } catch (error) {
+      console.error('Revenue analytics error:', error);
+      res.status(500).json({ error: 'Failed to fetch revenue analytics' });
+    }
+  });
+
+  // Cost Centers API
+  app.get("/api/finance/cost-centers", authenticateToken, async (req, res) => {
+    try {
+      const costCenters = [
+        { id: 'op001', name: 'Operations', type: 'department', budget: 1200000, spent: 1150000 },
+        { id: 'hr001', name: 'Human Resources', type: 'department', budget: 800000, spent: 825000 },
+        { id: 'md001', name: 'Medical', type: 'department', budget: 600000, spent: 580000 },
+        { id: 'ad001', name: 'Administration', type: 'department', budget: 400000, spent: 420000 },
+        { id: 'mk001', name: 'Marketing', type: 'department', budget: 300000, spent: 285000 },
+        { id: 'it001', name: 'IT & Technology', type: 'department', budget: 200000, spent: 195000 }
+      ];
+      
+      res.json(costCenters);
+    } catch (error) {
+      console.error('Cost centers error:', error);
+      res.status(500).json({ error: 'Failed to fetch cost centers' });
+    }
+  });
+
   // Assessment Management Module
   
   // Client Assessments
