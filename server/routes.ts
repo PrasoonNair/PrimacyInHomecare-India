@@ -3625,6 +3625,706 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Recruitment Management System
+  app.get("/api/recruitment/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced recruitment metrics
+      const metrics = {
+        totalCandidates: 2847,
+        activePositions: 24,
+        interviewsScheduled: 67,
+        offersPending: 15,
+        hiredThisMonth: 23,
+        timeToHire: 28,
+        sourceEffectiveness: 73.5,
+        candidateSatisfaction: 84.2,
+        costPerHire: 45000
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/recruitment/positions", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, type, department, search } = req.query;
+      
+      // Mock enhanced job positions data
+      const positions = [
+        {
+          id: 'pos-001',
+          title: 'Senior Registered Nurse',
+          department: 'Clinical Services',
+          location: 'Mumbai, Maharashtra',
+          type: 'full-time',
+          status: 'active',
+          priority: 'high',
+          description: 'Experienced registered nurse to provide high-quality in-home care services to elderly clients with complex medical needs.',
+          requirements: 'Bachelor of Nursing, 5+ years experience, valid nursing license, excellent communication skills',
+          skills: ['Patient Care', 'Medication Management', 'Wound Care', 'IV Therapy', 'Emergency Response'],
+          experience: {
+            minimum: 5,
+            preferred: 8,
+            level: 'senior'
+          },
+          salary: {
+            currency: 'INR',
+            min: 600000,
+            max: 900000,
+            type: 'annual'
+          },
+          openings: 3,
+          applications: 89,
+          shortlisted: 24,
+          interviewed: 12,
+          offered: 4,
+          hired: 1,
+          postedDate: '2024-03-01T10:00:00Z',
+          closingDate: '2024-04-15T23:59:59Z',
+          hiringManager: 'Dr. Priya Sharma',
+          recruiter: 'Rahul Gupta',
+          createdBy: 'hr-manager-001',
+          createdAt: '2024-03-01T10:00:00Z',
+          updatedAt: '2024-03-30T16:45:00Z'
+        },
+        {
+          id: 'pos-002',
+          title: 'Care Assistant',
+          department: 'Home Care Services',
+          location: 'Delhi NCR',
+          type: 'part-time',
+          status: 'active',
+          priority: 'medium',
+          description: 'Compassionate care assistant to provide personal care and support to clients in their homes.',
+          requirements: 'Care Assistant certification, 2+ years experience, first aid training, good physical fitness',
+          skills: ['Personal Care', 'Mobility Assistance', 'Meal Preparation', 'Companionship', 'Basic Health Monitoring'],
+          experience: {
+            minimum: 2,
+            preferred: 4,
+            level: 'mid'
+          },
+          salary: {
+            currency: 'INR',
+            min: 250000,
+            max: 350000,
+            type: 'annual'
+          },
+          openings: 8,
+          applications: 156,
+          shortlisted: 42,
+          interviewed: 28,
+          offered: 12,
+          hired: 6,
+          postedDate: '2024-02-20T09:00:00Z',
+          closingDate: '2024-04-30T23:59:59Z',
+          hiringManager: 'Anita Verma',
+          recruiter: 'Sneha Patel',
+          createdBy: 'hr-manager-001',
+          createdAt: '2024-02-20T09:00:00Z',
+          updatedAt: '2024-03-31T11:20:00Z'
+        },
+        {
+          id: 'pos-003',
+          title: 'Physiotherapist',
+          department: 'Therapy Services',
+          location: 'Bangalore, Karnataka',
+          type: 'contract',
+          status: 'active',
+          priority: 'urgent',
+          description: 'Licensed physiotherapist to provide in-home rehabilitation services for elderly clients recovering from injuries or managing chronic conditions.',
+          requirements: 'Bachelor/Master in Physiotherapy, valid license, 3+ years experience, own transportation',
+          skills: ['Therapeutic Exercise', 'Manual Therapy', 'Gait Training', 'Pain Management', 'Rehabilitation Planning'],
+          experience: {
+            minimum: 3,
+            preferred: 6,
+            level: 'mid'
+          },
+          salary: {
+            currency: 'INR',
+            min: 1200,
+            max: 1800,
+            type: 'hourly'
+          },
+          openings: 2,
+          applications: 34,
+          shortlisted: 18,
+          interviewed: 8,
+          offered: 3,
+          hired: 0,
+          postedDate: '2024-03-15T14:30:00Z',
+          closingDate: '2024-04-10T23:59:59Z',
+          hiringManager: 'Dr. Suresh Kumar',
+          recruiter: 'Meera Singh',
+          createdBy: 'clinical-manager-001',
+          createdAt: '2024-03-15T14:30:00Z',
+          updatedAt: '2024-03-31T18:15:00Z'
+        }
+      ];
+
+      // Apply filters
+      let filteredPositions = positions;
+      
+      if (status && status !== 'all') {
+        filteredPositions = filteredPositions.filter(position => position.status === status);
+      }
+      
+      if (type && type !== 'all') {
+        filteredPositions = filteredPositions.filter(position => position.type === type);
+      }
+      
+      if (department && department !== 'all') {
+        filteredPositions = filteredPositions.filter(position => position.department === department);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredPositions = filteredPositions.filter(position => 
+          position.title.toLowerCase().includes(searchTerm) ||
+          position.department.toLowerCase().includes(searchTerm) ||
+          position.location.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredPositions);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/recruitment/candidates", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { source, status } = req.query;
+      
+      // Mock enhanced candidates data
+      const candidates = [
+        {
+          id: 'cand-001',
+          firstName: 'Deepika',
+          lastName: 'Sharma',
+          email: 'deepika.sharma@email.com',
+          phone: '+91-9876543210',
+          location: 'Mumbai, Maharashtra',
+          currentRole: 'Senior Staff Nurse',
+          currentCompany: 'Apollo Hospitals',
+          experience: 7,
+          skills: ['Critical Care', 'Patient Assessment', 'IV Therapy', 'Wound Care', 'Emergency Response'],
+          education: [
+            {
+              degree: 'Bachelor of Science in Nursing',
+              institution: 'AIIMS Mumbai',
+              year: 2017,
+              grade: 'First Class'
+            }
+          ],
+          certifications: [
+            {
+              name: 'Basic Life Support (BLS)',
+              issuer: 'Indian Heart Association',
+              date: '2023-01-15',
+              expiryDate: '2025-01-15'
+            },
+            {
+              name: 'Advanced Cardiac Life Support (ACLS)',
+              issuer: 'Indian Heart Association',
+              date: '2023-06-20',
+              expiryDate: '2025-06-20'
+            }
+          ],
+          languages: [
+            { language: 'English', proficiency: 'advanced' },
+            { language: 'Hindi', proficiency: 'native' },
+            { language: 'Marathi', proficiency: 'advanced' }
+          ],
+          portfolio: {
+            linkedin: 'https://linkedin.com/in/deepika-sharma-rn',
+            resume: '/resumes/deepika-sharma-resume.pdf'
+          },
+          applicationDate: '2024-03-10T09:30:00Z',
+          source: 'linkedin',
+          status: 'interview',
+          rating: 4.8,
+          notes: 'Excellent candidate with strong clinical background and leadership experience. Shows great enthusiasm for in-home care.',
+          appliedPositions: ['pos-001'],
+          interviews: [
+            {
+              id: 'int-001',
+              positionId: 'pos-001',
+              type: 'video',
+              scheduledDate: '2024-04-02T14:00:00Z',
+              interviewer: 'Dr. Priya Sharma',
+              status: 'scheduled',
+              feedback: '',
+              score: undefined,
+              recommendation: undefined
+            }
+          ],
+          offers: [],
+          createdAt: '2024-03-10T09:30:00Z',
+          updatedAt: '2024-03-31T12:45:00Z'
+        },
+        {
+          id: 'cand-002',
+          firstName: 'Rajesh',
+          lastName: 'Kumar',
+          email: 'rajesh.kumar@email.com',
+          phone: '+91-9876543211',
+          location: 'Delhi NCR',
+          currentRole: 'Care Assistant',
+          currentCompany: 'Max Healthcare',
+          experience: 4,
+          skills: ['Personal Care', 'Elderly Care', 'Mobility Assistance', 'Medication Reminders', 'Companionship'],
+          education: [
+            {
+              degree: 'Diploma in Health Care Assistant',
+              institution: 'Delhi Institute of Health Sciences',
+              year: 2020,
+              grade: 'Distinction'
+            }
+          ],
+          certifications: [
+            {
+              name: 'First Aid Certification',
+              issuer: 'Red Cross India',
+              date: '2023-08-10',
+              expiryDate: '2025-08-10'
+            }
+          ],
+          languages: [
+            { language: 'English', proficiency: 'intermediate' },
+            { language: 'Hindi', proficiency: 'native' },
+            { language: 'Punjabi', proficiency: 'advanced' }
+          ],
+          portfolio: {
+            resume: '/resumes/rajesh-kumar-resume.pdf'
+          },
+          applicationDate: '2024-02-25T11:15:00Z',
+          source: 'website',
+          status: 'offer',
+          rating: 4.5,
+          notes: 'Dedicated and compassionate care assistant with excellent references from previous employers.',
+          appliedPositions: ['pos-002'],
+          interviews: [
+            {
+              id: 'int-002',
+              positionId: 'pos-002',
+              type: 'in-person',
+              scheduledDate: '2024-03-15T10:00:00Z',
+              interviewer: 'Anita Verma',
+              status: 'completed',
+              feedback: 'Very positive interview. Candidate showed excellent communication skills and genuine care for elderly clients.',
+              score: 88,
+              recommendation: 'hire'
+            }
+          ],
+          offers: [
+            {
+              id: 'off-001',
+              positionId: 'pos-002',
+              salary: 300000,
+              startDate: '2024-04-15T00:00:00Z',
+              status: 'pending',
+              expiryDate: '2024-04-10T23:59:59Z',
+              terms: 'Part-time position with flexible hours, performance bonus eligibility'
+            }
+          ],
+          createdAt: '2024-02-25T11:15:00Z',
+          updatedAt: '2024-03-31T16:30:00Z'
+        },
+        {
+          id: 'cand-003',
+          firstName: 'Dr. Meera',
+          lastName: 'Patel',
+          email: 'meera.patel@email.com',
+          phone: '+91-9876543212',
+          location: 'Bangalore, Karnataka',
+          currentRole: 'Senior Physiotherapist',
+          currentCompany: 'Manipal Hospitals',
+          experience: 8,
+          skills: ['Neurological Rehabilitation', 'Geriatric Physiotherapy', 'Manual Therapy', 'Exercise Prescription', 'Pain Management'],
+          education: [
+            {
+              degree: 'Master of Physiotherapy',
+              institution: 'Rajiv Gandhi University of Health Sciences',
+              year: 2016,
+              grade: 'First Class with Distinction'
+            }
+          ],
+          certifications: [
+            {
+              name: 'Certified Geriatric Physiotherapist',
+              issuer: 'Indian Association of Physiotherapists',
+              date: '2022-11-30',
+              expiryDate: '2025-11-30'
+            },
+            {
+              name: 'Dry Needling Certification',
+              issuer: 'International Dry Needling Institute',
+              date: '2023-04-15',
+              expiryDate: '2026-04-15'
+            }
+          ],
+          languages: [
+            { language: 'English', proficiency: 'advanced' },
+            { language: 'Hindi', proficiency: 'intermediate' },
+            { language: 'Gujarati', proficiency: 'native' },
+            { language: 'Kannada', proficiency: 'intermediate' }
+          ],
+          portfolio: {
+            linkedin: 'https://linkedin.com/in/dr-meera-patel-pt',
+            website: 'https://drmeeraptbangalore.com',
+            resume: '/resumes/dr-meera-patel-resume.pdf'
+          },
+          applicationDate: '2024-03-20T16:45:00Z',
+          source: 'referral',
+          status: 'screening',
+          rating: 4.9,
+          notes: 'Highly qualified physiotherapist with specialization in geriatric care. Strong academic background and clinical experience.',
+          appliedPositions: ['pos-003'],
+          interviews: [],
+          offers: [],
+          createdAt: '2024-03-20T16:45:00Z',
+          updatedAt: '2024-03-31T10:20:00Z'
+        }
+      ];
+
+      // Apply filters
+      let filteredCandidates = candidates;
+      
+      if (source && source !== 'all') {
+        filteredCandidates = filteredCandidates.filter(candidate => candidate.source === source);
+      }
+      
+      if (status && status !== 'all') {
+        filteredCandidates = filteredCandidates.filter(candidate => candidate.status === status);
+      }
+      
+      res.json(filteredCandidates);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/recruitment/workflows", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock recruitment workflows data
+      const workflows = [
+        {
+          id: 'workflow-001',
+          name: 'Standard Nursing Recruitment',
+          description: 'Comprehensive workflow for recruiting registered nurses and senior clinical staff',
+          stages: [
+            {
+              id: 'stage-001',
+              name: 'Application Review',
+              type: 'application',
+              order: 1,
+              required: true,
+              automated: true,
+              duration: 2,
+              criteria: { minimumExperience: 3, requiredLicense: true },
+              actions: [
+                {
+                  type: 'email',
+                  trigger: 'on-enter',
+                  config: { templateId: 'application-received' }
+                }
+              ]
+            },
+            {
+              id: 'stage-002',
+              name: 'Initial Screening',
+              type: 'screening',
+              order: 2,
+              required: true,
+              automated: false,
+              duration: 3,
+              criteria: { skillsMatch: 80 },
+              actions: [
+                {
+                  type: 'task',
+                  trigger: 'on-enter',
+                  config: { assignTo: 'hr-team', task: 'Review credentials and experience' }
+                }
+              ]
+            },
+            {
+              id: 'stage-003',
+              name: 'Technical Interview',
+              type: 'interview',
+              order: 3,
+              required: true,
+              automated: false,
+              duration: 5,
+              criteria: { interviewScore: 75 },
+              actions: [
+                {
+                  type: 'notification',
+                  trigger: 'on-complete',
+                  config: { notifyManager: true }
+                }
+              ]
+            },
+            {
+              id: 'stage-004',
+              name: 'Reference Check',
+              type: 'reference',
+              order: 4,
+              required: true,
+              automated: false,
+              duration: 3,
+              criteria: { referencesVerified: 2 },
+              actions: []
+            },
+            {
+              id: 'stage-005',
+              name: 'Job Offer',
+              type: 'offer',
+              order: 5,
+              required: true,
+              automated: false,
+              duration: 7,
+              criteria: {},
+              actions: [
+                {
+                  type: 'email',
+                  trigger: 'on-enter',
+                  config: { templateId: 'job-offer-letter' }
+                }
+              ]
+            }
+          ],
+          isActive: true,
+          applicablePositions: ['pos-001'],
+          createdBy: 'hr-manager-001',
+          createdAt: '2024-01-15T10:00:00Z',
+          updatedAt: '2024-03-20T14:30:00Z'
+        },
+        {
+          id: 'workflow-002',
+          name: 'Care Assistant Fast Track',
+          description: 'Streamlined recruitment process for care assistants and support staff',
+          stages: [
+            {
+              id: 'stage-006',
+              name: 'Application Review',
+              type: 'application',
+              order: 1,
+              required: true,
+              automated: true,
+              duration: 1,
+              criteria: { minimumExperience: 1 },
+              actions: []
+            },
+            {
+              id: 'stage-007',
+              name: 'Phone Interview',
+              type: 'interview',
+              order: 2,
+              required: true,
+              automated: false,
+              duration: 2,
+              criteria: { interviewScore: 70 },
+              actions: []
+            },
+            {
+              id: 'stage-008',
+              name: 'In-Person Assessment',
+              type: 'assessment',
+              order: 3,
+              required: true,
+              automated: false,
+              duration: 3,
+              criteria: { practicalScore: 75 },
+              actions: []
+            },
+            {
+              id: 'stage-009',
+              name: 'Offer & Onboarding',
+              type: 'offer',
+              order: 4,
+              required: true,
+              automated: false,
+              duration: 5,
+              criteria: {},
+              actions: [
+                {
+                  type: 'email',
+                  trigger: 'on-enter',
+                  config: { templateId: 'fast-track-offer' }
+                }
+              ]
+            }
+          ],
+          isActive: true,
+          applicablePositions: ['pos-002'],
+          createdBy: 'hr-manager-001',
+          createdAt: '2024-02-01T09:00:00Z',
+          updatedAt: '2024-03-25T11:45:00Z'
+        }
+      ];
+      
+      res.json(workflows);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/recruitment/analytics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { start, end } = req.query;
+      
+      // Mock recruitment analytics data
+      const analytics = {
+        sourceAnalytics: [
+          {
+            source: 'LinkedIn',
+            applications: 156,
+            hires: 23,
+            conversionRate: 14.7,
+            cost: 25000,
+            quality: 87
+          },
+          {
+            source: 'Website',
+            applications: 234,
+            hires: 31,
+            conversionRate: 13.2,
+            cost: 12000,
+            quality: 82
+          },
+          {
+            source: 'Referral',
+            applications: 89,
+            hires: 18,
+            conversionRate: 20.2,
+            cost: 8000,
+            quality: 91
+          },
+          {
+            source: 'Job Board',
+            applications: 198,
+            hires: 22,
+            conversionRate: 11.1,
+            cost: 35000,
+            quality: 78
+          }
+        ],
+        pipelineAnalytics: {
+          stages: [
+            { stage: 'Application', candidates: 677, dropoffRate: 25.0, averageTime: 1 },
+            { stage: 'Screening', candidates: 508, dropoffRate: 35.0, averageTime: 3 },
+            { stage: 'Interview', candidates: 330, dropoffRate: 42.0, averageTime: 7 },
+            { stage: 'Assessment', candidates: 191, dropoffRate: 28.0, averageTime: 5 },
+            { stage: 'Offer', candidates: 137, dropoffRate: 18.0, averageTime: 10 },
+            { stage: 'Hired', candidates: 94, dropoffRate: 0, averageTime: 0 }
+          ]
+        },
+        hiringManagerPerformance: [
+          {
+            managerId: 'manager-001',
+            managerName: 'Dr. Priya Sharma',
+            positions: 8,
+            timeFilled: 32,
+            qualityScore: 88,
+            feedback: 4.6
+          },
+          {
+            managerId: 'manager-002',
+            managerName: 'Anita Verma',
+            positions: 12,
+            timeFilled: 28,
+            qualityScore: 85,
+            feedback: 4.4
+          }
+        ],
+        monthlyTrends: [
+          {
+            month: '2024-01',
+            applications: 198,
+            hires: 24,
+            rejections: 142,
+            timeToHire: 31,
+            costPerHire: 42000
+          },
+          {
+            month: '2024-02',
+            applications: 224,
+            hires: 28,
+            rejections: 165,
+            timeToHire: 29,
+            costPerHire: 39000
+          },
+          {
+            month: '2024-03',
+            applications: 255,
+            hires: 32,
+            rejections: 189,
+            timeToHire: 26,
+            costPerHire: 36000
+          }
+        ]
+      };
+      
+      res.json(analytics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/recruitment/candidates/:id/interviews", authenticateToken, async (req, res) => {
+    try {
+      const candidateId = req.params.id;
+      const interviewData = req.body;
+      const user = req.user;
+      
+      // Mock interview scheduling
+      const interview = {
+        id: `int-${Date.now()}`,
+        candidateId,
+        ...interviewData,
+        scheduledBy: user.id,
+        status: 'scheduled',
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json(interview);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/recruitment/candidates/:id/offers", authenticateToken, async (req, res) => {
+    try {
+      const candidateId = req.params.id;
+      const offerData = req.body;
+      const user = req.user;
+      
+      // Mock offer creation
+      const offer = {
+        id: `off-${Date.now()}`,
+        candidateId,
+        ...offerData,
+        status: 'pending',
+        createdBy: user.id,
+        createdAt: new Date().toISOString(),
+        expiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      };
+      
+      res.json(offer);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
