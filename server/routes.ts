@@ -1843,6 +1843,236 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Assessment Management Routes
+  app.get("/api/assessments", authenticateToken, async (req, res) => {
+    try {
+      // Generate demo assessment data
+      const assessments = [
+        {
+          id: "assess-001",
+          clientId: "client-001",
+          client: {
+            name: "Rajesh Kumar",
+            age: 75,
+            address: "Andheri West, Mumbai"
+          },
+          assessmentDate: new Date().toISOString(),
+          assessedBy: "nurse-001",
+          assessor: {
+            name: "Dr. Priya Sharma",
+            role: "Senior Nurse"
+          },
+          assessmentType: "initial",
+          careNeedsSummary: "Requires daily assistance with ADLs",
+          status: "completed",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: "assess-002",
+          clientId: "client-002",
+          client: {
+            name: "Sunita Patel",
+            age: 68,
+            address: "Bandra East, Mumbai"
+          },
+          assessmentDate: new Date(Date.now() - 86400000).toISOString(),
+          assessedBy: "nurse-002",
+          assessor: {
+            name: "Dr. Amit Verma",
+            role: "Care Coordinator"
+          },
+          assessmentType: "review",
+          careNeedsSummary: "Moderate dementia, requires 24/7 supervision",
+          status: "pending",
+          createdAt: new Date(Date.now() - 86400000).toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: "assess-003",
+          clientId: "client-003",
+          client: {
+            name: "Mohammed Ali",
+            age: 82,
+            address: "Colaba, Mumbai"
+          },
+          assessmentDate: new Date(Date.now() - 172800000).toISOString(),
+          assessedBy: "nurse-001",
+          assessor: {
+            name: "Dr. Priya Sharma",
+            role: "Senior Nurse"
+          },
+          assessmentType: "initial",
+          careNeedsSummary: "Post-stroke recovery, physiotherapy needed",
+          status: "approved",
+          approvedBy: "manager-001",
+          approvedAt: new Date(Date.now() - 86400000).toISOString(),
+          createdAt: new Date(Date.now() - 172800000).toISOString(),
+          updatedAt: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
+      
+      res.json(assessments);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/assessments/:id/detail", authenticateToken, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Generate detailed assessment data
+      const detailedAssessment = {
+        id,
+        clientId: "client-001",
+        client: {
+          name: "Rajesh Kumar",
+          age: 75,
+          address: "Andheri West, Mumbai"
+        },
+        assessmentDate: new Date().toISOString(),
+        assessedBy: "nurse-001",
+        assessor: {
+          name: "Dr. Priya Sharma",
+          role: "Senior Nurse"
+        },
+        assessmentType: "initial",
+        careNeedsSummary: "Requires daily assistance with ADLs",
+        status: "completed",
+        medicalConditions: [
+          {
+            condition: "Hypertension",
+            isPresent: true,
+            severity: "moderate",
+            comments: "Under medication, regular monitoring required",
+            medications: ["Amlodipine 5mg", "Metoprolol 25mg"]
+          },
+          {
+            condition: "Diabetes Type 2",
+            isPresent: true,
+            severity: "mild",
+            comments: "Diet controlled, HbA1c within acceptable range",
+            medications: ["Metformin 500mg"]
+          },
+          {
+            condition: "Arthritis",
+            isPresent: true,
+            severity: "moderate",
+            comments: "Affects mobility, especially in mornings",
+            medications: ["Diclofenac gel (topical)"]
+          }
+        ],
+        functionalADLs: [
+          {
+            activity: "Bathing",
+            dependencyLevel: "needs_assistance",
+            comments: "Requires help getting in/out of shower",
+            assistanceRequired: "Caregiver support needed"
+          },
+          {
+            activity: "Dressing",
+            dependencyLevel: "independent",
+            comments: "Can dress independently but slowly",
+            assistanceRequired: "None"
+          },
+          {
+            activity: "Eating",
+            dependencyLevel: "independent",
+            comments: "No issues with eating",
+            assistanceRequired: "None"
+          },
+          {
+            activity: "Toileting",
+            dependencyLevel: "needs_assistance",
+            comments: "Needs grab bars and occasional assistance",
+            assistanceRequired: "Safety modifications required"
+          }
+        ],
+        functionalIADLs: [
+          {
+            activity: "Medication Management",
+            dependencyLevel: "needs_assistance",
+            comments: "Forgets occasionally, needs reminders",
+            assistanceRequired: "Pill organizer and daily reminders"
+          },
+          {
+            activity: "Shopping",
+            dependencyLevel: "fully_dependent",
+            comments: "Cannot go shopping alone",
+            assistanceRequired: "Caregiver to handle shopping"
+          },
+          {
+            activity: "Meal Preparation",
+            dependencyLevel: "needs_assistance",
+            comments: "Can prepare simple meals only",
+            assistanceRequired: "Help with cooking complex meals"
+          }
+        ],
+        riskAssessments: [
+          {
+            riskArea: "Falls",
+            riskLevel: "high",
+            riskScore: 7,
+            comments: "Previous fall history, unsteady gait",
+            mitigationPlan: "Install grab bars, remove trip hazards, physiotherapy"
+          },
+          {
+            riskArea: "Medication Non-compliance",
+            riskLevel: "medium",
+            riskScore: 5,
+            comments: "Occasional forgetfulness",
+            mitigationPlan: "Pill organizer, medication reminders, caregiver supervision"
+          },
+          {
+            riskArea: "Social Isolation",
+            riskLevel: "low",
+            riskScore: 3,
+            comments: "Has family support and social connections",
+            mitigationPlan: "Encourage social activities, family visits"
+          }
+        ],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(detailedAssessment);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/assessments/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        totalAssessments: 342,
+        pendingAssessments: 28,
+        completedThisWeek: 45,
+        averageCompletionTime: 2.5,
+        assessmentTypes: {
+          initial: 120,
+          review: 180,
+          update: 35,
+          emergency: 7
+        },
+        riskDistribution: {
+          low: 145,
+          medium: 125,
+          high: 72
+        },
+        assessorPerformance: [
+          { name: "Dr. Priya Sharma", completed: 85, avgTime: 2.2 },
+          { name: "Dr. Amit Verma", completed: 72, avgTime: 2.8 },
+          { name: "Nurse Kavita", completed: 68, avgTime: 2.4 }
+        ]
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Fit for Work Management
   app.get("/api/fit-for-work/metrics", authenticateToken, async (req, res) => {
     try {
