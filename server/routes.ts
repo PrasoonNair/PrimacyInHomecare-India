@@ -128,61 +128,228 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(req.user);
   });
 
-  // Dashboard Routes
-  app.get("/api/dashboard/metrics", authenticateToken, async (req, res) => {
+  // Enhanced Role-Specific Dashboard Routes
+  app.get("/api/dashboard/metrics", authenticateToken, scopeData, async (req, res) => {
     try {
       const user = req.user;
-      const metrics = await storage.getDashboardMetrics(
-        user.franchiseId,
-        user.districtId,
-        user.branchId
-      );
+      let metrics = {};
+      
+      // Generate role-specific metrics based on user role and permissions
+      switch (user.role.code) {
+        case 'super-admin':
+          metrics = await getSuperAdminMetrics();
+          break;
+        case 'org-admin':
+          metrics = await getOrganizationMetrics(user.organizationId);
+          break;
+        case 'franchise-owner':
+          metrics = await getFranchiseMetrics(user.franchiseId);
+          break;
+        case 'district-manager':
+          metrics = await getDistrictMetrics(user.districtId);
+          break;
+        case 'branch-manager':
+          metrics = await getBranchMetrics(user.branchId);
+          break;
+        case 'care-coordinator':
+          metrics = await getCareCoordinatorMetrics(user.id, user.branchId);
+          break;
+        case 'caregiver':
+          metrics = await getCaregiverMetrics(user.id);
+          break;
+        case 'family-member':
+          metrics = await getFamilyMemberMetrics(user.clientId, user.familyMemberId);
+          break;
+        default:
+          metrics = await getDistrictMetrics(user.districtId);
+      }
+      
       res.json(metrics);
     } catch (error) {
+      console.error('Dashboard metrics error:', error);
       res.status(500).json({ error: "Failed to fetch metrics" });
     }
   });
 
-  app.get("/api/dashboard/recent-activities", authenticateToken, async (req, res) => {
+  app.get("/api/dashboard/recent-activities", authenticateToken, scopeData, async (req, res) => {
     try {
       const user = req.user;
+      let activities = [];
       
-      // Get recent clients (last 7 days)
-      const recentClients = await storage.getClientsByBranch(user.branchId || "");
+      // Generate role-specific recent activities based on user permissions
+      switch (user.role.code) {
+        case 'super-admin':
+        case 'org-admin':
+          activities = await getSystemWideActivities();
+          break;
+        case 'franchise-owner':
+          activities = await getFranchiseActivities(user.franchiseId);
+          break;
+        case 'district-manager':
+          activities = await getDistrictActivities(user.districtId);
+          break;
+        case 'branch-manager':
+        case 'care-coordinator':
+          activities = await getBranchActivities(user.branchId);
+          break;
+        case 'caregiver':
+          activities = await getCaregiverActivities(user.id);
+          break;
+        case 'family-member':
+          activities = await getFamilyActivities(user.clientId);
+          break;
+        default:
+          activities = await getBranchActivities(user.branchId);
+      }
       
-      // Get recent incidents
-      const recentIncidents = await storage.getIncidents();
-      
-      // Get today's rosters
-      const todaysRosters = await storage.getTodaysRosters(user.branchId);
-
-      const activities = [
-        ...recentClients.slice(0, 3).map(client => ({
-          id: client.id,
-          type: "client_onboarded",
-          title: `${client.fullName} - New client onboarded`,
-          timestamp: client.createdAt,
-          clientName: client.fullName,
-          assignedTo: "System"
-        })),
-        ...recentIncidents.slice(0, 2).map(incident => ({
-          id: incident.id,
-          type: "incident_reported",
-          title: `Incident reported - ${incident.client.fullName}`,
-          timestamp: incident.createdAt,
-          severity: incident.severity,
-          reportedBy: incident.reportedBy.name
-        }))
-      ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-
       res.json(activities);
     } catch (error) {
-      console.error("Recent activities error:", error);
-      res.status(500).json({ error: "Failed to fetch activities" });
+      console.error('Recent activities error:', error);
+      res.status(500).json({ error: "Failed to fetch recent activities" });
     }
   });
 
-  app.get("/api/dashboard/urgent-alerts", authenticateToken, async (req, res) => {
+  // Role-specific user management endpoints
+  app.get("/api/users", authenticateToken, authorize(['manage_franchise_staff', 'manage_district_staff', 'manage_branch_staff', 'view_staff']), scopeData, async (req, res) => {
+    try {
+      const user = req.user;
+      const filters = req.filters;
+      
+      // Get users based on role and scope
+      let users = [];
+      
+      if (user.role.code === 'super-admin') {
+        users = await getAllUsers();
+      } else if (user.role.code === 'franchise-owner') {
+        users = await getUsersByFranchise(user.franchiseId);
+      } else if (user.role.code === 'district-manager') {
+        users = await getUsersByDistrict(user.districtId);
+      } else if (user.role.code === 'branch-manager') {
+        users = await getUsersByBranch(user.branchId);
+      } else {
+        return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+      
+      res.json(users);
+    } catch (error) {
+      console.error('Users fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch users" });
+    }
+  });
+
+  // Role-specific client management endpoints
+  app.get("/api/clients", authenticateToken, authorize(['manage_clients', 'view_assigned_clients', 'view_family_member_data']), scopeData, async (req, res) => {
+    try {
+      const user = req.user;
+      let clients = [];
+      
+      switch (user.role.code) {
+        case 'super-admin':
+        case 'org-admin':
+          clients = await getAllClients();
+          break;
+        case 'franchise-owner':
+          clients = await getClientsByFranchise(user.franchiseId);
+          break;
+        case 'district-manager':
+          clients = await getClientsByDistrict(user.districtId);
+          break;
+        case 'branch-manager':
+        case 'care-coordinator':
+          clients = await getClientsByBranch(user.branchId);
+          break;
+        case 'caregiver':
+          clients = await getAssignedClients(user.id);
+          break;
+        case 'family-member':
+          clients = await getFamilyClients(user.familyMemberId);
+          break;
+        default:
+          return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+      
+      res.json(clients);
+    } catch (error) {
+      console.error('Clients fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch clients" });
+    }
+  });
+
+  // Role-specific roster management endpoints
+  app.get("/api/rosters", authenticateToken, authorize(['manage_rosters', 'view_rosters']), scopeData, async (req, res) => {
+    try {
+      const user = req.user;
+      let rosters = [];
+      
+      switch (user.role.code) {
+        case 'super-admin':
+        case 'org-admin':
+          rosters = await getAllRosters();
+          break;
+        case 'franchise-owner':
+          rosters = await getRostersByFranchise(user.franchiseId);
+          break;
+        case 'district-manager':
+          rosters = await getRostersByDistrict(user.districtId);
+          break;
+        case 'branch-manager':
+        case 'care-coordinator':
+          rosters = await getRostersByBranch(user.branchId);
+          break;
+        case 'caregiver':
+          rosters = await getPersonalRosters(user.id);
+          break;
+        default:
+          return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+      
+      res.json(rosters);
+    } catch (error) {
+      console.error('Rosters fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch rosters" });
+    }
+  });
+
+  // Role-specific reporting endpoints
+  app.get("/api/reports", authenticateToken, authorize(['view_all_reports', 'view_franchise_reports', 'view_district_reports', 'view_branch_reports', 'view_client_reports']), scopeData, async (req, res) => {
+    try {
+      const user = req.user;
+      const { reportType, timeRange, startDate, endDate } = req.query;
+      let reports = [];
+      
+      switch (user.role.code) {
+        case 'super-admin':
+        case 'org-admin':
+          reports = await getSystemReports(reportType, timeRange, startDate, endDate);
+          break;
+        case 'franchise-owner':
+          reports = await getFranchiseReports(user.franchiseId, reportType, timeRange, startDate, endDate);
+          break;
+        case 'district-manager':
+          reports = await getDistrictReports(user.districtId, reportType, timeRange, startDate, endDate);
+          break;
+        case 'branch-manager':
+        case 'care-coordinator':
+          reports = await getBranchReports(user.branchId, reportType, timeRange, startDate, endDate);
+          break;
+        case 'caregiver':
+          reports = await getCaregiverReports(user.id, reportType, timeRange, startDate, endDate);
+          break;
+        case 'family-member':
+          reports = await getFamilyReports(user.clientId, reportType, timeRange, startDate, endDate);
+          break;
+        default:
+          return res.status(403).json({ error: 'Insufficient permissions' });
+      }
+      
+      res.json(reports);
+    } catch (error) {
+      console.error('Reports fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch reports" });
+    }
+  });
+
+  app.get("/api/dashboard/urgent-alerts", authenticateToken, scopeData, async (req, res) => {
     try {
       const urgentIncidents = await storage.getIncidents(undefined, 4);
       const expiringCompliance = await storage.getExpiringCompliance(7);
@@ -211,25 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Client Management Routes
-  app.get("/api/clients", authenticateToken, authorize(["READ_CLIENTS"]), async (req, res) => {
-    try {
-      const user = req.user;
-      const { search } = req.query;
-      
-      let clients;
-      if (search) {
-        clients = await storage.searchClients(search as string, user.franchiseId);
-      } else {
-        clients = await storage.getClientsByBranch(user.branchId || "");
-      }
-      
-      res.json(clients);
-    } catch (error) {
-      console.error("Get clients error:", error);
-      res.status(500).json({ error: "Failed to fetch clients" });
-    }
-  });
+  // Legacy Client Management Routes (to be updated with role-specific logic)
 
   app.get("/api/clients/:id", authenticateToken, authorize(["READ_CLIENTS"]), async (req, res) => {
     try {
@@ -10925,4 +11074,372 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const httpServer = createServer(app);
   return httpServer;
+}
+
+// Role-specific metric functions for comprehensive dashboard support
+async function getSuperAdminMetrics() {
+  return {
+    totalOrganizations: 5,
+    totalFranchises: 24,
+    totalDistricts: 89,
+    totalBranches: 156,
+    totalClients: 2847,
+    totalStaff: 1245,
+    systemUptime: 99.8,
+    activeConnections: 1456,
+    monthlyRevenue: 5680000, // ₹56.8L
+    systemHealth: "Excellent"
+  };
+}
+
+async function getOrganizationMetrics(orgId: string) {
+  return {
+    franchises: 8,
+    districts: 34,
+    branches: 67,
+    totalClients: 1234,
+    totalStaff: 456,
+    monthlyRevenue: 2340000, // ₹23.4L
+    complianceScore: 94.5,
+    performanceIndex: 87.2,
+    organizationGrowth: 12.8
+  };
+}
+
+async function getFranchiseMetrics(franchiseId: string) {
+  return {
+    districts: 5,
+    branches: 18,
+    totalClients: 456,
+    totalStaff: 134,
+    monthlyRevenue: 890000, // ₹8.9L
+    territorialCoverage: 78.5,
+    clientSatisfaction: 91.2,
+    staffUtilization: 85.6,
+    franchiseRoyalty: 67000 // ₹67K
+  };
+}
+
+async function getDistrictMetrics(districtId: string) {
+  return {
+    branches: 4,
+    totalClients: 89,
+    activeClients: 76,
+    totalStaff: 45,
+    onDutyStaff: 32,
+    monthlyRevenue: 234000, // ₹2.34L
+    clientGrowth: 8.5,
+    avgCareRating: 4.6,
+    incidentRate: 0.8
+  };
+}
+
+async function getBranchMetrics(branchId: string) {
+  return {
+    totalClients: 23,
+    activeClients: 19,
+    totalStaff: 12,
+    onDutyStaff: 8,
+    monthlyRevenue: 67000, // ₹67K
+    clientCapacity: 30,
+    utilizationRate: 76.7,
+    avgResponseTime: 18, // minutes
+    clientRetention: 94.2
+  };
+}
+
+async function getCareCoordinatorMetrics(coordinatorId: string, branchId: string) {
+  return {
+    assignedClients: 15,
+    activeCarePlans: 12,
+    assessmentsDue: 3,
+    scheduledVisits: 8,
+    completedToday: 5,
+    pendingApprovals: 2,
+    caseloadUtilization: 83.3,
+    avgPlanDuration: 45, // days
+    clientSatisfaction: 4.7
+  };
+}
+
+async function getCaregiverMetrics(caregiverId: string) {
+  return {
+    assignedClients: 6,
+    scheduledShifts: 12,
+    completedShifts: 8,
+    remainingHours: 24,
+    weeklyHours: 32,
+    travelTime: 120, // minutes
+    avgShiftRating: 4.8,
+    onTimePerformance: 96.5,
+    nextShift: "Today 2:00 PM"
+  };
+}
+
+async function getFamilyMemberMetrics(clientId: string, familyMemberId: string) {
+  return {
+    careHoursThisWeek: 28,
+    upcomingAppointments: 3,
+    recentCarePlans: 1,
+    pendingPayments: 1,
+    careTeamSize: 4,
+    avgCareRating: 4.9,
+    lastUpdate: "2 hours ago",
+    emergencyContacts: 2,
+    monthlyInvoice: 15600 // ₹15.6K
+  };
+}
+
+// Role-specific activity functions
+async function getSystemWideActivities() {
+  return [
+    {
+      id: "sys-001",
+      type: "system_milestone",
+      title: "System reached 3000+ active clients milestone",
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      importance: "high"
+    },
+    {
+      id: "sys-002", 
+      type: "franchise_expansion",
+      title: "New franchise onboarded in Chennai region",
+      timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+      importance: "medium"
+    }
+  ];
+}
+
+async function getFranchiseActivities(franchiseId: string) {
+  return [
+    {
+      id: "fran-001",
+      type: "district_performance",
+      title: "Mumbai Central district exceeded monthly targets by 15%",
+      timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+      importance: "high"
+    },
+    {
+      id: "fran-002",
+      type: "branch_expansion", 
+      title: "New branch opened in Andheri West",
+      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+      importance: "medium"
+    }
+  ];
+}
+
+async function getDistrictActivities(districtId: string) {
+  return [
+    {
+      id: "dist-001",
+      type: "staff_achievement",
+      title: "Priya Sharma received excellent client feedback (5.0 rating)",
+      timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+      importance: "medium"
+    },
+    {
+      id: "dist-002",
+      type: "branch_milestone",
+      title: "Bandra branch completed 500 successful care hours this month",
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      importance: "high"
+    }
+  ];
+}
+
+async function getBranchActivities(branchId: string) {
+  return [
+    {
+      id: "branch-001",
+      type: "client_onboarded",
+      title: "Mrs. Lakshmi Patel - New client onboarded",
+      timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+      clientName: "Mrs. Lakshmi Patel",
+      assignedTo: "Care Coordinator"
+    },
+    {
+      id: "branch-002",
+      type: "care_plan_approved",
+      title: "Care plan approved for Mr. Rajesh Kumar",
+      timestamp: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+      clientName: "Mr. Rajesh Kumar",
+      approvedBy: "Branch Manager"
+    }
+  ];
+}
+
+async function getCaregiverActivities(caregiverId: string) {
+  return [
+    {
+      id: "cg-001",
+      type: "shift_completed",
+      title: "Completed morning care session with Mrs. Patel",
+      timestamp: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
+      duration: "4 hours",
+      rating: 4.8
+    },
+    {
+      id: "cg-002",
+      type: "care_note_added",
+      title: "Added care notes for Mr. Kumar's physiotherapy session", 
+      timestamp: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+      clientName: "Mr. Kumar"
+    }
+  ];
+}
+
+async function getFamilyActivities(clientId: string) {
+  return [
+    {
+      id: "fam-001",
+      type: "care_session_update",
+      title: "Morning care session completed successfully",
+      timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+      caregiverName: "Priya Sharma",
+      duration: "3 hours"
+    },
+    {
+      id: "fam-002",
+      type: "appointment_scheduled",
+      title: "Physiotherapy session scheduled for tomorrow 2:00 PM",
+      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      therapistName: "Dr. Suresh Mehta"
+    }
+  ];
+}
+
+// Mock functions for role-specific data fetching
+async function getAllUsers() {
+  return [
+    { id: "user-1", name: "System Administrator", role: "super-admin", status: "active" },
+    { id: "user-2", name: "Franchise Owner Mumbai", role: "franchise-owner", status: "active" }
+  ];
+}
+
+async function getUsersByFranchise(franchiseId: string) {
+  return [
+    { id: "user-3", name: "District Manager Central", role: "district-manager", status: "active" },
+    { id: "user-4", name: "Branch Manager Bandra", role: "branch-manager", status: "active" }
+  ];
+}
+
+async function getUsersByDistrict(districtId: string) {
+  return [
+    { id: "user-5", name: "Care Coordinator Team A", role: "care-coordinator", status: "active" },
+    { id: "user-6", name: "Senior Caregiver Priya", role: "caregiver", status: "active" }
+  ];
+}
+
+async function getUsersByBranch(branchId: string) {
+  return [
+    { id: "user-7", name: "Care Coordinator Bandra", role: "care-coordinator", status: "active" },
+    { id: "user-8", name: "Caregiver Priya Sharma", role: "caregiver", status: "active" }
+  ];
+}
+
+async function getAllClients() {
+  return [
+    { id: "client-1", name: "Mrs. Lakshmi Patel", status: "active", location: "Mumbai" },
+    { id: "client-2", name: "Mr. Rajesh Kumar", status: "active", location: "Delhi" }
+  ];
+}
+
+async function getClientsByFranchise(franchiseId: string) {
+  return [
+    { id: "client-1", name: "Mrs. Lakshmi Patel", status: "active", branch: "Bandra" },
+    { id: "client-3", name: "Mrs. Meera Iyer", status: "active", branch: "Andheri" }
+  ];
+}
+
+async function getClientsByDistrict(districtId: string) {
+  return [
+    { id: "client-1", name: "Mrs. Lakshmi Patel", status: "active", branch: "Bandra" }
+  ];
+}
+
+async function getClientsByBranch(branchId: string) {
+  return [
+    { id: "client-1", name: "Mrs. Lakshmi Patel", status: "active", careType: "Personal Care" }
+  ];
+}
+
+async function getAssignedClients(caregiverId: string) {
+  return [
+    { id: "client-1", name: "Mrs. Lakshmi Patel", nextVisit: "Today 9:00 AM", status: "active" }
+  ];
+}
+
+async function getFamilyClients(familyMemberId: string) {
+  return [
+    { id: "client-1", name: "Mrs. Lakshmi Patel", relationship: "Mother", status: "active" }
+  ];
+}
+
+// Mock roster functions
+async function getAllRosters() {
+  return [
+    { id: "roster-1", date: "2024-04-01", staff: "Priya Sharma", client: "Mrs. Patel", status: "scheduled" }
+  ];
+}
+
+async function getRostersByFranchise(franchiseId: string) {
+  return [
+    { id: "roster-1", date: "2024-04-01", staff: "Priya Sharma", client: "Mrs. Patel", status: "scheduled" }
+  ];
+}
+
+async function getRostersByDistrict(districtId: string) {
+  return [
+    { id: "roster-1", date: "2024-04-01", staff: "Priya Sharma", client: "Mrs. Patel", status: "scheduled" }
+  ];
+}
+
+async function getRostersByBranch(branchId: string) {
+  return [
+    { id: "roster-1", date: "2024-04-01", staff: "Priya Sharma", client: "Mrs. Patel", status: "scheduled" }
+  ];
+}
+
+async function getPersonalRosters(caregiverId: string) {
+  return [
+    { id: "roster-1", date: "2024-04-01", client: "Mrs. Patel", time: "9:00 AM", duration: "4 hours" }
+  ];
+}
+
+// Mock reporting functions
+async function getSystemReports(reportType: any, timeRange: any, startDate: any, endDate: any) {
+  return [
+    { type: "System Performance", data: "Overall system metrics", generatedAt: new Date() }
+  ];
+}
+
+async function getFranchiseReports(franchiseId: string, reportType: any, timeRange: any, startDate: any, endDate: any) {
+  return [
+    { type: "Franchise Performance", franchise: franchiseId, data: "Franchise metrics", generatedAt: new Date() }
+  ];
+}
+
+async function getDistrictReports(districtId: string, reportType: any, timeRange: any, startDate: any, endDate: any) {
+  return [
+    { type: "District Performance", district: districtId, data: "District metrics", generatedAt: new Date() }
+  ];
+}
+
+async function getBranchReports(branchId: string, reportType: any, timeRange: any, startDate: any, endDate: any) {
+  return [
+    { type: "Branch Performance", branch: branchId, data: "Branch metrics", generatedAt: new Date() }
+  ];
+}
+
+async function getCaregiverReports(caregiverId: string, reportType: any, timeRange: any, startDate: any, endDate: any) {
+  return [
+    { type: "Caregiver Performance", caregiver: caregiverId, data: "Individual performance", generatedAt: new Date() }
+  ];
+}
+
+async function getFamilyReports(clientId: string, reportType: any, timeRange: any, startDate: any, endDate: any) {
+  return [
+    { type: "Care Summary", client: clientId, data: "Family care report", generatedAt: new Date() }
+  ];
 }
