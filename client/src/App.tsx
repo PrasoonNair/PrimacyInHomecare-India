@@ -15,6 +15,8 @@ import EmailClient from "@/pages/email-client";
 import RecruitmentDashboard from "@/pages/recruitment-dashboard";
 import RecruitmentRequisitions from "@/pages/recruitment-requisitions";
 import SalesLeadInbox from "@/pages/sales-lead-inbox";
+import SalesDashboard from "@/pages/sales-dashboard";
+import MarketingDashboard from "@/pages/marketing-dashboard";
 import FinanceDashboard from "@/pages/finance-dashboard";
 import AssessmentDashboard from "@/pages/assessment-dashboard";
 import AssessmentDashboardUpgraded from "@/pages/assessment-dashboard-upgraded";
@@ -95,6 +97,16 @@ function Router() {
       <Route path="/sales/leads">
         <ProtectedRoute>
           <SalesLeadInbox />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/sales">
+        <ProtectedRoute>
+          <SalesDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/marketing">
+        <ProtectedRoute>
+          <MarketingDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/finance">

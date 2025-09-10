@@ -170,6 +170,22 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               Sales & Marketing
             </h4>
             <Link 
+              href="/sales" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-sales-dashboard"
+            >
+              <i className="fas fa-chart-line"></i>
+              <span>Sales Dashboard</span>
+            </Link>
+            <Link 
+              href="/marketing" 
+              className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+              data-testid="nav-marketing-dashboard"
+            >
+              <i className="fas fa-bullhorn"></i>
+              <span>Marketing Dashboard</span>
+            </Link>
+            <Link 
               href="/sales/leads" 
               className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
               data-testid="nav-lead-inbox"
