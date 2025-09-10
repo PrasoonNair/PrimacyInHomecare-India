@@ -111,6 +111,24 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           
           <Link 
+            href="/assessment" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-assessment"
+          >
+            <i className="fas fa-clipboard-check"></i>
+            <span>Assessments</span>
+          </Link>
+          
+          <Link 
+            href="/assessment-upgraded" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-assessment-upgraded"
+          >
+            <i className="fas fa-file-medical"></i>
+            <span>Assessment Pro</span>
+          </Link>
+          
+          <Link 
             href="/staff-rostering" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-staff-rostering"

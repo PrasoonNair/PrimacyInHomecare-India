@@ -193,6 +193,16 @@ function Router() {
           <Suggestions />
         </ProtectedRoute>
       </Route>
+      <Route path="/assessment">
+        <ProtectedRoute>
+          <AssessmentDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/assessment-upgraded">
+        <ProtectedRoute>
+          <AssessmentDashboardUpgraded />
+        </ProtectedRoute>
+      </Route>
       <Route path="/">
         <ProtectedRoute>
           <RoleDashboard />
