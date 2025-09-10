@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import { ArrowLeft, Save, AlertTriangle, Plus, X } from "lucide-react";
 import { Link } from "wouter";
 
 export default function IncidentReportForm() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
@@ -94,7 +94,7 @@ export default function IncidentReportForm() {
         title: "Incident report submitted",
         description: "The incident has been documented and appropriate parties will be notified"
       });
-      navigate("/exception-dashboard");
+      setLocation("/exception-dashboard");
     },
     onError: (error: any) => {
       toast({
@@ -589,7 +589,7 @@ export default function IncidentReportForm() {
 
             {/* Action Buttons */}
             <div className="flex justify-end space-x-4 pt-6 border-t">
-              <Button type="button" variant="outline" onClick={() => navigate("/exception-dashboard")}>
+              <Button type="button" variant="outline" onClick={() => setLocation("/exception-dashboard")}>
                 Cancel
               </Button>
               <Button type="submit" disabled={submitFormMutation.isPending} data-testid="button-submit">

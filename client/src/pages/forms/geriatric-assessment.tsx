@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,7 +67,7 @@ const riskAreas = [
 ];
 
 export default function GeriatricAssessmentForm() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("client-info");
   
@@ -132,7 +132,7 @@ export default function GeriatricAssessmentForm() {
         title: "Assessment submitted successfully",
         description: "The geriatric assessment has been completed and saved"
       });
-      navigate("/assessment");
+      setLocation("/assessment");
     },
     onError: (error: any) => {
       toast({
@@ -652,7 +652,7 @@ export default function GeriatricAssessmentForm() {
               </div>
               
               <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={() => navigate("/assessment")}>
+                <Button type="button" variant="outline" onClick={() => setLocation("/assessment")}>
                   Cancel
                 </Button>
                 <Button 

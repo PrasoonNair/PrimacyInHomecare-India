@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import { ArrowLeft, Save, UserPlus } from "lucide-react";
 import { Link } from "wouter";
 
 export default function ClientRegistrationForm() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
@@ -53,7 +53,7 @@ export default function ClientRegistrationForm() {
         title: "Client registered successfully",
         description: "The client has been registered and is ready for assessment"
       });
-      navigate("/client-management");
+      setLocation("/client-management");
     },
     onError: (error: any) => {
       toast({
@@ -360,7 +360,7 @@ export default function ClientRegistrationForm() {
 
             {/* Action Buttons */}
             <div className="flex justify-end space-x-4 pt-6">
-              <Button type="button" variant="outline" onClick={() => navigate("/client-management")}>
+              <Button type="button" variant="outline" onClick={() => setLocation("/client-management")}>
                 Cancel
               </Button>
               <Button type="submit" disabled={submitFormMutation.isPending} data-testid="button-submit">

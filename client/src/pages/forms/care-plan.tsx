@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { ArrowLeft, Save, Target, Plus, X } from "lucide-react";
 import { Link } from "wouter";
 
 export default function CarePlanForm() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
@@ -94,7 +94,7 @@ export default function CarePlanForm() {
         title: "Care plan created successfully",
         description: "The care plan has been saved and is ready for implementation"
       });
-      navigate("/care-plan-management-upgraded");
+      setLocation("/care-plan-management-upgraded");
     },
     onError: (error: any) => {
       toast({
@@ -535,7 +535,7 @@ export default function CarePlanForm() {
 
             {/* Action Buttons */}
             <div className="flex justify-end space-x-4 pt-6 border-t">
-              <Button type="button" variant="outline" onClick={() => navigate("/care-plan-management-upgraded")}>
+              <Button type="button" variant="outline" onClick={() => setLocation("/care-plan-management-upgraded")}>
                 Cancel
               </Button>
               <Button type="submit" disabled={submitFormMutation.isPending} data-testid="button-submit">

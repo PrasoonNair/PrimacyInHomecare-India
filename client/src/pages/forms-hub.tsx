@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -216,7 +216,7 @@ const mostUsedForms = [
 ];
 
 export default function FormsHub() {
-  const [, navigate] = useNavigate();
+  const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
 
@@ -340,7 +340,7 @@ export default function FormsHub() {
               <Card 
                 key={form.id} 
                 className="hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => navigate(form.path)}
+                onClick={() => setLocation(form.path)}
                 data-testid={`card-quick-${form.id}`}
               >
                 <CardContent className="p-4">
@@ -404,7 +404,7 @@ export default function FormsHub() {
                             <Card 
                               key={form.id} 
                               className="hover:shadow-sm transition-shadow cursor-pointer"
-                              onClick={() => navigate(form.path)}
+                              onClick={() => setLocation(form.path)}
                               data-testid={`card-form-${form.id}`}
                             >
                               <CardContent className="p-3">
@@ -443,7 +443,7 @@ export default function FormsHub() {
                           <Card 
                             key={form.id} 
                             className="hover:shadow-sm transition-shadow cursor-pointer"
-                            onClick={() => navigate(form.path)}
+                            onClick={() => setLocation(form.path)}
                             data-testid={`card-filtered-${form.id}`}
                           >
                             <CardContent className="p-4">
@@ -522,7 +522,7 @@ export default function FormsHub() {
               <Button 
                 className="w-full justify-start" 
                 variant="outline"
-                onClick={() => navigate("/forms")}
+                onClick={() => setLocation("/forms")}
               >
                 <Shield className="h-4 w-4 mr-2" />
                 Manage Form Templates
