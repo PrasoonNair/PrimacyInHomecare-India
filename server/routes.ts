@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
 import { z } from "zod";
-import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog } from "./middleware/auth";
+import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole } from "./middleware/auth";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
@@ -54,32 +54,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Authentication Routes - Auto-login mode for testing
+  // Enhanced Authentication Routes with role switching support
   app.post("/api/auth/login", async (req, res) => {
-    // Auto-login mode - always return test user
-    const testUser = {
-      id: "test-user-1",
-      username: "admin@demo",
-      fullName: "Test Admin User",
-      email: "admin@demo.com",
-      roleId: "super-admin",
-      isActive: true,
-      franchiseId: "franchise-1",
-      districtId: "district-1", 
-      branchId: "branch-1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      role: {
-        id: "super-admin",
-        code: "super-admin",
-        name: "Super Administrator",
-        permissions: ["*"]
-      },
-      permissions: ["*"]
-    };
+    try {
+      const { username, password, role } = req.body;
+      
+      // For demo mode, return user based on requested role
+      const requestedRole = role || 'district-manager';
+      const demoUser = getDemoUser(requestedRole);
+      
+      // In production, this would validate credentials against database
+      // const user = await storage.validateUserCredentials(username, password);
+      
+      const token = jwt.sign(
+        { 
+          userId: demoUser.id, 
+          roleCode: demoUser.role.code,
+          franchiseId: demoUser.franchiseId,
+          districtId: demoUser.districtId,
+          branchId: demoUser.branchId
+        },
+        JWT_SECRET,
+        { expiresIn: '24h' }
+      );
+      
+      res.json({ token, user: demoUser });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(401).json({ error: 'Invalid credentials' });
+    }
+  });
 
-    const token = "test-token-auto-login";
-    res.json({ token, user: testUser });
+  // Role switching endpoint
+  app.post("/api/auth/switch-role", authenticateToken, async (req, res) => {
+    try {
+      const { roleCode } = req.body;
+      const currentUser = req.user;
+      
+      // Validate role switching permissions
+      if (!canSwitchToRole(currentUser.role.code, roleCode)) {
+        return res.status(403).json({ 
+          error: 'Cannot switch to this role',
+          currentRole: currentUser.role.code,
+          requestedRole: roleCode
+        });
+      }
+      
+      // Generate new user object with switched role
+      const switchedUser = getDemoUser(roleCode);
+      
+      // Create new token with switched role
+      const token = jwt.sign(
+        { 
+          userId: switchedUser.id, 
+          roleCode: switchedUser.role.code,
+          franchiseId: switchedUser.franchiseId,
+          districtId: switchedUser.districtId,
+          branchId: switchedUser.branchId
+        },
+        JWT_SECRET,
+        { expiresIn: '24h' }
+      );
+      
+      res.json({ token, user: switchedUser });
+    } catch (error) {
+      console.error('Role switch error:', error);
+      res.status(500).json({ error: 'Failed to switch role' });
+    }
   });
 
   app.get("/api/auth/me", authenticateToken, async (req, res) => {

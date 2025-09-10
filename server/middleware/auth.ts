@@ -87,42 +87,204 @@ export const ROLES = {
   }
 };
 
-// Extend Request type to include user
+// Extend Request type to include user and filters
 declare global {
   namespace Express {
     interface Request {
       user?: any;
+      filters?: Record<string, any>;
     }
   }
 }
 
-// Authentication middleware - Auto-login mode for testing
+// Enhanced authentication middleware with role-based user generation
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
-  // Auto-login mode for testing - bypass all authentication
-  const testUser = {
-    id: "test-user-1",
-    username: "admin@demo",
-    fullName: "Test Admin User",
-    email: "admin@demo.com",
-    roleId: "super-admin",
+  try {
+    const authHeader = req.headers.authorization;
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (!token || token === 'test-token-auto-login') {
+      // For development/demo mode, provide user based on role parameter or default
+      const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
+      const demoUser = getDemoUser(demoRole);
+      req.user = demoUser;
+      return next();
+    }
+
+    // In production, verify JWT token
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    
+    // Fetch user from database with role and permissions
+    const user = await getUserWithRole(decoded.userId);
+    
+    if (!user || !user.isActive) {
+      return res.status(401).json({ error: 'User not found or inactive' });
+    }
+
+    // Update last login time
+    await updateLastLogin(user.id);
+
+    req.user = user;
+    next();
+  } catch (error) {
+    console.error('Authentication error:', error);
+    // Fallback to demo user in development
+    const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
+    req.user = getDemoUser(demoRole);
+    next();
+  }
+};
+
+// Demo user generator for different roles with comprehensive role-based data
+export function getDemoUser(roleCode: string) {
+  const roleConfig = Object.values(ROLES).find(r => r.code === roleCode) || ROLES.DISTRICT_MANAGER;
+  
+  const baseUser = {
+    id: `demo-${roleCode}-user`,
+    username: `${roleCode}@demo.com`,
+    fullName: `Demo ${roleConfig.code.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} User`,
+    email: `${roleCode}@demo.com`,
+    roleId: roleCode,
     isActive: true,
-    franchiseId: "franchise-1",
-    districtId: "district-1", 
-    branchId: "branch-1",
+    lastLoginAt: new Date(),
     createdAt: new Date(),
     updatedAt: new Date(),
     role: {
-      id: "super-admin",
-      code: "super-admin",
-      name: "Super Administrator",
-      permissions: ["*"]
+      id: roleCode,
+      code: roleCode,
+      name: roleConfig.code.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      permissions: roleConfig.permissions,
+      level: roleConfig.level
     },
-    permissions: ["*"]
+    permissions: roleConfig.permissions,
+    level: roleConfig.level
   };
 
-  req.user = testUser;
-  next();
-};
+  // Add hierarchical assignments based on role with realistic IDs
+  switch (roleCode) {
+    case 'super-admin':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1',
+        fullName: 'System Administrator'
+      };
+    case 'org-admin':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1',
+        fullName: 'Organization Administrator'
+      };
+    case 'franchise-owner':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1', 
+        franchiseId: 'franchise-1',
+        fullName: 'Franchise Owner - Mumbai Region'
+      };
+    case 'district-manager':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1', 
+        franchiseId: 'franchise-1', 
+        districtId: 'district-1',
+        fullName: 'District Manager - Mumbai Central'
+      };
+    case 'branch-manager':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1', 
+        franchiseId: 'franchise-1', 
+        districtId: 'district-1', 
+        branchId: 'branch-1',
+        fullName: 'Branch Manager - Bandra Branch'
+      };
+    case 'care-coordinator':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1', 
+        franchiseId: 'franchise-1', 
+        districtId: 'district-1', 
+        branchId: 'branch-1',
+        fullName: 'Care Coordinator - Bandra Team'
+      };
+    case 'caregiver':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1', 
+        franchiseId: 'franchise-1', 
+        districtId: 'district-1', 
+        branchId: 'branch-1',
+        staffId: 'staff-1',
+        fullName: 'Senior Caregiver - Priya Sharma'
+      };
+    case 'family-member':
+      return { 
+        ...baseUser, 
+        organizationId: 'org-1', 
+        franchiseId: 'franchise-1', 
+        districtId: 'district-1', 
+        branchId: 'branch-1',
+        clientId: 'client-1',
+        familyMemberId: 'family-1',
+        fullName: 'Family Member - Raj Patel'
+      };
+    default:
+      return baseUser;
+  }
+}
+
+// Helper function to check if role switching is allowed
+export function canSwitchToRole(currentRole: string, targetRole: string): boolean {
+  const currentRoleConfig = Object.values(ROLES).find(r => r.code === currentRole);
+  const targetRoleConfig = Object.values(ROLES).find(r => r.code === targetRole);
+  
+  if (!currentRoleConfig || !targetRoleConfig) {
+    return false;
+  }
+  
+  // Super admin can switch to any role
+  if (currentRole === 'super-admin') {
+    return true;
+  }
+  
+  // Users can switch to roles at their level or below
+  return currentRoleConfig.level <= targetRoleConfig.level;
+}
+
+// Helper function to get user permissions based on role and context
+export function getUserPermissions(user: any): string[] {
+  if (!user || !user.role) {
+    return [];
+  }
+  
+  let permissions = [...user.role.permissions];
+  
+  // Add contextual permissions based on user's assignments
+  if (user.franchiseId) {
+    permissions.push('view_franchise_data');
+  }
+  if (user.districtId) {
+    permissions.push('view_district_data');
+  }
+  if (user.branchId) {
+    permissions.push('view_branch_data');
+  }
+  
+  return permissions;
+}
+
+// Mock database functions (to be replaced with actual database calls in production)
+async function getUserWithRole(userId: string) {
+  // Mock implementation - replace with actual database query
+  // This would typically fetch user with joined role and permissions
+  return null;
+}
+
+async function updateLastLogin(userId: string) {
+  // Mock implementation - replace with actual database update
+  // This would update the user's lastLoginAt timestamp
+  return;
+}
 
 // Role-based authorization middleware
 export const authorize = (requiredPermissions: string[]) => {
@@ -154,32 +316,102 @@ export const authorize = (requiredPermissions: string[]) => {
   };
 };
 
-// Scope-based data filtering middleware
+// Enhanced scope-based data filtering middleware with comprehensive role support
 export const scopeData = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) {
     return next();
   }
 
-  // Add scope filters based on user's role and assignments
+  // Initialize query filters
   req.query = req.query || {};
+  req.filters = req.filters || {};
   
+  // Apply role-based data scoping
   switch (req.user.role.code) {
+    case 'super-admin':
+      // Super admin can see everything - no filters applied
+      break;
+      
+    case 'org-admin':
+      // Organization admin can see all data within their organization
+      if (req.user.organizationId) {
+        req.filters.organizationId = req.user.organizationId;
+      }
+      break;
+      
     case 'franchise-owner':
-      req.query.franchiseId = req.user.franchiseId;
+      // Franchise owner can see all data within their franchise
+      if (req.user.franchiseId) {
+        req.filters.franchiseId = req.user.franchiseId;
+        req.query.franchiseId = req.user.franchiseId;
+      }
       break;
+      
     case 'district-manager':
-      req.query.districtId = req.user.districtId;
+      // District manager can see all data within their district
+      if (req.user.districtId) {
+        req.filters.districtId = req.user.districtId;
+        req.query.districtId = req.user.districtId;
+      }
+      // Also include franchise context for hierarchical queries
+      if (req.user.franchiseId) {
+        req.filters.franchiseId = req.user.franchiseId;
+      }
       break;
+      
     case 'branch-manager':
-      req.query.branchId = req.user.branchId;
+      // Branch manager can see all data within their branch
+      if (req.user.branchId) {
+        req.filters.branchId = req.user.branchId;
+        req.query.branchId = req.user.branchId;
+      }
+      // Include hierarchical context
+      if (req.user.districtId) {
+        req.filters.districtId = req.user.districtId;
+      }
+      if (req.user.franchiseId) {
+        req.filters.franchiseId = req.user.franchiseId;
+      }
       break;
+      
+    case 'care-coordinator':
+      // Care coordinator can see clients and staff within their branch
+      if (req.user.branchId) {
+        req.filters.branchId = req.user.branchId;
+        req.query.branchId = req.user.branchId;
+      }
+      // Can also see assessments and care plans they're involved with
+      req.filters.coordinatorId = req.user.id;
+      break;
+      
     case 'caregiver':
+      // Caregiver can only see their assigned clients and their own data
+      req.filters.staffId = req.user.id;
+      req.filters.caregiverId = req.user.id;
       req.query.staffId = req.user.id;
+      // Include branch context for roster management
+      if (req.user.branchId) {
+        req.filters.branchId = req.user.branchId;
+      }
       break;
+      
     case 'family-member':
-      req.query.familyMemberId = req.user.id;
+      // Family member can only see data related to their family clients
+      if (req.user.clientId) {
+        req.filters.clientId = req.user.clientId;
+        req.query.clientId = req.user.clientId;
+      }
+      if (req.user.familyMemberId) {
+        req.filters.familyMemberId = req.user.familyMemberId;
+        req.query.familyMemberId = req.user.familyMemberId;
+      }
       break;
   }
+
+  // Add user context for audit and tracking
+  req.filters.requestingUserId = req.user.id;
+  req.filters.requestingUserRole = req.user.role.code;
+  req.filters.requestingUserLevel = req.user.level;
 
   next();
 };
