@@ -219,6 +219,7 @@ export const serviceAgreements = pgTable("service_agreements", {
   clientIdx: index("agreement_client_idx").on(table.clientId)
 }));
 
+
 // Finance
 export const invoices = pgTable("invoices", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
