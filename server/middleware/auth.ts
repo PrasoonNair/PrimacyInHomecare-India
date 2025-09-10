@@ -96,43 +96,32 @@ declare global {
   }
 }
 
-// Authentication middleware
+// Authentication middleware - Auto-login mode for testing
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  // Auto-login mode for testing - bypass all authentication
+  const testUser = {
+    id: "test-user-1",
+    username: "admin@demo",
+    fullName: "Test Admin User",
+    email: "admin@demo.com",
+    roleId: "super-admin",
+    isActive: true,
+    franchiseId: "franchise-1",
+    districtId: "district-1", 
+    branchId: "branch-1",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    role: {
+      id: "super-admin",
+      code: "super-admin",
+      name: "Super Administrator",
+      permissions: ["*"]
+    },
+    permissions: ["*"]
+  };
 
-  if (!token) {
-    return res.status(401).json({ error: 'Access token required' });
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
-    const user = await storage.getUser(decoded.userId);
-    
-    if (!user || !user.isActive) {
-      return res.status(401).json({ error: 'Invalid or inactive user' });
-    }
-
-    // Get user's role
-    if (!user.roleId) {
-      return res.status(401).json({ error: 'User role not assigned' });
-    }
-    
-    const role = await storage.getRole(user.roleId);
-    if (!role) {
-      return res.status(401).json({ error: 'User role not found' });
-    }
-
-    req.user = {
-      ...user,
-      role,
-      permissions: role.permissions || []
-    };
-    
-    next();
-  } catch (error) {
-    return res.status(403).json({ error: 'Invalid token' });
-  }
+  req.user = testUser;
+  next();
 };
 
 // Role-based authorization middleware

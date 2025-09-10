@@ -54,40 +54,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Authentication Routes
+  // Authentication Routes - Auto-login mode for testing
   app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { username, password } = req.body;
-      
-      if (!username || !password) {
-        return res.status(400).json({ error: "Username and password required" });
-      }
+    // Auto-login mode - always return test user
+    const testUser = {
+      id: "test-user-1",
+      username: "admin@demo",
+      fullName: "Test Admin User",
+      email: "admin@demo.com",
+      roleId: "super-admin",
+      isActive: true,
+      franchiseId: "franchise-1",
+      districtId: "district-1", 
+      branchId: "branch-1",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: {
+        id: "super-admin",
+        code: "super-admin",
+        name: "Super Administrator",
+        permissions: ["*"]
+      },
+      permissions: ["*"]
+    };
 
-      const user = await storage.getUserByUsername(username);
-      if (!user) {
-        return res.status(401).json({ error: "Invalid credentials" });
-      }
-
-      const isValidPassword = await storage.validatePassword(password, user.password);
-      if (!isValidPassword) {
-        return res.status(401).json({ error: "Invalid credentials" });
-      }
-
-      // Update last login
-      await storage.updateUser(user.id, { updatedAt: new Date() });
-
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '24h' });
-      
-      const { password: _, ...userWithoutPassword } = user;
-      res.json({ token, user: userWithoutPassword });
-    } catch (error) {
-      res.status(500).json({ error: "Internal server error" });
-    }
+    const token = "test-token-auto-login";
+    res.json({ token, user: testUser });
   });
 
   app.get("/api/auth/me", authenticateToken, async (req, res) => {
-    const { password: _, ...userWithoutPassword } = req.user;
-    res.json(userWithoutPassword);
+    // Return test user for auto-login mode
+    res.json(req.user);
   });
 
   // Dashboard Routes

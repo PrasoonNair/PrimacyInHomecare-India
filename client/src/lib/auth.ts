@@ -15,29 +15,37 @@ class AuthService {
   private tokenKey = "careconnect_token";
   private userKey = "careconnect_user";
 
-  // Check if user is already authenticated (for session restoration)
+  // Auto-login for testing - always return authenticated test user
   async checkAuth(): Promise<AuthResponse | null> {
-    // Check if already authenticated
-    if (this.isAuthenticated()) {
-      const user = this.getStoredUser();
-      const token = this.getToken();
-      if (user && token) {
-        // Verify token is still valid by checking with server
-        try {
-          const response = await apiRequest("GET", "/api/auth/me");
-          const validatedUser = await response.json();
-          
-          // Update stored user with fresh data
-          localStorage.setItem(this.userKey, JSON.stringify(validatedUser));
-          return { token, user: validatedUser };
-        } catch (error) {
-          // Token is invalid, clear storage
-          this.logout();
-          return null;
-        }
-      }
-    }
-    return null;
+    // Auto-login with test user for development
+    const testUser = {
+      id: "test-user-1",
+      username: "admin@demo",
+      fullName: "Test Admin User",
+      email: "admin@demo.com",
+      roleId: "super-admin",
+      isActive: true,
+      franchiseId: "franchise-1",
+      districtId: "district-1", 
+      branchId: "branch-1",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      role: {
+        id: "super-admin",
+        code: "super-admin",
+        name: "Super Administrator",
+        permissions: ["*"]
+      },
+      permissions: ["*"]
+    };
+    
+    const testToken = "test-token-auto-login";
+    
+    // Store in localStorage for consistency
+    localStorage.setItem(this.tokenKey, testToken);
+    localStorage.setItem(this.userKey, JSON.stringify(testUser));
+    
+    return { token: testToken, user: testUser };
   }
 
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
@@ -59,22 +67,30 @@ class AuthService {
   }
 
   async getCurrentUser(): Promise<User | null> {
-    const token = this.getToken();
-    if (!token) return null;
-
-    try {
-      const response = await apiRequest("GET", "/api/auth/me");
-      const user = await response.json();
-      
-      // Update stored user data
-      localStorage.setItem(this.userKey, JSON.stringify(user));
-      
-      return user;
-    } catch (error) {
-      // If token is invalid, clear stored data
-      this.logout();
-      return null;
-    }
+    // Return test user for auto-login
+    const testUser = {
+      id: "test-user-1",
+      username: "admin@demo",
+      fullName: "Test Admin User",
+      email: "admin@demo.com",
+      roleId: "super-admin",
+      isActive: true,
+      franchiseId: "franchise-1",
+      districtId: "district-1", 
+      branchId: "branch-1",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      role: {
+        id: "super-admin",
+        code: "super-admin",
+        name: "Super Administrator",
+        permissions: ["*"]
+      },
+      permissions: ["*"]
+    };
+    
+    localStorage.setItem(this.userKey, JSON.stringify(testUser));
+    return testUser;
   }
 
   getToken(): string | null {
@@ -93,9 +109,8 @@ class AuthService {
   }
 
   isAuthenticated(): boolean {
-    const token = this.getToken();
-    const user = this.getStoredUser();
-    return !!(token && user);
+    // Always return true for auto-login in test mode
+    return true;
   }
 
   // Helper method to get authorization headers
