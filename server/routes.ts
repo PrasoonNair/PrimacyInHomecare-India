@@ -1238,6 +1238,198 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Client Management API Endpoints
+  app.get("/api/clients/metrics/:range?", authenticateToken, async (req, res) => {
+    try {
+      const { range = '30days' } = req.params;
+      
+      const metrics = {
+        totalClients: 167,
+        activeClients: 142,
+        newThisMonth: 23,
+        retentionRate: 85.2,
+        avgSatisfaction: 4.2,
+        avgMonthlyValue: 8500,
+        highRiskClients: 12,
+        pendingOnboarding: 8,
+        churnRisk: 7.5,
+        netPromoterScore: 68,
+        lifetimeValue: 102000,
+        engagementScore: 78,
+        segments: {
+          vip: 23,
+          regular: 98,
+          atrisk: 31,
+          dormant: 15
+        },
+        predictions: {
+          nextMonthChurn: 5,
+          revenueGrowth: 8.2,
+          satisfactionTrend: 0.3
+        }
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/clients/analytics/:range?", authenticateToken, async (req, res) => {
+    try {
+      const { range = '30days' } = req.params;
+      
+      const analytics = {
+        churnPrediction: {
+          overall: 7.5,
+          bySegment: {
+            vip: 2.1,
+            regular: 5.8,
+            atrisk: 15.3,
+            dormant: 22.5
+          }
+        },
+        revenueForecasting: {
+          projected: 1425000,
+          confidence: 82,
+          growthRate: 8.2
+        },
+        behaviorPatterns: [
+          { pattern: 'Regular engagement', percentage: 45 },
+          { pattern: 'Declining activity', percentage: 18 },
+          { pattern: 'Seasonal users', percentage: 22 },
+          { pattern: 'High value', percentage: 15 }
+        ]
+      };
+      
+      res.json(analytics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/clients/segments", authenticateToken, async (req, res) => {
+    try {
+      const segments = [
+        { id: 'vip', name: 'VIP Clients', count: 23, value: 450000 },
+        { id: 'regular', name: 'Regular Clients', count: 98, value: 580000 },
+        { id: 'atrisk', name: 'At Risk', count: 31, value: 125000 },
+        { id: 'dormant', name: 'Dormant', count: 15, value: 35000 }
+      ];
+      
+      res.json(segments);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/clients/advanced", authenticateToken, async (req, res) => {
+    try {
+      const { status, risk, search } = req.query;
+      
+      let clients = [
+        {
+          id: 'client-001',
+          name: 'Mr. Rajesh Kumar',
+          age: 72,
+          status: 'active',
+          riskLevel: 'low',
+          healthScore: 85,
+          engagementScore: 92,
+          segment: 'vip',
+          monthlyValue: 12500,
+          lastContact: '2025-01-08',
+          nextAppointment: '2025-01-15',
+          location: 'Koramangala',
+          conditions: ['Diabetes', 'Hypertension'],
+          tags: ['High Priority', 'Regular Monitoring'],
+          satisfactionScore: 4.5,
+          lifetimeValue: 150000,
+          joinDate: '2023-03-15',
+          careTeam: ['Dr. Sharma', 'Nurse Priya'],
+          churnProbability: 5.2,
+          communications: {
+            lastContact: '2025-01-08',
+            preferredMethod: 'phone',
+            responsiveness: 90
+          }
+        },
+        {
+          id: 'client-002',
+          name: 'Mrs. Lakshmi Devi',
+          age: 68,
+          status: 'active',
+          riskLevel: 'medium',
+          healthScore: 72,
+          engagementScore: 78,
+          segment: 'regular',
+          monthlyValue: 8500,
+          lastContact: '2025-01-05',
+          nextAppointment: '2025-01-12',
+          location: 'HSR Layout',
+          conditions: ['Arthritis', 'Mild Dementia'],
+          tags: ['Care Plan Review', 'Family Involved'],
+          satisfactionScore: 4.2,
+          lifetimeValue: 85000,
+          joinDate: '2023-06-20',
+          careTeam: ['Dr. Patel', 'Nurse Anita'],
+          churnProbability: 12.3,
+          communications: {
+            lastContact: '2025-01-05',
+            preferredMethod: 'email',
+            responsiveness: 75
+          }
+        },
+        {
+          id: 'client-003',
+          name: 'Mr. Suresh Nair',
+          age: 78,
+          status: 'at-risk',
+          riskLevel: 'high',
+          healthScore: 58,
+          engagementScore: 45,
+          segment: 'atrisk',
+          monthlyValue: 6500,
+          lastContact: '2024-12-28',
+          nextAppointment: '2025-01-10',
+          location: 'Whitefield',
+          conditions: ['Heart Disease', 'Diabetes', 'COPD'],
+          tags: ['Urgent Review', 'Hospitalization Risk'],
+          satisfactionScore: 3.2,
+          lifetimeValue: 52000,
+          joinDate: '2024-01-10',
+          careTeam: ['Dr. Reddy', 'Nurse Meera'],
+          churnProbability: 28.5,
+          communications: {
+            lastContact: '2024-12-28',
+            preferredMethod: 'sms',
+            responsiveness: 60
+          }
+        }
+      ];
+      
+      // Apply filters
+      if (status && status !== 'all') {
+        clients = clients.filter(c => c.status === status);
+      }
+      if (risk && risk !== 'all') {
+        clients = clients.filter(c => c.riskLevel === risk);
+      }
+      if (search) {
+        const searchLower = search.toString().toLowerCase();
+        clients = clients.filter(c => 
+          c.name.toLowerCase().includes(searchLower) ||
+          c.location.toLowerCase().includes(searchLower) ||
+          c.conditions.some((cond: string) => cond.toLowerCase().includes(searchLower))
+        );
+      }
+      
+      res.json(clients);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Rostering System APIs
   app.get("/api/roster/metrics", authenticateToken, async (req, res) => {
     try {

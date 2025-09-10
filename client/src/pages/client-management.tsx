@@ -128,17 +128,32 @@ export default function ClientManagement() {
   // Fetch client segments
   const { data: segments = [] } = useQuery({
     queryKey: ["/api/clients/segments"],
+    queryFn: async () => {
+      const response = await fetch('/api/clients/segments');
+      if (!response.ok) {
+        console.error('Failed to fetch segments');
+        return [];
+      }
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
+    }
   });
 
   // Fetch clients with filtering
-  const { data: clients = [] } = useQuery({
+  const { data: clients = [], isLoading: isLoadingClients, error: clientsError } = useQuery<Client[]>({
     queryKey: ["/api/clients/advanced", statusFilter, riskFilter, searchTerm],
-    queryFn: () => {
+    queryFn: async () => {
       const params = new URLSearchParams();
       if (statusFilter !== 'all') params.append('status', statusFilter);
       if (riskFilter !== 'all') params.append('risk', riskFilter);
       if (searchTerm) params.append('search', searchTerm);
-      return fetch(`/api/clients/advanced?${params.toString()}`).then(res => res.json());
+      const response = await fetch(`/api/clients/advanced?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch clients');
+      }
+      const data = await response.json();
+      // Ensure we return an array even if the API returns an error
+      return Array.isArray(data) ? data : [];
     }
   });
 
