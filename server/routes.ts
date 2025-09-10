@@ -818,6 +818,254 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Fit for Work Management
+  app.get("/api/fit-for-work/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock metrics for demonstration
+      const metrics = {
+        totalStaff: 156,
+        fitForWork: 142,
+        pendingExams: 8,
+        expiringCertificates: 6,
+        conditionalFitness: 4,
+        unfitStaff: 2
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/fit-for-work/records", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { status, search } = req.query;
+      
+      // Mock data for demonstration
+      const records = [
+        {
+          id: '1',
+          staffId: 'staff-001',
+          staffName: 'Priya Sharma',
+          employeeCode: 'EMP-001',
+          medicalExamDate: '2024-01-15',
+          medicalExamExpiry: '2025-01-15',
+          fitnessStatus: 'fit',
+          medicalOfficer: 'Dr. Anil Kumar',
+          nextReviewDate: '2025-01-15',
+          documentUrl: '/documents/medical-001.pdf',
+          lastUpdated: '2024-01-15',
+          verificationStatus: 'verified'
+        },
+        {
+          id: '2',
+          staffId: 'staff-002',
+          staffName: 'Rajesh Patel',
+          employeeCode: 'EMP-002',
+          medicalExamDate: '2024-02-20',
+          medicalExamExpiry: '2024-04-20',
+          fitnessStatus: 'conditional',
+          medicalOfficer: 'Dr. Sunita Rao',
+          conditions: 'Mild hypertension - monitor blood pressure',
+          restrictions: 'No heavy lifting >10kg',
+          nextReviewDate: '2024-04-20',
+          documentUrl: '/documents/medical-002.pdf',
+          lastUpdated: '2024-02-20',
+          verificationStatus: 'verified'
+        },
+        {
+          id: '3',
+          staffId: 'staff-003',
+          staffName: 'Meera Joshi',
+          employeeCode: 'EMP-003',
+          medicalExamDate: '2023-12-10',
+          medicalExamExpiry: '2024-03-10',
+          fitnessStatus: 'fit',
+          medicalOfficer: 'Dr. Vikram Singh',
+          nextReviewDate: '2024-03-10',
+          documentUrl: '/documents/medical-003.pdf',
+          lastUpdated: '2023-12-10',
+          verificationStatus: 'expired'
+        },
+        {
+          id: '4',
+          staffId: 'staff-004',
+          staffName: 'Amit Kumar',
+          employeeCode: 'EMP-004',
+          medicalExamDate: '2024-01-05',
+          medicalExamExpiry: '2025-01-05',
+          fitnessStatus: 'pending',
+          medicalOfficer: 'Dr. Kavita Menon',
+          nextReviewDate: '2024-03-15',
+          lastUpdated: '2024-01-05',
+          verificationStatus: 'pending'
+        },
+        {
+          id: '5',
+          staffId: 'staff-005',
+          staffName: 'Deepika Singh',
+          employeeCode: 'EMP-005',
+          medicalExamDate: '2024-02-01',
+          medicalExamExpiry: '2025-02-01',
+          fitnessStatus: 'unfit',
+          medicalOfficer: 'Dr. Ravi Agarwal',
+          conditions: 'Acute back injury - temporary unfitness',
+          restrictions: 'No patient handling until clearance',
+          nextReviewDate: '2024-04-01',
+          documentUrl: '/documents/medical-005.pdf',
+          lastUpdated: '2024-02-01',
+          verificationStatus: 'verified'
+        }
+      ];
+
+      // Apply filters
+      let filteredRecords = records;
+      
+      if (status && status !== 'all') {
+        filteredRecords = filteredRecords.filter(record => record.fitnessStatus === status);
+      }
+      
+      if (search) {
+        const searchTerm = search.toString().toLowerCase();
+        filteredRecords = filteredRecords.filter(record => 
+          record.staffName.toLowerCase().includes(searchTerm) ||
+          record.employeeCode.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      res.json(filteredRecords);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/fit-for-work/records", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const {
+        staffId,
+        medicalOfficer,
+        examDate,
+        expiryDate,
+        fitnessStatus,
+        conditions,
+        restrictions,
+        nextReviewDate
+      } = req.body;
+
+      // In real implementation, save to database using storage service
+      const newRecord = {
+        id: `record-${Date.now()}`,
+        staffId,
+        medicalOfficer,
+        medicalExamDate: examDate,
+        medicalExamExpiry: expiryDate,
+        fitnessStatus,
+        conditions,
+        restrictions,
+        nextReviewDate,
+        verificationStatus: 'pending',
+        lastUpdated: new Date().toISOString(),
+        createdBy: user.id
+      };
+
+      res.json({ success: true, record: newRecord });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/fit-for-work/records/:id", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const recordId = req.params.id;
+      const updates = req.body;
+
+      // In real implementation, update record in database
+      const updatedRecord = {
+        ...updates,
+        id: recordId,
+        lastUpdated: new Date().toISOString(),
+        updatedBy: user.id
+      };
+
+      res.json({ success: true, record: updatedRecord });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/fit-for-work/records/:id/verify", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const recordId = req.params.id;
+
+      // In real implementation, update verification status in database
+      const verifiedRecord = {
+        id: recordId,
+        verificationStatus: 'verified',
+        verifiedBy: user.id,
+        verifiedAt: new Date().toISOString()
+      };
+
+      res.json({ success: true, record: verifiedRecord });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/fit-for-work/expiring", authenticateToken, async (req, res) => {
+    try {
+      const daysAhead = parseInt(req.query.days as string) || 30;
+      
+      // Mock expiring medical certificates
+      const expiringRecords = [
+        {
+          id: '3',
+          staffName: 'Meera Joshi',
+          employeeCode: 'EMP-003',
+          medicalExamExpiry: '2024-03-10',
+          daysRemaining: 5,
+          fitnessStatus: 'fit'
+        },
+        {
+          id: '2',
+          staffName: 'Rajesh Patel',
+          employeeCode: 'EMP-002',
+          medicalExamExpiry: '2024-04-20',
+          daysRemaining: 25,
+          fitnessStatus: 'conditional'
+        }
+      ];
+
+      res.json({ expiring: expiringRecords });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/fit-for-work/staff-list", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock staff list for dropdown
+      const staffList = [
+        { id: 'staff-001', name: 'Priya Sharma', employeeCode: 'EMP-001' },
+        { id: 'staff-002', name: 'Rajesh Patel', employeeCode: 'EMP-002' },
+        { id: 'staff-003', name: 'Meera Joshi', employeeCode: 'EMP-003' },
+        { id: 'staff-004', name: 'Amit Kumar', employeeCode: 'EMP-004' },
+        { id: 'staff-005', name: 'Deepika Singh', employeeCode: 'EMP-005' }
+      ];
+
+      res.json(staffList);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
