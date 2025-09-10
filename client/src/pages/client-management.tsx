@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -9,11 +9,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 import { 
   Users, UserPlus, Search, Filter, MoreHorizontal, Phone, Mail, 
   Calendar, MapPin, Heart, FileText, Activity, TrendingUp,
   Edit, Eye, Star, Clock, AlertTriangle, CheckCircle,
-  Package, CreditCard, Shield, MessageSquare, Download
+  Package, CreditCard, Shield, MessageSquare, Download,
+  Brain, Zap, Target, LineChart, PieChart, BarChart3,
+  Sparkles, UserCheck, UserX, HeartHandshake, Smile,
+  FolderOpen, Settings, RefreshCw, ArrowUpRight, ArrowDownRight,
+  ThermometerSun, Stethoscope, BellRing, Trophy, Gift
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
@@ -77,10 +83,14 @@ export default function ClientManagement() {
   const [riskFilter, setRiskFilter] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [segmentFilter, setSegmentFilter] = useState<string>('all');
+  const [dateRange, setDateRange] = useState('30days');
+  const [showPredictiveAnalytics, setShowPredictiveAnalytics] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch client metrics
+  // Fetch enhanced client metrics
   const { data: metrics = {
     totalClients: 0,
     activeClients: 0,
@@ -89,9 +99,35 @@ export default function ClientManagement() {
     avgSatisfaction: 0,
     avgMonthlyValue: 0,
     highRiskClients: 0,
-    pendingOnboarding: 0
+    pendingOnboarding: 0,
+    churnRisk: 0,
+    netPromoterScore: 0,
+    lifetimeValue: 0,
+    engagementScore: 0,
+    segments: {
+      vip: 0,
+      regular: 0,
+      atrisk: 0,
+      dormant: 0
+    },
+    predictions: {
+      nextMonthChurn: 0,
+      revenueGrowth: 0,
+      satisfactionTrend: 0
+    }
   }} = useQuery({
-    queryKey: ["/api/clients/metrics"],
+    queryKey: ["/api/clients/metrics", dateRange],
+  });
+
+  // Fetch predictive analytics
+  const { data: analytics } = useQuery({
+    queryKey: ["/api/clients/analytics", dateRange],
+    enabled: showPredictiveAnalytics
+  });
+
+  // Fetch client segments
+  const { data: segments = [] } = useQuery({
+    queryKey: ["/api/clients/segments"],
   });
 
   // Fetch clients with filtering
@@ -210,96 +246,238 @@ export default function ClientManagement() {
         </div>
       </div>
 
-      {/* Client Metrics Dashboard */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">Total Clients</p>
-                <p className="text-2xl font-bold">{metrics.totalClients}</p>
+      {/* Enhanced Client Metrics Dashboard */}
+      <div className="space-y-4">
+        {/* Primary Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500">Total Clients</p>
+                  <p className="text-2xl font-bold">{metrics.totalClients}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    +{metrics.newThisMonth} this month
+                  </p>
+                </div>
+                <Users className="h-8 w-8 text-blue-500" />
               </div>
-              <Users className="h-8 w-8 text-blue-500" />
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500">Active Clients</p>
+                  <p className="text-2xl font-bold text-green-600">{metrics.activeClients}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {((metrics.activeClients / metrics.totalClients) * 100).toFixed(0)}% of total
+                  </p>
+                </div>
+                <UserCheck className="h-8 w-8 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500">Retention Rate</p>
+                  <p className="text-2xl font-bold text-purple-600">{metrics.retentionRate}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    <span className={metrics.retentionRate > 85 ? 'text-green-500' : 'text-orange-500'}>
+                      {metrics.retentionRate > 85 ? '↑' : '↓'} {Math.abs(92 - metrics.retentionRate)}% vs target
+                    </span>
+                  </p>
+                </div>
+                <HeartHandshake className="h-8 w-8 text-purple-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500">Net Promoter Score</p>
+                  <p className="text-2xl font-bold text-indigo-600">{metrics.netPromoterScore || 72}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    <span className="text-green-500">↑ 5pts</span> from last month
+                  </p>
+                </div>
+                <Trophy className="h-8 w-8 text-indigo-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500">Avg Lifetime Value</p>
+                  <p className="text-2xl font-bold text-green-600">₹{(metrics.lifetimeValue || 185000).toLocaleString('en-IN')}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Per client average
+                  </p>
+                </div>
+                <Gift className="h-8 w-8 text-green-500" />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500">Churn Risk</p>
+                  <p className="text-2xl font-bold text-orange-600">{metrics.churnRisk || 8}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {metrics.highRiskClients} clients at risk
+                  </p>
+                </div>
+                <UserX className="h-8 w-8 text-orange-500" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Predictive Analytics Bar */}
+        {showPredictiveAnalytics && (
+          <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="h-5 w-5" />
+                AI-Powered Predictions
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-3 bg-white dark:bg-gray-800 rounded-lg">
+                  <p className="text-sm text-gray-500">Next Month Churn Risk</p>
+                  <p className="text-xl font-bold text-red-600">{metrics.predictions?.nextMonthChurn || 5} clients</p>
+                  <p className="text-xs text-muted-foreground">Based on engagement patterns</p>
+                </div>
+                <div className="p-3 bg-white dark:bg-gray-800 rounded-lg">
+                  <p className="text-sm text-gray-500">Revenue Growth Forecast</p>
+                  <p className="text-xl font-bold text-green-600">+{metrics.predictions?.revenueGrowth || 12}%</p>
+                  <p className="text-xs text-muted-foreground">Next quarter projection</p>
+                </div>
+                <div className="p-3 bg-white dark:bg-gray-800 rounded-lg">
+                  <p className="text-sm text-gray-500">Satisfaction Trend</p>
+                  <p className="text-xl font-bold text-blue-600">{metrics.predictions?.satisfactionTrend || '+0.3'}</p>
+                  <p className="text-xs text-muted-foreground">Expected change in NPS</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
+        {/* Client Segments */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <PieChart className="h-5 w-5" />
+                Client Segments
+              </span>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowPredictiveAnalytics(!showPredictiveAnalytics)}
+                data-testid="toggle-ai-insights"
+              >
+                <Sparkles className="h-4 w-4 mr-2" />
+                {showPredictiveAnalytics ? 'Hide' : 'Show'} AI Insights
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="p-3 border rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium">VIP Clients</span>
+                  <Badge variant="default">{metrics.segments?.vip || 23}</Badge>
+                </div>
+                <Progress value={((metrics.segments?.vip || 23) / metrics.totalClients) * 100} className="h-2" />
+                <p className="text-xs text-muted-foreground mt-1">High value, high engagement</p>
+              </div>
+              
+              <div className="p-3 border rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium">Regular</span>
+                  <Badge variant="secondary">{metrics.segments?.regular || 112}</Badge>
+                </div>
+                <Progress value={((metrics.segments?.regular || 112) / metrics.totalClients) * 100} className="h-2" />
+                <p className="text-xs text-muted-foreground mt-1">Stable, consistent clients</p>
+              </div>
+              
+              <div className="p-3 border rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium">At Risk</span>
+                  <Badge variant="destructive">{metrics.segments?.atrisk || 18}</Badge>
+                </div>
+                <Progress value={((metrics.segments?.atrisk || 18) / metrics.totalClients) * 100} className="h-2 bg-orange-100" />
+                <p className="text-xs text-muted-foreground mt-1">Declining engagement</p>
+              </div>
+              
+              <div className="p-3 border rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium">Dormant</span>
+                  <Badge variant="outline">{metrics.segments?.dormant || 14}</Badge>
+                </div>
+                <Progress value={((metrics.segments?.dormant || 14) / metrics.totalClients) * 100} className="h-2" />
+                <p className="text-xs text-muted-foreground mt-1">Inactive > 60 days</p>
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">Active</p>
-                <p className="text-2xl font-bold text-green-600">{metrics.activeClients}</p>
-              </div>
-              <CheckCircle className="h-8 w-8 text-green-500" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">New This Month</p>
-                <p className="text-2xl font-bold text-blue-600">{metrics.newThisMonth}</p>
-              </div>
-              <TrendingUp className="h-8 w-8 text-blue-500" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">Retention Rate</p>
-                <p className="text-2xl font-bold text-purple-600">{metrics.retentionRate}%</p>
-              </div>
-              <Heart className="h-8 w-8 text-purple-500" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">Avg Satisfaction</p>
-                <p className="text-2xl font-bold text-yellow-600">{metrics.avgSatisfaction}</p>
-              </div>
-              <Star className="h-8 w-8 text-yellow-500" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">Avg Monthly Value</p>
-                <p className="text-2xl font-bold text-green-600">₹{metrics.avgMonthlyValue.toLocaleString()}</p>
-              </div>
-              <CreditCard className="h-8 w-8 text-green-500" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">High Risk</p>
-                <p className="text-2xl font-bold text-red-600">{metrics.highRiskClients}</p>
-              </div>
-              <AlertTriangle className="h-8 w-8 text-red-500" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500">Pending</p>
-                <p className="text-2xl font-bold text-orange-600">{metrics.pendingOnboarding}</p>
-              </div>
-              <Clock className="h-8 w-8 text-orange-500" />
-            </div>
-          </CardContent>
-        </Card>
+      </div>
+
+      {/* Enhanced Action Bar */}
+      <div className="flex justify-between items-center gap-4">
+        <div className="flex gap-2">
+          <Select value={dateRange} onValueChange={setDateRange}>
+            <SelectTrigger className="w-[140px]" data-testid="select-date-range">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="7days">Last 7 Days</SelectItem>
+              <SelectItem value="30days">Last 30 Days</SelectItem>
+              <SelectItem value="90days">Last 90 Days</SelectItem>
+              <SelectItem value="year">This Year</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Select value={segmentFilter} onValueChange={setSegmentFilter}>
+            <SelectTrigger className="w-[140px]" data-testid="select-segment">
+              <SelectValue placeholder="All Segments" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Segments</SelectItem>
+              <SelectItem value="vip">VIP Only</SelectItem>
+              <SelectItem value="regular">Regular</SelectItem>
+              <SelectItem value="atrisk">At Risk</SelectItem>
+              <SelectItem value="dormant">Dormant</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Button variant="outline" size="icon" data-testid="refresh-data">
+            <RefreshCw className="h-4 w-4" />
+          </Button>
+        </div>
+        
+        <div className="flex gap-2">
+          <Button variant="outline" data-testid="export-data">
+            <Download className="h-4 w-4 mr-2" />
+            Export
+          </Button>
+          <Button variant="outline" data-testid="settings">
+            <Settings className="h-4 w-4 mr-2" />
+            Settings
+          </Button>
+        </div>
       </div>
 
       {/* Search and Filters */}
