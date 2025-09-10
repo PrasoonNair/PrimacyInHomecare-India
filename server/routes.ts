@@ -854,6 +854,159 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   );
 
+  // Role-Specific Metrics Endpoints for Dashboards
+  app.get("/api/nurse/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        patientsToday: 12,
+        completedVisits: 8,
+        pendingVisits: 4,
+        medicationReminders: 6,
+        criticalAlerts: 2,
+        complianceScore: 96,
+        patientSatisfaction: 4.8,
+        documentsToComplete: 3
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Nurse metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch nurse metrics" });
+    }
+  });
+
+  app.get("/api/carer/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        assignedClients: 8,
+        todayVisits: 6,
+        completedTasks: 45,
+        pendingTasks: 12,
+        hoursWorked: 132,
+        clientSatisfaction: 4.7,
+        nextVisit: "10:30 AM",
+        urgentRequests: 1
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Carer metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch carer metrics" });
+    }
+  });
+
+  app.get("/api/coordinator/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        activeClients: 45,
+        pendingAssessments: 8,
+        carePlansToReview: 12,
+        staffSupervisions: 6,
+        incidentReports: 3,
+        complianceRate: 94,
+        clientSatisfaction: 4.6,
+        scheduleConflicts: 2
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Coordinator metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch coordinator metrics" });
+    }
+  });
+
+  app.get("/api/admin/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        totalUsers: 156,
+        activeStaff: 124,
+        pendingApprovals: 18,
+        systemUptime: 99.9,
+        dataBackups: "Current",
+        securityAlerts: 0,
+        documentsPending: 23,
+        complianceScore: 92
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Admin metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch admin metrics" });
+    }
+  });
+
+  app.get("/api/franchise/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        totalBranches: 12,
+        totalStaff: 234,
+        totalClients: 567,
+        monthlyRevenue: 1250000,
+        growthRate: 15.6,
+        operationalEfficiency: 88,
+        complianceScore: 91,
+        profitMargin: 22.5
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Franchise metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch franchise metrics" });
+    }
+  });
+
+  app.get("/api/branch/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        activeClients: 78,
+        activeStaff: 23,
+        todayVisits: 34,
+        weeklyRevenue: 125000,
+        utilizationRate: 82,
+        clientSatisfaction: 4.5,
+        pendingRosters: 5,
+        complianceScore: 89
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Branch metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch branch metrics" });
+    }
+  });
+
+  app.get("/api/district/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        totalBranches: 8,
+        totalClients: 324,
+        totalStaff: 89,
+        monthlyRevenue: 650000,
+        growthRate: 12.3,
+        operationalKPIs: 85,
+        complianceRate: 90,
+        averageOccupancy: 78
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("District metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch district metrics" });
+    }
+  });
+
+  app.get("/api/family/metrics", authenticateToken, async (req, res) => {
+    try {
+      const metrics = {
+        clientName: "John Doe",
+        healthStatus: "Stable",
+        nextVisit: "Tomorrow, 10 AM",
+        medicationCompliance: 95,
+        careTeamSize: 4,
+        monthlyHours: 120,
+        satisfactionScore: 4.7,
+        alertsActive: 1
+      };
+      res.json(metrics);
+    } catch (error) {
+      console.error("Family metrics error:", error);
+      res.status(500).json({ error: "Failed to fetch family metrics" });
+    }
+  });
+
   // Geographic Data
   app.get("/api/franchises", authenticateToken, async (req, res) => {
     try {
