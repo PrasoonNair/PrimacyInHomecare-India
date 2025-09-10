@@ -1008,6 +1008,236 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Staff Management Enhanced APIs
+  app.get("/api/staff/metrics", authenticateToken, async (req, res) => {
+    try {
+      const { dateRange } = req.query;
+      
+      // Mock enhanced staff metrics for demonstration
+      const metrics = {
+        totalStaff: 156,
+        activeStaff: 142,
+        onLeave: 8,
+        newHires: 12,
+        avgPerformance: 4.2,
+        avgAttendance: 92,
+        avgSatisfaction: 4.5,
+        trainingCompliance: 88,
+        medicalCompliance: 95,
+        turnoverRate: 8,
+        utilizationRate: 78,
+        overtimeHours: 245,
+        segments: {
+          highPerformers: 42,
+          standard: 86,
+          needsImprovement: 22,
+          probation: 6
+        },
+        predictions: {
+          attritionRisk: 5,
+          trainingNeeds: 18,
+          capacityForecast: 92
+        }
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/staff/advanced", authenticateToken, async (req, res) => {
+    try {
+      const { status, department, performance, search } = req.query;
+      
+      // Mock staff data with enhanced attributes
+      const staff = [
+        {
+          id: 'staff-001',
+          employeeId: 'EMP001',
+          firstName: 'Priya',
+          lastName: 'Sharma',
+          fullName: 'Priya Sharma',
+          role: 'Senior Care Specialist',
+          department: 'Nursing',
+          email: 'priya.sharma@cmsIndia.com',
+          phone: '+91 9876543210',
+          address: 'Koramangala, Bangalore',
+          dateOfJoining: '2022-03-15',
+          status: 'active',
+          specializations: ['Geriatric Care', 'Dementia Support', 'Palliative Care'],
+          certifications: ['RN', 'GNM', 'Dementia Care Certified'],
+          performanceScore: 4.5,
+          attendanceRate: 95,
+          clientSatisfaction: 4.7,
+          completedTrainings: 12,
+          upcomingShifts: 5,
+          completedShifts: 245,
+          medicalFitness: 'valid',
+          medicalExpiryDate: '2025-03-15',
+          emergencyContact: {
+            name: 'Raj Sharma',
+            relationship: 'Spouse',
+            phone: '+91 9876543211'
+          }
+        },
+        {
+          id: 'staff-002',
+          employeeId: 'EMP002',
+          firstName: 'Rajesh',
+          lastName: 'Patel',
+          fullName: 'Rajesh Patel',
+          role: 'Physical Therapist',
+          department: 'Therapy',
+          email: 'rajesh.patel@cmsIndia.com',
+          phone: '+91 9876543220',
+          address: 'HSR Layout, Bangalore',
+          dateOfJoining: '2023-01-10',
+          status: 'active',
+          specializations: ['Orthopedic Therapy', 'Post-Surgery Rehab', 'Balance Training'],
+          certifications: ['BPT', 'MPT', 'NDT Certified'],
+          performanceScore: 4.2,
+          attendanceRate: 88,
+          clientSatisfaction: 4.3,
+          completedTrainings: 8,
+          upcomingShifts: 6,
+          completedShifts: 180,
+          medicalFitness: 'expiring',
+          medicalExpiryDate: '2024-04-30',
+          emergencyContact: {
+            name: 'Sita Patel',
+            relationship: 'Wife',
+            phone: '+91 9876543221'
+          }
+        },
+        {
+          id: 'staff-003',
+          employeeId: 'EMP003',
+          firstName: 'Meera',
+          lastName: 'Joshi',
+          fullName: 'Meera Joshi',
+          role: 'Care Coordinator',
+          department: 'Caregiving',
+          email: 'meera.joshi@cmsIndia.com',
+          phone: '+91 9876543230',
+          address: 'Jayanagar, Bangalore',
+          dateOfJoining: '2021-06-20',
+          status: 'on-leave',
+          specializations: ['Care Planning', 'Family Counseling', 'Nutrition Support'],
+          certifications: ['ANM', 'Care Management Certified'],
+          performanceScore: 3.8,
+          attendanceRate: 82,
+          clientSatisfaction: 4.0,
+          completedTrainings: 15,
+          upcomingShifts: 0,
+          completedShifts: 320,
+          medicalFitness: 'valid',
+          medicalExpiryDate: '2025-06-20',
+          emergencyContact: {
+            name: 'Amit Joshi',
+            relationship: 'Husband',
+            phone: '+91 9876543231'
+          }
+        }
+      ];
+      
+      // Apply filters
+      let filteredStaff = staff;
+      
+      if (status && status !== 'all') {
+        filteredStaff = filteredStaff.filter(s => s.status === status);
+      }
+      
+      if (department && department !== 'all') {
+        filteredStaff = filteredStaff.filter(s => s.department.toLowerCase() === department.toLowerCase());
+      }
+      
+      if (performance && performance !== 'all') {
+        if (performance === 'high') {
+          filteredStaff = filteredStaff.filter(s => s.performanceScore >= 4.5);
+        } else if (performance === 'standard') {
+          filteredStaff = filteredStaff.filter(s => s.performanceScore >= 3.5 && s.performanceScore < 4.5);
+        } else if (performance === 'improvement') {
+          filteredStaff = filteredStaff.filter(s => s.performanceScore < 3.5);
+        }
+      }
+      
+      if (search) {
+        const searchLower = String(search).toLowerCase();
+        filteredStaff = filteredStaff.filter(s => 
+          s.fullName.toLowerCase().includes(searchLower) ||
+          s.employeeId.toLowerCase().includes(searchLower) ||
+          s.role.toLowerCase().includes(searchLower) ||
+          s.specializations.some(spec => spec.toLowerCase().includes(searchLower))
+        );
+      }
+      
+      res.json(filteredStaff);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/staff/performance-analytics", authenticateToken, async (req, res) => {
+    try {
+      // Mock performance analytics data
+      const analytics = {
+        overallTrends: [
+          { month: 'Jan', performance: 4.1, attendance: 90, satisfaction: 4.3 },
+          { month: 'Feb', performance: 4.2, attendance: 91, satisfaction: 4.4 },
+          { month: 'Mar', performance: 4.2, attendance: 92, satisfaction: 4.5 }
+        ],
+        departmentComparison: [
+          { department: 'Nursing', avgPerformance: 4.5, avgAttendance: 94 },
+          { department: 'Therapy', avgPerformance: 4.2, avgAttendance: 90 },
+          { department: 'Caregiving', avgPerformance: 4.0, avgAttendance: 88 },
+          { department: 'Admin', avgPerformance: 3.8, avgAttendance: 92 }
+        ],
+        trainingImpact: {
+          beforeTraining: 3.8,
+          afterTraining: 4.3,
+          improvement: 13
+        }
+      };
+      
+      res.json(analytics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/staff/:id", authenticateToken, authorize(["WRITE_STAFF"]), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      // In a real implementation, this would update the database
+      res.json({ 
+        success: true, 
+        message: `Staff member ${id} updated successfully`,
+        updates
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/staff/active", authenticateToken, async (req, res) => {
+    try {
+      // Mock active staff list for rostering
+      const activeStaff = [
+        { id: 'staff-001', firstName: 'Priya', lastName: 'Sharma', role: 'Senior Care Specialist' },
+        { id: 'staff-002', firstName: 'Rajesh', lastName: 'Patel', role: 'Physical Therapist' },
+        { id: 'staff-004', firstName: 'Anita', lastName: 'Reddy', role: 'Nurse' },
+        { id: 'staff-005', firstName: 'Karthik', lastName: 'Nair', role: 'Care Assistant' }
+      ];
+      
+      res.json(activeStaff);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Fit for Work Management
   app.get("/api/fit-for-work/metrics", authenticateToken, async (req, res) => {
     try {
