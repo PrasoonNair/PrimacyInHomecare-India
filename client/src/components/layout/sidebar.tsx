@@ -74,14 +74,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             <span>Client Management</span>
           </Link>
           
-          <a 
-            href="#staff" 
+          <Link 
+            href="/staff-rostering" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-staff"
           >
             <i className="fas fa-user-nurse"></i>
             <span>Staff & Rostering</span>
-          </a>
+          </Link>
           
           <a 
             href="#assessments" 

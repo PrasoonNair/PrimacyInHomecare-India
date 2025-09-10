@@ -20,6 +20,7 @@ import AssessmentDashboard from "@/pages/assessment-dashboard";
 import HierarchicalAccountabilityDashboard from "@/pages/hierarchical-accountability-dashboard";
 import FitForWork from "@/pages/fit-for-work";
 import ClientManagement from "@/pages/client-management";
+import StaffRostering from "@/pages/staff-rostering";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -113,6 +114,11 @@ function Router() {
       <Route path="/client-management">
         <ProtectedRoute>
           <ClientManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/staff-rostering">
+        <ProtectedRoute>
+          <StaffRostering />
         </ProtectedRoute>
       </Route>
       <Route path="/">

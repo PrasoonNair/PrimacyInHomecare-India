@@ -1356,6 +1356,286 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Roster Management
+  app.get("/api/rosters/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced roster metrics
+      const metrics = {
+        totalRosters: 342,
+        activeStaff: 28,
+        scheduledToday: 45,
+        completedToday: 38,
+        pendingApproval: 7,
+        utilizationRate: 87.5,
+        avgTravelTime: 15,
+        clientsCovered: 156
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/rosters/week", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { start, end, status, staff } = req.query;
+      
+      // Mock enhanced roster data for the week
+      const rosters = [
+        {
+          id: 'roster-001',
+          clientId: 'client-001',
+          staffId: 'staff-001',
+          carePlanId: 'cp-001',
+          serviceCode: 'PC-001',
+          startTime: '2024-03-15T08:00:00Z',
+          endTime: '2024-03-15T09:30:00Z',
+          status: 'confirmed',
+          notes: 'Regular morning care - medication assistance and personal care',
+          client: {
+            id: 'client-001',
+            fullName: 'Priya Sharma',
+            address: '123 MG Road, Pune',
+            phone: '+91 98765 43210',
+            postcode: '411001'
+          },
+          staff: {
+            id: 'staff-001',
+            firstName: 'Meera',
+            lastName: 'Patel',
+            phone: '+91 98765 43220',
+            email: 'meera.patel@email.com',
+            role: 'Senior Carer'
+          },
+          duration: 90,
+          travelTime: 15,
+          approvedBy: 'manager-001',
+          approvedAt: '2024-03-14T10:00:00Z',
+          createdAt: '2024-03-13T14:30:00Z'
+        },
+        {
+          id: 'roster-002',
+          clientId: 'client-002',
+          staffId: 'staff-002',
+          carePlanId: 'cp-002',
+          serviceCode: 'CC-001',
+          startTime: '2024-03-15T10:00:00Z',
+          endTime: '2024-03-15T11:00:00Z',
+          status: 'scheduled',
+          notes: 'Companionship visit - social engagement and light exercises',
+          client: {
+            id: 'client-002',
+            fullName: 'Ramesh Kumar',
+            address: '456 Park Street, Mumbai',
+            phone: '+91 98123 45678',
+            postcode: '400001'
+          },
+          staff: {
+            id: 'staff-002',
+            firstName: 'Ravi',
+            lastName: 'Singh',
+            phone: '+91 98123 45688',
+            email: 'ravi.singh@email.com',
+            role: 'Support Worker'
+          },
+          duration: 60,
+          travelTime: 20,
+          createdAt: '2024-03-13T16:45:00Z'
+        },
+        {
+          id: 'roster-003',
+          clientId: 'client-003',
+          staffId: 'staff-001',
+          carePlanId: 'cp-003',
+          serviceCode: 'HS-001',
+          startTime: '2024-03-15T14:00:00Z',
+          endTime: '2024-03-15T15:30:00Z',
+          status: 'completed',
+          notes: 'Household support - meal preparation and light cleaning',
+          client: {
+            id: 'client-003',
+            fullName: 'Lakshmi Devi',
+            address: '789 Anna Nagar, Chennai',
+            phone: '+91 97654 32109',
+            postcode: '600040'
+          },
+          staff: {
+            id: 'staff-001',
+            firstName: 'Meera',
+            lastName: 'Patel',
+            phone: '+91 98765 43220',
+            email: 'meera.patel@email.com',
+            role: 'Senior Carer'
+          },
+          duration: 90,
+          travelTime: 25,
+          approvedBy: 'manager-001',
+          approvedAt: '2024-03-14T11:30:00Z',
+          createdAt: '2024-03-13T09:15:00Z'
+        },
+        {
+          id: 'roster-004',
+          clientId: 'client-004',
+          staffId: 'staff-003',
+          carePlanId: 'cp-004',
+          serviceCode: 'MC-001',
+          startTime: '2024-03-16T09:00:00Z',
+          endTime: '2024-03-16T10:00:00Z',
+          status: 'in-progress',
+          notes: 'Medical care visit - wound dressing and medication monitoring',
+          client: {
+            id: 'client-004',
+            fullName: 'Abdul Rahman',
+            address: '321 Brigade Road, Bangalore',
+            phone: '+91 99887 76543',
+            postcode: '560001'
+          },
+          staff: {
+            id: 'staff-003',
+            firstName: 'Priya',
+            lastName: 'Nair',
+            phone: '+91 99887 76553',
+            email: 'priya.nair@email.com',
+            role: 'Registered Nurse'
+          },
+          duration: 60,
+          travelTime: 10,
+          approvedBy: 'manager-002',
+          approvedAt: '2024-03-15T08:00:00Z',
+          createdAt: '2024-03-14T13:20:00Z'
+        },
+        {
+          id: 'roster-005',
+          clientId: 'client-005',
+          staffId: 'staff-004',
+          carePlanId: 'cp-005',
+          serviceCode: 'PT-001',
+          startTime: '2024-03-17T11:00:00Z',
+          endTime: '2024-03-17T12:00:00Z',
+          status: 'scheduled',
+          notes: 'Physiotherapy session - mobility exercises and strength training',
+          client: {
+            id: 'client-005',
+            fullName: 'Saroja Nair',
+            address: '654 Marine Drive, Kochi',
+            phone: '+91 98456 78901',
+            postcode: '682001'
+          },
+          staff: {
+            id: 'staff-004',
+            firstName: 'Anand',
+            lastName: 'Kumar',
+            phone: '+91 98456 78911',
+            email: 'anand.kumar@email.com',
+            role: 'Physiotherapist'
+          },
+          duration: 60,
+          travelTime: 30,
+          createdAt: '2024-03-15T10:30:00Z'
+        },
+        {
+          id: 'roster-006',
+          clientId: 'client-001',
+          staffId: 'staff-002',
+          carePlanId: 'cp-001',
+          serviceCode: 'EC-001',
+          startTime: '2024-03-18T18:00:00Z',
+          endTime: '2024-03-18T19:30:00Z',
+          status: 'scheduled',
+          notes: 'Evening care - dinner assistance and bedtime preparation',
+          client: {
+            id: 'client-001',
+            fullName: 'Priya Sharma',
+            address: '123 MG Road, Pune',
+            phone: '+91 98765 43210',
+            postcode: '411001'
+          },
+          staff: {
+            id: 'staff-002',
+            firstName: 'Ravi',
+            lastName: 'Singh',
+            phone: '+91 98123 45688',
+            email: 'ravi.singh@email.com',
+            role: 'Support Worker'
+          },
+          duration: 90,
+          travelTime: 15,
+          createdAt: '2024-03-15T12:00:00Z'
+        },
+        {
+          id: 'roster-007',
+          clientId: 'client-002',
+          staffId: 'staff-003',
+          carePlanId: 'cp-002',
+          serviceCode: 'MC-002',
+          startTime: '2024-03-19T08:30:00Z',
+          endTime: '2024-03-19T09:30:00Z',
+          status: 'cancelled',
+          notes: 'Medical assessment - cancelled due to client illness',
+          client: {
+            id: 'client-002',
+            fullName: 'Ramesh Kumar',
+            address: '456 Park Street, Mumbai',
+            phone: '+91 98123 45678',
+            postcode: '400001'
+          },
+          staff: {
+            id: 'staff-003',
+            firstName: 'Priya',
+            lastName: 'Nair',
+            phone: '+91 99887 76553',
+            email: 'priya.nair@email.com',
+            role: 'Registered Nurse'
+          },
+          duration: 60,
+          travelTime: 20,
+          createdAt: '2024-03-16T14:15:00Z'
+        }
+      ];
+
+      // Apply filters
+      let filteredRosters = rosters;
+      
+      if (status && status !== 'all') {
+        filteredRosters = filteredRosters.filter(roster => roster.status === status);
+      }
+      
+      if (staff && staff !== 'all') {
+        filteredRosters = filteredRosters.filter(roster => roster.staffId === staff);
+      }
+      
+      res.json(filteredRosters);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/staff/active", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock active staff list
+      const staffList = [
+        { id: 'staff-001', firstName: 'Meera', lastName: 'Patel', role: 'Senior Carer' },
+        { id: 'staff-002', firstName: 'Ravi', lastName: 'Singh', role: 'Support Worker' },
+        { id: 'staff-003', firstName: 'Priya', lastName: 'Nair', role: 'Registered Nurse' },
+        { id: 'staff-004', firstName: 'Anand', lastName: 'Kumar', role: 'Physiotherapist' },
+        { id: 'staff-005', firstName: 'Deepika', lastName: 'Sharma', role: 'Occupational Therapist' },
+        { id: 'staff-006', firstName: 'Suresh', lastName: 'Reddy', role: 'Senior Carer' },
+        { id: 'staff-007', firstName: 'Kavita', lastName: 'Menon', role: 'Support Worker' },
+        { id: 'staff-008', firstName: 'Vikram', lastName: 'Gupta', role: 'Registered Nurse' }
+      ];
+      
+      res.json(staffList);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
