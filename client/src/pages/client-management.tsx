@@ -129,13 +129,21 @@ export default function ClientManagement() {
   const { data: segments = [] } = useQuery({
     queryKey: ["/api/clients/segments"],
     queryFn: async () => {
-      const response = await fetch('/api/clients/segments');
-      if (!response.ok) {
-        console.error('Failed to fetch segments');
+      try {
+        const response = await fetch('/api/clients/segments');
+        const data = await response.json();
+        
+        // If we get an error response, return empty array
+        if (!response.ok || data.error) {
+          console.warn('Failed to fetch segments:', data.error || response.statusText);
+          return [];
+        }
+        
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Error fetching segments:', error);
         return [];
       }
-      const data = await response.json();
-      return Array.isArray(data) ? data : [];
     }
   });
 
@@ -147,13 +155,23 @@ export default function ClientManagement() {
       if (statusFilter !== 'all') params.append('status', statusFilter);
       if (riskFilter !== 'all') params.append('risk', riskFilter);
       if (searchTerm) params.append('search', searchTerm);
-      const response = await fetch(`/api/clients/advanced?${params.toString()}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch clients');
+      
+      try {
+        const response = await fetch(`/api/clients/advanced?${params.toString()}`);
+        const data = await response.json();
+        
+        // If we get an error response, return empty array
+        if (!response.ok || data.error) {
+          console.warn('Failed to fetch clients:', data.error || response.statusText);
+          return [];
+        }
+        
+        // Ensure we return an array
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Error fetching clients:', error);
+        return [];
       }
-      const data = await response.json();
-      // Ensure we return an array even if the API returns an error
-      return Array.isArray(data) ? data : [];
     }
   });
 
