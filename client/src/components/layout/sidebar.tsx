@@ -93,6 +93,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           
           <Link 
+            href="/workflow-simulation" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-workflow-simulation"
+          >
+            <i className="fas fa-chart-line"></i>
+            <span>Workflow Analysis</span>
+          </Link>
+          
+          <Link 
             href="/staff-rostering" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-staff-rostering"

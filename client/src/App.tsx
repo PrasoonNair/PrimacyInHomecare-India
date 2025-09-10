@@ -31,6 +31,7 @@ import ClientManagement from "@/pages/client-management";
 import StaffRostering from "@/pages/staff-rostering";
 import StaffManagement from "@/pages/staff-management";
 import AdvancedRostering from "@/pages/advanced-rostering";
+import WorkflowSimulation from "@/pages/workflow-simulation";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
@@ -179,6 +180,11 @@ function Router() {
       <Route path="/advanced-rostering">
         <ProtectedRoute>
           <AdvancedRostering />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/workflow-simulation">
+        <ProtectedRoute>
+          <WorkflowSimulation />
         </ProtectedRoute>
       </Route>
       <Route path="/">
