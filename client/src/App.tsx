@@ -22,6 +22,7 @@ import CarePlanManagementUpgraded from "@/pages/care-plan-management-upgraded";
 import ReportingDashboardUpgraded from "@/pages/reporting-dashboard-upgraded";
 import EmailManagementUpgraded from "@/pages/email-management-upgraded";
 import RecruitmentUpgraded from "@/pages/recruitment-upgraded";
+import SchedulingUpgraded from "@/pages/scheduling-upgraded";
 import HierarchicalAccountabilityDashboard from "@/pages/hierarchical-accountability-dashboard";
 import FitForWork from "@/pages/fit-for-work";
 import ClientManagement from "@/pages/client-management";
@@ -129,6 +130,11 @@ function Router() {
       <Route path="/recruitment">
         <ProtectedRoute>
           <RecruitmentUpgraded />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/scheduling">
+        <ProtectedRoute>
+          <SchedulingUpgraded />
         </ProtectedRoute>
       </Route>
       <Route path="/accountability">

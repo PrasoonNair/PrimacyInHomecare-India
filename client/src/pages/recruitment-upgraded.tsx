@@ -16,7 +16,7 @@ import {
   Plus, Edit, Trash2, Eye, BarChart3, TrendingUp, AlertTriangle, Target,
   UserPlus, Briefcase, Phone, Video, Star, Award, MessageSquare, MapPin,
   Building, Globe, Shield, Zap, Bell, Download, Upload, Share2, Coffee,
-  Navigation, Clipboard, Flag, Bookmark, Tag, Link, Lightbulb, Activity
+  Navigation, Clipboard, Flag, Bookmark, Tag, Link, Lightbulb, Activity, Send
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';

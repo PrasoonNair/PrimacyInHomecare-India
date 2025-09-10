@@ -4325,6 +4325,608 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Scheduling Management System
+  app.get("/api/scheduling/metrics", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock enhanced scheduling metrics
+      const metrics = {
+        totalShifts: 4829,
+        activeStaff: 156,
+        scheduledToday: 89,
+        recurringShifts: 1247,
+        coverageRate: 94.2,
+        utilizationRate: 87.5,
+        avgShiftDuration: 240, // 4 hours in minutes
+        clientsSatisfaction: 91.3,
+        shiftCompletionRate: 96.8
+      };
+      
+      res.json(metrics);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/scheduling/shifts", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { timeRange, start, end, status, staff, client, serviceType } = req.query;
+      
+      // Mock enhanced shift instances data
+      const shifts = [
+        {
+          id: 'shift-001',
+          templateId: 'tmpl-001',
+          clientId: 'client-001',
+          staffId: 'staff-001',
+          startTime: '2024-04-01T09:00:00Z',
+          endTime: '2024-04-01T13:00:00Z',
+          status: 'confirmed',
+          recurringSeriesId: 'series-001',
+          isRecurring: true,
+          serviceType: 'Personal Care',
+          notes: 'Morning routine including shower, medication, and breakfast assistance',
+          checkInLocation: { lat: 19.0760, lng: 72.8777, address: 'Mumbai, Maharashtra' },
+          documentsRequired: ['care_notes', 'medication_log', 'vital_signs'],
+          documentsCompleted: ['care_notes', 'medication_log'],
+          ratingByClient: 4.8,
+          client: {
+            id: 'client-001',
+            fullName: 'Mrs. Lakshmi Patel',
+            address: '123 Marine Drive, Mumbai, Maharashtra 400001',
+            phone: '+91-9876543210',
+            email: 'lakshmi.patel@email.com',
+            emergencyContact: '+91-9876543211',
+            medicalConditions: ['Diabetes Type 2', 'Hypertension', 'Arthritis'],
+            preferences: 'Prefers female caregivers, vegetarian meals only',
+            accessInstructions: 'Use main entrance, doorbell on left side'
+          },
+          staff: {
+            id: 'staff-001',
+            firstName: 'Priya',
+            lastName: 'Sharma',
+            phone: '+91-9876543212',
+            email: 'priya.sharma@careservice.in',
+            role: 'Senior Caregiver',
+            skills: ['Personal Care', 'Medication Management', 'Mobility Assistance', 'Companionship'],
+            certifications: ['First Aid', 'CPR', 'Diabetes Care'],
+            preferredClients: ['client-001', 'client-003'],
+            availability: 'Full-time, Monday-Saturday'
+          },
+          approvedBy: 'coordinator-001',
+          approvedAt: '2024-03-25T10:30:00Z',
+          createdAt: '2024-03-20T14:15:00Z',
+          updatedAt: '2024-03-31T09:45:00Z'
+        },
+        {
+          id: 'shift-002',
+          clientId: 'client-002',
+          staffId: 'staff-002',
+          startTime: '2024-04-01T14:00:00Z',
+          endTime: '2024-04-01T16:30:00Z',
+          status: 'scheduled',
+          isRecurring: false,
+          serviceType: 'Physiotherapy',
+          notes: 'Post-stroke rehabilitation session focusing on right-side mobility',
+          client: {
+            id: 'client-002',
+            fullName: 'Mr. Rajesh Kumar',
+            address: '456 CP Road, Delhi NCR 110001',
+            phone: '+91-9876543213',
+            email: 'rajesh.kumar@email.com',
+            emergencyContact: '+91-9876543214',
+            medicalConditions: ['Stroke Recovery', 'Limited Mobility'],
+            preferences: 'Afternoon sessions preferred, quiet environment',
+            accessInstructions: 'Apartment 5B, elevator access available'
+          },
+          staff: {
+            id: 'staff-002',
+            firstName: 'Dr. Suresh',
+            lastName: 'Mehta',
+            phone: '+91-9876543215',
+            email: 'suresh.mehta@careservice.in',
+            role: 'Physiotherapist',
+            skills: ['Stroke Rehabilitation', 'Mobility Training', 'Exercise Therapy', 'Pain Management'],
+            certifications: ['Licensed Physiotherapist', 'Stroke Rehabilitation Specialist'],
+            availability: 'Full-time, Monday-Friday'
+          },
+          createdAt: '2024-03-28T11:20:00Z',
+          updatedAt: '2024-03-30T16:10:00Z'
+        },
+        {
+          id: 'shift-003',
+          templateId: 'tmpl-002',
+          clientId: 'client-003',
+          staffId: 'staff-003',
+          startTime: '2024-04-01T18:00:00Z',
+          endTime: '2024-04-01T21:00:00Z',
+          status: 'in-progress',
+          recurringSeriesId: 'series-002',
+          isRecurring: true,
+          actualStartTime: '2024-04-01T18:05:00Z',
+          serviceType: 'Nursing Care',
+          notes: 'Evening medication administration and wound dressing change',
+          privateNotes: 'Client has been showing improvement in wound healing',
+          checkInLocation: { lat: 12.9716, lng: 77.5946, address: 'Bangalore, Karnataka' },
+          ratingByStaff: 4.5,
+          client: {
+            id: 'client-003',
+            fullName: 'Mrs. Meera Iyer',
+            address: '789 MG Road, Bangalore, Karnataka 560001',
+            phone: '+91-9876543216',
+            email: 'meera.iyer@email.com',
+            emergencyContact: '+91-9876543217',
+            medicalConditions: ['Post-Surgical Recovery', 'Chronic Wound', 'COPD'],
+            preferences: 'Evening care preferred, family usually present',
+            accessInstructions: 'Ring doorbell twice, family will answer'
+          },
+          staff: {
+            id: 'staff-003',
+            firstName: 'Sister Mary',
+            lastName: 'Francis',
+            phone: '+91-9876543218',
+            email: 'mary.francis@careservice.in',
+            role: 'Registered Nurse',
+            skills: ['Wound Care', 'Medication Administration', 'IV Therapy', 'Patient Assessment'],
+            certifications: ['RN License', 'Wound Care Specialist', 'IV Therapy'],
+            availability: 'Full-time, Monday-Sunday (rotating)'
+          },
+          approvedBy: 'nurse-supervisor-001',
+          approvedAt: '2024-03-22T13:45:00Z',
+          createdAt: '2024-03-18T09:30:00Z',
+          updatedAt: '2024-04-01T18:05:00Z'
+        }
+      ];
+
+      // Apply filters
+      let filteredShifts = shifts;
+      
+      if (status && status !== 'all') {
+        filteredShifts = filteredShifts.filter(shift => shift.status === status);
+      }
+      
+      if (staff && staff !== 'all') {
+        filteredShifts = filteredShifts.filter(shift => shift.staffId === staff);
+      }
+      
+      if (client && client !== 'all') {
+        filteredShifts = filteredShifts.filter(shift => shift.clientId === client);
+      }
+      
+      if (serviceType && serviceType !== 'all') {
+        filteredShifts = filteredShifts.filter(shift => shift.serviceType === serviceType);
+      }
+      
+      res.json(filteredShifts);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/scheduling/recurring-series", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { client } = req.query;
+      
+      // Mock recurring series data
+      const series = [
+        {
+          id: 'series-001',
+          name: 'Mrs. Patel Daily Morning Care',
+          description: 'Daily morning personal care routine including shower, medication, and breakfast assistance',
+          clientId: 'client-001',
+          templateId: 'tmpl-001',
+          pattern: {
+            type: 'daily',
+            interval: 1,
+            endType: 'never',
+            exceptions: ['2024-04-15', '2024-05-01'] // Holiday exceptions
+          },
+          startDate: '2024-03-01',
+          baseShift: {
+            startTime: '09:00',
+            duration: 240, // 4 hours
+            serviceType: 'Personal Care',
+            notes: 'Morning routine with special attention to diabetes management',
+            preferredStaffId: 'staff-001',
+            requiredSkills: ['Personal Care', 'Medication Management', 'Diabetes Care']
+          },
+          isActive: true,
+          generatedUntil: '2024-06-30',
+          totalInstances: 120,
+          completedInstances: 89,
+          cancelledInstances: 3,
+          nextInstanceDate: '2024-04-02',
+          lastInstanceDate: '2024-06-30',
+          createdBy: 'care-coordinator-001',
+          createdAt: '2024-02-28T10:00:00Z',
+          updatedAt: '2024-03-31T15:30:00Z',
+          client: {
+            id: 'client-001',
+            fullName: 'Mrs. Lakshmi Patel',
+            address: '123 Marine Drive, Mumbai, Maharashtra 400001',
+            timezone: 'Asia/Kolkata'
+          }
+        },
+        {
+          id: 'series-002',
+          name: 'Mrs. Iyer Evening Nursing Care',
+          description: 'Evening nursing care for post-surgical recovery with medication and wound care',
+          clientId: 'client-003',
+          templateId: 'tmpl-002',
+          pattern: {
+            type: 'weekly',
+            interval: 1,
+            daysOfWeek: [1, 3, 5], // Monday, Wednesday, Friday
+            endType: 'until',
+            endValue: '2024-08-31'
+          },
+          startDate: '2024-03-01',
+          baseShift: {
+            startTime: '18:00',
+            duration: 180, // 3 hours
+            serviceType: 'Nursing Care',
+            notes: 'Wound dressing change, medication administration, and vital signs monitoring',
+            requiredSkills: ['Nursing Care', 'Wound Care', 'Medication Administration']
+          },
+          isActive: true,
+          generatedUntil: '2024-08-31',
+          totalInstances: 52,
+          completedInstances: 34,
+          cancelledInstances: 1,
+          nextInstanceDate: '2024-04-03',
+          lastInstanceDate: '2024-08-30',
+          createdBy: 'nurse-supervisor-001',
+          createdAt: '2024-02-25T14:20:00Z',
+          updatedAt: '2024-03-31T17:45:00Z',
+          client: {
+            id: 'client-003',
+            fullName: 'Mrs. Meera Iyer',
+            address: '789 MG Road, Bangalore, Karnataka 560001',
+            timezone: 'Asia/Kolkata'
+          }
+        },
+        {
+          id: 'series-003',
+          name: 'Mr. Kumar Monthly Physiotherapy',
+          description: 'Monthly comprehensive physiotherapy sessions for stroke recovery',
+          clientId: 'client-002',
+          pattern: {
+            type: 'monthly',
+            interval: 1,
+            daysOfMonth: [1, 15], // 1st and 15th of each month
+            endType: 'after',
+            endValue: 24 // 24 sessions over 1 year
+          },
+          startDate: '2024-01-01',
+          baseShift: {
+            startTime: '14:00',
+            duration: 150, // 2.5 hours
+            serviceType: 'Physiotherapy',
+            notes: 'Comprehensive stroke rehabilitation with progress assessment',
+            preferredStaffId: 'staff-002',
+            requiredSkills: ['Physiotherapy', 'Stroke Rehabilitation', 'Mobility Training']
+          },
+          isActive: true,
+          generatedUntil: '2024-12-31',
+          totalInstances: 6,
+          completedInstances: 4,
+          cancelledInstances: 0,
+          nextInstanceDate: '2024-04-01',
+          lastInstanceDate: '2024-12-15',
+          createdBy: 'therapy-coordinator-001',
+          createdAt: '2023-12-20T09:15:00Z',
+          updatedAt: '2024-03-31T11:20:00Z',
+          client: {
+            id: 'client-002',
+            fullName: 'Mr. Rajesh Kumar',
+            address: '456 CP Road, Delhi NCR 110001',
+            timezone: 'Asia/Kolkata'
+          }
+        }
+      ];
+
+      // Apply filters
+      let filteredSeries = series;
+      
+      if (client && client !== 'all') {
+        filteredSeries = filteredSeries.filter(s => s.clientId === client);
+      }
+      
+      res.json(filteredSeries);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/scheduling/staff-schedules", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { start, end } = req.query;
+      
+      // Mock staff schedules data
+      const staffSchedules = [
+        {
+          staffId: 'staff-001',
+          staffName: 'Priya Sharma',
+          role: 'Senior Caregiver',
+          shifts: [],
+          totalHours: 36,
+          utilizationRate: 90.0,
+          preferredHours: 40,
+          maxHours: 48,
+          overtimeHours: 0,
+          breaksBetweenShifts: 8,
+          travelTime: 120, // 2 hours total travel
+          availability: [
+            { dayOfWeek: 1, startTime: '08:00', endTime: '18:00', available: true },
+            { dayOfWeek: 2, startTime: '08:00', endTime: '18:00', available: true },
+            { dayOfWeek: 3, startTime: '08:00', endTime: '18:00', available: true },
+            { dayOfWeek: 4, startTime: '08:00', endTime: '18:00', available: true },
+            { dayOfWeek: 5, startTime: '08:00', endTime: '18:00', available: true },
+            { dayOfWeek: 6, startTime: '09:00', endTime: '15:00', available: true },
+            { dayOfWeek: 0, startTime: '00:00', endTime: '00:00', available: false }
+          ]
+        },
+        {
+          staffId: 'staff-002',
+          staffName: 'Dr. Suresh Mehta',
+          role: 'Physiotherapist',
+          shifts: [],
+          totalHours: 32,
+          utilizationRate: 80.0,
+          preferredHours: 40,
+          maxHours: 45,
+          overtimeHours: 0,
+          breaksBetweenShifts: 4,
+          travelTime: 180, // 3 hours total travel
+          availability: [
+            { dayOfWeek: 1, startTime: '09:00', endTime: '17:00', available: true },
+            { dayOfWeek: 2, startTime: '09:00', endTime: '17:00', available: true },
+            { dayOfWeek: 3, startTime: '09:00', endTime: '17:00', available: true },
+            { dayOfWeek: 4, startTime: '09:00', endTime: '17:00', available: true },
+            { dayOfWeek: 5, startTime: '09:00', endTime: '17:00', available: true },
+            { dayOfWeek: 6, startTime: '00:00', endTime: '00:00', available: false },
+            { dayOfWeek: 0, startTime: '00:00', endTime: '00:00', available: false }
+          ]
+        },
+        {
+          staffId: 'staff-003',
+          staffName: 'Sister Mary Francis',
+          role: 'Registered Nurse',
+          shifts: [],
+          totalHours: 44,
+          utilizationRate: 95.7,
+          preferredHours: 40,
+          maxHours: 48,
+          overtimeHours: 4,
+          breaksBetweenShifts: 12,
+          travelTime: 90, // 1.5 hours total travel
+          availability: [
+            { dayOfWeek: 1, startTime: '06:00', endTime: '22:00', available: true },
+            { dayOfWeek: 2, startTime: '06:00', endTime: '22:00', available: true },
+            { dayOfWeek: 3, startTime: '06:00', endTime: '22:00', available: true },
+            { dayOfWeek: 4, startTime: '06:00', endTime: '22:00', available: true },
+            { dayOfWeek: 5, startTime: '06:00', endTime: '22:00', available: true },
+            { dayOfWeek: 6, startTime: '08:00', endTime: '20:00', available: true },
+            { dayOfWeek: 0, startTime: '08:00', endTime: '20:00', available: true }
+          ]
+        }
+      ];
+      
+      res.json(staffSchedules);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/scheduling/conflicts", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      const { start, end } = req.query;
+      
+      // Mock schedule conflicts data
+      const conflicts = [
+        {
+          type: 'overlap',
+          severity: 'high',
+          shiftId: 'shift-004',
+          message: 'Staff member Priya Sharma has overlapping shifts on April 2nd from 2:00 PM to 4:00 PM',
+          suggestions: [
+            'Reassign one shift to another qualified caregiver',
+            'Adjust shift timing by 30 minutes',
+            'Split the shift into two shorter sessions'
+          ],
+          autoResolvable: true
+        },
+        {
+          type: 'no_staff',
+          severity: 'critical',
+          shiftId: 'shift-005',
+          message: 'No qualified physiotherapist available for Mr. Kumar\'s session on April 3rd at 2:00 PM',
+          suggestions: [
+            'Reschedule to April 4th when Dr. Mehta is available',
+            'Contact backup physiotherapist from partner clinic',
+            'Convert to telehealth session if appropriate'
+          ],
+          autoResolvable: false
+        },
+        {
+          type: 'travel_time',
+          severity: 'medium',
+          shiftId: 'shift-006',
+          message: 'Insufficient travel time between consecutive shifts for Sister Mary (15 minutes for 25km distance)',
+          suggestions: [
+            'Add 30 minutes buffer between shifts',
+            'Assign closer shifts to this staff member',
+            'Arrange transportation assistance'
+          ],
+          autoResolvable: true
+        }
+      ];
+      
+      res.json(conflicts);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/scheduling/templates", authenticateToken, async (req, res) => {
+    try {
+      const user = req.user;
+      
+      // Mock shift templates data
+      const templates = [
+        {
+          id: 'tmpl-001',
+          name: 'Standard Personal Care',
+          description: 'Comprehensive personal care including bathing, dressing, medication assistance, and meal preparation',
+          serviceType: 'Personal Care',
+          duration: 240, // 4 hours
+          defaultStaffRole: 'Caregiver',
+          requiredSkills: ['Personal Care', 'Medication Management', 'Meal Preparation'],
+          travelTime: 30,
+          priority: 'medium',
+          specialInstructions: 'Ensure privacy and dignity during personal care. Follow medication schedule strictly.',
+          equipment: ['Shower chair', 'Mobility aids', 'Medication organizer'],
+          certificationRequired: ['First Aid', 'Personal Care Certificate'],
+          isActive: true,
+          createdBy: 'care-manager-001',
+          createdAt: '2024-01-15T10:00:00Z',
+          updatedAt: '2024-03-20T14:30:00Z'
+        },
+        {
+          id: 'tmpl-002',
+          name: 'Nursing Care - Wound Management',
+          description: 'Professional nursing care focusing on wound assessment, dressing changes, and medication administration',
+          serviceType: 'Nursing Care',
+          duration: 180, // 3 hours
+          defaultStaffRole: 'Registered Nurse',
+          requiredSkills: ['Wound Care', 'Medication Administration', 'Patient Assessment', 'IV Therapy'],
+          travelTime: 20,
+          priority: 'high',
+          specialInstructions: 'Follow sterile technique for wound care. Document wound progress with photos when appropriate.',
+          equipment: ['Wound care supplies', 'Sterile dressings', 'IV equipment'],
+          certificationRequired: ['RN License', 'Wound Care Specialist'],
+          isActive: true,
+          createdBy: 'nursing-supervisor-001',
+          createdAt: '2024-01-20T11:15:00Z',
+          updatedAt: '2024-03-25T16:45:00Z'
+        },
+        {
+          id: 'tmpl-003',
+          name: 'Physiotherapy Session',
+          description: 'Therapeutic exercise and rehabilitation session for mobility improvement and pain management',
+          serviceType: 'Physiotherapy',
+          duration: 90, // 1.5 hours
+          defaultStaffRole: 'Physiotherapist',
+          requiredSkills: ['Physiotherapy', 'Exercise Therapy', 'Mobility Training', 'Pain Management'],
+          travelTime: 25,
+          priority: 'medium',
+          specialInstructions: 'Assess patient condition before each session. Modify exercises based on daily capability.',
+          equipment: ['Exercise equipment', 'Resistance bands', 'Mobility aids'],
+          certificationRequired: ['Licensed Physiotherapist'],
+          isActive: true,
+          createdBy: 'therapy-coordinator-001',
+          createdAt: '2024-02-01T09:30:00Z',
+          updatedAt: '2024-03-30T12:20:00Z'
+        }
+      ];
+      
+      res.json(templates);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/scheduling/recurring-series", authenticateToken, async (req, res) => {
+    try {
+      const seriesData = req.body;
+      const user = req.user;
+      
+      // Mock recurring series creation
+      const series = {
+        id: `series-${Date.now()}`,
+        ...seriesData,
+        isActive: true,
+        totalInstances: 0,
+        completedInstances: 0,
+        cancelledInstances: 0,
+        createdBy: user.id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(series);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/scheduling/bulk-schedule", authenticateToken, async (req, res) => {
+    try {
+      const scheduleData = req.body;
+      const user = req.user;
+      
+      // Mock bulk scheduling
+      const result = {
+        totalShiftsCreated: scheduleData.shifts?.length || 0,
+        successfullyScheduled: Math.floor((scheduleData.shifts?.length || 0) * 0.9),
+        conflicts: Math.floor((scheduleData.shifts?.length || 0) * 0.1),
+        scheduledBy: user.id,
+        scheduledAt: new Date().toISOString()
+      };
+      
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/scheduling/resolve-conflicts", authenticateToken, async (req, res) => {
+    try {
+      const resolutionData = req.body;
+      const user = req.user;
+      
+      // Mock conflict resolution
+      const result = {
+        conflictsResolved: resolutionData.conflicts?.length || 0,
+        autoResolved: resolutionData.conflicts?.filter((c: any) => c.autoResolvable).length || 0,
+        manualResolutionRequired: resolutionData.conflicts?.filter((c: any) => !c.autoResolvable).length || 0,
+        resolvedBy: user.id,
+        resolvedAt: new Date().toISOString()
+      };
+      
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/scheduling/recurring-series/:id/generate", authenticateToken, async (req, res) => {
+    try {
+      const seriesId = req.params.id;
+      const { months } = req.body;
+      const user = req.user;
+      
+      // Mock shift generation
+      const result = {
+        seriesId,
+        periodsGenerated: months,
+        shiftsCreated: months * 30, // Roughly 30 shifts per month for daily recurring
+        generatedUntil: new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000).toISOString(),
+        generatedBy: user.id,
+        generatedAt: new Date().toISOString()
+      };
+      
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Advanced Analytics Endpoints
   app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
     res.json({
