@@ -40,6 +40,15 @@ import ClientRegistrationForm from "@/pages/forms/client-registration";
 import GeriatricAssessmentForm from "@/pages/forms/geriatric-assessment";
 import CarePlanForm from "@/pages/forms/care-plan";
 import IncidentReportForm from "@/pages/forms/incident-report";
+import SuperAdminDashboard from "@/pages/dashboards/super-admin-dashboard";
+import FranchiseOwnerDashboard from "@/pages/dashboards/franchise-owner-dashboard";
+import DistrictManagerDashboard from "@/pages/dashboards/district-manager-dashboard";
+import BranchManagerDashboard from "@/pages/dashboards/branch-manager-dashboard";
+import SupportCoordinatorDashboard from "@/pages/dashboards/support-coordinator-dashboard";
+import AdminDashboard from "@/pages/dashboards/admin-dashboard";
+import NurseDashboard from "@/pages/dashboards/nurse-dashboard";
+import CarerDashboard from "@/pages/dashboards/carer-dashboard";
+import FamilyMemberDashboard from "@/pages/dashboards/family-member-dashboard";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -231,6 +240,51 @@ function Router() {
       <Route path="/forms/incident-report">
         <ProtectedRoute>
           <IncidentReportForm />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/nurse">
+        <ProtectedRoute>
+          <NurseDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/carer">
+        <ProtectedRoute>
+          <CarerDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/super-admin">
+        <ProtectedRoute>
+          <SuperAdminDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/franchise-owner">
+        <ProtectedRoute>
+          <FranchiseOwnerDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/district-manager">
+        <ProtectedRoute>
+          <DistrictManagerDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/branch-manager">
+        <ProtectedRoute>
+          <BranchManagerDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/support-coordinator">
+        <ProtectedRoute>
+          <SupportCoordinatorDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/admin">
+        <ProtectedRoute>
+          <AdminDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboards/family-member">
+        <ProtectedRoute>
+          <FamilyMemberDashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/">
