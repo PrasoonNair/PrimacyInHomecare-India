@@ -35,6 +35,11 @@ import WorkflowSimulation from "@/pages/workflow-simulation";
 import Suggestions from "@/pages/suggestions";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
+import FormsHub from "@/pages/forms-hub";
+import ClientRegistrationForm from "@/pages/forms/client-registration";
+import GeriatricAssessmentForm from "@/pages/forms/geriatric-assessment";
+import CarePlanForm from "@/pages/forms/care-plan";
+import IncidentReportForm from "@/pages/forms/incident-report";
 import { useAuth, AuthProvider } from "@/hooks/use-auth";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -201,6 +206,31 @@ function Router() {
       <Route path="/assessment-upgraded">
         <ProtectedRoute>
           <AssessmentDashboardUpgraded />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/forms-hub">
+        <ProtectedRoute>
+          <FormsHub />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/forms/client-registration">
+        <ProtectedRoute>
+          <ClientRegistrationForm />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/forms/geriatric-assessment">
+        <ProtectedRoute>
+          <GeriatricAssessmentForm />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/forms/care-plan">
+        <ProtectedRoute>
+          <CarePlanForm />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/forms/incident-report">
+        <ProtectedRoute>
+          <IncidentReportForm />
         </ProtectedRoute>
       </Route>
       <Route path="/">

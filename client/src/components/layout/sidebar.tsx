@@ -75,6 +75,15 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </Link>
           
           <Link 
+            href="/forms-hub" 
+            className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
+            data-testid="nav-forms-hub"
+          >
+            <i className="fas fa-folder-open"></i>
+            <span>Forms Hub</span>
+          </Link>
+          
+          <Link 
             href="/staff-management" 
             className="flex items-center space-x-3 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-md transition-colors"
             data-testid="nav-staff-management"
