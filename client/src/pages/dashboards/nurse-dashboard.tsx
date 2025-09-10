@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { BrandedHeader } from "@/components/branded-header";
 import { Stethoscope, Users, Calendar, AlertTriangle, CheckCircle, Clock, BarChart3, UserPlus, Settings, MessageSquare, Phone, Activity, ClipboardCheck, Heart } from "lucide-react";
+import { MedicationTracker } from "@/components/operational/medication-tracker";
+import { QuickActionsWidget } from "@/components/operational/quick-actions";
 
 export default function NurseDashboard() {
   const { data: nurseMetrics } = useQuery({
@@ -294,6 +296,12 @@ export default function NurseDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Quick Actions for Daily Operations */}
+      <QuickActionsWidget />
+
+      {/* Medication Management */}
+      <MedicationTracker />
     </div>
   );
 }

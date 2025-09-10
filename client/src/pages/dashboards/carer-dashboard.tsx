@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { BrandedHeader } from "@/components/branded-header";
 import { Heart, Clock, CheckCircle, MapPin, MessageCircle, Star, BarChart3, UserPlus, Settings, MessageSquare, Phone, Navigation, Users, Calendar, AlertCircle } from "lucide-react";
+import { ShiftHandoverModule } from "@/components/operational/shift-handover";
+import { QuickActionsWidget } from "@/components/operational/quick-actions";
 
 export default function CarerDashboard() {
   const { data: carerMetrics } = useQuery({
@@ -314,6 +316,12 @@ export default function CarerDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Quick Actions for Daily Operations */}
+      <QuickActionsWidget />
+
+      {/* Shift Handover */}
+      <ShiftHandoverModule />
     </div>
   );
 }
