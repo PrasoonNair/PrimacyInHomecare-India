@@ -79,6 +79,15 @@ app.use((req, res, next) => {
   // Use secure error handler
   app.use(secureErrorHandler);
 
+  // Initialize WebSocket server for real-time updates
+  try {
+    const { initializeWebSocket } = await import("./websocket");
+    initializeWebSocket(server);
+    log("WebSocket server initialized");
+  } catch (error) {
+    log(`WebSocket initialization failed: ${error}`);
+  }
+
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes

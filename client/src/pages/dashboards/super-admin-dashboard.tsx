@@ -60,7 +60,18 @@ import {
 } from "@/components/dashboard/specialized-analytics";
 import { ComplianceTracker, AutoRoutingStatus } from "@/components/automation-widgets";
 import KPIDisplay from "@/components/kpi-display";
+import { AIInsightsWidget } from "@/components/dashboard/ai-insights-widget";
+import { NotificationCenter } from "@/components/notifications/notification-center";
+import { 
+  RealTimeMetricsChart, 
+  StaffUtilizationChart, 
+  RevenueTrendChart,
+  ServiceDistributionChart,
+  ClientGrowthChart,
+  FranchisePerformanceHeatmap
+} from "@/components/dashboard/real-time-charts";
 import { useState, useEffect } from 'react';
+import { websocketService } from '@/services/websocket-service';
 
 export default function SuperAdminDashboard() {
   const [dashboardView, setDashboardView] = useState<'overview' | 'detailed' | 'realtime' | 'analytics'>('overview');
@@ -107,6 +118,7 @@ export default function SuperAdminDashboard() {
           )}
         </div>
         <div className="flex items-center space-x-3">
+          <NotificationCenter variant="popover" />
           <div className="flex items-center space-x-2">
             <Label htmlFor="auto-refresh" className="text-sm">Auto Refresh</Label>
             <Switch 
@@ -127,7 +139,7 @@ export default function SuperAdminDashboard() {
               <SelectItem value="300">5m</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={dashboardView} onValueChange={setDashboardView}>
+          <Select value={dashboardView} onValueChange={(value) => setDashboardView(value as 'overview' | 'detailed' | 'realtime' | 'analytics')}>
             <SelectTrigger className="w-36">
               <SelectValue />
             </SelectTrigger>
@@ -159,44 +171,69 @@ export default function SuperAdminDashboard() {
 
       {/* Real-time System Status Bar */}
       {dashboardView === 'realtime' && (
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-lg font-semibold flex items-center">
-              <Activity className="h-5 w-5 mr-2 text-blue-600" />
-              Real-time System Status
-              <div className="w-2 h-2 bg-green-500 rounded-full ml-2 animate-pulse" />
-            </h3>
-            <div className="text-sm text-muted-foreground">
-              Last updated: {new Date().toLocaleTimeString()}
+        <>
+          <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-lg font-semibold flex items-center">
+                <Activity className="h-5 w-5 mr-2 text-blue-600" />
+                Real-time System Status
+                <div className="w-2 h-2 bg-green-500 rounded-full ml-2 animate-pulse" />
+              </h3>
+              <div className="text-sm text-muted-foreground">
+                Last updated: {new Date().toLocaleTimeString()}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600">99.8%</div>
+                <div className="text-xs text-muted-foreground">System Uptime</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-600">142ms</div>
+                <div className="text-xs text-muted-foreground">Avg Response</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">2,847</div>
+                <div className="text-xs text-muted-foreground">Active Users</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-orange-600">23%</div>
+                <div className="text-xs text-muted-foreground">CPU Load</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-indigo-600">67%</div>
+                <div className="text-xs text-muted-foreground">Memory Usage</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600">5</div>
+                <div className="text-xs text-muted-foreground">Active Alerts</div>
+              </div>
             </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">99.8%</div>
-              <div className="text-xs text-muted-foreground">System Uptime</div>
+          
+          {/* Real-time Charts */}
+          <div className="space-y-6">
+            <RealTimeMetricsChart 
+              timeRange="24h"
+              refreshInterval={30000}
+              showLegend={true}
+              interactive={true}
+            />
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <RevenueTrendChart />
+              <StaffUtilizationChart />
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">142ms</div>
-              <div className="text-xs text-muted-foreground">Avg Response</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-purple-600">2,847</div>
-              <div className="text-xs text-muted-foreground">Active Users</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">23%</div>
-              <div className="text-xs text-muted-foreground">CPU Load</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-indigo-600">67%</div>
-              <div className="text-xs text-muted-foreground">Memory Usage</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">5</div>
-              <div className="text-xs text-muted-foreground">Active Alerts</div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <ServiceDistributionChart />
+              <ClientGrowthChart />
+              <div className="lg:col-span-1">
+                <FranchisePerformanceHeatmap />
+              </div>
             </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Enhanced System-wide Metrics */}
@@ -689,6 +726,14 @@ export default function SuperAdminDashboard() {
 
       {dashboardView === 'analytics' && (
         <div className="space-y-6">
+          {/* AI Insights Widget */}
+          <AIInsightsWidget 
+            variant="full"
+            showPredictions={true}
+            showRecommendations={true}
+            showInsights={true}
+          />
+          
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground flex items-center">
               <Brain className="h-5 w-5 mr-2 text-purple-600" />
