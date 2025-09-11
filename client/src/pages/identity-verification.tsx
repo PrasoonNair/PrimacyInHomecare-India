@@ -15,7 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   UserCheck, Shield, FileCheck, Camera, Upload, 
   Fingerprint, CreditCard, Building, AlertCircle, CheckCircle,
-  Clock, XCircle, FileText, User, BadgeCheck, Lock,
+  Clock, XCircle, FileText, User, Users, BadgeCheck, Lock,
   Download, Eye, RefreshCw, Search, ChevronRight
 } from "lucide-react";
 import { format } from "date-fns";
