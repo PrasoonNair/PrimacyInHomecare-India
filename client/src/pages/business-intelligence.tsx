@@ -11,7 +11,8 @@ import { Progress } from "@/components/ui/progress";
 import { 
   TrendingUp, TrendingDown, IndianRupee, Users, Building2,
   MapPin, Activity, Target, BarChart3, PieChart,
-  Download, Calendar, Eye, Brain, Lightbulb, Trophy
+  Download, Calendar, Eye, Brain, Lightbulb, Trophy,
+  AlertTriangle, Star, Clock
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -350,9 +351,9 @@ export default function BusinessIntelligence() {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(keyMetrics.ltv / keyMetrics.cac).toFixed(1)}x</div>
+            <div className="text-2xl font-bold">{(keyMetrics.ltv / keyMetrics.avgCAC).toFixed(1)}x</div>
             <p className="text-xs text-muted-foreground">
-              Healthy ratio (Target: >3x)
+              Healthy ratio (Target: {'>'}3x)
             </p>
           </CardContent>
         </Card>
@@ -365,7 +366,7 @@ export default function BusinessIntelligence() {
           <CardContent>
             <div className="text-2xl font-bold">{keyMetrics.nps}</div>
             <p className="text-xs text-muted-foreground">
-              Excellent (>70)
+              Excellent ({'>'}70)
             </p>
           </CardContent>
         </Card>
