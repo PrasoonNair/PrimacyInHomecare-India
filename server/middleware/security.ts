@@ -125,6 +125,20 @@ export const generalRateLimiter = rateLimit({
   message: 'Too many requests, please slow down',
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req: Request) => {
+    // Skip rate limiting for Vite/HMR assets in development
+    if (process.env.NODE_ENV === 'development' && req.method === 'GET') {
+      const path = req.path;
+      // Exempt Vite HMR and static assets
+      if (path.startsWith('/@vite') || 
+          path.startsWith('/__vite') ||
+          path.startsWith('/node_modules/') ||
+          /\.(js|css|map|png|jpg|jpeg|svg|ico|woff2?|ttf|eot)(\?.*)?$/.test(path)) {
+        return true;
+      }
+    }
+    return false;
+  }
 });
 
 export const strictRateLimiter = rateLimit({
