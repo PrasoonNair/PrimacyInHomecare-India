@@ -121,21 +121,14 @@ export const loginRateLimiter = rateLimit({
 
 export const generalRateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 100, // 100 requests per minute
+  max: process.env.NODE_ENV === 'development' ? 10000 : 100, // Much more lenient in development
   message: 'Too many requests, please slow down',
   standardHeaders: true,
   legacyHeaders: false,
   skip: (req: Request) => {
-    // Skip rate limiting for Vite/HMR assets in development
-    if (process.env.NODE_ENV === 'development' && req.method === 'GET') {
-      const path = req.path;
-      // Exempt Vite HMR and static assets
-      if (path.startsWith('/@vite') || 
-          path.startsWith('/__vite') ||
-          path.startsWith('/node_modules/') ||
-          /\.(js|css|map|png|jpg|jpeg|svg|ico|woff2?|ttf|eot)(\?.*)?$/.test(path)) {
-        return true;
-      }
+    // Skip rate limiting completely in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return true; // Skip all rate limiting in development
     }
     return false;
   }
@@ -143,10 +136,17 @@ export const generalRateLimiter = rateLimit({
 
 export const strictRateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 10, // 10 requests per minute for sensitive operations
+  max: process.env.NODE_ENV === 'development' ? 1000 : 10, // More lenient in development
   message: 'Rate limit exceeded for this operation',
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req: Request) => {
+    // Skip rate limiting in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
 });
 
 // Enhanced rate limiters for specific sensitive operations
