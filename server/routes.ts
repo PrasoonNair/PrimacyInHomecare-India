@@ -340,20 +340,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           clients = await getAllClients();
           break;
         case 'franchise-owner':
-          clients = await getClientsByFranchise(user.franchiseId);
+          clients = await getClientsByFranchise(user.franchiseId || '');
           break;
         case 'district-manager':
-          clients = await getClientsByDistrict(user.districtId);
+          clients = await getClientsByDistrict(user.districtId || '');
           break;
         case 'branch-manager':
         case 'care-coordinator':
-          clients = await getClientsByBranch(user.branchId);
+          clients = await getClientsByBranch(user.branchId || '');
           break;
         case 'caregiver':
           clients = await getAssignedClients(user.id);
           break;
         case 'family-member':
-          clients = await getFamilyClients(user.familyMemberId);
+          clients = await getFamilyClients(user.familyMemberId || '');
           break;
         default:
           return res.status(403).json({ error: 'Insufficient permissions' });
@@ -378,14 +378,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           rosters = await getAllRosters();
           break;
         case 'franchise-owner':
-          rosters = await getRostersByFranchise(user.franchiseId);
+          rosters = await getRostersByFranchise(user.franchiseId || '');
           break;
         case 'district-manager':
-          rosters = await getRostersByDistrict(user.districtId);
+          rosters = await getRostersByDistrict(user.districtId || '');
           break;
         case 'branch-manager':
         case 'care-coordinator':
-          rosters = await getRostersByBranch(user.branchId);
+          rosters = await getRostersByBranch(user.branchId || '');
           break;
         case 'caregiver':
           rosters = await getPersonalRosters(user.id);
@@ -788,7 +788,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Care Plan Management
   app.get("/api/clients/:clientId/care-plans", authenticateToken, async (req, res) => {
     try {
-      const carePlans = await storage.getCarePlans(req.params.clientId);
+      const clientId = req.params.clientId;
+      
+      // Enhanced client ID validation - handle both UUID and string formats
+      if (!clientId || clientId.trim() === '' || clientId === 'undefined' || clientId === 'null') {
+        return res.status(400).json({ error: "Invalid client ID provided" });
+      }
+      
+      const carePlans = await storage.getCarePlans(clientId);
       res.json(carePlans);
     } catch (error) {
       console.error("Get care plans error:", error);
@@ -1115,7 +1122,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/districts", authenticateToken, async (req, res) => {
     try {
       const { franchiseId } = req.query;
-      const districts = await storage.getDistricts(franchiseId as string);
+      // Handle empty string or undefined franchiseId to prevent UUID parsing errors
+      const validFranchiseId = franchiseId && String(franchiseId).trim() !== '' ? String(franchiseId) : undefined;
+      const districts = await storage.getDistricts(validFranchiseId);
       res.json(districts);
     } catch (error) {
       console.error("Get districts error:", error);
@@ -1126,7 +1135,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/branches", authenticateToken, async (req, res) => {
     try {
       const { districtId } = req.query;
-      const branches = await storage.getBranches(districtId as string);
+      // Handle empty string or undefined districtId to prevent UUID parsing errors
+      const validDistrictId = districtId && String(districtId).trim() !== '' ? String(districtId) : undefined;
+      const branches = await storage.getBranches(validDistrictId);
       res.json(branches);
     } catch (error) {
       console.error("Get branches error:", error);

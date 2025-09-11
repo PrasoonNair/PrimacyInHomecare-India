@@ -64,7 +64,12 @@ export const ROLES = {
       'view_district_reports',
       'manage_district_staff',
       'review_care_plans',
-      'view_district_analytics'
+      'view_district_analytics',
+      'manage_clients',
+      'view_assigned_clients',
+      'view_family_member_data',
+      'manage_rosters',
+      'view_rosters'
     ]
   },
   BRANCH_MANAGER: {

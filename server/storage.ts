@@ -745,17 +745,33 @@ export class DatabaseStorage implements IStorage {
 
   async createClient(client: InsertClient & { branchId: string, createdBy: string }): Promise<Client> {
     const clientCode = `C${Date.now().toString().slice(-6)}`;
+    const clientData = {
+      ...client,
+      clientCode,
+      identifiers: client.identifiers ? {
+        aadhaar: typeof client.identifiers === 'object' && client.identifiers && 'aadhaar' in client.identifiers ? String(client.identifiers.aadhaar) : undefined,
+        pan: typeof client.identifiers === 'object' && client.identifiers && 'pan' in client.identifiers ? String(client.identifiers.pan) : undefined
+      } : null
+    };
     const [newClient] = await db
       .insert(clients)
-      .values({ ...client, clientCode })
+      .values(clientData)
       .returning();
     return newClient;
   }
 
   async updateClient(id: string, updates: Partial<InsertClient>): Promise<Client> {
+    const updateData = {
+      ...updates,
+      updatedAt: new Date(),
+      identifiers: updates.identifiers ? {
+        aadhaar: typeof updates.identifiers === 'object' && updates.identifiers && 'aadhaar' in updates.identifiers ? String(updates.identifiers.aadhaar) : undefined,
+        pan: typeof updates.identifiers === 'object' && updates.identifiers && 'pan' in updates.identifiers ? String(updates.identifiers.pan) : undefined
+      } : null
+    };
     const [client] = await db
       .update(clients)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(clients.id, id))
       .returning();
     return client;
@@ -812,9 +828,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateEnquiry(id: string, updates: Partial<Enquiry>): Promise<Enquiry> {
+    const updateData = {
+      ...updates,
+      updatedAt: new Date()
+    };
     const [enquiry] = await db
       .update(enquiries)
-      .set(updates)
+      .set(updateData)
       .where(eq(enquiries.id, id))
       .returning();
     return enquiry;
@@ -826,15 +846,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCarePlans(clientId: string): Promise<CarePlan[]> {
-    return db.select().from(carePlans)
-      .where(eq(carePlans.clientId, clientId))
-      .orderBy(desc(carePlans.version));
+    // Handle invalid or non-UUID clientId to prevent UUID parsing errors
+    if (!clientId || clientId.trim() === '' || clientId === 'undefined' || clientId === 'null') {
+      console.log(`[UUID-VALIDATION] Invalid clientId provided: "${clientId}"`);
+      return [];
+    }
+    
+    // Enhanced UUID validation - For demo data that uses string IDs like "client-1", return empty array
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(clientId)) {
+      console.log(`[UUID-VALIDATION] Non-UUID clientId "${clientId}" - returning empty array to prevent database error`);
+      return [];
+    }
+    
+    try {
+      return await db.select().from(carePlans)
+        .where(eq(carePlans.clientId, clientId))
+        .orderBy(desc(carePlans.version));
+    } catch (error) {
+      console.error(`[UUID-ERROR] Database error for clientId "${clientId}":`, error);
+      return [];
+    }
   }
 
   async createCarePlan(carePlan: InsertCarePlan & { createdBy: string }): Promise<CarePlan> {
+    const carePlanData = {
+      ...carePlan,
+      goals: Array.isArray(carePlan.goals) ? carePlan.goals : [],
+      services: Array.isArray(carePlan.services) ? carePlan.services : []
+    };
     const [newCarePlan] = await db
       .insert(carePlans)
-      .values(carePlan)
+      .values(carePlanData)
       .returning();
     return newCarePlan;
   }
@@ -999,9 +1042,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCareNote(note: InsertCareNote & { authorId: string }): Promise<CareNote> {
+    const noteData = {
+      ...note,
+      goalsTags: Array.isArray(note.goalsTags) ? note.goalsTags : null,
+      attachments: note.attachments && typeof note.attachments === 'object' ? note.attachments : null
+    };
     const [newNote] = await db
       .insert(careNotes)
-      .values(note)
+      .values(noteData)
       .returning();
     return newNote;
   }
@@ -1038,7 +1086,7 @@ export class DatabaseStorage implements IStorage {
         createdAt: incidents.createdAt,
         updatedAt: incidents.updatedAt,
         client: clients,
-        reportedBy: users
+        reporter: users
       })
       .from(incidents)
       .innerJoin(clients, eq(incidents.clientId, clients.id))
@@ -1048,17 +1096,26 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createIncident(incident: InsertIncident & { reportedBy: string }): Promise<Incident> {
+    const incidentData = {
+      ...incident,
+      immediateActions: Array.isArray(incident.immediateActions) ? incident.immediateActions : []
+    };
     const [newIncident] = await db
       .insert(incidents)
-      .values(incident)
+      .values(incidentData)
       .returning();
     return newIncident;
   }
 
   async updateIncident(id: string, updates: Partial<Incident>): Promise<Incident> {
+    const updateData = {
+      ...updates,
+      updatedAt: new Date(),
+      immediateActions: Array.isArray(updates.immediateActions) ? updates.immediateActions : updates.immediateActions
+    };
     const [incident] = await db
       .update(incidents)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(incidents.id, id))
       .returning();
     return incident;
@@ -1070,6 +1127,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getStaffByBranch(branchId: string): Promise<any[]> {
+    // Handle empty string or null branchId to prevent UUID parsing errors
+    if (!branchId || branchId.trim() === '') {
+      return [];
+    }
+    
     return db
       .select({
         id: staff.id,
@@ -1285,7 +1347,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBranches(districtId?: string): Promise<Branch[]> {
-    if (districtId) {
+    // Handle empty string or invalid districtId to prevent UUID parsing errors
+    if (districtId && districtId.trim() !== '') {
       return db.select().from(branches).where(eq(branches.districtId, districtId));
     }
     return db.select().from(branches);
@@ -1297,7 +1360,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDistricts(franchiseId?: string): Promise<District[]> {
-    if (franchiseId) {
+    // Handle empty string or invalid franchiseId to prevent UUID parsing errors
+    if (franchiseId && franchiseId.trim() !== '') {
       return db.select().from(districts).where(eq(districts.franchiseId, franchiseId));
     }
     return db.select().from(districts);
@@ -1529,17 +1593,17 @@ export class DatabaseStorage implements IStorage {
     await db.insert(consents).values({
       clientId,
       type,
-      status: "pending",
-      requestedAt: new Date()
+      content: `Consent request for ${type}`,
+      isGiven: false,
+      createdAt: new Date()
     });
   }
 
   async recordConsent(clientId: string, type: string, signed: boolean): Promise<void> {
     await db.update(consents)
       .set({ 
-        status: signed ? "signed" : "declined",
-        signedAt: signed ? new Date() : null,
-        updatedAt: new Date()
+        isGiven: signed,
+        signedAt: signed ? new Date() : null
       })
       .where(and(
         eq(consents.clientId, clientId),
