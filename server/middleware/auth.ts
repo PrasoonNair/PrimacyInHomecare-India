@@ -181,7 +181,7 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
     }
 
     // CRITICAL SECURITY: No token or demo token handling
-    if (!token || token === 'test-token-auto-login') {
+    if (!token || token === 'test-token-auto-login' || token === 'demo-token') {
       // ONLY allow demo mode when explicitly enabled via DEMO_MODE=true
       if (isDemoMode) {
         const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
@@ -197,7 +197,25 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
       }
     }
 
-    // Verify JWT token (only reached for real tokens)
+    // Validate JWT token format before verification
+    // JWT tokens have 3 parts separated by dots: header.payload.signature
+    const tokenParts = token.split('.');
+    if (tokenParts.length !== 3) {
+      // Invalid token format - not a proper JWT
+      if (isDemoMode) {
+        const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
+        const demoUser = getDemoUser(demoRole);
+        req.user = demoUser;
+        return next();
+      } else {
+        return res.status(401).json({ 
+          error: 'Invalid token format', 
+          code: 'INVALID_TOKEN_FORMAT' 
+        });
+      }
+    }
+
+    // Verify JWT token (only reached for valid format tokens)
     const decoded = jwt.verify(token, getJwtSecret()) as any;
     
     // Fetch user from database with role and permissions

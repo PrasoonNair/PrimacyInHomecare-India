@@ -89,6 +89,22 @@ export default function ClientManagement() {
   const [showPredictiveAnalytics, setShowPredictiveAnalytics] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Form state for new client
+  const [newClientData, setNewClientData] = useState({
+    fullName: '',
+    dateOfBirth: '',
+    phone: '',
+    email: '',
+    address: '',
+    postcode: '',
+    carePackage: '',
+    emergencyContact: '',
+    emergencyPhone: '',
+    preferences: '',
+    gender: 'other',
+    branchId: 'branch-1' // Default branch
+  });
 
   // Fetch enhanced client metrics
   const { data: metrics = {
@@ -194,6 +210,74 @@ export default function ClientManagement() {
       });
     }
   });
+
+  // Create client mutation
+  const createClientMutation = useMutation({
+    mutationFn: async (clientData: any) => {
+      const response = await fetch('/api/clients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(clientData)
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create client');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/clients/advanced"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/clients/metrics"] });
+      toast({
+        title: "Success",
+        description: "New client has been successfully added."
+      });
+      setShowAddModal(false);
+      // Reset form
+      setNewClientData({
+        fullName: '',
+        dateOfBirth: '',
+        phone: '',
+        email: '',
+        address: '',
+        postcode: '',
+        carePackage: '',
+        emergencyContact: '',
+        emergencyPhone: '',
+        preferences: '',
+        gender: 'other',
+        branchId: 'branch-1'
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to add client. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle form submission
+  const handleAddClient = () => {
+    // Basic validation
+    if (!newClientData.fullName || !newClientData.dateOfBirth || !newClientData.phone || 
+        !newClientData.address || !newClientData.postcode || !newClientData.emergencyContact || 
+        !newClientData.emergencyPhone) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Submit the form
+    createClientMutation.mutate(newClientData);
+  };
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -982,38 +1066,80 @@ export default function ClientManagement() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="fullName">Full Name *</Label>
-                <Input id="fullName" placeholder="Enter client name" required data-testid="input-client-name" />
+                <Input 
+                  id="fullName" 
+                  placeholder="Enter client name" 
+                  required 
+                  value={newClientData.fullName}
+                  onChange={(e) => setNewClientData({...newClientData, fullName: e.target.value})}
+                  data-testid="input-client-name" 
+                />
               </div>
               <div>
                 <Label htmlFor="dateOfBirth">Date of Birth *</Label>
-                <Input id="dateOfBirth" type="date" required data-testid="input-client-dob" />
+                <Input 
+                  id="dateOfBirth" 
+                  type="date" 
+                  required 
+                  value={newClientData.dateOfBirth}
+                  onChange={(e) => setNewClientData({...newClientData, dateOfBirth: e.target.value})}
+                  data-testid="input-client-dob" 
+                />
               </div>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="phone">Phone Number *</Label>
-                <Input id="phone" placeholder="+91 98765 43210" required data-testid="input-client-phone" />
+                <Input 
+                  id="phone" 
+                  placeholder="+91 98765 43210" 
+                  required 
+                  value={newClientData.phone}
+                  onChange={(e) => setNewClientData({...newClientData, phone: e.target.value})}
+                  data-testid="input-client-phone" 
+                />
               </div>
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="client@example.com" data-testid="input-client-email" />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="client@example.com" 
+                  value={newClientData.email}
+                  onChange={(e) => setNewClientData({...newClientData, email: e.target.value})}
+                  data-testid="input-client-email" 
+                />
               </div>
             </div>
             
             <div>
               <Label htmlFor="address">Address *</Label>
-              <Textarea id="address" placeholder="Street address, City, State" required data-testid="textarea-client-address" />
+              <Textarea 
+                id="address" 
+                placeholder="Street address, City, State" 
+                required 
+                value={newClientData.address}
+                onChange={(e) => setNewClientData({...newClientData, address: e.target.value})}
+                data-testid="textarea-client-address" 
+              />
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="postcode">Postcode *</Label>
-                <Input id="postcode" placeholder="400001" required data-testid="input-client-postcode" />
+                <Input 
+                  id="postcode" 
+                  placeholder="400001" 
+                  required 
+                  value={newClientData.postcode}
+                  onChange={(e) => setNewClientData({...newClientData, postcode: e.target.value})}
+                  data-testid="input-client-postcode" 
+                />
               </div>
               <div>
                 <Label htmlFor="carePackage">Care Package</Label>
-                <Select>
+                <Select value={newClientData.carePackage} onValueChange={(value) => setNewClientData({...newClientData, carePackage: value})}>
                   <SelectTrigger id="carePackage" data-testid="select-care-package">
                     <SelectValue placeholder="Select package" />
                   </SelectTrigger>
@@ -1030,32 +1156,70 @@ export default function ClientManagement() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="emergencyContact">Emergency Contact *</Label>
-                <Input id="emergencyContact" placeholder="Contact name" required data-testid="input-emergency-contact" />
+                <Input 
+                  id="emergencyContact" 
+                  placeholder="Contact name" 
+                  required 
+                  value={newClientData.emergencyContact}
+                  onChange={(e) => setNewClientData({...newClientData, emergencyContact: e.target.value})}
+                  data-testid="input-emergency-contact" 
+                />
               </div>
               <div>
                 <Label htmlFor="emergencyPhone">Emergency Phone *</Label>
-                <Input id="emergencyPhone" placeholder="+91 98765 43210" required data-testid="input-emergency-phone" />
+                <Input 
+                  id="emergencyPhone" 
+                  placeholder="+91 98765 43210" 
+                  required 
+                  value={newClientData.emergencyPhone}
+                  onChange={(e) => setNewClientData({...newClientData, emergencyPhone: e.target.value})}
+                  data-testid="input-emergency-phone" 
+                />
               </div>
             </div>
             
             <div>
               <Label htmlFor="preferences">Dietary/Cultural Preferences</Label>
-              <Textarea id="preferences" placeholder="Vegetarian, Jain, language preferences, etc." data-testid="textarea-preferences" />
+              <Textarea 
+                id="preferences" 
+                placeholder="Vegetarian, Jain, language preferences, etc." 
+                value={newClientData.preferences}
+                onChange={(e) => setNewClientData({...newClientData, preferences: e.target.value})}
+                data-testid="textarea-preferences" 
+              />
             </div>
             
             <div className="flex justify-end space-x-2 pt-4">
-              <Button variant="outline" onClick={() => setShowAddModal(false)} data-testid="button-cancel-add-client">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setShowAddModal(false);
+                  // Reset form
+                  setNewClientData({
+                    fullName: '',
+                    dateOfBirth: '',
+                    phone: '',
+                    email: '',
+                    address: '',
+                    postcode: '',
+                    carePackage: '',
+                    emergencyContact: '',
+                    emergencyPhone: '',
+                    preferences: '',
+                    gender: 'other',
+                    branchId: 'branch-1'
+                  });
+                }} 
+                data-testid="button-cancel-add-client"
+              >
                 Cancel
               </Button>
-              <Button onClick={() => {
-                // TODO: Add client creation logic
-                toast({
-                  title: "Client Added",
-                  description: "New client has been successfully added."
-                });
-                setShowAddModal(false);
-              }} data-testid="button-submit-add-client">
-                Add Client
+              <Button 
+                onClick={handleAddClient} 
+                disabled={createClientMutation.isPending}
+                data-testid="button-submit-add-client"
+              >
+                {createClientMutation.isPending ? 'Adding...' : 'Add Client'}
               </Button>
             </div>
           </div>

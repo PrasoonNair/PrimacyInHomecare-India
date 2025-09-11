@@ -101,6 +101,25 @@ export default function StaffManagement() {
   const [dateRange, setDateRange] = useState('30days');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Form state for new staff member
+  const [newStaffData, setNewStaffData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    address: '',
+    dateOfJoining: '',
+    role: '',
+    department: '',
+    specializations: '',
+    certifications: '',
+    emergencyContactName: '',
+    emergencyContactPhone: '',
+    emergencyContactRelation: '',
+    medicalExpiryDate: '',
+    branchId: 'branch-1'
+  });
 
   // Fetch staff metrics
   const { data: metrics = {
@@ -169,6 +188,87 @@ export default function StaffManagement() {
       });
     }
   });
+
+  // Create staff mutation
+  const createStaffMutation = useMutation({
+    mutationFn: async (staffData: any) => {
+      const response = await fetch('/api/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(staffData)
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to add staff member');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/staff/advanced"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/staff/metrics"] });
+      toast({
+        title: "Success",
+        description: "New staff member has been successfully added."
+      });
+      setShowAddModal(false);
+      // Reset form
+      setNewStaffData({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        address: '',
+        dateOfJoining: '',
+        role: '',
+        department: '',
+        specializations: '',
+        certifications: '',
+        emergencyContactName: '',
+        emergencyContactPhone: '',
+        emergencyContactRelation: '',
+        medicalExpiryDate: '',
+        branchId: 'branch-1'
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to add staff member. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handle form submission
+  const handleAddStaff = () => {
+    // Basic validation
+    if (!newStaffData.firstName || !newStaffData.lastName || !newStaffData.email || 
+        !newStaffData.phone || !newStaffData.dateOfJoining || !newStaffData.role || 
+        !newStaffData.department || !newStaffData.emergencyContactName || 
+        !newStaffData.emergencyContactPhone) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Format data for submission
+    const formattedData = {
+      ...newStaffData,
+      fullName: `${newStaffData.firstName} ${newStaffData.lastName}`,
+      specializations: newStaffData.specializations.split(',').map(s => s.trim()).filter(Boolean),
+      certifications: newStaffData.certifications.split(',').map(c => c.trim()).filter(Boolean),
+      status: 'active'
+    };
+
+    // Submit the form
+    createStaffMutation.mutate(formattedData);
+  };
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -847,6 +947,234 @@ export default function StaffManagement() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Add Staff Modal */}
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Add New Staff Member</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="firstName">First Name *</Label>
+                <Input 
+                  id="firstName" 
+                  placeholder="First name" 
+                  required 
+                  value={newStaffData.firstName}
+                  onChange={(e) => setNewStaffData({...newStaffData, firstName: e.target.value})}
+                  data-testid="input-staff-first-name" 
+                />
+              </div>
+              <div>
+                <Label htmlFor="lastName">Last Name *</Label>
+                <Input 
+                  id="lastName" 
+                  placeholder="Last name" 
+                  required 
+                  value={newStaffData.lastName}
+                  onChange={(e) => setNewStaffData({...newStaffData, lastName: e.target.value})}
+                  data-testid="input-staff-last-name" 
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="email">Email *</Label>
+                <Input 
+                  id="email" 
+                  type="email"
+                  placeholder="staff@example.com" 
+                  required 
+                  value={newStaffData.email}
+                  onChange={(e) => setNewStaffData({...newStaffData, email: e.target.value})}
+                  data-testid="input-staff-email" 
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone">Phone Number *</Label>
+                <Input 
+                  id="phone" 
+                  placeholder="+91 98765 43210" 
+                  required 
+                  value={newStaffData.phone}
+                  onChange={(e) => setNewStaffData({...newStaffData, phone: e.target.value})}
+                  data-testid="input-staff-phone" 
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="address">Address</Label>
+              <Textarea 
+                id="address" 
+                placeholder="Street address, City, State" 
+                value={newStaffData.address}
+                onChange={(e) => setNewStaffData({...newStaffData, address: e.target.value})}
+                data-testid="textarea-staff-address" 
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="dateOfJoining">Date of Joining *</Label>
+                <Input 
+                  id="dateOfJoining" 
+                  type="date" 
+                  required 
+                  value={newStaffData.dateOfJoining}
+                  onChange={(e) => setNewStaffData({...newStaffData, dateOfJoining: e.target.value})}
+                  data-testid="input-staff-doj" 
+                />
+              </div>
+              <div>
+                <Label htmlFor="role">Role *</Label>
+                <Select value={newStaffData.role} onValueChange={(value) => setNewStaffData({...newStaffData, role: value})}>
+                  <SelectTrigger id="role" data-testid="select-staff-role">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="nurse">Nurse</SelectItem>
+                    <SelectItem value="caregiver">Caregiver</SelectItem>
+                    <SelectItem value="coordinator">Care Coordinator</SelectItem>
+                    <SelectItem value="doctor">Doctor</SelectItem>
+                    <SelectItem value="therapist">Therapist</SelectItem>
+                    <SelectItem value="admin">Administrator</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="department">Department *</Label>
+                <Select value={newStaffData.department} onValueChange={(value) => setNewStaffData({...newStaffData, department: value})}>
+                  <SelectTrigger id="department" data-testid="select-staff-department">
+                    <SelectValue placeholder="Select department" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="nursing">Nursing</SelectItem>
+                    <SelectItem value="care">Care Services</SelectItem>
+                    <SelectItem value="therapy">Therapy</SelectItem>
+                    <SelectItem value="medical">Medical</SelectItem>
+                    <SelectItem value="operations">Operations</SelectItem>
+                    <SelectItem value="admin">Administration</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="medicalExpiryDate">Medical Certificate Expiry</Label>
+                <Input 
+                  id="medicalExpiryDate" 
+                  type="date" 
+                  value={newStaffData.medicalExpiryDate}
+                  onChange={(e) => setNewStaffData({...newStaffData, medicalExpiryDate: e.target.value})}
+                  data-testid="input-medical-expiry" 
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="specializations">Specializations</Label>
+              <Textarea 
+                id="specializations" 
+                placeholder="Geriatric care, Dementia care, Wound care (comma-separated)" 
+                value={newStaffData.specializations}
+                onChange={(e) => setNewStaffData({...newStaffData, specializations: e.target.value})}
+                data-testid="textarea-specializations" 
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="certifications">Certifications</Label>
+              <Textarea 
+                id="certifications" 
+                placeholder="RN, BLS, ACLS (comma-separated)" 
+                value={newStaffData.certifications}
+                onChange={(e) => setNewStaffData({...newStaffData, certifications: e.target.value})}
+                data-testid="textarea-certifications" 
+              />
+            </div>
+            
+            <Separator />
+            
+            <h3 className="font-semibold">Emergency Contact</h3>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="emergencyContactName">Contact Name *</Label>
+                <Input 
+                  id="emergencyContactName" 
+                  placeholder="Emergency contact name" 
+                  required 
+                  value={newStaffData.emergencyContactName}
+                  onChange={(e) => setNewStaffData({...newStaffData, emergencyContactName: e.target.value})}
+                  data-testid="input-emergency-name" 
+                />
+              </div>
+              <div>
+                <Label htmlFor="emergencyContactPhone">Contact Phone *</Label>
+                <Input 
+                  id="emergencyContactPhone" 
+                  placeholder="+91 98765 43210" 
+                  required 
+                  value={newStaffData.emergencyContactPhone}
+                  onChange={(e) => setNewStaffData({...newStaffData, emergencyContactPhone: e.target.value})}
+                  data-testid="input-emergency-phone" 
+                />
+              </div>
+              <div>
+                <Label htmlFor="emergencyContactRelation">Relationship</Label>
+                <Input 
+                  id="emergencyContactRelation" 
+                  placeholder="Spouse, Parent, etc." 
+                  value={newStaffData.emergencyContactRelation}
+                  onChange={(e) => setNewStaffData({...newStaffData, emergencyContactRelation: e.target.value})}
+                  data-testid="input-emergency-relation" 
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setShowAddModal(false);
+                  // Reset form
+                  setNewStaffData({
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    phone: '',
+                    address: '',
+                    dateOfJoining: '',
+                    role: '',
+                    department: '',
+                    specializations: '',
+                    certifications: '',
+                    emergencyContactName: '',
+                    emergencyContactPhone: '',
+                    emergencyContactRelation: '',
+                    medicalExpiryDate: '',
+                    branchId: 'branch-1'
+                  });
+                }} 
+                data-testid="button-cancel-add-staff"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleAddStaff} 
+                disabled={createStaffMutation.isPending}
+                data-testid="button-submit-add-staff"
+              >
+                {createStaffMutation.isPending ? 'Adding...' : 'Add Staff Member'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
