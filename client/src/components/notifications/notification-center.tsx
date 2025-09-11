@@ -20,17 +20,17 @@ export interface Notification {
 }
 
 const notificationIcons = {
-  info: <Info className="h-4 w-4 text-blue-500" />,
-  warning: <AlertTriangle className="h-4 w-4 text-yellow-500" />,
-  critical: <AlertCircle className="h-4 w-4 text-red-500" />,
-  success: <CheckCircle className="h-4 w-4 text-green-500" />
+  info: <Info className="h-4 w-4 text-primary" />,
+  warning: <AlertTriangle className="h-4 w-4 text-orange-500" />,
+  critical: <AlertCircle className="h-4 w-4 text-destructive" />,
+  success: <CheckCircle className="h-4 w-4 text-accent" />
 };
 
 const notificationColors = {
-  info: "border-blue-200 bg-blue-50",
-  warning: "border-yellow-200 bg-yellow-50",
-  critical: "border-red-200 bg-red-50 animate-pulse",
-  success: "border-green-200 bg-green-50"
+  info: "bg-primary/10 border border-primary/20",
+  warning: "bg-orange-50 border border-orange-200",
+  critical: "bg-destructive/10 border border-destructive/20 pulse-glow",
+  success: "bg-accent/10 border border-accent/20"
 };
 
 export function NotificationCenter() {
@@ -129,33 +129,34 @@ export function NotificationCenter() {
         <Button 
           variant="ghost" 
           size="icon" 
-          className="relative"
+          className="relative hover:bg-accent/50 transition-all duration-200 rounded-xl interactive"
           data-testid="button-notifications"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <Badge 
-              className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center"
+              className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center pulse-glow rounded-full shadow-lg"
               variant="destructive"
             >
-              {unreadCount}
+              {unreadCount > 9 ? '9+' : unreadCount}
             </Badge>
           )}
         </Button>
       </PopoverTrigger>
       <PopoverContent 
-        className="w-96 p-0" 
+        className="w-96 p-0 healthcare-card border-border/20 shadow-xl" 
         align="end"
         data-testid="notification-panel"
       >
-        <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="font-semibold">Notifications</h3>
+        <div className="flex items-center justify-between p-6 border-b border-border/20 bg-gradient-to-r from-primary/5 to-secondary/5">
+          <h3 className="font-semibold text-lg">Notifications</h3>
           <div className="flex gap-2">
             {unreadCount > 0 && (
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={markAllAsRead}
+                className="text-xs hover:bg-accent/50 rounded-lg"
                 data-testid="button-mark-all-read"
               >
                 Mark all read
@@ -175,14 +176,14 @@ export function NotificationCenter() {
                 <div
                   key={notification.id}
                   className={cn(
-                    "p-4 hover:bg-accent transition-colors",
-                    !notification.read && "bg-accent/50"
+                    `notification-item ${notification.type} interactive cursor-pointer transition-all duration-200`,
+                    !notification.read && "border-l-4"
                   )}
                   onClick={() => markAsRead(notification.id)}
                 >
                   <div className="flex items-start gap-3">
                     <div className={cn(
-                      "p-2 rounded-lg",
+                      "p-2.5 rounded-xl transition-all duration-200",
                       notificationColors[notification.type]
                     )}>
                       {notificationIcons[notification.type]}
