@@ -1748,7 +1748,7 @@ const insertEmailAccountSchema = createInsertSchema(emailAccounts).omit({ id: tr
 const insertEmailMessageSchema = createInsertSchema(emailMessages).omit({ id: true, createdAt: true, updatedAt: true });
 const insertEmailAttachmentSchema = createInsertSchema(emailAttachments).omit({ id: true, createdAt: true });
 const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({ id: true, createdAt: true, updatedAt: true });
-const insertEmailAuditLogSchema = createInsertSchema(emailAuditLog).omit({ id: true, timestamp: true });
+const insertEmailAuditLogSchema = createInsertSchema(emailAuditLog).omit({ id: true });
 
 export type EmailAccount = typeof emailAccounts.$inferSelect;
 export type InsertEmailAccount = z.infer<typeof insertEmailAccountSchema>;
@@ -2106,7 +2106,7 @@ export const accounts = pgTable("accounts", {
   // Relationship fields
   ownerId: uuid("owner_id").references(() => users.id),
   franchiseId: uuid("franchise_id").references(() => franchises.id),
-  parentAccountId: uuid("parent_account_id").references(() => accounts.id),
+  parentAccountId: uuid("parent_account_id").references((): any => accounts.id),
   
   // Health and engagement
   healthScore: integer("health_score").default(50), // 0-100
@@ -2694,7 +2694,7 @@ export const salesTasks = pgTable("sales_tasks", {
   // Results
   outcome: text("outcome"),
   outcomeNotes: text("outcome_notes"),
-  nextTaskId: uuid("next_task_id").references(() => salesTasks.id), // Chained tasks
+  nextTaskId: uuid("next_task_id").references((): any => salesTasks.id), // Chained tasks
   
   // Reminders
   reminderAt: timestamp("reminder_at"),
@@ -2718,45 +2718,67 @@ export const salesTasks = pgTable("sales_tasks", {
   slaIdx: index("sales_task_sla_idx").on(table.slaBreached)
 }));
 
+// Create proper insert schemas for recruitment tables
+const insertRefereeSchema = createInsertSchema(referees).omit({ id: true, createdAt: true, updatedAt: true });
+const insertOnboardingTaskSchema = createInsertSchema(onboardingTasks).omit({ id: true, createdAt: true, updatedAt: true });
+const insertInductionModuleSchema = createInsertSchema(inductionModules).omit({ id: true, createdAt: true, updatedAt: true });
+const insertInductionAttemptSchema = createInsertSchema(inductionAttempts).omit({ id: true, createdAt: true });
+const insertRecruitmentMessageSchema = createInsertSchema(recruitmentMessages).omit({ id: true, createdAt: true });
+const insertRecruitmentAuditLogSchema = createInsertSchema(recruitmentAuditLog).omit({ id: true });
+
+// Create proper insert schemas for sales & marketing tables
+const insertPackageSchema = createInsertSchema(packages).omit({ id: true, createdAt: true, updatedAt: true });
+const insertCampaignSchema = createInsertSchema(campaigns).omit({ id: true, createdAt: true, updatedAt: true });
+const insertAccountSchema = createInsertSchema(accounts).omit({ id: true, createdAt: true, updatedAt: true });
+const insertContactSchema = createInsertSchema(contacts).omit({ id: true, createdAt: true, updatedAt: true });
+const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true, updatedAt: true });
+const insertOpportunitySchema = createInsertSchema(opportunities).omit({ id: true, createdAt: true, updatedAt: true });
+const insertActivitySchema = createInsertSchema(activities).omit({ id: true, createdAt: true });
+const insertProposalSchema = createInsertSchema(proposals).omit({ id: true, createdAt: true, updatedAt: true });
+const insertContractSchema = createInsertSchema(contracts).omit({ id: true, createdAt: true, updatedAt: true });
+const insertSalesInvoiceSchema = createInsertSchema(salesInvoices).omit({ id: true, createdAt: true, updatedAt: true });
+const insertReferralSchema = createInsertSchema(referrals).omit({ id: true, createdAt: true, updatedAt: true });
+const insertSalesTaskSchema = createInsertSchema(salesTasks).omit({ id: true, createdAt: true, updatedAt: true });
+
 // Additional Recruitment & Hiring Types (new tables only)
 export type Referee = typeof referees.$inferSelect;
-export type InsertReferee = z.infer<typeof createInsertSchema<typeof referees>>;
+export type InsertReferee = z.infer<typeof insertRefereeSchema>;
 export type OnboardingTask = typeof onboardingTasks.$inferSelect;
-export type InsertOnboardingTask = z.infer<typeof createInsertSchema<typeof onboardingTasks>>;
+export type InsertOnboardingTask = z.infer<typeof insertOnboardingTaskSchema>;
 export type InductionModule = typeof inductionModules.$inferSelect;
-export type InsertInductionModule = z.infer<typeof createInsertSchema<typeof inductionModules>>;
+export type InsertInductionModule = z.infer<typeof insertInductionModuleSchema>;
 export type InductionAttempt = typeof inductionAttempts.$inferSelect;
-export type InsertInductionAttempt = z.infer<typeof createInsertSchema<typeof inductionAttempts>>;
+export type InsertInductionAttempt = z.infer<typeof insertInductionAttemptSchema>;
 export type RecruitmentMessage = typeof recruitmentMessages.$inferSelect;
-export type InsertRecruitmentMessage = z.infer<typeof createInsertSchema<typeof recruitmentMessages>>;
+export type InsertRecruitmentMessage = z.infer<typeof insertRecruitmentMessageSchema>;
 export type RecruitmentAuditLog = typeof recruitmentAuditLog.$inferSelect;
-export type InsertRecruitmentAuditLog = z.infer<typeof createInsertSchema<typeof recruitmentAuditLog>>;
+export type InsertRecruitmentAuditLog = z.infer<typeof insertRecruitmentAuditLogSchema>;
 
 // Sales & Marketing CRM Types
 export type Package = typeof packages.$inferSelect;
-export type InsertPackage = z.infer<typeof createInsertSchema<typeof packages>>;
+export type InsertPackage = z.infer<typeof insertPackageSchema>;
 export type Campaign = typeof campaigns.$inferSelect;
-export type InsertCampaign = z.infer<typeof createInsertSchema<typeof campaigns>>;
+export type InsertCampaign = z.infer<typeof insertCampaignSchema>;
 export type Account = typeof accounts.$inferSelect;
-export type InsertAccount = z.infer<typeof createInsertSchema<typeof accounts>>;
+export type InsertAccount = z.infer<typeof insertAccountSchema>;
 export type Contact = typeof contacts.$inferSelect;
-export type InsertContact = z.infer<typeof createInsertSchema<typeof contacts>>;
+export type InsertContact = z.infer<typeof insertContactSchema>;
 export type Lead = typeof leads.$inferSelect;
-export type InsertLead = z.infer<typeof createInsertSchema<typeof leads>>;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Opportunity = typeof opportunities.$inferSelect;
-export type InsertOpportunity = z.infer<typeof createInsertSchema<typeof opportunities>>;
+export type InsertOpportunity = z.infer<typeof insertOpportunitySchema>;
 export type Activity = typeof activities.$inferSelect;
-export type InsertActivity = z.infer<typeof createInsertSchema<typeof activities>>;
+export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Proposal = typeof proposals.$inferSelect;
-export type InsertProposal = z.infer<typeof createInsertSchema<typeof proposals>>;
+export type InsertProposal = z.infer<typeof insertProposalSchema>;
 export type Contract = typeof contracts.$inferSelect;
-export type InsertContract = z.infer<typeof createInsertSchema<typeof contracts>>;
+export type InsertContract = z.infer<typeof insertContractSchema>;
 export type SalesInvoice = typeof salesInvoices.$inferSelect;
-export type InsertSalesInvoice = z.infer<typeof createInsertSchema<typeof salesInvoices>>;
+export type InsertSalesInvoice = z.infer<typeof insertSalesInvoiceSchema>;
 export type Referral = typeof referrals.$inferSelect;
-export type InsertReferral = z.infer<typeof createInsertSchema<typeof referrals>>;
+export type InsertReferral = z.infer<typeof insertReferralSchema>;
 export type SalesTask = typeof salesTasks.$inferSelect;
-export type InsertSalesTask = z.infer<typeof createInsertSchema<typeof salesTasks>>;
+export type InsertSalesTask = z.infer<typeof insertSalesTaskSchema>;
 
 // Finance Department Module - Indian CMS
 
@@ -3238,41 +3260,61 @@ export const assessmentCarePlans = pgTable("assessment_care_plans", {
   statusIdx: index("assessment_care_plan_status_idx").on(table.status)
 }));
 
+// Create proper insert schemas for assessment department tables
+const insertClientAssessmentSchema = createInsertSchema(clientAssessments).omit({ id: true, createdAt: true, updatedAt: true });
+const insertAssessmentMedicalConditionSchema = createInsertSchema(assessmentMedicalConditions).omit({ id: true, createdAt: true });
+const insertAssessmentFunctionalSchema = createInsertSchema(assessmentFunctional).omit({ id: true, createdAt: true });
+const insertAssessmentRiskSchema = createInsertSchema(assessmentRisks).omit({ id: true, createdAt: true });
+const insertAssessmentCareNoteSchema = createInsertSchema(assessmentCareNotes).omit({ id: true, createdAt: true });
+const insertAssessmentCarePlanSchema = createInsertSchema(assessmentCarePlans).omit({ id: true, createdAt: true, updatedAt: true });
+
 // Assessment Department Types
 export type ClientAssessment = typeof clientAssessments.$inferSelect;
-export type InsertClientAssessment = z.infer<typeof createInsertSchema<typeof clientAssessments>>;
+export type InsertClientAssessment = z.infer<typeof insertClientAssessmentSchema>;
 export type AssessmentMedicalCondition = typeof assessmentMedicalConditions.$inferSelect;
-export type InsertAssessmentMedicalCondition = z.infer<typeof createInsertSchema<typeof assessmentMedicalConditions>>;
+export type InsertAssessmentMedicalCondition = z.infer<typeof insertAssessmentMedicalConditionSchema>;
 export type AssessmentFunctional = typeof assessmentFunctional.$inferSelect;
-export type InsertAssessmentFunctional = z.infer<typeof createInsertSchema<typeof assessmentFunctional>>;
+export type InsertAssessmentFunctional = z.infer<typeof insertAssessmentFunctionalSchema>;
 export type AssessmentRisk = typeof assessmentRisks.$inferSelect;
-export type InsertAssessmentRisk = z.infer<typeof createInsertSchema<typeof assessmentRisks>>;
+export type InsertAssessmentRisk = z.infer<typeof insertAssessmentRiskSchema>;
 export type AssessmentCareNote = typeof assessmentCareNotes.$inferSelect;
-export type InsertAssessmentCareNote = z.infer<typeof createInsertSchema<typeof assessmentCareNotes>>;
+export type InsertAssessmentCareNote = z.infer<typeof insertAssessmentCareNoteSchema>;
 export type AssessmentCarePlan = typeof assessmentCarePlans.$inferSelect;
-export type InsertAssessmentCarePlan = z.infer<typeof createInsertSchema<typeof assessmentCarePlans>>;
+export type InsertAssessmentCarePlan = z.infer<typeof insertAssessmentCarePlanSchema>;
+
+// Create proper insert schemas for finance department tables
+const insertFinanceClientSchema = createInsertSchema(financeClients).omit({ id: true, createdAt: true, updatedAt: true });
+const insertServiceRecordSchema = createInsertSchema(serviceRecords).omit({ id: true, createdAt: true });
+const insertFinanceInvoiceSchema = createInsertSchema(financeInvoices).omit({ id: true, createdAt: true, updatedAt: true });
+const insertPayrollTimesheetSchema = createInsertSchema(payrollTimesheets).omit({ id: true, createdAt: true });
+const insertPayrollRunSchema = createInsertSchema(payrollRuns).omit({ id: true, createdAt: true });
+const insertPayrollEntrySchema = createInsertSchema(payrollEntries).omit({ id: true, createdAt: true });
+const insertComplianceRecordSchema = createInsertSchema(complianceRecords).omit({ id: true, createdAt: true, updatedAt: true });
+const insertFinanceAuditLogSchema = createInsertSchema(financeAuditLog).omit({ id: true });
+const insertPaymentReconciliationSchema = createInsertSchema(paymentReconciliation).omit({ id: true, createdAt: true });
+const insertFinanceAlertSchema = createInsertSchema(financeAlerts).omit({ id: true, createdAt: true });
 
 // Finance Department Types
 export type FinanceClient = typeof financeClients.$inferSelect;
-export type InsertFinanceClient = z.infer<typeof createInsertSchema<typeof financeClients>>;
+export type InsertFinanceClient = z.infer<typeof insertFinanceClientSchema>;
 export type ServiceRecord = typeof serviceRecords.$inferSelect;
-export type InsertServiceRecord = z.infer<typeof createInsertSchema<typeof serviceRecords>>;
+export type InsertServiceRecord = z.infer<typeof insertServiceRecordSchema>;
 export type FinanceInvoice = typeof financeInvoices.$inferSelect;
-export type InsertFinanceInvoice = z.infer<typeof createInsertSchema<typeof financeInvoices>>;
+export type InsertFinanceInvoice = z.infer<typeof insertFinanceInvoiceSchema>;
 export type PayrollTimesheet = typeof payrollTimesheets.$inferSelect;
-export type InsertPayrollTimesheet = z.infer<typeof createInsertSchema<typeof payrollTimesheets>>;
+export type InsertPayrollTimesheet = z.infer<typeof insertPayrollTimesheetSchema>;
 export type PayrollRun = typeof payrollRuns.$inferSelect;
-export type InsertPayrollRun = z.infer<typeof createInsertSchema<typeof payrollRuns>>;
+export type InsertPayrollRun = z.infer<typeof insertPayrollRunSchema>;
 export type PayrollEntry = typeof payrollEntries.$inferSelect;
-export type InsertPayrollEntry = z.infer<typeof createInsertSchema<typeof payrollEntries>>;
+export type InsertPayrollEntry = z.infer<typeof insertPayrollEntrySchema>;
 export type ComplianceRecord = typeof complianceRecords.$inferSelect;
-export type InsertComplianceRecord = z.infer<typeof createInsertSchema<typeof complianceRecords>>;
+export type InsertComplianceRecord = z.infer<typeof insertComplianceRecordSchema>;
 export type FinanceAuditLog = typeof financeAuditLog.$inferSelect;
-export type InsertFinanceAuditLog = z.infer<typeof createInsertSchema<typeof financeAuditLog>>;
+export type InsertFinanceAuditLog = z.infer<typeof insertFinanceAuditLogSchema>;
 export type PaymentReconciliation = typeof paymentReconciliation.$inferSelect;
-export type InsertPaymentReconciliation = z.infer<typeof createInsertSchema<typeof paymentReconciliation>>;
+export type InsertPaymentReconciliation = z.infer<typeof insertPaymentReconciliationSchema>;
 export type FinanceAlert = typeof financeAlerts.$inferSelect;
-export type InsertFinanceAlert = z.infer<typeof createInsertSchema<typeof financeAlerts>>;
+export type InsertFinanceAlert = z.infer<typeof insertFinanceAlertSchema>;
 
 // Hierarchical Accountability and Task Management System
 
@@ -3371,7 +3413,7 @@ export const hierarchicalTasks = pgTable("hierarchical_tasks", {
   completionPercentage: decimal("completion_percentage", { precision: 5, scale: 2 }).default("0"),
   
   // Accountability Chain
-  parentTaskId: uuid("parent_task_id").references(() => hierarchicalTasks.id),
+  parentTaskId: uuid("parent_task_id").references((): any => hierarchicalTasks.id),
   reportingToUserId: uuid("reporting_to_user_id").references(() => users.id),
   approvalRequired: boolean("approval_required").default(false),
   approvedBy: uuid("approved_by").references(() => users.id),
@@ -4109,14 +4151,21 @@ export const insertAnalyticsSystemStatusSchema = createInsertSchema(analyticsSys
   createdAt: true
 });
 
+// Create proper insert schemas for hierarchical accountability and task management
+const insertHierarchicalAccountabilitySchema = createInsertSchema(hierarchicalAccountability).omit({ id: true, createdAt: true, updatedAt: true });
+const insertHierarchicalTaskSchema = createInsertSchema(hierarchicalTasks).omit({ id: true, createdAt: true, updatedAt: true });
+const insertTaskActivityLogSchema = createInsertSchema(taskActivityLog).omit({ id: true });
+const insertHierarchicalMetricSchema = createInsertSchema(hierarchicalMetrics).omit({ id: true, createdAt: true });
+const insertHierarchicalNotificationSchema = createInsertSchema(hierarchicalNotifications).omit({ id: true, createdAt: true });
+
 // Hierarchical Accountability and Task Management Types
 export type HierarchicalAccountability = typeof hierarchicalAccountability.$inferSelect;
-export type InsertHierarchicalAccountability = z.infer<typeof createInsertSchema<typeof hierarchicalAccountability>>;
+export type InsertHierarchicalAccountability = z.infer<typeof insertHierarchicalAccountabilitySchema>;
 export type HierarchicalTask = typeof hierarchicalTasks.$inferSelect;
-export type InsertHierarchicalTask = z.infer<typeof createInsertSchema<typeof hierarchicalTasks>>;
+export type InsertHierarchicalTask = z.infer<typeof insertHierarchicalTaskSchema>;
 export type TaskActivityLog = typeof taskActivityLog.$inferSelect;
-export type InsertTaskActivityLog = z.infer<typeof createInsertSchema<typeof taskActivityLog>>;
+export type InsertTaskActivityLog = z.infer<typeof insertTaskActivityLogSchema>;
 export type HierarchicalMetric = typeof hierarchicalMetrics.$inferSelect;
-export type InsertHierarchicalMetric = z.infer<typeof createInsertSchema<typeof hierarchicalMetrics>>;
+export type InsertHierarchicalMetric = z.infer<typeof insertHierarchicalMetricSchema>;
 export type HierarchicalNotification = typeof hierarchicalNotifications.$inferSelect;
-export type InsertHierarchicalNotification = z.infer<typeof createInsertSchema<typeof hierarchicalNotifications>>;
+export type InsertHierarchicalNotification = z.infer<typeof insertHierarchicalNotificationSchema>;
