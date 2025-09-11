@@ -57,6 +57,20 @@ const EmergencyProtocol = lazy(() => import("@/pages/emergency-protocol"));
 const ShiftHandover = lazy(() => import("@/pages/shift-handover"));
 const DepartmentManagement = lazy(() => import("@/pages/department-management"));
 
+// India-specific pages
+const ComplianceManagement = lazy(() => import("@/pages/compliance-management"));
+const GstManagement = lazy(() => import("@/pages/gst-management"));
+const PaymentGateway = lazy(() => import("@/pages/payment-gateway"));
+const IdentityVerification = lazy(() => import("@/pages/identity-verification"));
+const HealthcareNetwork = lazy(() => import("@/pages/healthcare-network"));
+const LogisticsManagement = lazy(() => import("@/pages/logistics-management"));
+const CulturalPreferences = lazy(() => import("@/pages/cultural-preferences"));
+const PricingPackages = lazy(() => import("@/pages/pricing-packages"));
+const TrainingQuality = lazy(() => import("@/pages/training-quality"));
+const CommunicationHub = lazy(() => import("@/pages/communication-hub"));
+const InventoryManagement = lazy(() => import("@/pages/inventory-management"));
+const BusinessIntelligence = lazy(() => import("@/pages/business-intelligence"));
+
 // Loading component for better UX
 function PageLoader() {
   return (
@@ -334,6 +348,69 @@ function Router() {
           <ShiftHandover />
         </ProtectedRoute>
       </Route>
+      
+      {/* India-specific Operations Routes */}
+      <Route path="/compliance-management">
+        <ProtectedRoute>
+          <ComplianceManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/gst-management">
+        <ProtectedRoute>
+          <GstManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/payment-gateway">
+        <ProtectedRoute>
+          <PaymentGateway />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/identity-verification">
+        <ProtectedRoute>
+          <IdentityVerification />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/healthcare-network">
+        <ProtectedRoute>
+          <HealthcareNetwork />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/logistics-management">
+        <ProtectedRoute>
+          <LogisticsManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/cultural-preferences">
+        <ProtectedRoute>
+          <CulturalPreferences />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/pricing-packages">
+        <ProtectedRoute>
+          <PricingPackages />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/training-quality">
+        <ProtectedRoute>
+          <TrainingQuality />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/communication-hub">
+        <ProtectedRoute>
+          <CommunicationHub />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/inventory-management">
+        <ProtectedRoute>
+          <InventoryManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/business-intelligence">
+        <ProtectedRoute>
+          <BusinessIntelligence />
+        </ProtectedRoute>
+      </Route>
+      
       <Route path="/">
         <ProtectedRoute>
           <RoleDashboard />
