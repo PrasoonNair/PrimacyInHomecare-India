@@ -152,18 +152,30 @@ class AuthService {
     const response = await apiRequest("POST", "/api/auth/login", credentials);
     const data = await response.json();
     
-    // Store token and user data
-    localStorage.setItem(this.tokenKey, data.token);
+    // Store user data only (token is now in secure HTTP-only cookie)
     localStorage.setItem(this.userKey, JSON.stringify(data.user));
+    
+    // Store CSRF token for future requests
+    if (data.csrfToken) {
+      localStorage.setItem('csrf_token', data.csrfToken);
+    }
     
     return data;
   }
 
   async logout(): Promise<void> {
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.userKey);
-    // Optionally call logout endpoint
-    // await apiRequest("POST", "/api/auth/logout");
+    try {
+      // Call logout endpoint to clear secure cookie
+      await apiRequest("POST", "/api/auth/logout");
+    } catch (error) {
+      console.error('Logout API call failed:', error);
+    } finally {
+      // Always clear local storage
+      localStorage.removeItem(this.tokenKey);
+      localStorage.removeItem(this.userKey);
+      localStorage.removeItem('csrf_token');
+      localStorage.removeItem('demo_role');
+    }
   }
 
   async getCurrentUser(): Promise<any | null> {
@@ -184,7 +196,9 @@ class AuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    // Token is now in HTTP-only cookie, not accessible via JavaScript
+    // This method kept for backward compatibility but returns null
+    return null;
   }
 
   getStoredUser(): any | null {
@@ -199,18 +213,28 @@ class AuthService {
   }
 
   isAuthenticated(): boolean {
-    // Always return true for auto-login in test mode
-    return true;
+    // Check if user exists in localStorage (cookie auth)
+    const user = this.getStoredUser();
+    return !!user;
   }
 
-  // Helper method to get authorization headers
+  // Helper method to get CSRF token for state-changing requests
+  getCSRFToken(): string | null {
+    return localStorage.getItem('csrf_token');
+  }
+  
+  // Helper method to get authorization headers (now includes CSRF token)
   getAuthHeaders(): Record<string, string> {
-    const token = this.getToken();
-    if (!token) return {};
+    const headers: Record<string, string> = {};
     
-    return {
-      Authorization: `Bearer ${token}`
-    };
+    // Add CSRF token for state-changing requests
+    const csrfToken = this.getCSRFToken();
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+      headers['X-Session-Id'] = this.getStoredUser()?.id || 'anonymous';
+    }
+    
+    return headers;
   }
 
   // Helper method to check if user has specific permissions

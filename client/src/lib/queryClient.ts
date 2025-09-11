@@ -12,11 +12,27 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json"
+  };
+  
+  // Add CSRF token for state-changing requests
+  if (method !== 'GET' && method !== 'HEAD') {
+    const csrfToken = localStorage.getItem('csrf_token');
+    const user = localStorage.getItem('careconnect_user');
+    const userId = user ? JSON.parse(user)?.id : 'anonymous';
+    
+    if (csrfToken && userId) {
+      headers['X-CSRF-Token'] = csrfToken;
+      headers['X-Session-Id'] = userId;
+    }
+  }
+
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: data ? headers : {},
     body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
+    credentials: "include", // Important: includes HTTP-only cookies
   });
 
   await throwIfResNotOk(res);
@@ -30,7 +46,7 @@ export const getQueryFn: <T>(options: {
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
+      credentials: "include", // Important: includes HTTP-only cookies
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

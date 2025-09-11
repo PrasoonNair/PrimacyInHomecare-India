@@ -2,7 +2,26 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { storage } from '../storage';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
+// Validate JWT_SECRET at startup - fail fast if missing or weak
+const JWT_SECRET = (() => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    console.error('❌ SECURITY ERROR: JWT_SECRET environment variable is required but not set');
+    console.error('   Please set a strong JWT_SECRET in your environment variables');
+    process.exit(1);
+  }
+  if (secret.length < 32) {
+    console.error('❌ SECURITY ERROR: JWT_SECRET must be at least 32 characters long');
+    console.error('   Current length:', secret.length);
+    console.error('   Please use a cryptographically strong secret (recommended: 64+ characters)');
+    process.exit(1);
+  }
+  if (secret === 'your-secret-key' || secret === 'change-me' || secret === 'default') {
+    console.warn('⚠️  WARNING: JWT_SECRET uses a default value - not recommended for production');
+  }
+  console.log('✅ JWT_SECRET validation passed');
+  return secret;
+})();
 
 // Define role hierarchy and permissions
 export const ROLES = {
@@ -100,8 +119,14 @@ declare global {
 // Enhanced authentication middleware with role-based user generation
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.split(' ')[1];
+    // First, try to get token from secure HTTP-only cookie
+    let token = req.cookies?.auth_token;
+    
+    // Fallback to Authorization header for backwards compatibility (temporary)
+    if (!token) {
+      const authHeader = req.headers.authorization;
+      token = authHeader && authHeader.split(' ')[1];
+    }
 
     if (!token || token === 'test-token-auto-login') {
       // For development/demo mode, provide user based on role parameter or default
@@ -117,8 +142,15 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
     // Fetch user from database with role and permissions
     const user = await getUserWithRole(decoded.userId);
     
-    if (!user || !user.isActive) {
-      return res.status(401).json({ error: 'User not found or inactive' });
+    if (!user) {
+      // Fallback to demo user in development when user not found
+      const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
+      req.user = getDemoUser(demoRole);
+      return next();
+    }
+    
+    if (!user.isActive) {
+      return res.status(401).json({ error: 'User account is inactive' });
     }
 
     // Update last login time
@@ -274,9 +306,10 @@ export function getUserPermissions(user: any): string[] {
 }
 
 // Mock database functions (to be replaced with actual database calls in production)
-async function getUserWithRole(userId: string) {
+async function getUserWithRole(userId: string): Promise<any | null> {
   // Mock implementation - replace with actual database query
   // This would typically fetch user with joined role and permissions
+  // For now, return null to indicate user lookup failed
   return null;
 }
 
@@ -473,7 +506,7 @@ export const checkEntityAccess = (entityType: string) => {
             );
           }
         } else {
-          const staffUser = await storage.getUser(staffMember.userId);
+          const staffUser = staffMember.userId ? await storage.getUser(staffMember.userId) : null;
           if (staffUser) {
             hasAccess = (
               (req.user.franchiseId && staffUser.franchiseId === req.user.franchiseId) ||

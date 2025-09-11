@@ -483,6 +483,12 @@
     box-shadow: var(--shadow-sm);
   }
 
+  /* Pulse glow animation utility */
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+  }
+
   /* Glass morphism effect */
   .glass {
     background: hsl(var(--background) / 0.7);

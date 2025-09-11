@@ -29,7 +29,7 @@ export const securityHeaders = helmet({
 
 // CORS Configuration
 export const corsOptions: cors.CorsOptions = {
-  origin: function (origin, callback) {
+  origin: function (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) {
     const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:5000'];
     if (!origin || allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);

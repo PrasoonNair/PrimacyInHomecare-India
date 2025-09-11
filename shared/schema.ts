@@ -3635,6 +3635,444 @@ export const hierarchicalNotificationsRelations = relations(hierarchicalNotifica
   })
 }));
 
+// Analytics Data Models
+export const analyticsRevenue = pgTable("analytics_revenue", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  period: text("period").notNull(), // monthly, quarterly, yearly
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  actualRevenue: decimal("actual_revenue", { precision: 12, scale: 2 }).notNull(),
+  predictedRevenue: decimal("predicted_revenue", { precision: 12, scale: 2 }),
+  targetRevenue: decimal("target_revenue", { precision: 12, scale: 2 }),
+  packageBreakdown: jsonb("package_breakdown").$type<Array<{ 
+    name: string; 
+    revenue: number; 
+    percentage: number; 
+    clientCount: number;
+  }>>(),
+  growthRate: decimal("growth_rate", { precision: 5, scale: 2 }),
+  confidenceScore: integer("confidence_score"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  periodIdx: index("analytics_revenue_period_idx").on(table.period, table.periodStart),
+  branchIdx: index("analytics_revenue_branch_idx").on(table.branchId),
+  franchiseIdx: index("analytics_revenue_franchise_idx").on(table.franchiseId)
+}));
+
+export const analyticsServiceUtilization = pgTable("analytics_service_utilization", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  branchId: uuid("branch_id").references(() => branches.id),
+  serviceType: text("service_type").notNull(),
+  dateRecorded: timestamp("date_recorded").notNull(),
+  timeSlot: text("time_slot").notNull(), // 00:00, 04:00, 08:00, etc.
+  utilizationRate: decimal("utilization_rate", { precision: 5, scale: 2 }).notNull(),
+  capacityRate: decimal("capacity_rate", { precision: 5, scale: 2 }).notNull(),
+  demandScore: decimal("demand_score", { precision: 5, scale: 2 }).notNull(),
+  efficiencyScore: decimal("efficiency_score", { precision: 5, scale: 2 }),
+  totalBookings: integer("total_bookings").default(0),
+  completedBookings: integer("completed_bookings").default(0),
+  cancelledBookings: integer("cancelled_bookings").default(0),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  serviceIdx: index("analytics_util_service_idx").on(table.serviceType, table.dateRecorded),
+  branchIdx: index("analytics_util_branch_idx").on(table.branchId),
+  timeIdx: index("analytics_util_time_idx").on(table.timeSlot, table.dateRecorded)
+}));
+
+export const analyticsClientMetrics = pgTable("analytics_client_metrics", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  branchId: uuid("branch_id").references(() => branches.id),
+  period: text("period").notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  newClients: integer("new_clients").default(0),
+  churnedClients: integer("churned_clients").default(0),
+  netGrowth: integer("net_growth").default(0),
+  averageLifetimeValue: decimal("average_lifetime_value", { precision: 10, scale: 2 }),
+  satisfactionScore: decimal("satisfaction_score", { precision: 3, scale: 1 }),
+  retentionRate: decimal("retention_rate", { precision: 5, scale: 2 }),
+  churnRisk: integer("churn_risk").default(0),
+  packageDistribution: jsonb("package_distribution").$type<Array<{
+    name: string;
+    clients: number;
+    revenue: number;
+    retention: number;
+  }>>(),
+  riskFactors: jsonb("risk_factors").$type<Array<{
+    factor: string;
+    risk: number;
+    affected: number;
+  }>>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  periodIdx: index("analytics_client_period_idx").on(table.period, table.periodStart),
+  branchIdx: index("analytics_client_branch_idx").on(table.branchId)
+}));
+
+export const analyticsStaffPerformance = pgTable("analytics_staff_performance", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  staffId: uuid("staff_id").references(() => staff.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  period: text("period").notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  performanceScore: decimal("performance_score", { precision: 5, scale: 2 }),
+  productivityScore: decimal("productivity_score", { precision: 5, scale: 2 }),
+  qualityScore: decimal("quality_score", { precision: 5, scale: 2 }),
+  clientSatisfaction: decimal("client_satisfaction", { precision: 3, scale: 1 }),
+  hoursWorked: decimal("hours_worked", { precision: 8, scale: 2 }),
+  visitsCompleted: integer("visits_completed").default(0),
+  visitsCancelled: integer("visits_cancelled").default(0),
+  incidentsReported: integer("incidents_reported").default(0),
+  trainingCompleted: integer("training_completed").default(0),
+  complianceScore: decimal("compliance_score", { precision: 5, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  staffIdx: index("analytics_staff_staff_idx").on(table.staffId, table.periodStart),
+  branchIdx: index("analytics_staff_branch_idx").on(table.branchId),
+  periodIdx: index("analytics_staff_period_idx").on(table.period, table.periodStart)
+}));
+
+export const analyticsMedicationAdherence = pgTable("analytics_medication_adherence", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  clientId: uuid("client_id").references(() => clients.id),
+  medicationType: text("medication_type").notNull(),
+  dateRecorded: timestamp("date_recorded").notNull(),
+  adherenceRate: decimal("adherence_rate", { precision: 5, scale: 2 }).notNull(),
+  missedDoses: integer("missed_doses").default(0),
+  criticalAlerts: integer("critical_alerts").default(0),
+  riskLevel: text("risk_level").notNull(), // low, medium, high, critical
+  riskFactors: jsonb("risk_factors").$type<Array<{
+    factor: string;
+    impact: string;
+    trend: string;
+  }>>(),
+  sideEffects: jsonb("side_effects").$type<Array<string>>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  clientIdx: index("analytics_med_client_idx").on(table.clientId, table.dateRecorded),
+  typeIdx: index("analytics_med_type_idx").on(table.medicationType),
+  riskIdx: index("analytics_med_risk_idx").on(table.riskLevel, table.dateRecorded)
+}));
+
+export const analyticsCarePlanning = pgTable("analytics_care_planning", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  branchId: uuid("branch_id").references(() => branches.id),
+  period: text("period").notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  activePlans: integer("active_plans").default(0),
+  pendingReviews: integer("pending_reviews").default(0),
+  completionRate: decimal("completion_rate", { precision: 5, scale: 2 }),
+  averageDuration: integer("average_duration"), // in days
+  goalAchievementRate: decimal("goal_achievement_rate", { precision: 5, scale: 2 }),
+  goalBreakdown: jsonb("goal_breakdown").$type<Array<{
+    category: string;
+    target: number;
+    achieved: number;
+    progress: number;
+    trend: string;
+  }>>(),
+  riskAssessment: jsonb("risk_assessment").$type<Array<{
+    risk: string;
+    level: string;
+    clients: number;
+    intervention: string;
+  }>>(),
+  outcomeMetrics: jsonb("outcome_metrics").$type<Array<{
+    metric: string;
+    baseline: number;
+    current: number;
+    improvement: number;
+  }>>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  periodIdx: index("analytics_care_period_idx").on(table.period, table.periodStart),
+  branchIdx: index("analytics_care_branch_idx").on(table.branchId)
+}));
+
+export const analyticsPredictiveInsights = pgTable("analytics_predictive_insights", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  predictionType: text("prediction_type").notNull(), // revenue, demand, churn, capacity
+  timeHorizon: text("time_horizon").notNull(), // 7d, 30d, 90d, 1y
+  targetEntityType: text("target_entity_type").notNull(), // client, staff, branch, service
+  targetEntityId: uuid("target_entity_id"),
+  prediction: jsonb("prediction").notNull().$type<{
+    value: number;
+    confidence: number;
+    factors: Array<{ factor: string; weight: number; impact: string }>;
+    recommendation: string;
+  }>(),
+  actualOutcome: decimal("actual_outcome", { precision: 10, scale: 2 }),
+  accuracy: decimal("accuracy", { precision: 5, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  validUntil: timestamp("valid_until").notNull()
+}, (table) => ({
+  typeIdx: index("analytics_pred_type_idx").on(table.predictionType, table.timeHorizon),
+  targetIdx: index("analytics_pred_target_idx").on(table.targetEntityType, table.targetEntityId),
+  validIdx: index("analytics_pred_valid_idx").on(table.validUntil)
+}));
+
+export const analyticsOperationalKpis = pgTable("analytics_operational_kpis", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  kpiCategory: text("kpi_category").notNull(), // operational, financial, quality, compliance
+  kpiName: text("kpi_name").notNull(),
+  currentValue: decimal("current_value", { precision: 12, scale: 4 }).notNull(),
+  targetValue: decimal("target_value", { precision: 12, scale: 4 }),
+  benchmark: decimal("benchmark", { precision: 12, scale: 4 }),
+  trend: text("trend").notNull(), // up, down, stable
+  trendPercentage: decimal("trend_percentage", { precision: 5, scale: 2 }),
+  alertLevel: text("alert_level"), // normal, warning, critical
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  historicalData: jsonb("historical_data").$type<Array<{
+    date: string;
+    value: number;
+  }>>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  categoryIdx: index("analytics_kpi_category_idx").on(table.kpiCategory),
+  branchIdx: index("analytics_kpi_branch_idx").on(table.branchId),
+  alertIdx: index("analytics_kpi_alert_idx").on(table.alertLevel)
+}));
+
+export const analyticsRealTimeAlerts = pgTable("analytics_real_time_alerts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  alertType: text("alert_type").notNull(), // system, clinical, operational, financial
+  severity: text("severity").notNull(), // info, warning, critical, emergency
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  entityType: text("entity_type"), // client, staff, branch, system
+  entityId: uuid("entity_id"),
+  branchId: uuid("branch_id").references(() => branches.id),
+  isActive: boolean("is_active").default(true),
+  isAcknowledged: boolean("is_acknowledged").default(false),
+  acknowledgedBy: uuid("acknowledged_by").references(() => users.id),
+  acknowledgedAt: timestamp("acknowledged_at"),
+  resolvedAt: timestamp("resolved_at"),
+  metadata: jsonb("metadata").$type<{
+    source: string;
+    priority: number;
+    escalationLevel: number;
+    affectedSystems: string[];
+    recommendedActions: string[];
+  }>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("analytics_alert_type_idx").on(table.alertType, table.severity),
+  statusIdx: index("analytics_alert_status_idx").on(table.isActive, table.isAcknowledged),
+  branchIdx: index("analytics_alert_branch_idx").on(table.branchId),
+  createdIdx: index("analytics_alert_created_idx").on(table.createdAt)
+}));
+
+export const analyticsSystemStatus = pgTable("analytics_system_status", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  systemComponent: text("system_component").notNull(), // api, database, auth, notifications, etc.
+  status: text("status").notNull(), // operational, degraded, outage
+  uptime: decimal("uptime", { precision: 5, scale: 2 }).notNull(), // percentage
+  responseTime: integer("response_time"), // milliseconds
+  errorRate: decimal("error_rate", { precision: 5, scale: 2 }),
+  lastChecked: timestamp("last_checked").defaultNow(),
+  metrics: jsonb("metrics").$type<{
+    cpu: number;
+    memory: number;
+    storage: number;
+    network: number;
+    activeConnections: number;
+    queueSize: number;
+  }>(),
+  incidents: jsonb("incidents").$type<Array<{
+    timestamp: string;
+    type: string;
+    description: string;
+    duration: number;
+  }>>(),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  componentIdx: index("analytics_status_component_idx").on(table.systemComponent),
+  statusIdx: index("analytics_status_status_idx").on(table.status),
+  checkedIdx: index("analytics_status_checked_idx").on(table.lastChecked)
+}));
+
+// Analytics Relations
+export const analyticsRevenueRelations = relations(analyticsRevenue, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [analyticsRevenue.organizationId],
+    references: [organizations.id]
+  }),
+  franchise: one(franchises, {
+    fields: [analyticsRevenue.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [analyticsRevenue.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [analyticsRevenue.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const analyticsServiceUtilizationRelations = relations(analyticsServiceUtilization, ({ one }) => ({
+  branch: one(branches, {
+    fields: [analyticsServiceUtilization.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const analyticsClientMetricsRelations = relations(analyticsClientMetrics, ({ one }) => ({
+  branch: one(branches, {
+    fields: [analyticsClientMetrics.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const analyticsStaffPerformanceRelations = relations(analyticsStaffPerformance, ({ one }) => ({
+  staff: one(staff, {
+    fields: [analyticsStaffPerformance.staffId],
+    references: [staff.id]
+  }),
+  branch: one(branches, {
+    fields: [analyticsStaffPerformance.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const analyticsMedicationAdherenceRelations = relations(analyticsMedicationAdherence, ({ one }) => ({
+  client: one(clients, {
+    fields: [analyticsMedicationAdherence.clientId],
+    references: [clients.id]
+  })
+}));
+
+export const analyticsCarePlanningRelations = relations(analyticsCarePlanning, ({ one }) => ({
+  branch: one(branches, {
+    fields: [analyticsCarePlanning.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const analyticsPredictiveInsightsRelations = relations(analyticsPredictiveInsights, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [analyticsPredictiveInsights.organizationId],
+    references: [organizations.id]
+  })
+}));
+
+export const analyticsOperationalKpisRelations = relations(analyticsOperationalKpis, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [analyticsOperationalKpis.organizationId],
+    references: [organizations.id]
+  }),
+  franchise: one(franchises, {
+    fields: [analyticsOperationalKpis.franchiseId],
+    references: [franchises.id]
+  }),
+  district: one(districts, {
+    fields: [analyticsOperationalKpis.districtId],
+    references: [districts.id]
+  }),
+  branch: one(branches, {
+    fields: [analyticsOperationalKpis.branchId],
+    references: [branches.id]
+  })
+}));
+
+export const analyticsRealTimeAlertsRelations = relations(analyticsRealTimeAlerts, ({ one }) => ({
+  branch: one(branches, {
+    fields: [analyticsRealTimeAlerts.branchId],
+    references: [branches.id]
+  }),
+  acknowledgedByUser: one(users, {
+    fields: [analyticsRealTimeAlerts.acknowledgedBy],
+    references: [users.id]
+  })
+}));
+
+// Analytics Types
+export type AnalyticsRevenue = typeof analyticsRevenue.$inferSelect;
+export type InsertAnalyticsRevenue = z.infer<typeof insertAnalyticsRevenueSchema>;
+export type AnalyticsServiceUtilization = typeof analyticsServiceUtilization.$inferSelect;
+export type InsertAnalyticsServiceUtilization = z.infer<typeof insertAnalyticsServiceUtilizationSchema>;
+export type AnalyticsClientMetrics = typeof analyticsClientMetrics.$inferSelect;
+export type InsertAnalyticsClientMetrics = z.infer<typeof insertAnalyticsClientMetricsSchema>;
+export type AnalyticsStaffPerformance = typeof analyticsStaffPerformance.$inferSelect;
+export type InsertAnalyticsStaffPerformance = z.infer<typeof insertAnalyticsStaffPerformanceSchema>;
+export type AnalyticsMedicationAdherence = typeof analyticsMedicationAdherence.$inferSelect;
+export type InsertAnalyticsMedicationAdherence = z.infer<typeof insertAnalyticsMedicationAdherenceSchema>;
+export type AnalyticsCarePlanning = typeof analyticsCarePlanning.$inferSelect;
+export type InsertAnalyticsCarePlanning = z.infer<typeof insertAnalyticsCarePlanningSchema>;
+export type AnalyticsPredictiveInsights = typeof analyticsPredictiveInsights.$inferSelect;
+export type InsertAnalyticsPredictiveInsights = z.infer<typeof insertAnalyticsPredictiveInsightsSchema>;
+export type AnalyticsOperationalKpis = typeof analyticsOperationalKpis.$inferSelect;
+export type InsertAnalyticsOperationalKpis = z.infer<typeof insertAnalyticsOperationalKpisSchema>;
+export type AnalyticsRealTimeAlerts = typeof analyticsRealTimeAlerts.$inferSelect;
+export type InsertAnalyticsRealTimeAlerts = z.infer<typeof insertAnalyticsRealTimeAlertsSchema>;
+export type AnalyticsSystemStatus = typeof analyticsSystemStatus.$inferSelect;
+export type InsertAnalyticsSystemStatus = z.infer<typeof insertAnalyticsSystemStatusSchema>;
+
+// Analytics Insert Schemas
+export const insertAnalyticsRevenueSchema = createInsertSchema(analyticsRevenue).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertAnalyticsServiceUtilizationSchema = createInsertSchema(analyticsServiceUtilization).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsClientMetricsSchema = createInsertSchema(analyticsClientMetrics).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsStaffPerformanceSchema = createInsertSchema(analyticsStaffPerformance).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsMedicationAdherenceSchema = createInsertSchema(analyticsMedicationAdherence).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsCarePlanningSchema = createInsertSchema(analyticsCarePlanning).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsPredictiveInsightsSchema = createInsertSchema(analyticsPredictiveInsights).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsOperationalKpisSchema = createInsertSchema(analyticsOperationalKpis).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsRealTimeAlertsSchema = createInsertSchema(analyticsRealTimeAlerts).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertAnalyticsSystemStatusSchema = createInsertSchema(analyticsSystemStatus).omit({
+  id: true,
+  createdAt: true
+});
+
 // Hierarchical Accountability and Task Management Types
 export type HierarchicalAccountability = typeof hierarchicalAccountability.$inferSelect;
 export type InsertHierarchicalAccountability = z.infer<typeof createInsertSchema<typeof hierarchicalAccountability>>;

@@ -5,8 +5,16 @@ import { storage } from "./storage";
 import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
 import { z } from "zod";
 import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole } from "./middleware/auth";
+import { loginRateLimiter, strictRateLimiter, csrfProtection } from "./middleware/security";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+// Use validated JWT_SECRET from auth middleware
+const JWT_SECRET = (() => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required');
+  }
+  return secret;
+})();
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
@@ -55,7 +63,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Enhanced Authentication Routes with role switching support
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", loginRateLimiter, async (req, res) => {
     try {
       const { username, password, role } = req.body;
       
@@ -78,15 +86,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { expiresIn: '24h' }
       );
       
-      res.json({ token, user: demoUser });
+      // Set secure HTTP-only cookie
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.cookie('auth_token', token, {
+        httpOnly: true, // Prevent XSS attacks
+        secure: isProduction, // HTTPS only in production
+        sameSite: 'strict', // CSRF protection
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        path: '/', // Available on all paths
+      });
+      
+      // Generate CSRF token for state-changing requests
+      const { generateCSRFToken } = await import('./middleware/security');
+      const csrfToken = generateCSRFToken(demoUser.id);
+      
+      // Return user data and CSRF token (but NOT the JWT token)
+      res.json({ 
+        user: demoUser,
+        csrfToken,
+        message: 'Login successful'
+      });
     } catch (error) {
       console.error('Login error:', error);
       res.status(401).json({ error: 'Invalid credentials' });
     }
   });
 
-  // Role switching endpoint
-  app.post("/api/auth/switch-role", authenticateToken, async (req, res) => {
+  // Role switching endpoint  
+  app.post("/api/auth/switch-role", loginRateLimiter, authenticateToken, csrfProtection, async (req, res) => {
     try {
       const { roleCode } = req.body;
       const currentUser = req.user;
@@ -116,7 +143,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { expiresIn: '24h' }
       );
       
-      res.json({ token, user: switchedUser });
+      // Update secure HTTP-only cookie
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.cookie('auth_token', token, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'strict',
+        maxAge: 24 * 60 * 60 * 1000,
+        path: '/'
+      });
+      
+      // Generate new CSRF token for switched role
+      const { generateCSRFToken } = await import('./middleware/security');
+      const csrfToken = generateCSRFToken(switchedUser.id);
+      
+      res.json({ 
+        user: switchedUser,
+        csrfToken,
+        message: 'Role switched successfully'
+      });
     } catch (error) {
       console.error('Role switch error:', error);
       res.status(500).json({ error: 'Failed to switch role' });
@@ -126,6 +171,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/me", authenticateToken, async (req, res) => {
     // Return test user for auto-login mode
     res.json(req.user);
+  });
+
+  // Logout endpoint to clear secure cookie
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      // Clear the secure authentication cookie
+      res.clearCookie('auth_token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/'
+      });
+      
+      res.json({ message: 'Logout successful' });
+    } catch (error) {
+      console.error('Logout error:', error);
+      res.status(500).json({ error: 'Logout failed' });
+    }
+  });
+
+  // CSRF token endpoint
+  app.get("/api/auth/csrf-token", authenticateToken, async (req, res) => {
+    try {
+      const { generateCSRFToken } = await import('./middleware/security');
+      const csrfToken = generateCSRFToken(req.user.id);
+      res.json({ csrfToken });
+    } catch (error) {
+      console.error('CSRF token generation error:', error);
+      res.status(500).json({ error: 'Failed to generate CSRF token' });
+    }
   });
 
   // Enhanced Role-Specific Dashboard Routes
@@ -238,7 +313,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Role-specific client management endpoints
-  app.get("/api/clients", authenticateToken, authorize(['manage_clients', 'view_assigned_clients', 'view_family_member_data']), scopeData, async (req, res) => {
+  app.get("/api/clients", strictRateLimiter, authenticateToken, authorize(['manage_clients', 'view_assigned_clients', 'view_family_member_data']), scopeData, async (req, res) => {
     try {
       const user = req.user;
       let clients = [];
@@ -394,8 +469,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/clients", 
+    strictRateLimiter,
     authenticateToken, 
     authorize(["WRITE_CLIENTS"]), 
+    csrfProtection,
     auditLog("CREATE", "client"),
     async (req, res) => {
       try {
@@ -6335,73 +6412,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Advanced Analytics Endpoints
-  app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
-    res.json({
-      currentMonth: 420000, // ₹4.2L
-      predictedRevenue: 465000, // ₹4.65L
-      growthRate: 8.2,
-      confidenceScore: 87
-    });
-  });
-
-  app.get("/api/analytics/utilization", authenticateToken, async (req, res) => {
-    res.json({
-      efficiency: 89.7,
-      capacity: 95,
-      demandForecast: 'High'
-    });
-  });
-
-  app.get("/api/analytics/clients", authenticateToken, async (req, res) => {
-    res.json({
-      growth: 12.5,
-      churnRisk: 3,
-      satisfaction: 4.8,
-      lifetimeValue: 125000
-    });
-  });
-
-  app.get("/api/analytics/staff-performance", authenticateToken, async (req, res) => {
-    res.json({
-      productivity: 92,
-      retention: 87,
-      trainingCompliance: 94,
-      overtimeHours: 12
-    });
-  });
-
-  app.get("/api/analytics/predictions", authenticateToken, async (req, res) => {
-    res.json({
-      riskAlerts: [
-        { message: "Staff shortage predicted in Mumbai West district in 2 weeks" }
-      ],
-      opportunities: [
-        { message: "Demand increase in Sector 15 - consider expanding capacity" }
-      ],
-      recommendations: [
-        { message: "Schedule additional training for district managers" },
-        { message: "Optimize staffing in high-demand areas" }
-      ]
-    });
-  });
-
-  app.get("/api/analytics/packages", authenticateToken, async (req, res) => {
-    res.json({
-      bronze: { revenue: 180000, clients: 145 },
-      silver: { revenue: 245000, clients: 89 },
-      gold: { revenue: 320000, clients: 67 }
-    });
-  });
-
-  app.get("/api/analytics/operational-status", authenticateToken, async (req, res) => {
-    res.json({
-      activeStaff: 124,
-      pendingTasks: 7,
-      systemHealth: 98,
-      avgResponseTime: 1.2
-    });
-  });
 
   // Family-specific Analytics Endpoints
   app.get("/api/family/care-overview", authenticateToken, async (req, res) => {
@@ -11934,145 +11944,184 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Analytics API Endpoints
-  app.get("/api/analytics/revenue", authenticateToken, async (req, res) => {
+  // Comprehensive Analytics API Endpoints
+  app.get("/api/analytics/revenue", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const { startDate, endDate, franchiseId, districtId, branchId } = req.query;
-      const revenue = {
-        total: 2500000,
-        growth: 15.5,
-        projectedMonthly: 2800000,
-        byCategory: {
-          personal_care: 1200000,
-          medical_care: 800000,
-          companion_care: 500000
-        },
-        trend: [
-          { month: "Jan", value: 2200000 },
-          { month: "Feb", value: 2300000 },
-          { month: "Mar", value: 2500000 }
-        ]
-      };
-      res.json(revenue);
+      const { timeRange = '30', branchId, franchiseId } = req.query;
+      const user = req.user;
+      
+      // Apply data scoping based on user role
+      let scopedBranchId = branchId as string;
+      let scopedFranchiseId = franchiseId as string;
+      
+      if (user.role.code === 'branch-manager' && user.branchId) {
+        scopedBranchId = user.branchId;
+      } else if (user.role.code === 'franchise-owner' && user.franchiseId) {
+        scopedFranchiseId = user.franchiseId;
+      }
+      
+      const revenueData = await storage.getRevenueAnalytics(
+        timeRange as string,
+        scopedBranchId,
+        scopedFranchiseId
+      );
+      
+      res.json(revenueData);
     } catch (error) {
+      console.error("Revenue analytics error:", error);
       res.status(500).json({ error: "Failed to fetch revenue analytics" });
     }
   });
 
-  app.get("/api/analytics/utilization", authenticateToken, async (req, res) => {
+  app.get("/api/analytics/service-utilization", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const utilization = {
-        overall: 87.5,
-        byRole: {
-          carer: 92.3,
-          nurse: 85.7,
-          specialist: 78.4
-        },
-        trend: "improving",
-        capacityUsed: 875,
-        capacityAvailable: 1000
-      };
-      res.json(utilization);
+      const { branchId } = req.query;
+      const user = req.user;
+      
+      // Apply data scoping
+      let scopedBranchId = branchId as string;
+      if (user.role.code === 'branch-manager' && user.branchId) {
+        scopedBranchId = user.branchId;
+      }
+      
+      const utilizationData = await storage.getServiceUtilizationAnalytics(scopedBranchId);
+      
+      res.json(utilizationData);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch utilization analytics" });
+      console.error("Service utilization analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch service utilization analytics" });
     }
   });
 
-  app.get("/api/analytics/clients", authenticateToken, async (req, res) => {
+  app.get("/api/analytics/client-analytics", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const clientAnalytics = {
-        total: 256,
-        active: 234,
-        newThisMonth: 18,
-        churnRate: 2.3,
-        averageServiceHours: 25.5,
-        satisfaction: 4.7,
-        demographics: {
-          ageGroups: { "60-70": 45, "70-80": 89, "80+": 122 },
-          services: { personal: 145, medical: 89, companion: 22 }
-        }
-      };
-      res.json(clientAnalytics);
+      const { analysisType = 'growth', branchId } = req.query;
+      const user = req.user;
+      
+      // Apply data scoping
+      let scopedBranchId = branchId as string;
+      if (user.role.code === 'branch-manager' && user.branchId) {
+        scopedBranchId = user.branchId;
+      }
+      
+      const clientData = await storage.getClientAnalytics(
+        analysisType as string,
+        scopedBranchId
+      );
+      
+      res.json(clientData);
     } catch (error) {
+      console.error("Client analytics error:", error);
       res.status(500).json({ error: "Failed to fetch client analytics" });
     }
   });
 
-  app.get("/api/analytics/staff-performance", authenticateToken, async (req, res) => {
+  app.get("/api/analytics/staff-performance", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const performance = {
-        averageRating: 4.6,
-        topPerformers: [
-          { id: "1", name: "Priya Sharma", rating: 4.9, visits: 145 },
-          { id: "2", name: "Raj Kumar", rating: 4.8, visits: 132 }
-        ],
-        metrics: {
-          punctuality: 94.5,
-          documentation: 89.2,
-          clientSatisfaction: 92.3
-        }
-      };
-      res.json(performance);
+      const { metric = 'overall', branchId } = req.query;
+      const user = req.user;
+      
+      // Apply data scoping
+      let scopedBranchId = branchId as string;
+      if (user.role.code === 'branch-manager' && user.branchId) {
+        scopedBranchId = user.branchId;
+      }
+      
+      const performanceData = await storage.getStaffPerformanceAnalytics(
+        metric as string,
+        scopedBranchId
+      );
+      
+      res.json(performanceData);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch staff performance" });
+      console.error("Staff performance analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch staff performance analytics" });
     }
   });
 
-  app.get("/api/analytics/predictions", authenticateToken, async (req, res) => {
+  app.get("/api/analytics/predictive-intelligence", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const predictions = {
-        revenueProjection: 3200000,
-        clientGrowth: 12.5,
-        staffNeeded: 15,
-        demandForecast: {
-          personal_care: "high",
-          medical_care: "medium",
-          companion_care: "increasing"
-        }
-      };
-      res.json(predictions);
+      const { predictionType = 'revenue', timeHorizon = '90' } = req.query;
+      
+      const predictiveData = await storage.getPredictiveIntelligenceAnalytics(
+        predictionType as string,
+        timeHorizon as string
+      );
+      
+      res.json(predictiveData);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch predictions" });
+      console.error("Predictive intelligence analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch predictive intelligence analytics" });
     }
   });
 
-  app.get("/api/analytics/packages", authenticateToken, async (req, res) => {
+  app.get("/api/analytics/medication-adherence", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const packages = {
-        popular: ["Essential Care", "Premium Support", "Medical Plus"],
-        revenue: {
-          "Essential Care": 850000,
-          "Premium Support": 1200000,
-          "Medical Plus": 450000
-        },
-        utilization: {
-          "Essential Care": 145,
-          "Premium Support": 89,
-          "Medical Plus": 22
-        }
-      };
-      res.json(packages);
+      const { timeframe = '30' } = req.query;
+      
+      const medicationData = await storage.getMedicationAdherenceAnalytics(timeframe as string);
+      
+      res.json(medicationData);
     } catch (error) {
+      console.error("Medication adherence analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch medication adherence analytics" });
+    }
+  });
+
+  app.get("/api/analytics/care-planning", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+    try {
+      const { planType = 'all' } = req.query;
+      
+      const carePlanData = await storage.getCarePlanningAnalytics(planType as string);
+      
+      res.json(carePlanData);
+    } catch (error) {
+      console.error("Care planning analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch care planning analytics" });
+    }
+  });
+
+  app.get("/api/analytics/packages", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+    try {
+      const packageData = await storage.getPackageAnalytics();
+      
+      res.json(packageData);
+    } catch (error) {
+      console.error("Package analytics error:", error);
       res.status(500).json({ error: "Failed to fetch package analytics" });
     }
   });
 
-  app.get("/api/analytics/operational-status", authenticateToken, async (req, res) => {
+  app.get("/api/analytics/operational-kpis", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {
-      const status = {
-        systemHealth: "excellent",
-        activeProcesses: 42,
-        avgResponseTime: 1.2,
-        errorRate: 0.02,
-        compliance: {
-          overall: 98.5,
-          documentation: 99.2,
-          regulatory: 97.8
-        }
-      };
-      res.json(status);
+      const kpisData = await storage.getOperationalKpis();
+      
+      res.json(kpisData);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch operational status" });
+      console.error("Operational KPIs analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch operational KPIs analytics" });
+    }
+  });
+
+  app.get("/api/analytics/real-time-alerts", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+    try {
+      const alertsData = await storage.getRealTimeAlerts();
+      
+      res.json(alertsData);
+    } catch (error) {
+      console.error("Real-time alerts analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch real-time alerts analytics" });
+    }
+  });
+
+  app.get("/api/analytics/operational-status", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+    try {
+      const statusData = await storage.getOperationalStatus();
+      
+      res.json(statusData);
+    } catch (error) {
+      console.error("Operational status analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch operational status analytics" });
     }
   });
 
