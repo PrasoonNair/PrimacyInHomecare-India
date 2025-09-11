@@ -409,23 +409,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       switch (user.role.code) {
         case 'super-admin':
         case 'org-admin':
-          reports = await getSystemReports(reportType, timeRange, startDate, endDate);
+          reports = await getSystemReports(parseQueryString(reportType), parseQueryString(timeRange), parseQueryString(startDate), parseQueryString(endDate));
           break;
         case 'franchise-owner':
-          reports = await getFranchiseReports(user.franchiseId, reportType, timeRange, startDate, endDate);
+          reports = await getFranchiseReports(user.franchiseId || '', parseQueryString(reportType), parseQueryString(timeRange), parseQueryString(startDate), parseQueryString(endDate));
           break;
         case 'district-manager':
-          reports = await getDistrictReports(user.districtId, reportType, timeRange, startDate, endDate);
+          reports = await getDistrictReports(user.districtId || '', parseQueryString(reportType), parseQueryString(timeRange), parseQueryString(startDate), parseQueryString(endDate));
           break;
         case 'branch-manager':
         case 'care-coordinator':
-          reports = await getBranchReports(user.branchId, reportType, timeRange, startDate, endDate);
+          reports = await getBranchReports(user.branchId || '', parseQueryString(reportType), parseQueryString(timeRange), parseQueryString(startDate), parseQueryString(endDate));
           break;
         case 'caregiver':
-          reports = await getCaregiverReports(user.id, reportType, timeRange, startDate, endDate);
+          reports = await getCaregiverReports(user.id, parseQueryString(reportType), parseQueryString(timeRange), parseQueryString(startDate), parseQueryString(endDate));
           break;
         case 'family-member':
-          reports = await getFamilyReports(user.clientId, reportType, timeRange, startDate, endDate);
+          reports = await getFamilyReports(user.clientId || '', parseQueryString(reportType), parseQueryString(timeRange), parseQueryString(startDate), parseQueryString(endDate));
           break;
         default:
           return res.status(403).json({ error: 'Insufficient permissions' });
@@ -838,7 +838,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Auto-generate package recommendation after approval
         try {
           const recommendation = await storage.recommendPackageForCarePlan(req.params.id);
-          const clientPackage = await storage.autoAssignPackageToClient(carePlan.clientId, req.params.id);
+          const clientPackage = await storage.autoAssignPackageToClient(carePlan.clientId || '', req.params.id);
           
           res.json({
             carePlan,
@@ -7930,6 +7930,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const compliance = await storage.createStaffCompliance({
           ...validatedData,
+          staffId: validatedData.staffId || '',
           verifiedBy: req.user.id
         });
         res.status(201).json(compliance);
@@ -9378,7 +9379,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = req.user;
       
       // Mock stage update with probability adjustment
-      const stageMap = {
+      const stageMap: { [key: string]: number } = {
         'discovery': 25,
         'solution_fit': 40,
         'proposal_sent': 65,
@@ -9871,10 +9872,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         clients: filteredClients,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
+          page: parseQueryNumber(page) || 1,
+          limit: parseQueryNumber(limit) || 20,
           total: filteredClients.length,
-          totalPages: Math.ceil(filteredClients.length / parseInt(limit))
+          totalPages: Math.ceil(filteredClients.length / (parseQueryNumber(limit) || 20))
         }
       });
     } catch (error) {
@@ -9968,10 +9969,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         serviceRecords: filteredRecords,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
+          page: parseQueryNumber(page) || 1,
+          limit: parseQueryNumber(limit) || 50,
           total: filteredRecords.length,
-          totalPages: Math.ceil(filteredRecords.length / parseInt(limit))
+          totalPages: Math.ceil(filteredRecords.length / (parseQueryNumber(limit) || 50))
         }
       });
     } catch (error) {
@@ -9985,7 +9986,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { records } = req.body;
       
       // Mock validation - check for over-claims, missing notes, package overruns
-      const validationResults = records.map(record => {
+      const validationResults = records.map((record: any) => {
         const errors = [];
         const warnings = [];
         
@@ -10096,10 +10097,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         invoices: filteredInvoices,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
+          page: parseQueryNumber(page) || 1,
+          limit: parseQueryNumber(limit) || 20,
           total: filteredInvoices.length,
-          totalPages: Math.ceil(filteredInvoices.length / parseInt(limit))
+          totalPages: Math.ceil(filteredInvoices.length / (parseQueryNumber(limit) || 20))
         }
       });
     } catch (error) {
@@ -10230,10 +10231,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         timesheets: filteredTimesheets,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
+          page: parseQueryNumber(page) || 1,
+          limit: parseQueryNumber(limit) || 20,
           total: filteredTimesheets.length,
-          totalPages: Math.ceil(filteredTimesheets.length / parseInt(limit))
+          totalPages: Math.ceil(filteredTimesheets.length / (parseQueryNumber(limit) || 20))
         }
       });
     } catch (error) {
@@ -10965,10 +10966,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         assessments: filteredAssessments,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
+          page: parseQueryNumber(page) || 1,
+          limit: parseQueryNumber(limit) || 20,
           total: filteredAssessments.length,
-          totalPages: Math.ceil(filteredAssessments.length / parseInt(limit))
+          totalPages: Math.ceil(filteredAssessments.length / (parseQueryNumber(limit) || 20))
         }
       });
     } catch (error) {
