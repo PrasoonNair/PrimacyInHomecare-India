@@ -1,6 +1,4 @@
 import { Switch, Route, Redirect } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import RoleDashboard from "@/pages/role-dashboard";
@@ -52,7 +50,7 @@ import FamilyMemberDashboard from "@/pages/dashboards/family-member-dashboard";
 import Messages from "@/pages/messages";
 import EmergencyProtocol from "@/pages/emergency-protocol";
 import ShiftHandover from "@/pages/shift-handover";
-import { useAuth, AuthProvider } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // Auto-login mode - no authentication required
@@ -317,14 +315,10 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <TooltipProvider>
+      <Toaster />
+      <Router />
+    </TooltipProvider>
   );
 }
 

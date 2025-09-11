@@ -26,11 +26,8 @@ class AuthService {
         return { token: '', user }; // Token is in HTTP-only cookie, not accessible here
       }
     } catch (error) {
-      // If auth check fails, fall back to generating demo user locally
-      const storedRole = localStorage.getItem('demo_role') || 'district-manager';
-      const testUser = this.generateDemoUser(storedRole);
-      localStorage.setItem(this.userKey, JSON.stringify(testUser));
-      return { token: '', user: testUser };
+      // Remove localStorage demo fallback - rely solely on backend authentication
+      console.log('Authentication check failed:', error);
     }
     
     return null;

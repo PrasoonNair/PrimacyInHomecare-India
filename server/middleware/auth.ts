@@ -122,6 +122,7 @@ declare global {
 // Enhanced authentication middleware with secure production behavior
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
   const isProduction = process.env.NODE_ENV === 'production';
+  const isDemoMode = process.env.DEMO_MODE === 'true'; // Explicit demo mode flag, defaults to false
   const isDevelopment = process.env.NODE_ENV === 'development' || process.env.NODE_ENV !== 'production';
   
   // Security logging for auth attempts in production
@@ -147,8 +148,8 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
 
     // CRITICAL SECURITY: No token or demo token handling
     if (!token || token === 'test-token-auto-login') {
-      // ONLY allow demo mode in explicit development environment
-      if (isDevelopment) {
+      // ONLY allow demo mode when explicitly enabled via DEMO_MODE=true
+      if (isDemoMode) {
         const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
         const demoUser = getDemoUser(demoRole);
         req.user = demoUser;
@@ -170,8 +171,8 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
     
     // CRITICAL SECURITY: User not found handling
     if (!user) {
-      // ONLY allow demo fallback in explicit development environment
-      if (isDevelopment && !isProduction) {
+      // ONLY allow demo fallback when explicitly enabled via DEMO_MODE=true
+      if (isDemoMode) {
         const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
         req.user = getDemoUser(demoRole);
         return next();
@@ -214,8 +215,8 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
     console.error('Authentication error:', error);
     
     // CRITICAL SECURITY: Error handling
-    // ONLY allow demo fallback in explicit development environment
-    if (isDevelopment && !isProduction) {
+    // ONLY allow demo fallback when explicitly enabled via DEMO_MODE=true
+    if (isDemoMode) {
       const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
       req.user = getDemoUser(demoRole);
       next();
@@ -238,11 +239,11 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
   }
 };
 
-// Demo user generator - ONLY for development mode
+// Demo user generator - ONLY when demo mode is explicitly enabled
 export function getDemoUser(roleCode: string) {
-  // SECURITY CHECK: Only allow demo users in development
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Demo users are not allowed in production environment');
+  // SECURITY CHECK: Only allow demo users when DEMO_MODE is explicitly enabled
+  if (process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== 'true') {
+    throw new Error('Demo users are not allowed in production environment without explicit DEMO_MODE=true');
   }
   const roleConfig = Object.values(ROLES).find(r => r.code === roleCode) || ROLES.DISTRICT_MANAGER;
   
