@@ -4,17 +4,10 @@ import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
 import { z } from "zod";
-import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole } from "./middleware/auth";
+import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret } from "./middleware/auth";
 import { loginRateLimiter, strictRateLimiter, csrfProtection } from "./middleware/security";
 
-// Use validated JWT_SECRET from auth middleware
-const JWT_SECRET = (() => {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET environment variable is required');
-  }
-  return secret;
-})();
+// JWT_SECRET validation is handled by getJwtSecret() function from auth middleware
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
@@ -82,7 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           districtId: demoUser.districtId,
           branchId: demoUser.branchId
         },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '24h' }
       );
       
@@ -139,7 +132,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           districtId: switchedUser.districtId,
           branchId: switchedUser.branchId
         },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: '24h' }
       );
       

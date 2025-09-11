@@ -27,18 +27,54 @@ export const securityHeaders = helmet({
   }
 });
 
-// CORS Configuration
+// CORS Configuration - Fixed for proper development and production use
 export const corsOptions: cors.CorsOptions = {
   origin: function (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) {
-    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:5000'];
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    // In development, allow same-origin requests (no origin header) for Vite assets
+    if (!origin) {
+      return callback(null, true);
+    }
+    
+    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
+      'http://localhost:3000', 
+      'http://localhost:5000',
+      'http://127.0.0.1:5000',
+      'http://0.0.0.0:5000'
+    ];
+    
+    // Allow Replit preview URLs in development
+    if (process.env.NODE_ENV === 'development') {
+      // Match Replit URLs like: https://18f9131a-8949-4f87-b514-93d689646037-00-1s5kywkwqqtra.riker.replit.dev
+      const replitUrlPattern = /^https:\/\/[a-zA-Z0-9\-]+\.([a-zA-Z0-9\-]+\.)?replit\.dev$/;
+      if (replitUrlPattern.test(origin)) {
+        return callback(null, true);
+      }
+    }
+    
+    if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
+      // Log CORS violations for security monitoring
+      logSecurityEvent('CORS_VIOLATION', {
+        origin,
+        allowedOrigins,
+        timestamp: new Date().toISOString()
+      });
       callback(new Error('Not allowed by CORS'));
     }
   },
-  credentials: true,
-  optionsSuccessStatus: 200
+  credentials: true, // Allow cookies for authentication
+  optionsSuccessStatus: 200,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: [
+    'Origin',
+    'X-Requested-With',
+    'Content-Type',
+    'Accept',
+    'Authorization',
+    'X-CSRF-Token',
+    'X-Demo-Role'
+  ]
 };
 
 // Rate Limiting Configurations
@@ -66,41 +102,68 @@ export const strictRateLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// CSRF Protection
+// CSRF Protection - Server-side session-based CSRF tokens
 interface CsrfRequest extends Request {
   csrfToken?: () => string;
+  user?: any;
 }
 
+// Use authenticated user ID as session identifier instead of client-controlled sessionId
 const csrfTokens = new Map<string, { token: string; expires: number }>();
 
-export const generateCSRFToken = (sessionId: string): string => {
+export const generateCSRFToken = (userId: string): string => {
   const token = crypto.randomBytes(32).toString('hex');
   const expires = Date.now() + (60 * 60 * 1000); // 1 hour
-  csrfTokens.set(sessionId, { token, expires });
+  
+  // Clean up expired tokens periodically
+  cleanupExpiredTokens();
+  
+  csrfTokens.set(userId, { token, expires });
   return token;
 };
 
+// Clean up expired CSRF tokens to prevent memory leaks
+const cleanupExpiredTokens = () => {
+  const now = Date.now();
+  for (const [userId, tokenData] of csrfTokens.entries()) {
+    if (tokenData.expires < now) {
+      csrfTokens.delete(userId);
+    }
+  }
+};
+
 export const csrfProtection = (req: CsrfRequest, res: Response, next: NextFunction) => {
-  // Skip CSRF for GET requests
-  if (req.method === 'GET') {
+  // Skip CSRF for GET, HEAD, and OPTIONS requests (safe methods)
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     return next();
   }
 
-  const sessionId = req.headers['x-session-id'] as string;
+  // CSRF protection requires authentication first
+  if (!req.user || !req.user.id) {
+    return res.status(401).json({ error: 'Authentication required for CSRF protection' });
+  }
+
   const providedToken = req.headers['x-csrf-token'] as string;
 
-  if (!sessionId || !providedToken) {
+  if (!providedToken) {
     return res.status(403).json({ error: 'CSRF token missing' });
   }
 
-  const storedToken = csrfTokens.get(sessionId);
+  const storedToken = csrfTokens.get(req.user.id);
   
   if (!storedToken || storedToken.expires < Date.now()) {
-    csrfTokens.delete(sessionId);
+    csrfTokens.delete(req.user.id);
     return res.status(403).json({ error: 'CSRF token expired' });
   }
 
-  if (storedToken.token !== providedToken) {
+  // Use timing-safe comparison to prevent timing attacks
+  if (!crypto.timingSafeEqual(Buffer.from(storedToken.token), Buffer.from(providedToken))) {
+    logSecurityEvent('CSRF_ATTACK', {
+      userId: req.user.id,
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+      path: req.path
+    });
     return res.status(403).json({ error: 'Invalid CSRF token' });
   }
 

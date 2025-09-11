@@ -2,26 +2,29 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { storage } from '../storage';
 
-// Validate JWT_SECRET at startup - fail fast if missing or weak
-const JWT_SECRET = (() => {
+// Lazy validation and caching of JWT_SECRET
+let _cachedJwtSecret: string | null = null;
+
+export function getJwtSecret(): string {
+  if (_cachedJwtSecret) {
+    return _cachedJwtSecret;
+  }
+
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    console.error('❌ SECURITY ERROR: JWT_SECRET environment variable is required but not set');
-    console.error('   Please set a strong JWT_SECRET in your environment variables');
-    process.exit(1);
+    throw new Error('❌ SECURITY ERROR: JWT_SECRET environment variable is required but not set. Please set a strong JWT_SECRET in your environment variables.');
   }
   if (secret.length < 32) {
-    console.error('❌ SECURITY ERROR: JWT_SECRET must be at least 32 characters long');
-    console.error('   Current length:', secret.length);
-    console.error('   Please use a cryptographically strong secret (recommended: 64+ characters)');
-    process.exit(1);
+    throw new Error(`❌ SECURITY ERROR: JWT_SECRET must be at least 32 characters long. Current length: ${secret.length}. Please use a cryptographically strong secret (recommended: 64+ characters).`);
   }
   if (secret === 'your-secret-key' || secret === 'change-me' || secret === 'default') {
     console.warn('⚠️  WARNING: JWT_SECRET uses a default value - not recommended for production');
   }
+  
+  _cachedJwtSecret = secret;
   console.log('✅ JWT_SECRET validation passed');
   return secret;
-})();
+}
 
 // Define role hierarchy and permissions
 export const ROLES = {
@@ -116,8 +119,22 @@ declare global {
   }
 }
 
-// Enhanced authentication middleware with role-based user generation
+// Enhanced authentication middleware with secure production behavior
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  
+  // Security logging for auth attempts in production
+  if (isProduction) {
+    const { logSecurityEvent } = await import('./security');
+    logSecurityEvent('AUTH_ATTEMPT', {
+      path: req.path,
+      method: req.method,
+      ip: req.ip,
+      userAgent: req.get('User-Agent')
+    });
+  }
+
   try {
     // First, try to get token from secure HTTP-only cookie
     let token = req.cookies?.auth_token;
@@ -128,28 +145,63 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
       token = authHeader && authHeader.split(' ')[1];
     }
 
+    // CRITICAL SECURITY: No token handling
     if (!token || token === 'test-token-auto-login') {
-      // For development/demo mode, provide user based on role parameter or default
-      const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
-      const demoUser = getDemoUser(demoRole);
-      req.user = demoUser;
-      return next();
+      // ONLY allow demo mode in explicit development environment
+      if (isDevelopment && !isProduction) {
+        const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
+        const demoUser = getDemoUser(demoRole);
+        req.user = demoUser;
+        return next();
+      } else {
+        // PRODUCTION: Always deny access if no valid token
+        return res.status(401).json({ 
+          error: 'Authentication required', 
+          code: 'NO_TOKEN' 
+        });
+      }
     }
 
-    // In production, verify JWT token
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    // Verify JWT token
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
     
     // Fetch user from database with role and permissions
     const user = await getUserWithRole(decoded.userId);
     
+    // CRITICAL SECURITY: User not found handling
     if (!user) {
-      // Fallback to demo user in development when user not found
-      const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
-      req.user = getDemoUser(demoRole);
-      return next();
+      // ONLY allow demo fallback in explicit development environment
+      if (isDevelopment && !isProduction) {
+        const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
+        req.user = getDemoUser(demoRole);
+        return next();
+      } else {
+        // PRODUCTION: Always deny access if user not found
+        if (isProduction) {
+          const { logSecurityEvent } = await import('./security');
+          logSecurityEvent('AUTH_USER_NOT_FOUND', {
+            userId: decoded.userId,
+            ip: req.ip,
+            userAgent: req.get('User-Agent')
+          });
+        }
+        return res.status(401).json({ 
+          error: 'Invalid credentials', 
+          code: 'USER_NOT_FOUND' 
+        });
+      }
     }
     
+    // Check if user account is active
     if (!user.isActive) {
+      if (isProduction) {
+        const { logSecurityEvent } = await import('./security');
+        logSecurityEvent('AUTH_INACTIVE_USER', {
+          userId: user.id,
+          ip: req.ip,
+          userAgent: req.get('User-Agent')
+        });
+      }
       return res.status(401).json({ error: 'User account is inactive' });
     }
 
@@ -160,15 +212,38 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
     next();
   } catch (error) {
     console.error('Authentication error:', error);
-    // Fallback to demo user in development
-    const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
-    req.user = getDemoUser(demoRole);
-    next();
+    
+    // CRITICAL SECURITY: Error handling
+    // ONLY allow demo fallback in explicit development environment
+    if (isDevelopment && !isProduction) {
+      const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
+      req.user = getDemoUser(demoRole);
+      next();
+    } else {
+      // PRODUCTION: Always deny access on any auth error
+      if (isProduction) {
+        const { logSecurityEvent } = await import('./security');
+        logSecurityEvent('AUTH_ERROR', {
+          error: error instanceof Error ? error.message : String(error),
+          ip: req.ip,
+          userAgent: req.get('User-Agent'),
+          path: req.path
+        });
+      }
+      return res.status(401).json({ 
+        error: 'Authentication failed', 
+        code: 'AUTH_ERROR' 
+      });
+    }
   }
 };
 
-// Demo user generator for different roles with comprehensive role-based data
+// Demo user generator - ONLY for development mode
 export function getDemoUser(roleCode: string) {
+  // SECURITY CHECK: Only allow demo users in development
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Demo users are not allowed in production environment');
+  }
   const roleConfig = Object.values(ROLES).find(r => r.code === roleCode) || ROLES.DISTRICT_MANAGER;
   
   const baseUser = {
