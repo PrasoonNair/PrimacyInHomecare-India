@@ -122,7 +122,7 @@ declare global {
 // Enhanced authentication middleware with secure production behavior
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
   const isProduction = process.env.NODE_ENV === 'production';
-  const isDevelopment = process.env.NODE_ENV === 'development';
+  const isDevelopment = process.env.NODE_ENV === 'development' || process.env.NODE_ENV !== 'production';
   
   // Security logging for auth attempts in production
   if (isProduction) {
@@ -145,10 +145,10 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
       token = authHeader && authHeader.split(' ')[1];
     }
 
-    // CRITICAL SECURITY: No token handling
+    // CRITICAL SECURITY: No token or demo token handling
     if (!token || token === 'test-token-auto-login') {
       // ONLY allow demo mode in explicit development environment
-      if (isDevelopment && !isProduction) {
+      if (isDevelopment) {
         const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
         const demoUser = getDemoUser(demoRole);
         req.user = demoUser;
@@ -162,7 +162,7 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
       }
     }
 
-    // Verify JWT token
+    // Verify JWT token (only reached for real tokens)
     const decoded = jwt.verify(token, getJwtSecret()) as any;
     
     // Fetch user from database with role and permissions

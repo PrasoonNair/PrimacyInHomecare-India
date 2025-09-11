@@ -18,17 +18,22 @@ class AuthService {
 
   // Enhanced role-based demo authentication
   async checkAuth(): Promise<AuthResponse | null> {
-    // Check for stored role preference
-    const storedRole = localStorage.getItem('demo_role') || 'district-manager';
-    const testUser = this.generateDemoUser(storedRole);
+    try {
+      // Try to get current user from backend (which will handle demo mode)
+      const user = await this.getCurrentUser();
+      if (user) {
+        localStorage.setItem(this.userKey, JSON.stringify(user));
+        return { token: '', user }; // Token is in HTTP-only cookie, not accessible here
+      }
+    } catch (error) {
+      // If auth check fails, fall back to generating demo user locally
+      const storedRole = localStorage.getItem('demo_role') || 'district-manager';
+      const testUser = this.generateDemoUser(storedRole);
+      localStorage.setItem(this.userKey, JSON.stringify(testUser));
+      return { token: '', user: testUser };
+    }
     
-    const testToken = "test-token-auto-login";
-    
-    // Store in localStorage for consistency
-    localStorage.setItem(this.tokenKey, testToken);
-    localStorage.setItem(this.userKey, JSON.stringify(testUser));
-    
-    return { token: testToken, user: testUser };
+    return null;
   }
 
   // Generate demo user based on role for comprehensive testing
@@ -179,10 +184,25 @@ class AuthService {
   }
 
   async getCurrentUser(): Promise<any | null> {
-    // Get current user from stored data or default to district-manager
+    try {
+      // Make request to backend with demo role header
+      const storedRole = localStorage.getItem('demo_role') || 'district-manager';
+      const response = await apiRequest("GET", "/api/auth/me", null, {
+        'X-Demo-Role': storedRole
+      });
+      
+      if (response.ok) {
+        const user = await response.json();
+        localStorage.setItem(this.userKey, JSON.stringify(user));
+        return user;
+      }
+    } catch (error) {
+      console.warn('Backend auth check failed, using local demo user:', error);
+    }
+    
+    // Fallback to local demo user generation
     const storedRole = localStorage.getItem('demo_role') || 'district-manager';
     const testUser = this.generateDemoUser(storedRole);
-    
     localStorage.setItem(this.userKey, JSON.stringify(testUser));
     return testUser;
   }

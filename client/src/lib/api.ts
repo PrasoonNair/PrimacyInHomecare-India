@@ -31,11 +31,13 @@ async function throwIfResNotOk(res: Response) {
 export async function apiRequest(
   method: string,
   url: string,
-  data?: unknown
+  data?: unknown,
+  additionalHeaders?: Record<string, string>
 ): Promise<Response> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...authService.getAuthHeaders()
+    ...authService.getAuthHeaders(),
+    ...additionalHeaders
   };
 
   const config: RequestInit = {
