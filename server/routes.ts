@@ -1476,6 +1476,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new staff member with validation
+  app.post("/api/staff",
+    strictRateLimiter,
+    authenticateToken,
+    authorize(["WRITE_STAFF", "MANAGE_STAFF"]),
+    auditLog("CREATE", "staff"),
+    async (req, res) => {
+      try {
+        // Validate request body with insertStaffSchema
+        const staffData = insertStaffSchema.parse(req.body);
+        const user = req.user;
+        
+        // Auto-assign branch based on user's context
+        const branchId = user.branchId || "";
+        
+        // Generate employee code if not provided
+        const employeeCode = staffData.employeeCode || `EMP-${Date.now()}`;
+        
+        // In a real implementation, this would create the staff in database
+        const newStaff = {
+          id: `staff-${Date.now()}`,
+          ...staffData,
+          employeeCode,
+          branchId,
+          fullName: `${req.body.firstName} ${req.body.lastName}`,
+          status: 'active',
+          createdBy: user.id,
+          createdAt: new Date().toISOString()
+        };
+        
+        res.status(201).json(newStaff);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ 
+            error: "Validation error", 
+            details: error.errors 
+          });
+        }
+        console.error("Create staff error:", error);
+        res.status(500).json({ error: "Failed to create staff member" });
+      }
+    }
+  );
+
   app.put("/api/staff/:id", 
     authenticateToken, 
     authorize(["WRITE_STAFF"]), 

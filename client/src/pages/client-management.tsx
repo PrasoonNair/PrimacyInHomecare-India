@@ -11,6 +11,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { insertClientSchema } from '@shared/schema';
+import { apiRequest, queryClient } from '@lib/queryClient';
 import { 
   Users, UserPlus, Search, Filter, MoreHorizontal, Phone, Mail, 
   Calendar, MapPin, Heart, FileText, Activity, TrendingUp,
@@ -21,7 +27,7 @@ import {
   FolderOpen, Settings, RefreshCw, ArrowUpRight, ArrowDownRight,
   ThermometerSun, Stethoscope, BellRing, Trophy, Gift
 } from 'lucide-react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 
 interface Client {
@@ -76,6 +82,22 @@ interface ClientMetrics {
   pendingOnboarding: number;
 }
 
+// Create client form schema extending the insertClientSchema
+const clientFormSchema = insertClientSchema.extend({
+  carePackage: z.string().optional(),
+  gender: z.enum(['male', 'female', 'other']).default('other'),
+  branchId: z.string().default('branch-1')
+}).refine(data => {
+  // Phone validation - allow Indian phone numbers
+  const phoneRegex = /^[\+]?[0-9\s\-]{10,15}$/;
+  return phoneRegex.test(data.phone.replace(/[\s\-]/g, ''));
+}, {
+  message: "Please enter a valid phone number",
+  path: ["phone"]
+});
+
+type ClientFormData = z.infer<typeof clientFormSchema>;
+
 export default function ClientManagement() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -88,22 +110,24 @@ export default function ClientManagement() {
   const [dateRange, setDateRange] = useState('30days');
   const [showPredictiveAnalytics, setShowPredictiveAnalytics] = useState(false);
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   
-  // Form state for new client
-  const [newClientData, setNewClientData] = useState({
-    fullName: '',
-    dateOfBirth: '',
-    phone: '',
-    email: '',
-    address: '',
-    postcode: '',
-    carePackage: '',
-    emergencyContact: '',
-    emergencyPhone: '',
-    preferences: '',
-    gender: 'other',
-    branchId: 'branch-1' // Default branch
+  // Form hook for new client with proper validation
+  const form = useForm<ClientFormData>({
+    resolver: zodResolver(clientFormSchema),
+    defaultValues: {
+      fullName: '',
+      dateOfBirth: undefined,
+      phone: '',
+      email: '',
+      address: '',
+      postcode: '',
+      carePackage: '',
+      emergencyContact: '',
+      emergencyPhone: '',
+      preferences: {},
+      gender: 'other',
+      branchId: 'branch-1'
+    }
   });
 
   // Fetch enhanced client metrics
@@ -191,15 +215,10 @@ export default function ClientManagement() {
     }
   });
 
-  // Client mutations
+  // Client mutations using apiRequest
   const updateClientMutation = useMutation({
     mutationFn: async ({ clientId, updates }: { clientId: string; updates: any }) => {
-      const response = await fetch(`/api/clients/${clientId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates)
-      });
-      return response.json();
+      return apiRequest('PUT', `/api/clients/${clientId}`, updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/clients/advanced"] });
@@ -211,22 +230,10 @@ export default function ClientManagement() {
     }
   });
 
-  // Create client mutation
+  // Create client mutation using apiRequest
   const createClientMutation = useMutation({
-    mutationFn: async (clientData: any) => {
-      const response = await fetch('/api/clients', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(clientData)
-      });
-      
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to create client');
-      }
-      
-      return response.json();
+    mutationFn: async (clientData: ClientFormData) => {
+      return apiRequest('POST', '/api/clients', clientData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/clients/advanced"] });
@@ -236,21 +243,7 @@ export default function ClientManagement() {
         description: "New client has been successfully added."
       });
       setShowAddModal(false);
-      // Reset form
-      setNewClientData({
-        fullName: '',
-        dateOfBirth: '',
-        phone: '',
-        email: '',
-        address: '',
-        postcode: '',
-        carePackage: '',
-        emergencyContact: '',
-        emergencyPhone: '',
-        preferences: '',
-        gender: 'other',
-        branchId: 'branch-1'
-      });
+      form.reset(); // Reset form using react-hook-form
     },
     onError: (error: any) => {
       toast({
@@ -261,22 +254,22 @@ export default function ClientManagement() {
     }
   });
 
-  // Handle form submission
-  const handleAddClient = () => {
-    // Basic validation
-    if (!newClientData.fullName || !newClientData.dateOfBirth || !newClientData.phone || 
-        !newClientData.address || !newClientData.postcode || !newClientData.emergencyContact || 
-        !newClientData.emergencyPhone) {
-      toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
-        variant: "destructive"
-      });
-      return;
+  // Handle form submission with validation
+  const handleAddClient = async (data: ClientFormData) => {
+    try {
+      // Convert dateOfBirth string to timestamp if needed
+      const formattedData = {
+        ...data,
+        dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth as any).toISOString() : undefined,
+        preferences: typeof data.preferences === 'string' 
+          ? { dietary: data.preferences } 
+          : data.preferences || {}
+      };
+      
+      await createClientMutation.mutateAsync(formattedData);
+    } catch (error) {
+      console.error('Failed to add client:', error);
     }
-
-    // Submit the form
-    createClientMutation.mutate(newClientData);
   };
 
   const getStatusBadge = (status: string) => {
@@ -1057,172 +1050,238 @@ export default function ClientManagement() {
       )}
 
       {/* Add Client Modal */}
-      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+      <Dialog open={showAddModal} onOpenChange={(open) => {
+        setShowAddModal(open);
+        if (!open) form.reset();
+      }}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Add New Client</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="fullName">Full Name *</Label>
-                <Input 
-                  id="fullName" 
-                  placeholder="Enter client name" 
-                  required 
-                  value={newClientData.fullName}
-                  onChange={(e) => setNewClientData({...newClientData, fullName: e.target.value})}
-                  data-testid="input-client-name" 
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleAddClient)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="fullName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Enter client name" 
+                          {...field}
+                          data-testid="input-client-name" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="dateOfBirth"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date of Birth *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="date" 
+                          {...field}
+                          value={field.value ? new Date(field.value as any).toISOString().split('T')[0] : ''}
+                          data-testid="input-client-dob" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <Label htmlFor="dateOfBirth">Date of Birth *</Label>
-                <Input 
-                  id="dateOfBirth" 
-                  type="date" 
-                  required 
-                  value={newClientData.dateOfBirth}
-                  onChange={(e) => setNewClientData({...newClientData, dateOfBirth: e.target.value})}
-                  data-testid="input-client-dob" 
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="+91 98765 43210" 
+                          {...field}
+                          data-testid="input-client-phone" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="email" 
+                          placeholder="client@example.com" 
+                          {...field}
+                          value={field.value || ''}
+                          data-testid="input-client-email" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="phone">Phone Number *</Label>
-                <Input 
-                  id="phone" 
-                  placeholder="+91 98765 43210" 
-                  required 
-                  value={newClientData.phone}
-                  onChange={(e) => setNewClientData({...newClientData, phone: e.target.value})}
-                  data-testid="input-client-phone" 
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="client@example.com" 
-                  value={newClientData.email}
-                  onChange={(e) => setNewClientData({...newClientData, email: e.target.value})}
-                  data-testid="input-client-email" 
-                />
-              </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="address">Address *</Label>
-              <Textarea 
-                id="address" 
-                placeholder="Street address, City, State" 
-                required 
-                value={newClientData.address}
-                onChange={(e) => setNewClientData({...newClientData, address: e.target.value})}
-                data-testid="textarea-client-address" 
+              
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Address *</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Street address, City, State" 
+                        {...field}
+                        data-testid="textarea-client-address" 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="postcode">Postcode *</Label>
-                <Input 
-                  id="postcode" 
-                  placeholder="400001" 
-                  required 
-                  value={newClientData.postcode}
-                  onChange={(e) => setNewClientData({...newClientData, postcode: e.target.value})}
-                  data-testid="input-client-postcode" 
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="postcode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Postcode *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="400001" 
+                          {...field}
+                          data-testid="input-client-postcode" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="carePackage"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Care Package</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value || ''}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-care-package">
+                            <SelectValue placeholder="Select package" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="basic">Basic Care</SelectItem>
+                          <SelectItem value="standard">Standard Care</SelectItem>
+                          <SelectItem value="premium">Premium Care</SelectItem>
+                          <SelectItem value="icu">ICU at Home</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <Label htmlFor="carePackage">Care Package</Label>
-                <Select value={newClientData.carePackage} onValueChange={(value) => setNewClientData({...newClientData, carePackage: value})}>
-                  <SelectTrigger id="carePackage" data-testid="select-care-package">
-                    <SelectValue placeholder="Select package" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="basic">Basic Care</SelectItem>
-                    <SelectItem value="standard">Standard Care</SelectItem>
-                    <SelectItem value="premium">Premium Care</SelectItem>
-                    <SelectItem value="icu">ICU at Home</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="emergencyContact">Emergency Contact *</Label>
-                <Input 
-                  id="emergencyContact" 
-                  placeholder="Contact name" 
-                  required 
-                  value={newClientData.emergencyContact}
-                  onChange={(e) => setNewClientData({...newClientData, emergencyContact: e.target.value})}
-                  data-testid="input-emergency-contact" 
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="emergencyContact"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Contact *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Contact name" 
+                          {...field}
+                          value={field.value || ''}
+                          data-testid="input-emergency-contact" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emergencyPhone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emergency Phone *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="+91 98765 43210" 
+                          {...field}
+                          value={field.value || ''}
+                          data-testid="input-emergency-phone" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <Label htmlFor="emergencyPhone">Emergency Phone *</Label>
-                <Input 
-                  id="emergencyPhone" 
-                  placeholder="+91 98765 43210" 
-                  required 
-                  value={newClientData.emergencyPhone}
-                  onChange={(e) => setNewClientData({...newClientData, emergencyPhone: e.target.value})}
-                  data-testid="input-emergency-phone" 
-                />
-              </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="preferences">Dietary/Cultural Preferences</Label>
-              <Textarea 
-                id="preferences" 
-                placeholder="Vegetarian, Jain, language preferences, etc." 
-                value={newClientData.preferences}
-                onChange={(e) => setNewClientData({...newClientData, preferences: e.target.value})}
-                data-testid="textarea-preferences" 
+              
+              <FormField
+                control={form.control}
+                name="preferences"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Dietary/Cultural Preferences</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Vegetarian, Jain, language preferences, etc." 
+                        {...field}
+                        value={typeof field.value === 'string' ? field.value : ''}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        data-testid="textarea-preferences" 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Optional: Specify any dietary restrictions or cultural preferences
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            
-            <div className="flex justify-end space-x-2 pt-4">
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setShowAddModal(false);
-                  // Reset form
-                  setNewClientData({
-                    fullName: '',
-                    dateOfBirth: '',
-                    phone: '',
-                    email: '',
-                    address: '',
-                    postcode: '',
-                    carePackage: '',
-                    emergencyContact: '',
-                    emergencyPhone: '',
-                    preferences: '',
-                    gender: 'other',
-                    branchId: 'branch-1'
-                  });
-                }} 
-                data-testid="button-cancel-add-client"
-              >
-                Cancel
-              </Button>
-              <Button 
-                onClick={handleAddClient} 
-                disabled={createClientMutation.isPending}
-                data-testid="button-submit-add-client"
-              >
-                {createClientMutation.isPending ? 'Adding...' : 'Add Client'}
-              </Button>
-            </div>
-          </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  type="button"
+                  variant="outline" 
+                  onClick={() => {
+                    setShowAddModal(false);
+                    form.reset();
+                  }} 
+                  data-testid="button-cancel-add-client"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit"
+                  disabled={createClientMutation.isPending}
+                  data-testid="button-submit-add-client"
+                >
+                  {createClientMutation.isPending ? 'Adding...' : 'Add Client'}
+                </Button>
+              </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

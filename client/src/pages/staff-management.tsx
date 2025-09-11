@@ -10,6 +10,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { insertStaffSchema } from '@shared/schema';
+import { apiRequest, queryClient } from '@lib/queryClient';
 import { 
   Users, UserPlus, UserCheck, Search, Filter, Plus, Calendar,
   Phone, Mail, Eye, Edit, Clock, TrendingUp, Award, AlertTriangle,
@@ -19,7 +25,7 @@ import {
   Brain, Sparkles, Trophy, Gift, HeartHandshake, FileCheck,
   DollarSign, PieChart, LineChart, Zap, MessageSquare
 } from 'lucide-react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
@@ -87,6 +93,31 @@ interface PerformanceData {
   target: number;
 }
 
+// Create staff form schema for validation
+const staffFormSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().regex(/^[\+]?[0-9\s\-]{10,15}$/, "Invalid phone number"),
+  address: z.string().min(1, "Address is required"),
+  dateOfJoining: z.string().min(1, "Date of joining is required"),
+  role: z.string().min(1, "Role is required"),
+  roleType: z.string().min(1, "Role type is required"),
+  department: z.string().min(1, "Department is required"),
+  skills: z.array(z.string()).optional(),
+  languages: z.array(z.string()).optional(),
+  specializations: z.string().optional(),
+  certifications: z.string().optional(),
+  emergencyContactName: z.string().min(1, "Emergency contact name is required"),
+  emergencyContactPhone: z.string().regex(/^[\+]?[0-9\s\-]{10,15}$/, "Invalid emergency phone"),
+  emergencyContactRelation: z.string().optional(),
+  medicalExpiryDate: z.string().optional(),
+  branchId: z.string().default('branch-1'),
+  maxHoursPerWeek: z.number().min(1).max(60).default(40)
+});
+
+type StaffFormData = z.infer<typeof staffFormSchema>;
+
 export default function StaffManagement() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -100,25 +131,31 @@ export default function StaffManagement() {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [dateRange, setDateRange] = useState('30days');
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   
-  // Form state for new staff member
-  const [newStaffData, setNewStaffData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    address: '',
-    dateOfJoining: '',
-    role: '',
-    department: '',
-    specializations: '',
-    certifications: '',
-    emergencyContactName: '',
-    emergencyContactPhone: '',
-    emergencyContactRelation: '',
-    medicalExpiryDate: '',
-    branchId: 'branch-1'
+  // Form hook for new staff member with validation
+  const form = useForm<StaffFormData>({
+    resolver: zodResolver(staffFormSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      address: '',
+      dateOfJoining: '',
+      role: '',
+      roleType: '',
+      department: '',
+      specializations: '',
+      certifications: '',
+      emergencyContactName: '',
+      emergencyContactPhone: '',
+      emergencyContactRelation: '',
+      medicalExpiryDate: '',
+      branchId: 'branch-1',
+      maxHoursPerWeek: 40,
+      skills: [],
+      languages: []
+    }
   });
 
   // Fetch staff metrics
@@ -169,15 +206,10 @@ export default function StaffManagement() {
     }
   });
 
-  // Staff mutations
+  // Staff mutations using apiRequest
   const updateStaffMutation = useMutation({
     mutationFn: async ({ staffId, updates }: { staffId: string; updates: any }) => {
-      const response = await fetch(`/api/staff/${staffId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updates)
-      });
-      return response.json();
+      return apiRequest('PUT', `/api/staff/${staffId}`, updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff/advanced"] });
@@ -189,22 +221,10 @@ export default function StaffManagement() {
     }
   });
 
-  // Create staff mutation
+  // Create staff mutation using apiRequest
   const createStaffMutation = useMutation({
-    mutationFn: async (staffData: any) => {
-      const response = await fetch('/api/staff', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(staffData)
-      });
-      
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to add staff member');
-      }
-      
-      return response.json();
+    mutationFn: async (staffData: StaffFormData) => {
+      return apiRequest('POST', '/api/staff', staffData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/staff/advanced"] });
@@ -214,24 +234,7 @@ export default function StaffManagement() {
         description: "New staff member has been successfully added."
       });
       setShowAddModal(false);
-      // Reset form
-      setNewStaffData({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        address: '',
-        dateOfJoining: '',
-        role: '',
-        department: '',
-        specializations: '',
-        certifications: '',
-        emergencyContactName: '',
-        emergencyContactPhone: '',
-        emergencyContactRelation: '',
-        medicalExpiryDate: '',
-        branchId: 'branch-1'
-      });
+      form.reset(); // Reset form using react-hook-form
     },
     onError: (error: any) => {
       toast({
@@ -242,32 +245,25 @@ export default function StaffManagement() {
     }
   });
 
-  // Handle form submission
-  const handleAddStaff = () => {
-    // Basic validation
-    if (!newStaffData.firstName || !newStaffData.lastName || !newStaffData.email || 
-        !newStaffData.phone || !newStaffData.dateOfJoining || !newStaffData.role || 
-        !newStaffData.department || !newStaffData.emergencyContactName || 
-        !newStaffData.emergencyContactPhone) {
-      toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields.",
-        variant: "destructive"
-      });
-      return;
+  // Handle form submission with validation
+  const handleAddStaff = async (data: StaffFormData) => {
+    try {
+      // Format data for submission
+      const formattedData = {
+        ...data,
+        fullName: `${data.firstName} ${data.lastName}`,
+        skills: data.specializations ? data.specializations.split(',').map(s => s.trim()).filter(Boolean) : [],
+        languages: data.languages || [],
+        specializations: data.specializations ? data.specializations.split(',').map(s => s.trim()).filter(Boolean) : [],
+        certifications: data.certifications ? data.certifications.split(',').map(c => c.trim()).filter(Boolean) : [],
+        status: 'active',
+        employeeCode: `EMP-${Date.now()}` // Generate employee code
+      };
+
+      await createStaffMutation.mutateAsync(formattedData);
+    } catch (error) {
+      console.error('Failed to add staff:', error);
     }
-
-    // Format data for submission
-    const formattedData = {
-      ...newStaffData,
-      fullName: `${newStaffData.firstName} ${newStaffData.lastName}`,
-      specializations: newStaffData.specializations.split(',').map(s => s.trim()).filter(Boolean),
-      certifications: newStaffData.certifications.split(',').map(c => c.trim()).filter(Boolean),
-      status: 'active'
-    };
-
-    // Submit the form
-    createStaffMutation.mutate(formattedData);
   };
 
   const getStatusBadge = (status: string) => {
@@ -949,230 +945,352 @@ export default function StaffManagement() {
       )}
 
       {/* Add Staff Modal */}
-      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="max-w-2xl">
+      <Dialog open={showAddModal} onOpenChange={(open) => {
+        setShowAddModal(open);
+        if (!open) form.reset();
+      }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New Staff Member</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="firstName">First Name *</Label>
-                <Input 
-                  id="firstName" 
-                  placeholder="First name" 
-                  required 
-                  value={newStaffData.firstName}
-                  onChange={(e) => setNewStaffData({...newStaffData, firstName: e.target.value})}
-                  data-testid="input-staff-first-name" 
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleAddStaff)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>First Name *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="First name" 
+                          {...field}
+                          data-testid="input-staff-first-name" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Last Name *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Last name" 
+                          {...field}
+                          data-testid="input-staff-last-name" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <Label htmlFor="lastName">Last Name *</Label>
-                <Input 
-                  id="lastName" 
-                  placeholder="Last name" 
-                  required 
-                  value={newStaffData.lastName}
-                  onChange={(e) => setNewStaffData({...newStaffData, lastName: e.target.value})}
-                  data-testid="input-staff-last-name" 
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="email"
+                          placeholder="staff@example.com" 
+                          {...field}
+                          data-testid="input-staff-email" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="+91 98765 43210" 
+                          {...field}
+                          data-testid="input-staff-phone" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="email">Email *</Label>
-                <Input 
-                  id="email" 
-                  type="email"
-                  placeholder="staff@example.com" 
-                  required 
-                  value={newStaffData.email}
-                  onChange={(e) => setNewStaffData({...newStaffData, email: e.target.value})}
-                  data-testid="input-staff-email" 
-                />
-              </div>
-              <div>
-                <Label htmlFor="phone">Phone Number *</Label>
-                <Input 
-                  id="phone" 
-                  placeholder="+91 98765 43210" 
-                  required 
-                  value={newStaffData.phone}
-                  onChange={(e) => setNewStaffData({...newStaffData, phone: e.target.value})}
-                  data-testid="input-staff-phone" 
-                />
-              </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="address">Address</Label>
-              <Textarea 
-                id="address" 
-                placeholder="Street address, City, State" 
-                value={newStaffData.address}
-                onChange={(e) => setNewStaffData({...newStaffData, address: e.target.value})}
-                data-testid="textarea-staff-address" 
+              
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Address *</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Street address, City, State" 
+                        {...field}
+                        data-testid="textarea-staff-address" 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="dateOfJoining">Date of Joining *</Label>
-                <Input 
-                  id="dateOfJoining" 
-                  type="date" 
-                  required 
-                  value={newStaffData.dateOfJoining}
-                  onChange={(e) => setNewStaffData({...newStaffData, dateOfJoining: e.target.value})}
-                  data-testid="input-staff-doj" 
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="dateOfJoining"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date of Joining *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="date" 
+                          {...field}
+                          data-testid="input-staff-doj" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-staff-role">
+                            <SelectValue placeholder="Select role" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="nurse">Nurse</SelectItem>
+                          <SelectItem value="caregiver">Caregiver</SelectItem>
+                          <SelectItem value="coordinator">Care Coordinator</SelectItem>
+                          <SelectItem value="doctor">Doctor</SelectItem>
+                          <SelectItem value="therapist">Therapist</SelectItem>
+                          <SelectItem value="admin">Administrator</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <Label htmlFor="role">Role *</Label>
-                <Select value={newStaffData.role} onValueChange={(value) => setNewStaffData({...newStaffData, role: value})}>
-                  <SelectTrigger id="role" data-testid="select-staff-role">
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="nurse">Nurse</SelectItem>
-                    <SelectItem value="caregiver">Caregiver</SelectItem>
-                    <SelectItem value="coordinator">Care Coordinator</SelectItem>
-                    <SelectItem value="doctor">Doctor</SelectItem>
-                    <SelectItem value="therapist">Therapist</SelectItem>
-                    <SelectItem value="admin">Administrator</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="department">Department *</Label>
-                <Select value={newStaffData.department} onValueChange={(value) => setNewStaffData({...newStaffData, department: value})}>
-                  <SelectTrigger id="department" data-testid="select-staff-department">
-                    <SelectValue placeholder="Select department" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="nursing">Nursing</SelectItem>
-                    <SelectItem value="care">Care Services</SelectItem>
-                    <SelectItem value="therapy">Therapy</SelectItem>
-                    <SelectItem value="medical">Medical</SelectItem>
-                    <SelectItem value="operations">Operations</SelectItem>
-                    <SelectItem value="admin">Administration</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="medicalExpiryDate">Medical Certificate Expiry</Label>
-                <Input 
-                  id="medicalExpiryDate" 
-                  type="date" 
-                  value={newStaffData.medicalExpiryDate}
-                  onChange={(e) => setNewStaffData({...newStaffData, medicalExpiryDate: e.target.value})}
-                  data-testid="input-medical-expiry" 
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="department"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Department *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-staff-department">
+                            <SelectValue placeholder="Select department" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="nursing">Nursing</SelectItem>
+                          <SelectItem value="care">Care Services</SelectItem>
+                          <SelectItem value="therapy">Therapy</SelectItem>
+                          <SelectItem value="medical">Medical</SelectItem>
+                          <SelectItem value="operations">Operations</SelectItem>
+                          <SelectItem value="admin">Administration</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="roleType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role Type *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-role-type">
+                            <SelectValue placeholder="Select role type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="nurse">Nurse</SelectItem>
+                          <SelectItem value="physio">Physiotherapist</SelectItem>
+                          <SelectItem value="carer">Carer</SelectItem>
+                          <SelectItem value="doctor">Doctor</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="specializations">Specializations</Label>
-              <Textarea 
-                id="specializations" 
-                placeholder="Geriatric care, Dementia care, Wound care (comma-separated)" 
-                value={newStaffData.specializations}
-                onChange={(e) => setNewStaffData({...newStaffData, specializations: e.target.value})}
-                data-testid="textarea-specializations" 
+              
+              <FormField
+                control={form.control}
+                name="specializations"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Specializations</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Geriatric care, Dementia care, Wound care (comma-separated)" 
+                        {...field}
+                        value={field.value || ''}
+                        data-testid="textarea-specializations" 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Enter specializations separated by commas
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            
-            <div>
-              <Label htmlFor="certifications">Certifications</Label>
-              <Textarea 
-                id="certifications" 
-                placeholder="RN, BLS, ACLS (comma-separated)" 
-                value={newStaffData.certifications}
-                onChange={(e) => setNewStaffData({...newStaffData, certifications: e.target.value})}
-                data-testid="textarea-certifications" 
+              
+              <FormField
+                control={form.control}
+                name="certifications"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Certifications</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="RN, BLS, ACLS (comma-separated)" 
+                        {...field}
+                        value={field.value || ''}
+                        data-testid="textarea-certifications" 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Enter certifications separated by commas
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            
-            <Separator />
-            
-            <h3 className="font-semibold">Emergency Contact</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="emergencyContactName">Contact Name *</Label>
-                <Input 
-                  id="emergencyContactName" 
-                  placeholder="Emergency contact name" 
-                  required 
-                  value={newStaffData.emergencyContactName}
-                  onChange={(e) => setNewStaffData({...newStaffData, emergencyContactName: e.target.value})}
-                  data-testid="input-emergency-name" 
+              
+              <Separator />
+              
+              <h3 className="font-semibold">Emergency Contact</h3>
+              <div className="grid grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="emergencyContactName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact Name *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Emergency contact name" 
+                          {...field}
+                          data-testid="input-emergency-name" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emergencyContactPhone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact Phone *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="+91 98765 43210" 
+                          {...field}
+                          data-testid="input-emergency-phone" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="emergencyContactRelation"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Relationship</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Spouse, Parent, etc." 
+                          {...field}
+                          value={field.value || ''}
+                          data-testid="input-emergency-relation" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <Label htmlFor="emergencyContactPhone">Contact Phone *</Label>
-                <Input 
-                  id="emergencyContactPhone" 
-                  placeholder="+91 98765 43210" 
-                  required 
-                  value={newStaffData.emergencyContactPhone}
-                  onChange={(e) => setNewStaffData({...newStaffData, emergencyContactPhone: e.target.value})}
-                  data-testid="input-emergency-phone" 
-                />
+              
+              <FormField
+                control={form.control}
+                name="medicalExpiryDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Medical Certificate Expiry</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="date" 
+                        {...field}
+                        value={field.value || ''}
+                        data-testid="input-medical-expiry" 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Date when medical certificate expires
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  type="button"
+                  variant="outline" 
+                  onClick={() => {
+                    setShowAddModal(false);
+                    form.reset();
+                  }} 
+                  data-testid="button-cancel-add-staff"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit"
+                  disabled={createStaffMutation.isPending}
+                  data-testid="button-submit-add-staff"
+                >
+                  {createStaffMutation.isPending ? 'Adding...' : 'Add Staff Member'}
+                </Button>
               </div>
-              <div>
-                <Label htmlFor="emergencyContactRelation">Relationship</Label>
-                <Input 
-                  id="emergencyContactRelation" 
-                  placeholder="Spouse, Parent, etc." 
-                  value={newStaffData.emergencyContactRelation}
-                  onChange={(e) => setNewStaffData({...newStaffData, emergencyContactRelation: e.target.value})}
-                  data-testid="input-emergency-relation" 
-                />
-              </div>
-            </div>
-            
-            <div className="flex justify-end space-x-2 pt-4">
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setShowAddModal(false);
-                  // Reset form
-                  setNewStaffData({
-                    firstName: '',
-                    lastName: '',
-                    email: '',
-                    phone: '',
-                    address: '',
-                    dateOfJoining: '',
-                    role: '',
-                    department: '',
-                    specializations: '',
-                    certifications: '',
-                    emergencyContactName: '',
-                    emergencyContactPhone: '',
-                    emergencyContactRelation: '',
-                    medicalExpiryDate: '',
-                    branchId: 'branch-1'
-                  });
-                }} 
-                data-testid="button-cancel-add-staff"
-              >
-                Cancel
-              </Button>
-              <Button 
-                onClick={handleAddStaff} 
-                disabled={createStaffMutation.isPending}
-                data-testid="button-submit-add-staff"
-              >
-                {createStaffMutation.isPending ? 'Adding...' : 'Add Staff Member'}
-              </Button>
-            </div>
-          </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>
