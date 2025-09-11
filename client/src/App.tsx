@@ -50,6 +50,7 @@ import FamilyMemberDashboard from "@/pages/dashboards/family-member-dashboard";
 import Messages from "@/pages/messages";
 import EmergencyProtocol from "@/pages/emergency-protocol";
 import ShiftHandover from "@/pages/shift-handover";
+import DepartmentManagement from "@/pages/department-management";
 import { AuthProvider } from "@/hooks/use-auth";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -191,6 +192,11 @@ function Router() {
       <Route path="/staff-management">
         <ProtectedRoute>
           <StaffManagement />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/department-management">
+        <ProtectedRoute>
+          <DepartmentManagement />
         </ProtectedRoute>
       </Route>
       <Route path="/advanced-rostering">
