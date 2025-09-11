@@ -696,26 +696,6 @@ export const demoModeGuard = (req: Request, res: Response, next: NextFunction) =
 };
 
 // Enhanced audit logging middleware with proper before-state capture
-// Helper functions for parsing query parameters
-export function parseQueryString(value: any): string {
-  if (value === undefined || value === null) return '';
-  if (Array.isArray(value)) return String(value[0]);
-  return String(value);
-}
-
-export function parseQueryNumber(value: any): number {
-  if (value === undefined || value === null) return 0;
-  if (Array.isArray(value)) value = value[0];
-  const num = Number(value);
-  return isNaN(num) ? 0 : num;
-}
-
-// Helper function for error messages
-export function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  return String(error);
-}
-
 export const auditLog = (action: string, entity: string) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     const originalSend = res.json;

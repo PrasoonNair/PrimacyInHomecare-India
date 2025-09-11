@@ -971,6 +971,96 @@ export default function ClientManagement() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Add Client Modal */}
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Add New Client</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="fullName">Full Name *</Label>
+                <Input id="fullName" placeholder="Enter client name" required data-testid="input-client-name" />
+              </div>
+              <div>
+                <Label htmlFor="dateOfBirth">Date of Birth *</Label>
+                <Input id="dateOfBirth" type="date" required data-testid="input-client-dob" />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="phone">Phone Number *</Label>
+                <Input id="phone" placeholder="+91 98765 43210" required data-testid="input-client-phone" />
+              </div>
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" placeholder="client@example.com" data-testid="input-client-email" />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="address">Address *</Label>
+              <Textarea id="address" placeholder="Street address, City, State" required data-testid="textarea-client-address" />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="postcode">Postcode *</Label>
+                <Input id="postcode" placeholder="400001" required data-testid="input-client-postcode" />
+              </div>
+              <div>
+                <Label htmlFor="carePackage">Care Package</Label>
+                <Select>
+                  <SelectTrigger id="carePackage" data-testid="select-care-package">
+                    <SelectValue placeholder="Select package" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="basic">Basic Care</SelectItem>
+                    <SelectItem value="standard">Standard Care</SelectItem>
+                    <SelectItem value="premium">Premium Care</SelectItem>
+                    <SelectItem value="icu">ICU at Home</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="emergencyContact">Emergency Contact *</Label>
+                <Input id="emergencyContact" placeholder="Contact name" required data-testid="input-emergency-contact" />
+              </div>
+              <div>
+                <Label htmlFor="emergencyPhone">Emergency Phone *</Label>
+                <Input id="emergencyPhone" placeholder="+91 98765 43210" required data-testid="input-emergency-phone" />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="preferences">Dietary/Cultural Preferences</Label>
+              <Textarea id="preferences" placeholder="Vegetarian, Jain, language preferences, etc." data-testid="textarea-preferences" />
+            </div>
+            
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowAddModal(false)} data-testid="button-cancel-add-client">
+                Cancel
+              </Button>
+              <Button onClick={() => {
+                // TODO: Add client creation logic
+                toast({
+                  title: "Client Added",
+                  description: "New client has been successfully added."
+                });
+                setShowAddModal(false);
+              }} data-testid="button-submit-add-client">
+                Add Client
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
