@@ -85,13 +85,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           roleCode: demoUser.role.code,
           franchiseId: demoUser.franchiseId,
           districtId: demoUser.districtId,
-          branchId: demoUser.branchId,
-          jti // JWT ID for session-specific CSRF tokens
+          branchId: demoUser.branchId
         },
         getJwtSecret(),
         { 
           expiresIn: '24h',
-          jwtid: jti // Standard JWT ID claim
+          jwtid: jti // Use jwtid in options only
         }
       );
       
@@ -149,13 +148,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           roleCode: switchedUser.role.code,
           franchiseId: switchedUser.franchiseId,
           districtId: switchedUser.districtId,
-          branchId: switchedUser.branchId,
-          jti // New JWT ID for session-specific CSRF tokens
+          branchId: switchedUser.branchId
         },
         getJwtSecret(),
         { 
           expiresIn: '24h',
-          jwtid: jti // Standard JWT ID claim
+          jwtid: jti // Use jwtid in options only
         }
       );
       
