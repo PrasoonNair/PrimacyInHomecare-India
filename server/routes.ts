@@ -1,18 +1,27 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import jwt from "jsonwebtoken";
+import { nanoid } from "nanoid";
 import { storage } from "./storage";
-import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
+import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema, insertStaffComplianceSchema, updateStaffComplianceSchema, insertStaffSchema } from "@shared/schema";
 import { z } from "zod";
-import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret, parseQueryString, parseQueryNumber, getErrorMessage, type UserWithHierarchy } from "./middleware/auth";
-import { loginRateLimiter, strictRateLimiter, csrfProtection } from "./middleware/security";
+import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret, parseQueryString, parseQueryNumber, getErrorMessage, demoModeGuard, type UserWithHierarchy } from "./middleware/auth";
+import { loginRateLimiter, strictRateLimiter, csrfProtection, authRateLimiter, formsRateLimiter, sensitiveDataRateLimiter } from "./middleware/security";
+import { registerSecurityTestEndpoint } from "./security-test-endpoint";
 
 // JWT_SECRET validation is handled by getJwtSecret() function from auth middleware
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
-  // Initialization endpoint to setup demo data and forms
-  app.post("/api/init-demo-data", async (req, res) => {
+  // Initialization endpoint to setup demo data and forms - CRITICAL SECURITY: SECURED
+  // Global CSRF protection applies - no need for explicit csrfProtection
+  app.post("/api/init-demo-data",
+    authenticateToken,
+    authorize(["super-admin"]), // Remove dangerous "*" wildcard
+    demoModeGuard, // Enforce DEMO_MODE === 'true'
+    strictRateLimiter,
+    auditLog("INIT", "demo_data"),
+    async (req, res) => {
     try {
       // Initialize database with demo data
       const { initializeDatabase } = await import("./initDb");
@@ -67,16 +76,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // In production, this would validate credentials against database
       // const user = await storage.validateUserCredentials(username, password);
       
+      // Generate unique session identifier for multi-session CSRF support
+      const jti = nanoid(); // Unique session ID for healthcare multi-device support
+      
       const token = jwt.sign(
         { 
           userId: demoUser.id, 
           roleCode: demoUser.role.code,
           franchiseId: demoUser.franchiseId,
           districtId: demoUser.districtId,
-          branchId: demoUser.branchId
+          branchId: demoUser.branchId,
+          jti // JWT ID for session-specific CSRF tokens
         },
         getJwtSecret(),
-        { expiresIn: '24h' }
+        { 
+          expiresIn: '24h',
+          jwtid: jti // Standard JWT ID claim
+        }
       );
       
       // Set secure HTTP-only cookie
@@ -89,9 +105,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         path: '/', // Available on all paths
       });
       
-      // Generate CSRF token for state-changing requests
+      // Generate session-specific CSRF token for healthcare multi-device support
       const { generateCSRFToken } = await import('./middleware/security');
-      const csrfToken = generateCSRFToken(demoUser.id);
+      const csrfToken = generateCSRFToken(jti); // Use session ID, not user ID
       
       // Return user data and CSRF token (but NOT the JWT token)
       res.json({ 
@@ -105,8 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Role switching endpoint  
-  app.post("/api/auth/switch-role", loginRateLimiter, authenticateToken, csrfProtection, async (req, res) => {
+  // Role switching endpoint - Global CSRF protection applies
+  app.post("/api/auth/switch-role", authRateLimiter, authenticateToken, async (req, res) => {
     try {
       const { roleCode } = req.body;
       const currentUser = req.user;
@@ -123,6 +139,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate new user object with switched role
       const switchedUser = getDemoUser(roleCode);
       
+      // Generate new session identifier for role switch - ensures session independence
+      const jti = nanoid(); // New session ID for independent CSRF tokens
+      
       // Create new token with switched role
       const token = jwt.sign(
         { 
@@ -130,10 +149,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           roleCode: switchedUser.role.code,
           franchiseId: switchedUser.franchiseId,
           districtId: switchedUser.districtId,
-          branchId: switchedUser.branchId
+          branchId: switchedUser.branchId,
+          jti // New JWT ID for session-specific CSRF tokens
         },
         getJwtSecret(),
-        { expiresIn: '24h' }
+        { 
+          expiresIn: '24h',
+          jwtid: jti // Standard JWT ID claim
+        }
       );
       
       // Update secure HTTP-only cookie
@@ -146,9 +169,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         path: '/'
       });
       
-      // Generate new CSRF token for switched role
+      // Generate new session-specific CSRF token for switched role
       const { generateCSRFToken } = await import('./middleware/security');
-      const csrfToken = generateCSRFToken(switchedUser.id);
+      const csrfToken = generateCSRFToken(jti); // Use new session ID
       
       res.json({ 
         user: switchedUser,
@@ -166,8 +189,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(req.user);
   });
 
-  // Logout endpoint to clear secure cookie
-  app.post("/api/auth/logout", async (req, res) => {
+  // Logout endpoint to clear secure cookie - Global CSRF protection applies
+  app.post("/api/auth/logout", authenticateToken, async (req, res) => {
     try {
       // Clear the secure authentication cookie
       res.clearCookie('auth_token', {
@@ -465,7 +488,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     strictRateLimiter,
     authenticateToken, 
     authorize(["WRITE_CLIENTS"]), 
-    csrfProtection,
     auditLog("CREATE", "client"),
     async (req, res) => {
       try {
@@ -494,7 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/clients/:id", 
     authenticateToken, 
-    authorize(["WRITE_CLIENTS"]), 
+    authorize(["WRITE_CLIENTS"]),
     auditLog("UPDATE", "client"),
     async (req, res) => {
       try {
@@ -554,7 +576,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/forms", authenticateToken, authorize(["system_admin"]), async (req, res) => {
+  app.post("/api/forms", formsRateLimiter, authenticateToken, authorize(["system_admin"]), async (req, res) => {
     try {
       const form = await storage.createForm({
         ...req.body,
@@ -567,7 +589,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Initialize forms endpoint for frontend
-  app.post("/api/forms/initialize", authenticateToken, async (req, res) => {
+  app.post("/api/forms/initialize", formsRateLimiter, authenticateToken, async (req, res) => {
     try {
       const { DEFAULT_FORMS } = await import("../client/src/lib/form-schemas");
       let formsCreated = 0;
@@ -625,7 +647,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/forms/:formId/submit", authenticateToken, async (req, res) => {
+  app.post("/api/forms/:formId/submit", formsRateLimiter, authenticateToken, async (req, res) => {
     try {
       const submission = await storage.createFormSubmission({
         formId: req.params.formId,
@@ -714,9 +736,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/clients/:clientId/packages", authenticateToken, async (req, res) => {
-    try {
-      const clientPackage = await storage.createClientPackage({
+  app.post("/api/clients/:clientId/packages", 
+    authenticateToken,
+    auditLog("CREATE", "client_package"), // SECURITY FIX: Add missing audit logging for client package assignment
+    async (req, res) => {
+      try {
+        const clientPackage = await storage.createClientPackage({
         clientId: req.params.clientId,
         ...req.body,
         createdBy: req.user.id
@@ -1154,10 +1179,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/clients/merge", authenticateToken, authorize(["WRITE_CLIENTS"]), async (req, res) => {
-    try {
-      const { primaryId, duplicateId } = req.body;
-      await storage.mergeClients(primaryId, duplicateId);
+  app.post("/api/clients/merge", 
+    authenticateToken, 
+    authorize(["WRITE_CLIENTS"]),
+    auditLog("MERGE", "client"), // CRITICAL SECURITY FIX: Add audit logging for client merge operations
+    async (req, res) => {
+      try {
+        const { primaryId, duplicateId } = req.body;
+        await storage.mergeClients(primaryId, duplicateId);
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -1184,10 +1213,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/clients/:id/record-consent", authenticateToken, async (req, res) => {
-    try {
-      const { type, signed } = req.body;
-      await storage.recordConsent(req.params.id, type, signed);
+  app.post("/api/clients/:id/record-consent", 
+    authenticateToken,
+    auditLog("RECORD_CONSENT", "client_consent"), // SECURITY FIX: Add audit logging for consent recording
+    async (req, res) => {
+      try {
+        const { type, signed } = req.body;
+        await storage.recordConsent(req.params.id, type, signed);
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -1431,10 +1463,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/staff/:id", authenticateToken, authorize(["WRITE_STAFF"]), async (req, res) => {
-    try {
-      const { id } = req.params;
-      const updates = req.body;
+  app.put("/api/staff/:id", 
+    authenticateToken, 
+    authorize(["WRITE_STAFF"]), 
+    auditLog("UPDATE", "staff"), // SECURITY FIX: Add missing audit logging for staff updates
+    async (req, res) => {
+      try {
+        const { id } = req.params;
+        const updates = req.body;
       
       // In a real implementation, this would update the database
       res.json({ 
@@ -7847,6 +7883,178 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   );
 
+  // Staff Compliance Management Routes - SECURED WITH VALIDATION & PROTECTIONS
+  app.get("/api/staff-compliance", 
+    authenticateToken, 
+    authorize(["VIEW_STAFF"]), 
+    async (req, res) => {
+      try {
+        const { staffId } = req.query;
+        
+        if (staffId) {
+          const compliance = await storage.getStaffCompliance(staffId as string);
+          res.json(compliance);
+        } else {
+          const allCompliance = await storage.getAllStaffCompliance();
+          res.json(allCompliance);
+        }
+      } catch (error) {
+        console.error("Get staff compliance error:", error);
+        res.status(500).json({ error: "Failed to fetch staff compliance" });
+      }
+    }
+  );
+
+  app.post("/api/staff-compliance", 
+    strictRateLimiter, // SECURITY FIX: Rate limiting for creation endpoints
+    authenticateToken, 
+    authorize(["MANAGE_STAFF", "MANAGE_HR"]), 
+    auditLog("CREATE", "staff_compliance"),
+    async (req, res) => {
+      try {
+        // SECURITY FIX: Proper Zod validation for request body
+        const validatedData = insertStaffComplianceSchema.parse(req.body);
+        
+        const compliance = await storage.createStaffCompliance({
+          ...validatedData,
+          verifiedBy: req.user.id
+        });
+        res.status(201).json(compliance);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ 
+            error: "Validation error", 
+            details: error.errors 
+          });
+        }
+        console.error("Create staff compliance error:", error);
+        res.status(500).json({ error: "Failed to create staff compliance" });
+      }
+    }
+  );
+
+  app.put("/api/staff-compliance/:id", 
+    strictRateLimiter, // SECURITY FIX: Rate limiting for update endpoints
+    authenticateToken, 
+    authorize(["MANAGE_STAFF", "MANAGE_HR"]), 
+    auditLog("UPDATE", "staff_compliance"),
+    async (req, res) => {
+      try {
+        // SECURITY FIX: Proper Zod validation for request body
+        const validatedData = updateStaffComplianceSchema.parse(req.body);
+        
+        const compliance = await storage.updateStaffCompliance(req.params.id, {
+          ...validatedData,
+          verifiedBy: req.user.id,
+          verifiedAt: validatedData.status === 'verified' ? new Date() : undefined
+        });
+        res.json(compliance);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ 
+            error: "Validation error", 
+            details: error.errors 
+          });
+        }
+        console.error("Update staff compliance error:", error);
+        res.status(500).json({ error: "Failed to update staff compliance" });
+      }
+    }
+  );
+
+  app.get("/api/compliance/expiring/:days", authenticateToken, authorize(["VIEW_STAFF"]), async (req, res) => {
+    try {
+      const days = parseInt(req.params.days) || 30;
+      const expiringCompliance = await storage.getExpiringCompliance(days);
+      res.json(expiringCompliance);
+    } catch (error) {
+      console.error("Get expiring compliance error:", error);
+      res.status(500).json({ error: "Failed to fetch expiring compliance" });
+    }
+  });
+
+  // SECURED SEEDING ENDPOINT - DEMO MODE ONLY WITH PROPER AUTHORIZATION
+  app.post("/api/compliance/seed-demo-data", 
+    strictRateLimiter, // SECURITY FIX: Rate limiting for seeding operations
+    authenticateToken, 
+    authorize(["SUPER_ADMIN"]), // SECURITY FIX: Only super admin can seed data
+    csrfProtection, // SECURITY FIX: CSRF protection
+    auditLog("SEED", "staff_compliance"), // SECURITY FIX: Audit seeding operations
+    async (req, res) => {
+      try {
+        // CRITICAL SECURITY FIX: Only allow seeding in demo mode
+        const isDemoMode = process.env.DEMO_MODE === 'true';
+        const isDevelopment = process.env.NODE_ENV === 'development';
+        
+        if (!isDemoMode && !isDevelopment) {
+          console.warn(`🚨 SECURITY ALERT: Attempted seeding operation in production by user ${req.user.id}`);
+          return res.status(403).json({ 
+            error: "Seeding operations are only allowed in demo mode or development environment",
+            allowedModes: ['demo', 'development'],
+            currentMode: process.env.NODE_ENV || 'unknown',
+            demoMode: isDemoMode
+          });
+        }
+        
+        // Validate user has super admin permissions
+        if (req.user.role.code !== 'super-admin') {
+          return res.status(403).json({
+            error: "Only super administrators can perform seeding operations",
+            userRole: req.user.role.code
+          });
+        }
+        
+        console.log(`🔧 Demo seeding initiated by ${req.user.username} in ${process.env.NODE_ENV} mode`);
+        
+        // Seed demo compliance data for existing staff
+        const staff = await storage.getStaffByBranch(req.user.branchId || 'branch-1');
+        let createdCount = 0;
+        
+        const complianceTypes = [
+          { type: 'pcc', title: 'Police Character Check' },
+          { type: 'license', title: 'Healthcare License' },
+          { type: 'medical', title: 'Medical Fitness Certificate' },
+          { type: 'training', title: 'Mandatory Training Certification' }
+        ];
+
+        for (const staffMember of staff.slice(0, 5)) { // Seed for first 5 staff
+          for (const compType of complianceTypes) {
+            const validFrom = new Date();
+            const validTill = new Date();
+            validTill.setFullYear(validTill.getFullYear() + 1); // 1 year validity
+            
+            // Some compliance records expire soon for testing
+            if (Math.random() > 0.7) {
+              validTill.setDate(validTill.getDate() + Math.floor(Math.random() * 90)); // Some expire in next 90 days
+            }
+
+            await storage.createStaffCompliance({
+              staffId: staffMember.id,
+              type: compType.type,
+              title: compType.title,
+              validFrom,
+              validTill,
+              status: Math.random() > 0.8 ? 'verified' : 'pending',
+              verifiedBy: req.user.id
+            });
+            createdCount++;
+          }
+        }
+
+        res.json({ 
+          success: true, 
+          message: `Created ${createdCount} compliance records in ${process.env.NODE_ENV} mode`,
+          staffProcessed: staff.length,
+          environment: process.env.NODE_ENV,
+          demoMode: isDemoMode
+        });
+      } catch (error) {
+        console.error("Seed compliance data error:", error);
+        res.status(500).json({ error: "Failed to seed compliance data" });
+      }
+    }
+  );
+
   // HR Dashboard Routes
   app.get("/api/hr/metrics", authenticateToken, async (req, res) => {
     try {
@@ -12706,6 +12914,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: 'Failed to fetch campaigns' });
     }
   });
+
+  // Register comprehensive security testing endpoints
+  // CRITICAL: This provides production readiness validation
+  registerSecurityTestEndpoint(app);
+
+  // CSRF Coverage Validation Endpoint - Development only
+  if (process.env.NODE_ENV === 'development') {
+    app.get("/api/security/csrf-coverage", authenticateToken, authorize(["super-admin"]), async (req, res) => {
+      try {
+        const { securityTestHelpers } = await import('./middleware/security');
+        const coverage = securityTestHelpers.validateCSRFCoverage(app);
+        
+        res.json({
+          message: 'CSRF Coverage Analysis Complete',
+          timestamp: new Date().toISOString(),
+          ...coverage
+        });
+      } catch (error) {
+        console.error('CSRF coverage validation error:', error);
+        res.status(500).json({ 
+          error: 'CSRF coverage validation failed',
+          details: getErrorMessage(error)
+        });
+      }
+    });
+  }
 
   const httpServer = createServer(app);
   return httpServer;

@@ -833,6 +833,32 @@ export const insertIncidentSchema = createInsertSchema(incidents).pick({
   immediateActions: true
 });
 
+// Staff Compliance schemas
+export const insertStaffComplianceSchema = createInsertSchema(staffCompliance).pick({
+  staffId: true,
+  type: true,
+  title: true,
+  validFrom: true,
+  validTill: true,
+  fileUrl: true
+}).extend({
+  type: z.enum(['license', 'pcc', 'medical', 'training']),
+  status: z.enum(['pending', 'verified', 'expired', 'rejected']).optional()
+});
+
+export const updateStaffComplianceSchema = insertStaffComplianceSchema.partial();
+
+// Staff schemas
+export const insertStaffSchema = createInsertSchema(staff).pick({
+  userId: true,
+  employeeCode: true,
+  roleType: true,
+  skills: true,
+  languages: true,
+  maxHoursPerWeek: true,
+  isAvailable: true
+});
+
 // Form schemas
 export const insertFormSchema = createInsertSchema(forms).pick({
   name: true,

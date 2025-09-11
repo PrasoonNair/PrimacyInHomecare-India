@@ -670,22 +670,99 @@ export const checkEntityAccess = (entityType: string) => {
   };
 };
 
-// Audit logging middleware
+// Demo Mode Guard Middleware - CRITICAL SECURITY: Enforce DEMO_MODE for dangerous operations
+export const demoModeGuard = (req: Request, res: Response, next: NextFunction) => {
+  if (process.env.DEMO_MODE !== 'true') {
+    console.error(`🚨 SECURITY VIOLATION: Demo operation attempted in production mode - ${req.method} ${req.path}`);
+    const { logSecurityEvent } = require('./security');
+    logSecurityEvent('DEMO_MODE_VIOLATION', {
+      path: req.path,
+      method: req.method,
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+      user: req.user?.id || 'anonymous'
+    });
+    return res.status(403).json({ 
+      error: 'Demo operations not allowed in production',
+      code: 'DEMO_MODE_REQUIRED'
+    });
+  }
+  next();
+};
+
+// Enhanced audit logging middleware with proper before-state capture
 export const auditLog = (action: string, entity: string) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     const originalSend = res.json;
     
+    // Store original data for 'before' snapshot on UPDATE/DELETE operations
+    let beforeData: any = null;
+    if ((action === 'UPDATE' || action === 'DELETE') && req.params.id) {
+      try {
+        // CRITICAL SECURITY FIX: Capture actual before state for audit compliance
+        const entityId = req.params.id;
+        
+        switch (entity) {
+          case 'client':
+            beforeData = await storage.getClient(entityId);
+            break;
+          case 'staff_compliance':
+          case 'staffCompliance':
+            const compliance = await storage.getStaffCompliance(entityId);
+            beforeData = compliance.length > 0 ? compliance[0] : null;
+            break;
+          case 'care_plan':
+          case 'carePlan':
+            beforeData = await storage.getCarePlan(entityId);
+            break;
+          case 'roster':
+            beforeData = await storage.getRoster(entityId);
+            break;
+          case 'staff':
+            beforeData = await storage.getStaff(entityId);
+            break;
+          case 'user':
+            beforeData = await storage.getUser(entityId);
+            break;
+          case 'incident':
+            beforeData = await storage.getIncident(entityId);
+            break;
+          case 'email_campaign':
+            beforeData = await storage.getEmailCampaign(entityId);
+            break;
+          default:
+            console.warn(`⚠️  Audit: No before-state handler for entity type '${entity}' - audit may be incomplete`);
+        }
+      } catch (error: any) {
+        console.error(`Failed to capture before state for ${entity} ${req.params.id}:`, error.message);
+        // Continue execution - before-state failure shouldn't break the API
+        // But we should still audit with null before state for accountability
+      }
+    }
+    
     res.json = function(data: any) {
-      if (res.statusCode < 400 && data) {
-        storage.createAuditLog({
+      // Only log audit for successful operations
+      if (res.statusCode < 400 && req.user && req.user.id) {
+        const auditEntry = {
           actorId: req.user.id,
           action,
           entity,
-          entityId: data.id || req.params.id,
-          after: data,
-          ipAddress: req.ip || '',
+          entityId: data?.id || req.params.id || 'unknown',
+          before: beforeData,
+          after: action !== 'DELETE' ? data : null,
+          ipAddress: req.ip || req.connection?.remoteAddress || '',
           userAgent: req.get('User-Agent') || ''
-        }).catch(console.error);
+        };
+        
+        // Async audit logging with proper error handling
+        storage.createAuditLog(auditEntry).catch((error: Error) => {
+          console.error(`Audit logging failed for ${action} ${entity}:`, error.message);
+          // Continue execution - audit failure shouldn't break the API
+        });
+        
+        console.log(`✅ Audit: ${req.user.username || req.user.id} performed ${action} on ${entity} (${auditEntry.entityId}) - Before state: ${beforeData ? 'captured' : 'none'}`);
+      } else if (!req.user) {
+        console.warn(`⚠️  Audit skipped - no user context for ${action} ${entity}`);
       }
       return originalSend.call(this, data);
     };

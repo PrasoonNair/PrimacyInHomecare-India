@@ -14,7 +14,9 @@ import {
   sanitizeInput, 
   preventSQLInjection,
   secureResponse,
-  secureErrorHandler 
+  secureErrorHandler,
+  globalCSRFProtection,
+  validateProductionEnvironment
 } from "./middleware/security";
 
 const app = express();
@@ -32,6 +34,14 @@ app.use(express.urlencoded({ extended: false, limit: '10mb' })); // URL encoding
 app.use(sanitizeInput); // Input sanitization
 app.use(preventSQLInjection); // SQL injection prevention
 app.use(secureResponse); // Secure response handling
+
+// CRITICAL: Apply global CSRF protection BEFORE routes are registered
+// This ensures ALL unsafe HTTP methods are protected by default
+// PRODUCTION SECURITY: This provides centralized enforcement for all state-changing endpoints
+app.use(globalCSRFProtection);
+
+// Validate production environment security requirements
+validateProductionEnvironment();
 
 app.use((req, res, next) => {
   const start = Date.now();

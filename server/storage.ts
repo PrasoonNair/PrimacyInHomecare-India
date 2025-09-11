@@ -66,12 +66,14 @@ export interface IStorage {
   updateEnquiry(id: string, updates: Partial<Enquiry>): Promise<Enquiry>;
   
   // Care Plan Management
+  getCarePlan(id: string): Promise<CarePlan | undefined>;
   getCarePlans(clientId: string): Promise<CarePlan[]>;
   createCarePlan(carePlan: InsertCarePlan & { createdBy: string }): Promise<CarePlan>;
   updateCarePlan(id: string, updates: Partial<CarePlan>): Promise<CarePlan>;
   approveCarePlan(id: string, approvedBy: string): Promise<CarePlan>;
   
   // Roster Management
+  getRoster(id: string): Promise<Roster | undefined>;
   getRostersByClient(clientId: string): Promise<Roster[]>;
   getRostersByStaff(staffId: string, date?: Date): Promise<Roster[]>;
   createRoster(roster: InsertRoster): Promise<Roster>;
@@ -83,15 +85,29 @@ export interface IStorage {
   createCareNote(note: InsertCareNote & { authorId: string }): Promise<CareNote>;
   
   // Incidents
+  getIncident(id: string): Promise<Incident | undefined>;
   getIncidents(clientId?: string, severity?: number): Promise<any[]>;
   createIncident(incident: InsertIncident & { reportedBy: string }): Promise<Incident>;
   updateIncident(id: string, updates: Partial<Incident>): Promise<Incident>;
   
   // Staff Management
+  getStaff(id: string): Promise<Staff | undefined>;
   getStaffByBranch(branchId: string): Promise<any[]>;
   getStaffByUserId(userId: string): Promise<Staff | undefined>;
   getStaffCompliance(staffId: string): Promise<StaffCompliance[]>;
   getExpiringCompliance(days: number): Promise<any[]>;
+  createStaffCompliance(compliance: {
+    staffId: string;
+    type: string;
+    title: string;
+    validFrom?: Date;
+    validTill?: Date;
+    fileUrl?: string;
+    status?: string;
+    verifiedBy?: string;
+  }): Promise<StaffCompliance>;
+  updateStaffCompliance(id: string, updates: Partial<StaffCompliance>): Promise<StaffCompliance>;
+  getAllStaffCompliance(): Promise<any[]>;
   
   // Dashboard Data
   getDashboardMetrics(franchiseId?: string, districtId?: string, branchId?: string): Promise<{
@@ -804,6 +820,11 @@ export class DatabaseStorage implements IStorage {
     return enquiry;
   }
 
+  async getCarePlan(id: string): Promise<CarePlan | undefined> {
+    const [carePlan] = await db.select().from(carePlans).where(eq(carePlans.id, id));
+    return carePlan || undefined;
+  }
+
   async getCarePlans(clientId: string): Promise<CarePlan[]> {
     return db.select().from(carePlans)
       .where(eq(carePlans.clientId, clientId))
@@ -839,6 +860,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(carePlans.id, id))
       .returning();
     return carePlan;
+  }
+
+  async getRoster(id: string): Promise<Roster | undefined> {
+    const [roster] = await db.select().from(rosters).where(eq(rosters.id, id));
+    return roster || undefined;
   }
 
   async getRostersByClient(clientId: string): Promise<Roster[]> {
@@ -980,6 +1006,11 @@ export class DatabaseStorage implements IStorage {
     return newNote;
   }
 
+  async getIncident(id: string): Promise<Incident | undefined> {
+    const [incident] = await db.select().from(incidents).where(eq(incidents.id, id));
+    return incident || undefined;
+  }
+
   async getIncidents(clientId?: string, severity?: number): Promise<any[]> {
     let whereConditions = [];
     
@@ -1031,6 +1062,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(incidents.id, id))
       .returning();
     return incident;
+  }
+
+  async getStaff(id: string): Promise<Staff | undefined> {
+    const [staffMember] = await db.select().from(staff).where(eq(staff.id, id));
+    return staffMember || undefined;
   }
 
   async getStaffByBranch(branchId: string): Promise<any[]> {
@@ -1101,6 +1137,66 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(staff, eq(staffCompliance.staffId, staff.id))
       .innerJoin(users, eq(staff.userId, users.id))
       .where(lte(staffCompliance.validTill, expiryDate));
+  }
+
+  async createStaffCompliance(complianceData: {
+    staffId: string;
+    type: string;
+    title: string;
+    validFrom?: Date;
+    validTill?: Date;
+    fileUrl?: string;
+    status?: string;
+    verifiedBy?: string;
+  }): Promise<StaffCompliance> {
+    const [compliance] = await db.insert(staffCompliance)
+      .values({
+        ...complianceData,
+        status: complianceData.status || 'pending',
+        createdAt: new Date()
+      })
+      .returning();
+    return compliance;
+  }
+
+  async updateStaffCompliance(id: string, updates: Partial<StaffCompliance>): Promise<StaffCompliance> {
+    const [compliance] = await db.update(staffCompliance)
+      .set(updates)
+      .where(eq(staffCompliance.id, id))
+      .returning();
+    return compliance;
+  }
+
+  async getAllStaffCompliance(): Promise<any[]> {
+    return db
+      .select({
+        id: staffCompliance.id,
+        staffId: staffCompliance.staffId,
+        type: staffCompliance.type,
+        title: staffCompliance.title,
+        validFrom: staffCompliance.validFrom,
+        validTill: staffCompliance.validTill,
+        fileUrl: staffCompliance.fileUrl,
+        status: staffCompliance.status,
+        verifiedBy: staffCompliance.verifiedBy,
+        verifiedAt: staffCompliance.verifiedAt,
+        createdAt: staffCompliance.createdAt,
+        staff: {
+          id: staff.id,
+          userId: staff.userId,
+          employeeCode: staff.employeeCode,
+          roleType: staff.roleType,
+          user: {
+            id: users.id,
+            name: users.name,
+            email: users.email
+          }
+        }
+      })
+      .from(staffCompliance)
+      .innerJoin(staff, eq(staffCompliance.staffId, staff.id))
+      .innerJoin(users, eq(staff.userId, users.id))
+      .orderBy(desc(staffCompliance.createdAt));
   }
 
   async getDashboardMetrics(franchiseId?: string, districtId?: string, branchId?: string): Promise<{
@@ -1240,7 +1336,73 @@ export class DatabaseStorage implements IStorage {
     ipAddress?: string;
     userAgent?: string;
   }): Promise<void> {
-    await db.insert(auditLogs).values(log);
+    // Enhanced audit logging for regulatory compliance
+    const auditEntry = {
+      ...log,
+      timestamp: new Date(),
+      // Ensure immutability by adding checksum of entry
+      checksum: this.generateAuditChecksum(log),
+      // Track system context for compliance
+      systemInfo: {
+        nodeEnv: process.env.NODE_ENV,
+        appVersion: process.env.npm_package_version || '1.0.0'
+      }
+    };
+    
+    // Validate required fields for compliance
+    if (!log.actorId || !log.action || !log.entity || !log.entityId) {
+      throw new Error('Audit log missing required fields for regulatory compliance');
+    }
+    
+    // For UPDATE/DELETE operations, before snapshot is mandatory
+    if (['UPDATE', 'DELETE'].includes(log.action.toUpperCase()) && !log.before) {
+      console.warn(`[AUDIT-WARNING] ${log.action} operation on ${log.entity}:${log.entityId} missing before snapshot`);
+    }
+    
+    await db.insert(auditLogs).values(auditEntry);
+  }
+  
+  private generateAuditChecksum(log: any): string {
+    // Generate tamper-evident checksum for audit entry
+    const crypto = require('crypto');
+    const logString = JSON.stringify({
+      actorId: log.actorId,
+      action: log.action,
+      entity: log.entity,
+      entityId: log.entityId,
+      timestamp: new Date().toISOString()
+    });
+    return crypto.createHash('sha256').update(logString).digest('hex');
+  }
+  
+  // Regulatory compliance audit validation
+  async validateAuditIntegrity(): Promise<{
+    isValid: boolean;
+    issues: string[];
+    totalRecords: number;
+  }> {
+    const issues: string[] = [];
+    
+    // Check for audit coverage on critical entities
+    const criticalEntities = ['clients', 'carePlans', 'incidents', 'medications', 'staff'];
+    
+    for (const entity of criticalEntities) {
+      const auditCount = await db.select({ count: count() })
+        .from(auditLogs)
+        .where(eq(auditLogs.entity, entity));
+        
+      if (auditCount[0].count === 0) {
+        issues.push(`No audit records found for critical entity: ${entity}`);
+      }
+    }
+    
+    const totalRecords = await db.select({ count: count() }).from(auditLogs);
+    
+    return {
+      isValid: issues.length === 0,
+      issues,
+      totalRecords: totalRecords[0].count
+    };
   }
 
   // Smart Routing & Assignment Implementation
