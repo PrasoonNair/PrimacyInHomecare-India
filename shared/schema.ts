@@ -1718,16 +1718,22 @@ export type InsertEmailSettings = z.infer<typeof insertEmailSettingsSchema>;
 export type EmailSettings = typeof emailSettings.$inferSelect;
 
 // Email Schema Types
+const insertEmailAccountSchema = createInsertSchema(emailAccounts).omit({ id: true, createdAt: true, updatedAt: true });
+const insertEmailMessageSchema = createInsertSchema(emailMessages).omit({ id: true, createdAt: true, updatedAt: true });
+const insertEmailAttachmentSchema = createInsertSchema(emailAttachments).omit({ id: true, createdAt: true });
+const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({ id: true, createdAt: true, updatedAt: true });
+const insertEmailAuditLogSchema = createInsertSchema(emailAuditLog).omit({ id: true, timestamp: true });
+
 export type EmailAccount = typeof emailAccounts.$inferSelect;
-export type InsertEmailAccount = z.infer<typeof createInsertSchema<typeof emailAccounts>>;
+export type InsertEmailAccount = z.infer<typeof insertEmailAccountSchema>;
 export type EmailMessage = typeof emailMessages.$inferSelect;
-export type InsertEmailMessage = z.infer<typeof createInsertSchema<typeof emailMessages>>;
+export type InsertEmailMessage = z.infer<typeof insertEmailMessageSchema>;
 export type EmailAttachment = typeof emailAttachments.$inferSelect;
-export type InsertEmailAttachment = z.infer<typeof createInsertSchema<typeof emailAttachments>>;
+export type InsertEmailAttachment = z.infer<typeof insertEmailAttachmentSchema>;
 export type EmailTemplate = typeof emailTemplates.$inferSelect;
-export type InsertEmailTemplate = z.infer<typeof createInsertSchema<typeof emailTemplates>>;
+export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
 export type EmailAuditLog = typeof emailAuditLog.$inferSelect;
-export type InsertEmailAuditLog = z.infer<typeof createInsertSchema<typeof emailAuditLog>>;
+export type InsertEmailAuditLog = z.infer<typeof insertEmailAuditLogSchema>;
 
 // Add new tables for productivity and efficiency tracking
 export const productivityMetrics = pgTable("productivity_metrics", {
@@ -1782,12 +1788,16 @@ export const taskEfficiencyMetrics = pgTable("task_efficiency_metrics", {
 }));
 
 // Productivity Types
+const insertProductivityMetricSchema = createInsertSchema(productivityMetrics).omit({ id: true, calculatedAt: true });
+const insertWorkflowOptimizationSchema = createInsertSchema(workflowOptimizations).omit({ id: true, createdAt: true });
+const insertTaskEfficiencyMetricSchema = createInsertSchema(taskEfficiencyMetrics).omit({ id: true, calculatedAt: true });
+
 export type ProductivityMetric = typeof productivityMetrics.$inferSelect;
-export type InsertProductivityMetric = z.infer<typeof createInsertSchema<typeof productivityMetrics>>;
+export type InsertProductivityMetric = z.infer<typeof insertProductivityMetricSchema>;
 export type WorkflowOptimization = typeof workflowOptimizations.$inferSelect;
-export type InsertWorkflowOptimization = z.infer<typeof createInsertSchema<typeof workflowOptimizations>>;
+export type InsertWorkflowOptimization = z.infer<typeof insertWorkflowOptimizationSchema>;
 export type TaskEfficiencyMetric = typeof taskEfficiencyMetrics.$inferSelect;
-export type InsertTaskEfficiencyMetric = z.infer<typeof createInsertSchema<typeof taskEfficiencyMetrics>>;
+export type InsertTaskEfficiencyMetric = z.infer<typeof insertTaskEfficiencyMetricSchema>;
 
 // Additional Recruitment & Hiring System Tables (to complement existing ones)
 

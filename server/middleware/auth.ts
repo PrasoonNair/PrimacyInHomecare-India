@@ -109,11 +109,40 @@ export const ROLES = {
   }
 };
 
+// Enhanced user interface with hierarchy
+export interface UserWithHierarchy {
+  id: string;
+  username: string;
+  fullName: string;
+  email: string;
+  roleId: string;
+  isActive: boolean;
+  lastLoginAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+  role: {
+    id: string;
+    code: string;
+    name: string;
+    permissions: string[];
+    level: number;
+  };
+  permissions: string[];
+  level: number;
+  organizationId?: string;
+  franchiseId?: string;
+  districtId?: string;
+  branchId?: string;
+  clientId?: string;
+  familyMemberId?: string;
+  staffId?: string;
+}
+
 // Extend Request type to include user and filters
 declare global {
   namespace Express {
     interface Request {
-      user?: any;
+      user: UserWithHierarchy;
       filters?: Record<string, any>;
     }
   }
@@ -240,7 +269,7 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
 };
 
 // Demo user generator - ONLY when demo mode is explicitly enabled
-export function getDemoUser(roleCode: string) {
+export function getDemoUser(roleCode: string): UserWithHierarchy {
   // SECURITY CHECK: Only allow demo users when DEMO_MODE is explicitly enabled
   if (process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== 'true') {
     throw new Error('Demo users are not allowed in production environment without explicit DEMO_MODE=true');
@@ -381,8 +410,30 @@ export function getUserPermissions(user: any): string[] {
   return permissions;
 }
 
+// Helper functions for safe query parameter conversion
+export function parseQueryString(value: any, defaultValue: string): string {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value) && value.length > 0) return value[0];
+  return defaultValue;
+}
+
+export function parseQueryNumber(value: any, defaultValue: number): number {
+  const parsed = parseInt(parseQueryString(value, String(defaultValue)), 10);
+  return isNaN(parsed) ? defaultValue : parsed;
+}
+
+// Error handling helper
+export function isError(error: unknown): error is Error {
+  return error instanceof Error;
+}
+
+export function getErrorMessage(error: unknown): string {
+  if (isError(error)) return error.message;
+  return String(error);
+}
+
 // Mock database functions (to be replaced with actual database calls in production)
-async function getUserWithRole(userId: string): Promise<any | null> {
+async function getUserWithRole(userId: string): Promise<UserWithHierarchy | null> {
   // Mock implementation - replace with actual database query
   // This would typically fetch user with joined role and permissions
   // For now, return null to indicate user lookup failed
@@ -559,7 +610,7 @@ export const checkEntityAccess = (entityType: string) => {
             const district = branch.districtId ? await storage.getDistrict(branch.districtId) : null;
             const franchise = district && district.franchiseId ? await storage.getFranchise(district.franchiseId) : null;
             
-            hasAccess = (
+            hasAccess = Boolean(
               (req.user.franchiseId && franchise && franchise.id === req.user.franchiseId) ||
               (req.user.districtId && district && district.id === req.user.districtId) ||
               (req.user.branchId && branch.id === req.user.branchId)
@@ -627,13 +678,13 @@ export const auditLog = (action: string, entity: string) => {
     res.json = function(data: any) {
       if (res.statusCode < 400 && data) {
         storage.createAuditLog({
-          actorId: req.user?.id,
+          actorId: req.user.id,
           action,
           entity,
           entityId: data.id || req.params.id,
           after: data,
-          ipAddress: req.ip,
-          userAgent: req.get('User-Agent')
+          ipAddress: req.ip || '',
+          userAgent: req.get('User-Agent') || ''
         }).catch(console.error);
       }
       return originalSend.call(this, data);

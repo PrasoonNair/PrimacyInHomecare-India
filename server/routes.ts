@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema } from "@shared/schema";
 import { z } from "zod";
-import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret } from "./middleware/auth";
+import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret, parseQueryString, parseQueryNumber, getErrorMessage, type UserWithHierarchy } from "./middleware/auth";
 import { loginRateLimiter, strictRateLimiter, csrfProtection } from "./middleware/security";
 
 // JWT_SECRET validation is handled by getJwtSecret() function from auth middleware
@@ -33,12 +33,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (!existingForm) {
             await storage.createForm({
               ...formData,
-              createdBy: null, // Bypass foreign key constraint for now
-              updatedBy: null
+              createdBy: 'system' // Use system as default createdBy
             });
             formsCreated++;
           }
         } catch (error) {
+          console.error('Form creation error:', getErrorMessage(error));
         }
       }
 
@@ -50,7 +50,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ 
         error: "Initialization failed", 
-        details: error.message 
+        details: getErrorMessage(error) 
       });
     }
   });
@@ -208,28 +208,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           metrics = await getSuperAdminMetrics();
           break;
         case 'org-admin':
-          metrics = await getOrganizationMetrics(user.organizationId);
+          metrics = await getOrganizationMetrics(user.organizationId || '');
           break;
         case 'franchise-owner':
-          metrics = await getFranchiseMetrics(user.franchiseId);
+          metrics = await getFranchiseMetrics(user.franchiseId || '');
           break;
         case 'district-manager':
-          metrics = await getDistrictMetrics(user.districtId);
+          metrics = await getDistrictMetrics(user.districtId || '');
           break;
         case 'branch-manager':
-          metrics = await getBranchMetrics(user.branchId);
+          metrics = await getBranchMetrics(user.branchId || '');
           break;
         case 'care-coordinator':
-          metrics = await getCareCoordinatorMetrics(user.id, user.branchId);
+          metrics = await storage.getCareCoordinatorMetrics(user.id, user.branchId || '');
           break;
         case 'caregiver':
           metrics = await getCaregiverMetrics(user.id);
           break;
         case 'family-member':
-          metrics = await getFamilyMemberMetrics(user.clientId, user.familyMemberId);
+          metrics = await getFamilyMemberMetrics(user.clientId || '', user.familyMemberId || '');
           break;
         default:
-          metrics = await getDistrictMetrics(user.districtId);
+          metrics = await getDistrictMetrics(user.districtId || '');
       }
       
       res.json(metrics);
@@ -251,23 +251,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           activities = await getSystemWideActivities();
           break;
         case 'franchise-owner':
-          activities = await getFranchiseActivities(user.franchiseId);
+          activities = await getFranchiseActivities(user.franchiseId || '');
           break;
         case 'district-manager':
-          activities = await getDistrictActivities(user.districtId);
+          activities = await getDistrictActivities(user.districtId || '');
           break;
         case 'branch-manager':
         case 'care-coordinator':
-          activities = await getBranchActivities(user.branchId);
+          activities = await getBranchActivities(user.branchId || '');
           break;
         case 'caregiver':
           activities = await getCaregiverActivities(user.id);
           break;
         case 'family-member':
-          activities = await getFamilyActivities(user.clientId);
+          activities = await getFamilyActivities(user.clientId || '');
           break;
         default:
-          activities = await getBranchActivities(user.branchId);
+          activities = await getBranchActivities(user.branchId || '');
       }
       
       res.json(activities);
@@ -289,11 +289,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (user.role.code === 'super-admin') {
         users = await getAllUsers();
       } else if (user.role.code === 'franchise-owner') {
-        users = await getUsersByFranchise(user.franchiseId);
+        users = await getUsersByFranchise(user.franchiseId || '');
       } else if (user.role.code === 'district-manager') {
-        users = await getUsersByDistrict(user.districtId);
+        users = await getUsersByDistrict(user.districtId || '');
       } else if (user.role.code === 'branch-manager') {
-        users = await getUsersByBranch(user.branchId);
+        users = await getUsersByBranch(user.branchId || '');
       } else {
         return res.status(403).json({ error: 'Insufficient permissions' });
       }
@@ -578,13 +578,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (!existingForm) {
             await storage.createForm({
               ...formData,
-              createdBy: req.user.id,
-              updatedBy: req.user.id
+              createdBy: req.user.id
             });
             formsCreated++;
           }
         } catch (error) {
-          console.log(`Form ${formData.code} creation error:`, error.message);
+          console.log(`Form ${formData.code} creation error:`, getErrorMessage(error));
         }
       }
       
@@ -1271,7 +1270,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/staff/advanced", authenticateToken, async (req, res) => {
     try {
-      const { status, department, performance, search } = req.query;
+      const status = parseQueryString(req.query.status, 'all');
+      const department = parseQueryString(req.query.department, 'all');
+      const performance = parseQueryString(req.query.performance, 'all');
+      const search = parseQueryString(req.query.search, '');
       
       // Mock staff data with enhanced attributes
       const staff = [
@@ -8922,10 +8924,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         leads: filteredLeads,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
+          page: parseQueryNumber(page, 1),
+          limit: parseQueryNumber(limit, 20),
           total: filteredLeads.length,
-          totalPages: Math.ceil(filteredLeads.length / parseInt(limit))
+          totalPages: Math.ceil(filteredLeads.length / parseQueryNumber(limit, 20))
         }
       });
     } catch (error) {
@@ -12432,8 +12434,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/tasks", authenticateToken, async (req, res) => {
     try {
       const tasks = [
-        { id: "1", title: "Review care plan", assignee: req.user.name, status: "pending", priority: "high" },
-        { id: "2", title: "Update client records", assignee: req.user.name, status: "in_progress", priority: "medium" }
+        { id: "1", title: "Review care plan", assignee: req.user.fullName, status: "pending", priority: "high" },
+        { id: "2", title: "Update client records", assignee: req.user.fullName, status: "in_progress", priority: "medium" }
       ];
       res.json(tasks);
     } catch (error) {

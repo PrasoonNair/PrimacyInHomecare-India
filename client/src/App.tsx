@@ -50,7 +50,7 @@ import FamilyMemberDashboard from "@/pages/dashboards/family-member-dashboard";
 import Messages from "@/pages/messages";
 import EmergencyProtocol from "@/pages/emergency-protocol";
 import ShiftHandover from "@/pages/shift-handover";
-import { useAuth } from "@/hooks/use-auth";
+import { AuthProvider } from "@/hooks/use-auth";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // Auto-login mode - no authentication required
@@ -316,8 +316,10 @@ function Router() {
 function App() {
   return (
     <TooltipProvider>
-      <Toaster />
-      <Router />
+      <AuthProvider>
+        <Toaster />
+        <Router />
+      </AuthProvider>
     </TooltipProvider>
   );
 }
