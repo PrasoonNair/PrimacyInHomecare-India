@@ -1138,7 +1138,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/staff", authenticateToken, async (req, res) => {
     try {
       const user = req.user;
-      const staff = await storage.getStaffByBranch(user.branchId || "");
+      // Handle missing branchId properly to avoid UUID validation errors
+      if (!user.branchId) {
+        return res.json([]); // Return empty array if no branch assigned
+      }
+      const staff = await storage.getStaffByBranch(user.branchId);
       res.json(staff);
     } catch (error) {
       console.error("Get staff error:", error);

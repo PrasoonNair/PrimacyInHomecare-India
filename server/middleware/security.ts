@@ -3,6 +3,8 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import cors from 'cors';
 import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
+import { getJwtSecret } from './auth';
 
 // Production-Grade CSP Configuration
 const getCSPConfig = () => {
@@ -257,9 +259,7 @@ const extractSessionIdFromToken = (req: Request): string | null => {
       return null;
     }
 
-    // Import JWT and getJwtSecret dynamically to avoid circular imports
-    const jwt = require('jsonwebtoken');
-    const { getJwtSecret } = require('./auth');
+    // Using imported JWT and getJwtSecret
     
     // Verify and decode JWT token
     const decoded = jwt.verify(token, getJwtSecret()) as any;
@@ -297,9 +297,7 @@ const extractUserIdFromToken = (req: Request): string | null => {
       return null;
     }
 
-    // Import JWT and getJwtSecret dynamically to avoid circular imports
-    const jwt = require('jsonwebtoken');
-    const { getJwtSecret } = require('./auth');
+    // Using imported JWT and getJwtSecret
     
     // Verify and decode JWT token
     const decoded = jwt.verify(token, getJwtSecret()) as any;
