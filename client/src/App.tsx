@@ -1,61 +1,86 @@
+import { lazy, Suspense } from 'react';
 import { Switch, Route, Redirect } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import RoleDashboard from "@/pages/role-dashboard";
-import ExceptionDashboard from "@/pages/exception-dashboard";
-import FormsManagement from "@/pages/forms-management";
-import PackageManagement from "@/pages/package-management";
-import WorkflowAutomation from "@/pages/workflow-automation";
-import KpiManagement from "@/pages/kpi-management";
-import ProductivityDashboard from "@/pages/productivity-dashboard";
-import EmailManagement from "@/pages/admin/email-management";
-import EmailClient from "@/pages/email-client";
-import RecruitmentDashboard from "@/pages/recruitment-dashboard";
-import RecruitmentRequisitions from "@/pages/recruitment-requisitions";
-import SalesLeadInbox from "@/pages/sales-lead-inbox";
-import SalesDashboard from "@/pages/sales-dashboard";
-import MarketingDashboard from "@/pages/marketing-dashboard";
-import FinanceDashboard from "@/pages/finance-dashboard";
-import AssessmentDashboard from "@/pages/assessment-dashboard";
-import AssessmentDashboardUpgraded from "@/pages/assessment-dashboard-upgraded";
-import CarePlanManagementUpgraded from "@/pages/care-plan-management-upgraded";
-import ReportingDashboardUpgraded from "@/pages/reporting-dashboard-upgraded";
-import EmailManagementUpgraded from "@/pages/email-management-upgraded";
-import RecruitmentUpgraded from "@/pages/recruitment-upgraded";
-import SchedulingUpgraded from "@/pages/scheduling-upgraded";
-import HierarchicalAccountabilityDashboard from "@/pages/hierarchical-accountability-dashboard";
-import FitForWork from "@/pages/fit-for-work";
-import ClientManagement from "@/pages/client-management";
-import StaffRostering from "@/pages/staff-rostering";
-import StaffManagement from "@/pages/staff-management";
-import AdvancedRostering from "@/pages/advanced-rostering";
-import WorkflowSimulation from "@/pages/workflow-simulation";
-import Suggestions from "@/pages/suggestions";
-import Login from "@/pages/login";
-import NotFound from "@/pages/not-found";
-import FormsHub from "@/pages/forms-hub";
-import ClientRegistrationForm from "@/pages/forms/client-registration";
-import GeriatricAssessmentForm from "@/pages/forms/geriatric-assessment";
-import CarePlanForm from "@/pages/forms/care-plan";
-import IncidentReportForm from "@/pages/forms/incident-report";
-import SuperAdminDashboard from "@/pages/dashboards/super-admin-dashboard";
-import FranchiseOwnerDashboard from "@/pages/dashboards/franchise-owner-dashboard";
-import DistrictManagerDashboard from "@/pages/dashboards/district-manager-dashboard";
-import BranchManagerDashboard from "@/pages/dashboards/branch-manager-dashboard";
-import SupportCoordinatorDashboard from "@/pages/dashboards/support-coordinator-dashboard";
-import AdminDashboard from "@/pages/dashboards/admin-dashboard";
-import NurseDashboard from "@/pages/dashboards/nurse-dashboard";
-import CarerDashboard from "@/pages/dashboards/carer-dashboard";
-import FamilyMemberDashboard from "@/pages/dashboards/family-member-dashboard";
-import Messages from "@/pages/messages";
-import EmergencyProtocol from "@/pages/emergency-protocol";
-import ShiftHandover from "@/pages/shift-handover";
-import DepartmentManagement from "@/pages/department-management";
 import { AuthProvider } from "@/hooks/use-auth";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Lazy load all pages for better performance
+const RoleDashboard = lazy(() => import("@/pages/role-dashboard"));
+const ExceptionDashboard = lazy(() => import("@/pages/exception-dashboard"));
+const FormsManagement = lazy(() => import("@/pages/forms-management"));
+const PackageManagement = lazy(() => import("@/pages/package-management"));
+const WorkflowAutomation = lazy(() => import("@/pages/workflow-automation"));
+const KpiManagement = lazy(() => import("@/pages/kpi-management"));
+const ProductivityDashboard = lazy(() => import("@/pages/productivity-dashboard"));
+const EmailManagement = lazy(() => import("@/pages/admin/email-management"));
+const EmailClient = lazy(() => import("@/pages/email-client"));
+const RecruitmentDashboard = lazy(() => import("@/pages/recruitment-dashboard"));
+const RecruitmentRequisitions = lazy(() => import("@/pages/recruitment-requisitions"));
+const SalesLeadInbox = lazy(() => import("@/pages/sales-lead-inbox"));
+const SalesDashboard = lazy(() => import("@/pages/sales-dashboard"));
+const MarketingDashboard = lazy(() => import("@/pages/marketing-dashboard"));
+const FinanceDashboard = lazy(() => import("@/pages/finance-dashboard"));
+const AssessmentDashboard = lazy(() => import("@/pages/assessment-dashboard"));
+const AssessmentDashboardUpgraded = lazy(() => import("@/pages/assessment-dashboard-upgraded"));
+const CarePlanManagementUpgraded = lazy(() => import("@/pages/care-plan-management-upgraded"));
+const ReportingDashboardUpgraded = lazy(() => import("@/pages/reporting-dashboard-upgraded"));
+const EmailManagementUpgraded = lazy(() => import("@/pages/email-management-upgraded"));
+const RecruitmentUpgraded = lazy(() => import("@/pages/recruitment-upgraded"));
+const SchedulingUpgraded = lazy(() => import("@/pages/scheduling-upgraded"));
+const HierarchicalAccountabilityDashboard = lazy(() => import("@/pages/hierarchical-accountability-dashboard"));
+const FitForWork = lazy(() => import("@/pages/fit-for-work"));
+const ClientManagement = lazy(() => import("@/pages/client-management"));
+const StaffRostering = lazy(() => import("@/pages/staff-rostering"));
+const StaffManagement = lazy(() => import("@/pages/staff-management"));
+const AdvancedRostering = lazy(() => import("@/pages/advanced-rostering"));
+const WorkflowSimulation = lazy(() => import("@/pages/workflow-simulation"));
+const Suggestions = lazy(() => import("@/pages/suggestions"));
+const Login = lazy(() => import("@/pages/login"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+const FormsHub = lazy(() => import("@/pages/forms-hub"));
+const ClientRegistrationForm = lazy(() => import("@/pages/forms/client-registration"));
+const GeriatricAssessmentForm = lazy(() => import("@/pages/forms/geriatric-assessment"));
+const CarePlanForm = lazy(() => import("@/pages/forms/care-plan"));
+const IncidentReportForm = lazy(() => import("@/pages/forms/incident-report"));
+const SuperAdminDashboard = lazy(() => import("@/pages/dashboards/super-admin-dashboard"));
+const FranchiseOwnerDashboard = lazy(() => import("@/pages/dashboards/franchise-owner-dashboard"));
+const DistrictManagerDashboard = lazy(() => import("@/pages/dashboards/district-manager-dashboard"));
+const BranchManagerDashboard = lazy(() => import("@/pages/dashboards/branch-manager-dashboard"));
+const SupportCoordinatorDashboard = lazy(() => import("@/pages/dashboards/support-coordinator-dashboard"));
+const AdminDashboard = lazy(() => import("@/pages/dashboards/admin-dashboard"));
+const NurseDashboard = lazy(() => import("@/pages/dashboards/nurse-dashboard"));
+const CarerDashboard = lazy(() => import("@/pages/dashboards/carer-dashboard"));
+const FamilyMemberDashboard = lazy(() => import("@/pages/dashboards/family-member-dashboard"));
+const Messages = lazy(() => import("@/pages/messages"));
+const EmergencyProtocol = lazy(() => import("@/pages/emergency-protocol"));
+const ShiftHandover = lazy(() => import("@/pages/shift-handover"));
+const DepartmentManagement = lazy(() => import("@/pages/department-management"));
+
+// Loading component for better UX
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-screen p-8">
+      <div className="w-full max-w-md space-y-4">
+        <Skeleton className="h-12 w-3/4 mx-auto" />
+        <Skeleton className="h-64 w-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-4/6" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // Auto-login mode - no authentication required
-  return <>{children}</>;
+  return (
+    <Suspense fallback={<PageLoader />}>
+      {children}
+    </Suspense>
+  );
 }
 
 function Router() {

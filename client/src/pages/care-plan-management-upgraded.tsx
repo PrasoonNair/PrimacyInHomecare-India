@@ -272,11 +272,12 @@ export default function CarePlanManagementUpgraded() {
   });
 
   // Fetch care plan detail
-  const { data: planDetail } = useQuery<CarePlan>({
+  const { data: planDetail } = useQuery<CarePlan | null>({
     queryKey: ["/api/care-plans/detail", selectedPlan],
-    queryFn: () => {
+    queryFn: async () => {
       if (!selectedPlan) return null;
-      return fetch(`/api/care-plans/${selectedPlan}/detail`).then(res => res.json());
+      const response = await fetch(`/api/care-plans/${selectedPlan}/detail`);
+      return response.json();
     },
     enabled: !!selectedPlan
   });
