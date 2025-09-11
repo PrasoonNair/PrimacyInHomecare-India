@@ -125,7 +125,7 @@ export const generateCSRFToken = (userId: string): string => {
 // Clean up expired CSRF tokens to prevent memory leaks
 const cleanupExpiredTokens = () => {
   const now = Date.now();
-  for (const [userId, tokenData] of csrfTokens.entries()) {
+  for (const [userId, tokenData] of Array.from(csrfTokens.entries())) {
     if (tokenData.expires < now) {
       csrfTokens.delete(userId);
     }
