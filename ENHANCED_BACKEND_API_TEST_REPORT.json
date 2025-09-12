@@ -1,0 +1,282 @@
+{
+  "timestamp": "2025-09-12T08:50:24.784Z",
+  "baseUrl": "http://localhost:5000",
+  "duration": "1.18s",
+  "summary": {
+    "total": 40,
+    "passed": 29,
+    "failed": 11,
+    "successRate": "72.5%"
+  },
+  "tests": [
+    {
+      "test": "Login super-admin",
+      "status": "PASS",
+      "details": "Cookie extracted and stored"
+    },
+    {
+      "test": "Login district-manager",
+      "status": "PASS",
+      "details": "Cookie extracted and stored"
+    },
+    {
+      "test": "Login franchise-owner",
+      "status": "PASS",
+      "details": "Cookie extracted and stored"
+    },
+    {
+      "test": "Login branch-manager",
+      "status": "PASS",
+      "details": "Cookie extracted and stored"
+    },
+    {
+      "test": "Login caregiver",
+      "status": "PASS",
+      "details": "Cookie extracted and stored"
+    },
+    {
+      "test": "Login family-member",
+      "status": "PASS",
+      "details": "Cookie extracted and stored"
+    },
+    {
+      "test": "GET /auth/me (with cookies)",
+      "status": "FAIL",
+      "details": "Expected 200, got 401"
+    },
+    {
+      "test": "POST /init-demo-data (super-admin)",
+      "status": "FAIL",
+      "details": "Expected 200/409, got 401"
+    },
+    {
+      "test": "POST /init-demo-data (non-admin)",
+      "status": "FAIL",
+      "details": "Expected 403, got 401"
+    },
+    {
+      "test": "GET /staff/compliance",
+      "status": "PASS",
+      "details": "Get staff compliance - Status: 200"
+    },
+    {
+      "test": "GET /forms/care-plan",
+      "status": "PASS",
+      "details": "Get care plan form - Status: 200"
+    },
+    {
+      "test": "GET /forms/client-registration",
+      "status": "PASS",
+      "details": "Get client registration form - Status: 200"
+    },
+    {
+      "test": "GET /care-plans",
+      "status": "PASS",
+      "details": "Get care plans - Status: 200"
+    },
+    {
+      "test": "GET /enquiries",
+      "status": "PASS",
+      "details": "Get enquiries - Status: 200"
+    },
+    {
+      "test": "GET /email/accounts",
+      "status": "PASS",
+      "details": "Get email accounts - Status: 200"
+    },
+    {
+      "test": "GET /email/messages",
+      "status": "PASS",
+      "details": "Get email messages - Status: 200"
+    },
+    {
+      "test": "super-admin → /init-demo-data",
+      "status": "FAIL",
+      "details": "Access denied unexpectedly"
+    },
+    {
+      "test": "district-manager → /init-demo-data",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "branch-manager → /init-demo-data",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "caregiver → /init-demo-data",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "family-member → /init-demo-data",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "super-admin → /staff",
+      "status": "FAIL",
+      "details": "Access denied unexpectedly"
+    },
+    {
+      "test": "district-manager → /staff",
+      "status": "FAIL",
+      "details": "Access denied unexpectedly"
+    },
+    {
+      "test": "branch-manager → /staff",
+      "status": "FAIL",
+      "details": "Access denied unexpectedly"
+    },
+    {
+      "test": "caregiver → /staff",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "family-member → /staff",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "super-admin → /analytics/revenue",
+      "status": "FAIL",
+      "details": "Access denied unexpectedly"
+    },
+    {
+      "test": "district-manager → /analytics/revenue",
+      "status": "FAIL",
+      "details": "Access denied unexpectedly"
+    },
+    {
+      "test": "branch-manager → /analytics/revenue",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "caregiver → /analytics/revenue",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "family-member → /analytics/revenue",
+      "status": "PASS",
+      "details": "Access denied as expected"
+    },
+    {
+      "test": "GET /dashboard/analytics",
+      "status": "PASS",
+      "details": "Get analytics data - Status: 200"
+    },
+    {
+      "test": "GET /dashboard/alerts",
+      "status": "PASS",
+      "details": "Get system alerts - Status: 200"
+    },
+    {
+      "test": "GET /dashboard/kpis",
+      "status": "PASS",
+      "details": "Get KPI dashboard - Status: 200"
+    },
+    {
+      "test": "GET /dashboard/staff-performance",
+      "status": "PASS",
+      "details": "Get staff performance dashboard - Status: 200"
+    },
+    {
+      "test": "GET /dashboard/client-satisfaction",
+      "status": "PASS",
+      "details": "Get client satisfaction dashboard - Status: 200"
+    },
+    {
+      "test": "GET /dashboard/financial-overview",
+      "status": "PASS",
+      "details": "Get financial overview - Status: 200"
+    },
+    {
+      "test": "GET /dashboard/operational-status",
+      "status": "PASS",
+      "details": "Get operational status - Status: 200"
+    },
+    {
+      "test": "POST /clients (valid data)",
+      "status": "FAIL",
+      "details": "Expected 200/201, got 403"
+    },
+    {
+      "test": "POST /clients (invalid data)",
+      "status": "FAIL",
+      "details": "Expected 400, got 403"
+    }
+  ],
+  "errors": [
+    {
+      "test": "GET /auth/me (with cookies)",
+      "details": "Expected 200, got 401",
+      "error": null
+    },
+    {
+      "test": "POST /init-demo-data (super-admin)",
+      "details": "Expected 200/409, got 401",
+      "error": null
+    },
+    {
+      "test": "POST /init-demo-data (non-admin)",
+      "details": "Expected 403, got 401",
+      "error": null
+    },
+    {
+      "test": "super-admin → /init-demo-data",
+      "details": "Access denied unexpectedly",
+      "error": null
+    },
+    {
+      "test": "super-admin → /staff",
+      "details": "Access denied unexpectedly",
+      "error": null
+    },
+    {
+      "test": "district-manager → /staff",
+      "details": "Access denied unexpectedly",
+      "error": null
+    },
+    {
+      "test": "branch-manager → /staff",
+      "details": "Access denied unexpectedly",
+      "error": null
+    },
+    {
+      "test": "super-admin → /analytics/revenue",
+      "details": "Access denied unexpectedly",
+      "error": null
+    },
+    {
+      "test": "district-manager → /analytics/revenue",
+      "details": "Access denied unexpectedly",
+      "error": null
+    },
+    {
+      "test": "POST /clients (valid data)",
+      "details": "Expected 200/201, got 403",
+      "error": null
+    },
+    {
+      "test": "POST /clients (invalid data)",
+      "details": "Expected 400, got 403",
+      "error": null
+    }
+  ],
+  "sessionCookies": [
+    "super-admin",
+    "district-manager",
+    "franchise-owner",
+    "branch-manager",
+    "caregiver",
+    "family-member"
+  ],
+  "environment": {
+    "nodeVersion": "v20.19.3",
+    "platform": "linux"
+  }
+}

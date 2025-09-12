@@ -1,0 +1,115 @@
+{
+  "timestamp": "2025-09-12T08:48:04.996Z",
+  "baseUrl": "http://localhost:5000",
+  "duration": "0.19s",
+  "summary": {
+    "total": 15,
+    "passed": 11,
+    "failed": 4,
+    "successRate": "73.3%"
+  },
+  "tests": [
+    {
+      "test": "HEAD /api endpoint",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "GET /api endpoint",
+      "status": "PASS",
+      "details": "Status: 200"
+    },
+    {
+      "test": "CORS configuration",
+      "status": "PASS",
+      "details": "CORS headers present"
+    },
+    {
+      "test": "POST /auth/login (valid)",
+      "status": "PASS",
+      "details": "Token set in HTTP-only cookie"
+    },
+    {
+      "test": "POST /auth/login (invalid)",
+      "status": "FAIL",
+      "details": "Expected 401, got 200"
+    },
+    {
+      "test": "POST /auth/login (super-admin)",
+      "status": "PASS",
+      "details": "Token set in cookie"
+    },
+    {
+      "test": "POST /auth/login (franchise-owner)",
+      "status": "PASS",
+      "details": "Token set in cookie"
+    },
+    {
+      "test": "POST /auth/login (branch-manager)",
+      "status": "PASS",
+      "details": "Token set in cookie"
+    },
+    {
+      "test": "POST /auth/login (caregiver)",
+      "status": "PASS",
+      "details": "Token set in cookie"
+    },
+    {
+      "test": "POST /auth/login (family-member)",
+      "status": "PASS",
+      "details": "Token set in cookie"
+    },
+    {
+      "test": "GET /auth/me (unauthenticated)",
+      "status": "PASS",
+      "details": "Properly rejected with 401"
+    },
+    {
+      "test": "Invalid JSON payload",
+      "status": "FAIL",
+      "details": "Expected 400, got 500"
+    },
+    {
+      "test": "Missing required fields",
+      "status": "FAIL",
+      "details": "Expected 400/401, got 200"
+    },
+    {
+      "test": "Invalid endpoint",
+      "status": "FAIL",
+      "details": "Expected 404, got 200"
+    },
+    {
+      "test": "Security headers",
+      "status": "PASS",
+      "details": "Found 4/4 security headers"
+    }
+  ],
+  "errors": [
+    {
+      "test": "POST /auth/login (invalid)",
+      "details": "Expected 401, got 200",
+      "error": null
+    },
+    {
+      "test": "Invalid JSON payload",
+      "details": "Expected 400, got 500",
+      "error": null
+    },
+    {
+      "test": "Missing required fields",
+      "details": "Expected 400/401, got 200",
+      "error": null
+    },
+    {
+      "test": "Invalid endpoint",
+      "details": "Expected 404, got 200",
+      "error": null
+    }
+  ],
+  "authTokensReceived": [],
+  "environment": {
+    "nodeVersion": "v20.19.3",
+    "platform": "linux"
+  }
+}
