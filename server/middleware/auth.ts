@@ -163,7 +163,7 @@ declare global {
 // Enhanced authentication middleware with secure production behavior
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
   const isProduction = process.env.NODE_ENV === 'production';
-  const isDemoMode = process.env.DEMO_MODE === 'true'; // Explicit demo mode flag, defaults to false
+  const isDemoMode = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV === 'development'; // Allow demo mode in development
   const isDevelopment = process.env.NODE_ENV === 'development' || process.env.NODE_ENV !== 'production';
   
   // Security logging for auth attempts in production
@@ -464,6 +464,18 @@ export function getErrorMessage(error: unknown): string {
 
 // Mock database functions (to be replaced with actual database calls in production)
 async function getUserWithRole(userId: string): Promise<UserWithHierarchy | null> {
+  // In development mode, return demo user if userId matches demo pattern
+  if (process.env.NODE_ENV === 'development' || process.env.DEMO_MODE === 'true') {
+    if (userId && userId.startsWith('demo-')) {
+      // Extract role from demo user ID
+      const roleMatch = userId.match(/demo-(.+)-user/);
+      if (roleMatch) {
+        const roleCode = roleMatch[1];
+        return getDemoUser(roleCode);
+      }
+    }
+  }
+  
   // Mock implementation - replace with actual database query
   // This would typically fetch user with joined role and permissions
   // For now, return null to indicate user lookup failed

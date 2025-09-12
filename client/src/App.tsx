@@ -458,6 +458,12 @@ function Router() {
         </Suspense>
       </Route>
       
+      <Route path="/dashboard">
+        <ProtectedRoute>
+          <RoleDashboard />
+        </ProtectedRoute>
+      </Route>
+      
       <Route path="/">
         <ProtectedRoute>
           <RoleDashboard />
