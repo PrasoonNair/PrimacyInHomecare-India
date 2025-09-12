@@ -477,18 +477,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Legacy Client Management Routes (to be updated with role-specific logic)
 
-  app.get("/api/clients/:id", authenticateToken, authorize(["READ_CLIENTS"]), async (req, res) => {
-    try {
-      const client = await storage.getClient(req.params.id);
-      if (!client) {
-        return res.status(404).json({ error: "Client not found" });
-      }
-      res.json(client);
-    } catch (error) {
-      console.error("Get client error:", error);
-      res.status(500).json({ error: "Failed to fetch client" });
-    }
-  });
+  // Generic client by ID route moved after specific routes to prevent interception
 
   app.post("/api/clients", 
     strictRateLimiter,
@@ -1640,7 +1629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/clients/segments", authenticateToken, async (req, res) => {
+  app.get("/api/clients/segments", authenticateToken, authorize(['manage_clients', 'view_assigned_clients', 'READ_CLIENTS']), async (req, res) => {
     try {
       const segments = [
         { id: 'vip', name: 'VIP Clients', count: 23, value: 450000 },
@@ -1655,7 +1644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/clients/advanced", authenticateToken, async (req, res) => {
+  app.get("/api/clients/advanced", authenticateToken, authorize(['manage_clients', 'view_assigned_clients', 'READ_CLIENTS']), async (req, res) => {
     try {
       const { status, risk, search } = req.query;
       
@@ -2676,7 +2665,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/clients/advanced", authenticateToken, async (req, res) => {
+  app.get("/api/clients/advanced", authenticateToken, authorize(['manage_clients', 'view_assigned_clients', 'READ_CLIENTS']), async (req, res) => {
     try {
       const user = req.user;
       const { status, risk, search } = req.query;
@@ -2904,6 +2893,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(filteredClients);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Generic client by ID route (moved after specific routes to prevent interception)
+  app.get("/api/clients/:id", authenticateToken, authorize(["READ_CLIENTS"]), async (req, res) => {
+    try {
+      const clientId = req.params.id;
+      
+      // For demo mode, handle string IDs by returning demo client data
+      if (process.env.DEMO_MODE === 'true' && typeof clientId === 'string' && !clientId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+        // Return demo client data for string IDs like "client-1"
+        const demoClient = {
+          id: clientId,
+          name: "Mrs. Lakshmi Patel",
+          status: "active",
+          phone: "+91 98765 43210",
+          email: "lakshmi.patel@email.com",
+          address: "123 MG Road, Mumbai",
+          postcode: "400001",
+          emergencyContact: "Raj Patel (Son)",
+          emergencyPhone: "+91 98765 43211",
+          carePackage: "Premium Care",
+          assignedStaff: "Caregiver Anita",
+          riskLevel: "medium",
+          satisfactionScore: 4.8,
+          monthlySpend: 18500,
+          joinDate: "2023-01-15",
+          medicalHistory: "Diabetes, Hypertension, Mild arthritis",
+          preferences: {
+            language: "Hindi",
+            dietaryRestrictions: ["Vegetarian"]
+          }
+        };
+        return res.json(demoClient);
+      }
+      
+      // For production mode or UUID format, query database
+      const client = await storage.getClient(clientId);
+      if (!client) {
+        return res.status(404).json({ error: "Client not found" });
+      }
+      res.json(client);
+    } catch (error) {
+      console.error("Get client error:", error);
+      // In demo mode, return demo data as fallback
+      if (process.env.DEMO_MODE === 'true') {
+        const demoClient = {
+          id: req.params.id,
+          name: "Demo Client",
+          status: "active",
+          phone: "+91 98765 00000",
+          email: "demo@email.com",
+          address: "Demo Address",
+          postcode: "000000",
+          emergencyContact: "Demo Contact",
+          emergencyPhone: "+91 98765 00001",
+          carePackage: "Demo Care",
+          assignedStaff: "Demo Staff",
+          riskLevel: "low",
+          satisfactionScore: 4.5,
+          monthlySpend: 15000,
+          joinDate: "2023-01-01",
+          medicalHistory: "Demo medical history",
+          preferences: {
+            language: "English",
+            dietaryRestrictions: []
+          }
+        };
+        return res.json(demoClient);
+      }
+      res.status(500).json({ error: "Failed to fetch client" });
     }
   });
 

@@ -70,6 +70,7 @@ export const ROLES = {
       'VIEW_ANALYTICS',  // Added for business intelligence dashboard access
       'manage_clients',
       'view_assigned_clients',
+      'READ_CLIENTS',    // Added for client detail access
       'view_family_member_data',
       'manage_rosters',
       'view_rosters'
@@ -81,6 +82,7 @@ export const ROLES = {
     permissions: [
       'manage_branch_staff',
       'manage_clients',
+      'READ_CLIENTS',
       'manage_rosters',
       'create_care_plans',
       'view_branch_reports'
@@ -93,6 +95,7 @@ export const ROLES = {
       'manage_assessments',
       'create_care_plans',
       'manage_rosters',
+      'READ_CLIENTS',
       'view_client_reports'
     ]
   },
@@ -101,6 +104,7 @@ export const ROLES = {
     level: 7,
     permissions: [
       'view_assigned_clients',
+      'READ_CLIENTS',
       'create_care_notes',
       'view_rosters',
       'update_timesheets'
