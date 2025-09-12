@@ -1,7 +1,7 @@
 import { toast } from "@/hooks/use-toast";
 
 export interface WebSocketMessage {
-  type: 'metrics' | 'notification' | 'alert' | 'activity' | 'health' | 'emergency';
+  type: 'metrics' | 'notification' | 'alert' | 'activity' | 'health' | 'emergency' | 'pong' | 'connection' | 'auth' | 'ping';
   data: any;
   timestamp: string;
 }

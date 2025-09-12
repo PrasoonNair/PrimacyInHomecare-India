@@ -51,6 +51,20 @@ interface RealTimeChartsProps {
 
 const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff7c7c', '#8dd1e1', '#d084d0', '#ffb347', '#67b7dc'];
 
+interface RevenueDataPoint {
+  month: string;
+  revenue: number;
+  target: number;
+  lastYear: number;
+}
+
+interface GrowthDataPoint {
+  week: string;
+  newClients: number;
+  churned: number;
+  netGrowth: number;
+}
+
 export function RealTimeMetricsChart({ 
   timeRange = '24h',
   refreshInterval = 30000,
@@ -267,12 +281,12 @@ export function StaffUtilizationChart() {
 }
 
 export function RevenueTrendChart() {
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<RevenueDataPoint[]>([]);
   const [trend, setTrend] = useState<'up' | 'down'>('up');
 
   useEffect(() => {
     // Generate sample data
-    const monthlyData = [];
+    const monthlyData: RevenueDataPoint[] = [];
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
     let baseRevenue = 3500000;
     
@@ -422,11 +436,11 @@ export function ServiceDistributionChart() {
 }
 
 export function ClientGrowthChart() {
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<GrowthDataPoint[]>([]);
 
   useEffect(() => {
     // Generate growth data
-    const growthData = [];
+    const growthData: GrowthDataPoint[] = [];
     const weeks = ['W1', 'W2', 'W3', 'W4'];
     
     weeks.forEach((week, index) => {
