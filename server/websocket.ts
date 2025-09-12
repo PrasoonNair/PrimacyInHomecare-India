@@ -47,54 +47,87 @@ class WebSocketManager {
     console.log('WebSocket server initialized');
   }
 
-  private handleConnection(ws: WebSocket, req: any): void {
+  private async handleConnection(ws: WebSocket, req: any): Promise<void> {
     const clientId = this.generateClientId();
     
-    // Create client object
-    const client: Client = {
-      ws,
-      userId: '',
-      role: '',
-      isAlive: true,
-      subscriptions: new Set(['metrics', 'notifications', 'alerts']),
-      permissions: []
-    };
-
-    this.clients.set(clientId, client);
-
-    // Setup event handlers
-    ws.on('message', (data) => {
-      try {
-        const message: WebSocketMessage = JSON.parse(data.toString());
-        this.handleMessage(clientId, message);
-      } catch (error) {
-        console.error('Failed to parse WebSocket message:', error);
+    // SECURITY FIX: Enforce JWT authentication on WebSocket connection
+    try {
+      const authenticatedUser = await this.authenticateWebSocketConnection(req);
+      
+      if (!authenticatedUser) {
+        // SECURITY: Close connection immediately if authentication fails
+        ws.close(1008, 'Authentication required');
+        return;
       }
-    });
 
-    ws.on('pong', () => {
-      const client = this.clients.get(clientId);
-      if (client) {
-        client.isAlive = true;
-      }
-    });
+      // Create authenticated client object with validated user data
+      const client: Client = {
+        ws,
+        userId: authenticatedUser.id,
+        role: authenticatedUser.role.code,
+        isAlive: true,
+        subscriptions: new Set(['metrics', 'notifications', 'alerts']),
+        permissions: authenticatedUser.permissions,
+        franchiseId: authenticatedUser.franchiseId,
+        districtId: authenticatedUser.districtId,
+        branchId: authenticatedUser.branchId,
+        organizationId: authenticatedUser.organizationId
+      };
 
-    ws.on('close', () => {
-      this.clients.delete(clientId);
-      console.log(`Client ${clientId} disconnected`);
-    });
+      this.clients.set(clientId, client);
 
-    ws.on('error', (error) => {
-      console.error(`WebSocket error for client ${clientId}:`, error);
-      this.clients.delete(clientId);
-    });
+      // Setup event handlers
+      ws.on('message', (data) => {
+        try {
+          const message: WebSocketMessage = JSON.parse(data.toString());
+          this.handleMessage(clientId, message);
+        } catch (error) {
+          console.error('Failed to parse WebSocket message:', error);
+          // SECURITY: Close connection on invalid messages
+          ws.close(1003, 'Invalid message format');
+        }
+      });
 
-    // Send welcome message
-    this.sendToClient(clientId, {
-      type: 'connection',
-      data: { status: 'connected', clientId },
-      timestamp: new Date().toISOString()
-    });
+      ws.on('pong', () => {
+        const client = this.clients.get(clientId);
+        if (client) {
+          client.isAlive = true;
+        }
+      });
+
+      ws.on('close', () => {
+        this.clients.delete(clientId);
+        console.log(`Authenticated client ${clientId} (${authenticatedUser.username}) disconnected`);
+      });
+
+      ws.on('error', (error) => {
+        console.error(`WebSocket error for authenticated client ${clientId}:`, error);
+        this.clients.delete(clientId);
+      });
+
+      // Send authenticated welcome message
+      this.sendToClient(clientId, {
+        type: 'connection',
+        data: { 
+          status: 'authenticated', 
+          clientId,
+          user: {
+            id: authenticatedUser.id,
+            username: authenticatedUser.username,
+            role: authenticatedUser.role.code,
+            permissions: authenticatedUser.permissions
+          }
+        },
+        timestamp: new Date().toISOString()
+      });
+
+      // Send initial authenticated data
+      this.sendInitialData(clientId);
+    } catch (error) {
+      console.error('WebSocket authentication error:', error);
+      // SECURITY: Close connection on any authentication error
+      ws.close(1008, 'Authentication failed');
+    }
   }
 
   private handleMessage(clientId: string, message: WebSocketMessage): void {
@@ -135,38 +168,132 @@ class WebSocketManager {
     }
   }
 
+  // SECURITY FIX: Authenticate WebSocket connections using JWT
+  private async authenticateWebSocketConnection(req: any): Promise<any | null> {
+    try {
+      // Try to get token from multiple sources (similar to HTTP auth middleware)
+      let token: string | null = null;
+      
+      // 1. Check query parameter for token (common for WebSocket auth)
+      if (req.url) {
+        const url = new URL(req.url, 'http://localhost');
+        token = url.searchParams.get('token');
+      }
+      
+      // 2. Check Sec-WebSocket-Protocol header (RFC 6455 standard)
+      if (!token && req.headers['sec-websocket-protocol']) {
+        const protocols = req.headers['sec-websocket-protocol'].split(',');
+        const tokenProtocol = protocols.find(p => p.trim().startsWith('access_token.'));
+        if (tokenProtocol) {
+          token = tokenProtocol.trim().substring('access_token.'.length);
+        }
+      }
+      
+      // 3. Check Cookie header for auth_token (consistent with HTTP auth)
+      if (!token && req.headers.cookie) {
+        const cookies = req.headers.cookie.split(';');
+        const authCookie = cookies.find(cookie => cookie.trim().startsWith('auth_token='));
+        if (authCookie) {
+          token = authCookie.trim().substring('auth_token='.length);
+        }
+      }
+      
+      // SECURITY: Reject connection if no token provided
+      if (!token) {
+        console.warn('WebSocket connection rejected: No authentication token provided');
+        return null;
+      }
+      
+      // SECURITY: Reject demo tokens explicitly
+      if (token === 'test-token-auto-login' || token === 'demo-token') {
+        console.warn('WebSocket connection rejected: Demo token not allowed');
+        return null;
+      }
+      
+      // SECURITY: Validate JWT token format
+      const tokenParts = token.split('.');
+      if (tokenParts.length !== 3) {
+        console.warn('WebSocket connection rejected: Invalid token format');
+        return null;
+      }
+      
+      // SECURITY: Verify JWT token using same secret as HTTP auth
+      const decoded = jwt.verify(token, getJwtSecret()) as any;
+      
+      if (!decoded.userId) {
+        console.warn('WebSocket connection rejected: Invalid token payload');
+        return null;
+      }
+      
+      // SECURITY FIX: For WebSocket in demo mode, explicitly handle demo users
+      // Never use getUserWithRole for demo users as it's now security hardened
+      let user = null;
+      
+      // Check if this is a demo mode JWT with valid demo UUID
+      const demoUUIDs = [
+        '550e8400-e29b-41d4-a716-446655440001', // super-admin
+        '550e8400-e29b-41d4-a716-446655440002', // org-admin  
+        '550e8400-e29b-41d4-a716-446655440003', // franchise-owner
+        '550e8400-e29b-41d4-a716-446655440004', // district-manager
+        '550e8400-e29b-41d4-a716-446655440005', // branch-manager
+        '550e8400-e29b-41d4-a716-446655440006', // care-coordinator
+        '550e8400-e29b-41d4-a716-446655440007', // caregiver
+        '550e8400-e29b-41d4-a716-446655440008'  // family-member
+      ];
+      
+      if (process.env.NODE_ENV === 'development' && process.env.DEMO_MODE === 'true' && demoUUIDs.includes(decoded.userId)) {
+        // Extract role from demo UUID mapping for WebSocket demo auth
+        const uuidToRole: { [key: string]: string } = {
+          '550e8400-e29b-41d4-a716-446655440001': 'super-admin',
+          '550e8400-e29b-41d4-a716-446655440002': 'org-admin',
+          '550e8400-e29b-41d4-a716-446655440003': 'franchise-owner',
+          '550e8400-e29b-41d4-a716-446655440004': 'district-manager',
+          '550e8400-e29b-41d4-a716-446655440005': 'branch-manager',
+          '550e8400-e29b-41d4-a716-446655440006': 'care-coordinator',
+          '550e8400-e29b-41d4-a716-446655440007': 'caregiver',
+          '550e8400-e29b-41d4-a716-446655440008': 'family-member'
+        };
+        const roleCode = uuidToRole[decoded.userId];
+        if (roleCode) {
+          const { getDemoUser } = await import('./middleware/auth');
+          user = getDemoUser(roleCode);
+        }
+      } else {
+        // Production: Get user from database using security-hardened function
+        const { getUserWithRole } = await import('./middleware/auth');
+        user = await getUserWithRole(decoded.userId);
+      }
+      
+      if (!user) {
+        console.warn('WebSocket connection rejected: User not found or authentication failed');
+        return null;
+      }
+      
+      if (!user.isActive) {
+        console.warn('WebSocket connection rejected: User account inactive');
+        return null;
+      }
+      
+      console.log(`WebSocket authenticated: ${user.username} (${user.role.code})`);
+      return user;
+    } catch (error) {
+      console.error('WebSocket JWT verification failed:', error);
+      return null;
+    }
+  }
+
+  // DEPRECATED: Remove auth message handling since auth happens at connection time
   private handleAuth(clientId: string, data: any): void {
-    const client = this.clients.get(clientId);
-    if (!client) return;
-
-    // SECURITY FIX: Properly validate and store territorial context
-    client.userId = data.userId || 'anonymous';
-    client.role = data.role || 'guest';
-    
-    // Store territorial context from authenticated user data
-    client.franchiseId = data.franchiseId;
-    client.districtId = data.districtId; 
-    client.branchId = data.branchId;
-    client.organizationId = data.organizationId;
-    client.permissions = data.permissions || [];
-
+    // SECURITY FIX: Authentication now happens at connection time, not via message
+    // This prevents post-connection privilege escalation
     this.sendToClient(clientId, {
       type: 'auth',
       data: { 
-        authenticated: true, 
-        userId: client.userId, 
-        role: client.role,
-        territoryCovered: {
-          franchiseId: client.franchiseId,
-          districtId: client.districtId,
-          branchId: client.branchId
-        }
+        error: 'Authentication handled at connection time', 
+        message: 'WebSocket connections are authenticated during handshake'
       },
       timestamp: new Date().toISOString()
     });
-
-    // Send initial data after authentication (now properly scoped)
-    this.sendInitialData(clientId);
   }
 
   private handleSubscribe(clientId: string, data: any): void {

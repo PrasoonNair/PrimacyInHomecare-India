@@ -129,13 +129,33 @@ export const corsOptions: cors.CorsOptions = {
   ]
 };
 
-// Rate Limiting Configurations
+// SECURITY FIX: Rate Limiting Configurations with cascade prevention
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 requests per window
+  max: 8, // Increased from 5 to allow legitimate workflows
   message: 'Too many login attempts, please try again later',
   standardHeaders: true,
   legacyHeaders: false,
+  // CRITICAL FIX: Don't count successful logins against the limit
+  skipSuccessfulRequests: true,
+  // SECURITY FIX: Use user-aware keys to prevent IP collision issues
+  keyGenerator: (req: Request) => {
+    // Prefer user identification over IP for legitimate users
+    const userIdentifier = req.body?.username || req.body?.email;
+    if (userIdentifier) {
+      return `login_${userIdentifier}`; // Per-user rate limiting for login attempts
+    }
+    // Fallback to IP for anonymous attempts
+    return `login_ip_${req.ip}`;
+  },
+  // Enhanced success criteria for healthcare workflows
+  skip: (req: Request) => {
+    // Skip rate limiting in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
 });
 
 export const generalRateLimiter = rateLimit({
@@ -168,29 +188,82 @@ export const strictRateLimiter = rateLimit({
   }
 });
 
-// Enhanced rate limiters for specific sensitive operations
+// SECURITY FIX: Enhanced rate limiters for authentication operations
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 3, // Only 3 role switches per 15 minutes
+  max: 5, // Increased from 3 to support legitimate role switching workflows
   message: 'Too many authentication attempts, please try again later',
   standardHeaders: true,
   legacyHeaders: false,
+  // CRITICAL FIX: Don't count successful auth operations against the limit
+  skipSuccessfulRequests: true,
+  // SECURITY FIX: Use authenticated user ID for rate limiting
+  keyGenerator: (req: Request) => {
+    // Use authenticated user ID if available
+    const user = (req as any).user;
+    if (user && user.id) {
+      return `auth_${user.id}`; // Per-user authentication rate limiting
+    }
+    // Fallback to IP for unauthenticated requests
+    return `auth_ip_${req.ip}`;
+  },
+  skip: (req: Request) => {
+    // Skip rate limiting in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
 });
 
 export const formsRateLimiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 minutes
-  max: 20, // 20 form operations per 5 minutes
+  max: 30, // Increased from 20 to support healthcare form workflows
   message: 'Too many form operations, please slow down',
   standardHeaders: true,
   legacyHeaders: false,
+  // SECURITY FIX: Don't count successful form submissions against the limit
+  skipSuccessfulRequests: true,
+  // Use authenticated user ID for rate limiting
+  keyGenerator: (req: Request) => {
+    const user = (req as any).user;
+    if (user && user.id) {
+      return `forms_${user.id}`; // Per-user form rate limiting
+    }
+    return `forms_ip_${req.ip}`;
+  },
+  skip: (req: Request) => {
+    // Skip rate limiting in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
 });
 
 export const sensitiveDataRateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 5, // 5 sensitive data operations per minute
+  max: 10, // Increased from 5 to support healthcare workflows
   message: 'Rate limit exceeded for sensitive data operations',
   standardHeaders: true,
   legacyHeaders: false,
+  // SECURITY FIX: Don't count successful operations against the limit
+  skipSuccessfulRequests: true,
+  // Use authenticated user ID for rate limiting
+  keyGenerator: (req: Request) => {
+    const user = (req as any).user;
+    if (user && user.id) {
+      return `sensitive_${user.id}`; // Per-user sensitive data rate limiting
+    }
+    return `sensitive_ip_${req.ip}`;
+  },
+  skip: (req: Request) => {
+    // Skip rate limiting in development mode
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
 });
 
 // SECURITY FIX: Analytics-specific rate limiter with per-user keys 
@@ -454,6 +527,7 @@ export const globalCSRFProtection = (req: Request, res: Response, next: NextFunc
   // Enhanced public endpoint handling with robust pattern matching for future maintainability
   const PUBLIC_POST_ENDPOINTS = [
     '/api/auth/login',
+    '/api/auth/logout', // Allow logout without CSRF as it's a safe session-clearing operation
     '/api/init-demo-data', // Allow demo data initialization without CSRF in development
     // Future public endpoints can be added here:
     // '/api/auth/password-reset',
@@ -839,3 +913,122 @@ export const securityTestHelpers = {
     };
   }
 };
+
+// SECURITY FIX: Centralized Input Validation Middleware
+// Prevents injection attacks by validating all inputs at API boundary
+import { z, ZodError, ZodSchema } from 'zod';
+
+/**
+ * Centralized input validation middleware for healthcare CMS
+ * Validates request body against Zod schema to prevent injection attacks
+ * 
+ * @param schema - Zod schema to validate against
+ * @param options - Validation options
+ * @returns Express middleware function
+ */
+export function validateBody<T>(
+  schema: ZodSchema<T>, 
+  options: {
+    allowPartial?: boolean;
+    strict?: boolean;
+  } = {}
+) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      // SECURITY: Strict validation by default for healthcare data integrity
+      const validationSchema = options.allowPartial ? schema.partial() : schema;
+      
+      // Parse and validate request body
+      const validatedData = validationSchema.parse(req.body);
+      
+      // Replace req.body with validated data (removes extra fields in strict mode)
+      req.body = validatedData;
+      
+      // Log validation success for audit compliance
+      console.log(`[VALIDATION-SUCCESS] ${req.method} ${req.path} - Input validated`);
+      
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        // SECURITY: Detailed validation errors for healthcare compliance
+        const validationErrors = error.errors.map(err => ({
+          path: err.path.join('.'),
+          message: err.message,
+          code: err.code,
+          received: err.received || 'undefined'
+        }));
+        
+        // Log validation failure for security monitoring
+        console.warn(`[VALIDATION-FAILED] ${req.method} ${req.path} - User: ${req.user?.id || 'anonymous'} - Errors:`, 
+          validationErrors.map(e => `${e.path}: ${e.message}`).join(', '));
+        
+        return res.status(400).json({
+          error: "Input validation failed",
+          message: "Please check your input data and try again",
+          details: validationErrors,
+          code: "VALIDATION_ERROR"
+        });
+      }
+      
+      // Unexpected error during validation
+      console.error(`[VALIDATION-ERROR] ${req.method} ${req.path} - Unexpected validation error:`, error);
+      return res.status(500).json({
+        error: "Internal validation error",
+        message: "Please try again later",
+        code: "INTERNAL_ERROR"
+      });
+    }
+  };
+}
+
+/**
+ * Validates query parameters against a Zod schema
+ * @param schema - Zod schema for query parameters
+ */
+export function validateQuery<T>(schema: ZodSchema<T>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const validatedQuery = schema.parse(req.query);
+      req.query = validatedQuery as any;
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({
+          error: "Query parameter validation failed",
+          details: error.errors,
+          code: "QUERY_VALIDATION_ERROR"
+        });
+      }
+      return res.status(500).json({
+        error: "Internal validation error",
+        code: "INTERNAL_ERROR"
+      });
+    }
+  };
+}
+
+/**
+ * Validates URL parameters against a Zod schema  
+ * @param schema - Zod schema for URL parameters
+ */
+export function validateParams<T>(schema: ZodSchema<T>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const validatedParams = schema.parse(req.params);
+      req.params = validatedParams as any;
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({
+          error: "URL parameter validation failed", 
+          details: error.errors,
+          code: "PARAMS_VALIDATION_ERROR"
+        });
+      }
+      return res.status(500).json({
+        error: "Internal validation error",
+        code: "INTERNAL_ERROR"
+      });
+    }
+  };
+}

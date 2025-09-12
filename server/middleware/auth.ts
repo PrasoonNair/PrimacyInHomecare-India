@@ -160,11 +160,10 @@ declare global {
   }
 }
 
-// Enhanced authentication middleware with secure production behavior
+// SECURITY HARDENED authentication middleware - NO DEMO FALLBACKS
+// All demo mode fallbacks removed per security architecture requirements
 export const authenticateToken = async (req: Request, res: Response, next: NextFunction) => {
   const isProduction = process.env.NODE_ENV === 'production';
-  const isDemoMode = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV === 'development'; // Allow demo mode in development
-  const isDevelopment = process.env.NODE_ENV === 'development' || process.env.NODE_ENV !== 'production';
   
   // Security logging for auth attempts in production
   if (isProduction) {
@@ -187,69 +186,60 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
       token = authHeader && authHeader.split(' ')[1];
     }
 
-    // CRITICAL SECURITY: No token or demo token handling
-    if (!token || token === 'test-token-auto-login' || token === 'demo-token') {
-      // ONLY allow demo mode when explicitly enabled via DEMO_MODE=true
-      if (isDemoMode) {
-        const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
-        const demoUser = getDemoUser(demoRole);
-        req.user = demoUser;
-        return next();
-      } else {
-        // PRODUCTION: Always deny access if no valid token
-        return res.status(401).json({ 
-          error: 'Authentication required', 
-          code: 'NO_TOKEN' 
-        });
-      }
+    // SECURITY FIX: ALWAYS require valid token - no demo fallbacks
+    if (!token) {
+      return res.status(401).json({ 
+        error: 'Authentication required', 
+        code: 'NO_TOKEN' 
+      });
+    }
+
+    // SECURITY FIX: Reject explicit demo tokens 
+    if (token === 'test-token-auto-login' || token === 'demo-token') {
+      return res.status(401).json({ 
+        error: 'Invalid token', 
+        code: 'DEMO_TOKEN_REJECTED' 
+      });
     }
 
     // Validate JWT token format before verification
     // JWT tokens have 3 parts separated by dots: header.payload.signature
     const tokenParts = token.split('.');
     if (tokenParts.length !== 3) {
-      // Invalid token format - not a proper JWT
-      if (isDemoMode) {
-        const demoRole = req.headers['x-demo-role'] as string || req.query.role as string || 'district-manager';
-        const demoUser = getDemoUser(demoRole);
-        req.user = demoUser;
-        return next();
-      } else {
-        return res.status(401).json({ 
-          error: 'Invalid token format', 
-          code: 'INVALID_TOKEN_FORMAT' 
-        });
-      }
+      return res.status(401).json({ 
+        error: 'Invalid token format', 
+        code: 'INVALID_TOKEN_FORMAT' 
+      });
     }
 
-    // Verify JWT token (only reached for valid format tokens)
+    // SECURITY FIX: Enforce jwt.verify() without fallbacks
     const decoded = jwt.verify(token, getJwtSecret()) as any;
+    
+    // Validate decoded token structure
+    if (!decoded.userId) {
+      return res.status(401).json({ 
+        error: 'Invalid token payload', 
+        code: 'INVALID_TOKEN_PAYLOAD' 
+      });
+    }
     
     // Fetch user from database with role and permissions
     const user = await getUserWithRole(decoded.userId);
     
-    // CRITICAL SECURITY: User not found handling
+    // SECURITY FIX: ALWAYS reject if user not found - no demo fallbacks
     if (!user) {
-      // ONLY allow demo fallback when explicitly enabled via DEMO_MODE=true
-      if (isDemoMode) {
-        const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
-        req.user = getDemoUser(demoRole);
-        return next();
-      } else {
-        // PRODUCTION: Always deny access if user not found
-        if (isProduction) {
-          const { logSecurityEvent } = await import('./security');
-          logSecurityEvent('AUTH_USER_NOT_FOUND', {
-            userId: decoded.userId,
-            ip: req.ip,
-            userAgent: req.get('User-Agent')
-          });
-        }
-        return res.status(401).json({ 
-          error: 'Invalid credentials', 
-          code: 'USER_NOT_FOUND' 
+      if (isProduction) {
+        const { logSecurityEvent } = await import('./security');
+        logSecurityEvent('AUTH_USER_NOT_FOUND', {
+          userId: decoded.userId,
+          ip: req.ip,
+          userAgent: req.get('User-Agent')
         });
       }
+      return res.status(401).json({ 
+        error: 'Invalid credentials', 
+        code: 'USER_NOT_FOUND' 
+      });
     }
     
     // Check if user account is active
@@ -273,28 +263,20 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
   } catch (error) {
     console.error('Authentication error:', error);
     
-    // CRITICAL SECURITY: Error handling
-    // ONLY allow demo fallback when explicitly enabled via DEMO_MODE=true
-    if (isDemoMode) {
-      const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
-      req.user = getDemoUser(demoRole);
-      next();
-    } else {
-      // PRODUCTION: Always deny access on any auth error
-      if (isProduction) {
-        const { logSecurityEvent } = await import('./security');
-        logSecurityEvent('AUTH_ERROR', {
-          error: error instanceof Error ? error.message : String(error),
-          ip: req.ip,
-          userAgent: req.get('User-Agent'),
-          path: req.path
-        });
-      }
-      return res.status(401).json({ 
-        error: 'Authentication failed', 
-        code: 'AUTH_ERROR' 
+    // SECURITY FIX: ALWAYS deny access on any auth error - no demo fallbacks
+    if (isProduction) {
+      const { logSecurityEvent } = await import('./security');
+      logSecurityEvent('AUTH_ERROR', {
+        error: error instanceof Error ? error.message : String(error),
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        path: req.path
       });
     }
+    return res.status(401).json({ 
+      error: 'Authentication failed', 
+      code: 'AUTH_ERROR' 
+    });
   }
 };
 
@@ -478,24 +460,35 @@ export function getErrorMessage(error: unknown): string {
   return String(error);
 }
 
-// Mock database functions (to be replaced with actual database calls in production)
+// SECURITY HARDENED: Strict authentication with NO demo fallbacks
+// This function enforces proper authentication and NEVER returns demo users to prevent bypass
 async function getUserWithRole(userId: string): Promise<UserWithHierarchy | null> {
-  // In development mode, return demo user if userId matches demo pattern
-  if (process.env.NODE_ENV === 'development' || process.env.DEMO_MODE === 'true') {
-    if (userId && userId.startsWith('demo-')) {
-      // Extract role from demo user ID
-      const roleMatch = userId.match(/demo-(.+)-user/);
-      if (roleMatch) {
-        const roleCode = roleMatch[1];
-        return getDemoUser(roleCode);
-      }
-    }
-  }
+  // SECURITY FIX: NEVER return demo users from this function
+  // Demo users should only be created via explicit demo login routes with proper validation
+  // This prevents authentication bypass vulnerabilities
   
-  // Mock implementation - replace with actual database query
-  // This would typically fetch user with joined role and permissions
-  // For now, return null to indicate user lookup failed
-  return null;
+  try {
+    // In production: Query actual user database with proper joins
+    // Example: SELECT u.*, r.* FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?
+    const user = await storage.getUserWithRole(userId);
+    
+    if (!user) {
+      // SECURITY: Always return null when user not found - no fallbacks
+      return null;
+    }
+    
+    // Validate user has required fields for security
+    if (!user.id || !user.role || !user.role.code) {
+      console.error(`SECURITY: Invalid user data structure for userId: ${userId}`);
+      return null;
+    }
+    
+    return user;
+  } catch (error) {
+    console.error(`SECURITY: Database error in getUserWithRole for userId ${userId}:`, error);
+    // SECURITY: On database error, deny access rather than fallback
+    return null;
+  }
 }
 
 async function updateLastLogin(userId: string) {
@@ -728,18 +721,25 @@ export const checkEntityAccess = (entityType: string) => {
   };
 };
 
-// Demo Mode Guard Middleware - CRITICAL SECURITY: Enforce DEMO_MODE for dangerous operations
-export const demoModeGuard = (req: Request, res: Response, next: NextFunction) => {
+// SECURITY FIX: Demo Mode Guard Middleware with ESM-only logging
+export const demoModeGuard = async (req: Request, res: Response, next: NextFunction) => {
   if (process.env.DEMO_MODE !== 'true') {
     console.error(`🚨 SECURITY VIOLATION: Demo operation attempted in production mode - ${req.method} ${req.path}`);
-    const { logSecurityEvent } = require('./security');
-    logSecurityEvent('DEMO_MODE_VIOLATION', {
-      path: req.path,
-      method: req.method,
-      ip: req.ip,
-      userAgent: req.get('User-Agent'),
-      user: req.user?.id || 'anonymous'
-    });
+    
+    // SECURITY FIX: Use dynamic import instead of require() for ESM compatibility
+    try {
+      const { logSecurityEvent } = await import('./security');
+      logSecurityEvent('DEMO_MODE_VIOLATION', {
+        path: req.path,
+        method: req.method,
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        user: req.user?.id || 'anonymous'
+      });
+    } catch (error) {
+      console.error('Failed to log security event:', error);
+    }
+    
     return res.status(403).json({ 
       error: 'Demo operations not allowed in production',
       code: 'DEMO_MODE_REQUIRED'
@@ -812,9 +812,25 @@ export const auditLog = (action: string, entity: string) => {
           userAgent: req.get('User-Agent') || ''
         };
         
-        // Async audit logging with proper error handling
-        storage.createAuditLog(auditEntry).catch((error: Error) => {
+        // SECURITY FIX: ESM-only audit logging with proper error handling
+        storage.createAuditLog(auditEntry).catch(async (error: Error) => {
           console.error(`Audit logging failed for ${action} ${entity}:`, error.message);
+          
+          // Enhanced audit logging failure tracking for HIPAA compliance
+          try {
+            const { logSecurityEvent } = await import('./security');
+            logSecurityEvent('AUDIT_LOG_FAILURE', {
+              action,
+              entity,
+              entityId: auditEntry.entityId,
+              actorId: auditEntry.actorId,
+              error: error.message,
+              timestamp: new Date().toISOString()
+            });
+          } catch (importError) {
+            console.error('Failed to log audit failure event:', importError);
+          }
+          
           // Continue execution - audit failure shouldn't break the API
         });
         

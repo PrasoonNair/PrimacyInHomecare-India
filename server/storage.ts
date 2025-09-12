@@ -48,10 +48,12 @@ import { nanoid } from "nanoid";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
 import bcrypt from "bcrypt";
+import crypto from 'crypto'; // SECURITY FIX: Add crypto import for ESM compatibility
 
 export interface IStorage {
   // User Management
   getUser(id: string): Promise<User | undefined>;
+  getUserWithRole(id: string): Promise<UserWithHierarchy | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
@@ -931,6 +933,13 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
+  async getUserWithRole(id: string): Promise<UserWithHierarchy | undefined> {
+    // Production: Query user with joined role and permissions from database
+    // For now, return undefined since real database auth is not yet implemented
+    // In production this would be: SELECT u.*, r.* FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?
+    return undefined;
+  }
+
   async getUserByUsername(username: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.username, username));
     return user || undefined;
@@ -1767,8 +1776,7 @@ export class DatabaseStorage implements IStorage {
   }
   
   private generateAuditChecksum(log: any): string {
-    // Generate tamper-evident checksum for audit entry
-    const crypto = require('crypto');
+    // SECURITY FIX: Generate tamper-evident checksum with ESM-only crypto
     const logString = JSON.stringify({
       actorId: log.actorId,
       action: log.action,
