@@ -80,6 +80,21 @@ interface ClientMetrics {
   avgMonthlyValue: number;
   highRiskClients: number;
   pendingOnboarding: number;
+  churnRisk?: number;
+  netPromoterScore?: number;
+  lifetimeValue?: number;
+  engagementScore?: number;
+  segments?: {
+    vip: number;
+    regular: number;
+    atrisk: number;
+    dormant: number;
+  };
+  predictions?: {
+    nextMonthChurn: number;
+    revenueGrowth: number;
+    satisfactionTrend: number;
+  };
 }
 
 // Create client form schema extending the insertClientSchema
@@ -156,7 +171,7 @@ export default function ClientManagement() {
       revenueGrowth: 0,
       satisfactionTrend: 0
     }
-  }} = useQuery({
+  } } = useQuery<ClientMetrics>({
     queryKey: ["/api/clients/metrics", dateRange],
   });
 
@@ -262,10 +277,10 @@ export default function ClientManagement() {
       // Convert empty strings to null for optional fields to avoid UUID errors
       const formattedData = {
         ...data,
-        carePackage: data.carePackage && data.carePackage !== '' ? data.carePackage : null,
-        preferences: typeof data.preferences === 'string' 
-          ? { dietary: data.preferences } 
-          : data.preferences || {}
+        carePackage: data.carePackage && data.carePackage !== '' ? data.carePackage : undefined,
+        preferences: data.preferences && typeof data.preferences === 'object' 
+          ? data.preferences 
+          : {}
       };
       
       await createClientMutation.mutateAsync(formattedData);

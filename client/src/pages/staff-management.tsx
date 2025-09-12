@@ -194,15 +194,31 @@ export default function StaffManagement() {
   });
 
   // Fetch staff list with filtering
-  const { data: staff = [] } = useQuery({
+  const { data: staff = [], isLoading: isLoadingStaff, error: staffError } = useQuery<StaffMember[]>({
     queryKey: ["/api/staff/advanced", statusFilter, departmentFilter, performanceFilter, searchTerm],
-    queryFn: () => {
+    queryFn: async () => {
       const params = new URLSearchParams();
       if (statusFilter !== 'all') params.append('status', statusFilter);
       if (departmentFilter !== 'all') params.append('department', departmentFilter);
       if (performanceFilter !== 'all') params.append('performance', performanceFilter);
       if (searchTerm) params.append('search', searchTerm);
-      return fetch(`/api/staff/advanced?${params.toString()}`).then(res => res.json());
+      
+      try {
+        const response = await fetch(`/api/staff/advanced?${params.toString()}`);
+        const data = await response.json();
+        
+        // If we get an error response, return empty array
+        if (!response.ok || data.error) {
+          console.warn('Failed to fetch staff:', data.error || response.statusText);
+          return [];
+        }
+        
+        // Ensure we return an array
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Error fetching staff:', error);
+        return [];
+      }
     }
   });
 
@@ -643,7 +659,19 @@ export default function StaffManagement() {
       {/* Staff List - Cards View */}
       {viewMode === 'cards' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {staff.map((member: StaffMember) => (
+          {isLoadingStaff ? (
+            <div className="col-span-full text-center py-8">
+              <div className="inline-flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 animate-spin" />
+                Loading staff...
+              </div>
+            </div>
+          ) : staffError ? (
+            <div className="col-span-full text-center py-8 text-red-600">
+              Error loading staff. Please try again.
+            </div>
+          ) : Array.isArray(staff) && staff.length > 0 ? (
+            staff.map((member: StaffMember) => (
             <Card key={member.id} className="hover:shadow-lg transition-shadow">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
@@ -734,7 +762,28 @@ export default function StaffManagement() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+          ))
+          ) : (
+            <div className="col-span-full text-center py-12">
+              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No Staff Found</h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">
+                No staff members match your current filters.
+              </p>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('all');
+                  setDepartmentFilter('all');
+                  setPerformanceFilter('all');
+                }}
+                data-testid="button-clear-filters"
+              >
+                Clear Filters
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
