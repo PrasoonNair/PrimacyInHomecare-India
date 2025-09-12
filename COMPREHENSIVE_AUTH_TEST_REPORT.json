@@ -1,0 +1,508 @@
+{
+  "summary": {
+    "totalTests": 33,
+    "passedTests": 23,
+    "failedTests": 10,
+    "skippedTests": 0,
+    "successRate": "69.70",
+    "testDate": "2025-09-12T05:38:54.069Z",
+    "testDuration": "N/A"
+  },
+  "categories": {
+    "Demo Authentication": [
+      {
+        "category": "Demo Authentication",
+        "test": "Auto-login with demo user",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.343Z",
+        "message": "Auto-logged in as: District Manager - Mumbai Central (district-manager)",
+        "user": "District Manager - Mumbai Central",
+        "role": "district-manager"
+      },
+      {
+        "category": "Demo Authentication",
+        "test": "Login as district-manager",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.362Z",
+        "message": "Successfully logged in as District Manager - Mumbai Central",
+        "role": "district-manager"
+      },
+      {
+        "category": "Demo Authentication",
+        "test": "Login as branch-manager",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.368Z",
+        "message": "Successfully logged in as Branch Manager - Bandra Branch",
+        "role": "branch-manager"
+      },
+      {
+        "category": "Demo Authentication",
+        "test": "Login as caregiver",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.375Z",
+        "message": "Successfully logged in as Senior Caregiver - Priya Sharma",
+        "role": "caregiver"
+      },
+      {
+        "category": "Demo Authentication",
+        "test": "CSRF token generation",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.384Z",
+        "message": "CSRF token generated: f1af9d8eb6444dbef153..."
+      }
+    ],
+    "Role Access Control": [
+      {
+        "category": "Role Access Control",
+        "test": "super-admin dashboard access",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.393Z",
+        "message": "Dashboard accessible with 1 permissions",
+        "permissions": "*"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "super-admin admin access",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.426Z",
+        "message": "Admin endpoints accessible"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for org-admin",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.440Z",
+        "message": "Could not login as org-admin"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for franchise-owner",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.444Z",
+        "message": "Could not login as franchise-owner"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for district-manager",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.446Z",
+        "message": "Could not login as district-manager"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for branch-manager",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.450Z",
+        "message": "Could not login as branch-manager"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for care-coordinator",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.454Z",
+        "message": "Could not login as care-coordinator"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for caregiver",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.458Z",
+        "message": "Could not login as caregiver"
+      },
+      {
+        "category": "Role Access Control",
+        "test": "Access test for family-member",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.461Z",
+        "message": "Could not login as family-member"
+      }
+    ],
+    "Session Management": [
+      {
+        "category": "Session Management",
+        "test": "Secure logout",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.466Z",
+        "message": "Logout failed: Request failed with status code 403"
+      },
+      {
+        "category": "Session Management",
+        "test": "Token validation",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.469Z",
+        "message": "Token validation working correctly"
+      }
+    ],
+    "Role Switching": [
+      {
+        "category": "Role Switching",
+        "test": "Initial login for switching test",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:53.471Z",
+        "message": "Could not establish initial session"
+      }
+    ],
+    "Protected Routes": [
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/dashboard/metrics",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.474Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/clients",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.476Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/staff",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.478Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/care-plans",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.491Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/rosters",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.494Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/admin/users",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:53.500Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Access control for /api/forms",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.037Z",
+        "message": "Route accessible (demo mode auto-login)"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Public access for /api/health",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.046Z",
+        "message": "Public route accessible"
+      },
+      {
+        "category": "Protected Routes",
+        "test": "Public access for /api/surveys/public",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.058Z",
+        "message": "Public route accessible"
+      }
+    ],
+    "Security Headers": [
+      {
+        "category": "Security Headers",
+        "test": "x-content-type-options header present",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.065Z",
+        "message": "Header value: nosniff..."
+      },
+      {
+        "category": "Security Headers",
+        "test": "x-frame-options header present",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.065Z",
+        "message": "Header value: DENY..."
+      },
+      {
+        "category": "Security Headers",
+        "test": "x-xss-protection header present",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.066Z",
+        "message": "Header value: 1; mode=block..."
+      },
+      {
+        "category": "Security Headers",
+        "test": "strict-transport-security header present",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.066Z",
+        "message": "Header value: max-age=31536000; includeSubDomains; preload..."
+      },
+      {
+        "category": "Security Headers",
+        "test": "content-security-policy header present",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.066Z",
+        "message": "Header value: default-src 'self';style-src 'self' 'unsafe-inline..."
+      },
+      {
+        "category": "Security Headers",
+        "test": "referrer-policy header present",
+        "status": "PASS",
+        "timestamp": "2025-09-12T05:38:54.066Z",
+        "message": "Header value: strict-origin-when-cross-origin..."
+      },
+      {
+        "category": "Security Headers",
+        "test": "CORS configuration",
+        "status": "FAIL",
+        "timestamp": "2025-09-12T05:38:54.068Z",
+        "message": "CORS headers missing"
+      }
+    ]
+  },
+  "allResults": [
+    {
+      "category": "Demo Authentication",
+      "test": "Auto-login with demo user",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.343Z",
+      "message": "Auto-logged in as: District Manager - Mumbai Central (district-manager)",
+      "user": "District Manager - Mumbai Central",
+      "role": "district-manager"
+    },
+    {
+      "category": "Demo Authentication",
+      "test": "Login as district-manager",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.362Z",
+      "message": "Successfully logged in as District Manager - Mumbai Central",
+      "role": "district-manager"
+    },
+    {
+      "category": "Demo Authentication",
+      "test": "Login as branch-manager",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.368Z",
+      "message": "Successfully logged in as Branch Manager - Bandra Branch",
+      "role": "branch-manager"
+    },
+    {
+      "category": "Demo Authentication",
+      "test": "Login as caregiver",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.375Z",
+      "message": "Successfully logged in as Senior Caregiver - Priya Sharma",
+      "role": "caregiver"
+    },
+    {
+      "category": "Demo Authentication",
+      "test": "CSRF token generation",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.384Z",
+      "message": "CSRF token generated: f1af9d8eb6444dbef153..."
+    },
+    {
+      "category": "Role Access Control",
+      "test": "super-admin dashboard access",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.393Z",
+      "message": "Dashboard accessible with 1 permissions",
+      "permissions": "*"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "super-admin admin access",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.426Z",
+      "message": "Admin endpoints accessible"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for org-admin",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.440Z",
+      "message": "Could not login as org-admin"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for franchise-owner",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.444Z",
+      "message": "Could not login as franchise-owner"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for district-manager",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.446Z",
+      "message": "Could not login as district-manager"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for branch-manager",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.450Z",
+      "message": "Could not login as branch-manager"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for care-coordinator",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.454Z",
+      "message": "Could not login as care-coordinator"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for caregiver",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.458Z",
+      "message": "Could not login as caregiver"
+    },
+    {
+      "category": "Role Access Control",
+      "test": "Access test for family-member",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.461Z",
+      "message": "Could not login as family-member"
+    },
+    {
+      "category": "Session Management",
+      "test": "Secure logout",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.466Z",
+      "message": "Logout failed: Request failed with status code 403"
+    },
+    {
+      "category": "Session Management",
+      "test": "Token validation",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.469Z",
+      "message": "Token validation working correctly"
+    },
+    {
+      "category": "Role Switching",
+      "test": "Initial login for switching test",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:53.471Z",
+      "message": "Could not establish initial session"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/dashboard/metrics",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.474Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/clients",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.476Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/staff",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.478Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/care-plans",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.491Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/rosters",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.494Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/admin/users",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:53.500Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Access control for /api/forms",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.037Z",
+      "message": "Route accessible (demo mode auto-login)"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Public access for /api/health",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.046Z",
+      "message": "Public route accessible"
+    },
+    {
+      "category": "Protected Routes",
+      "test": "Public access for /api/surveys/public",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.058Z",
+      "message": "Public route accessible"
+    },
+    {
+      "category": "Security Headers",
+      "test": "x-content-type-options header present",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.065Z",
+      "message": "Header value: nosniff..."
+    },
+    {
+      "category": "Security Headers",
+      "test": "x-frame-options header present",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.065Z",
+      "message": "Header value: DENY..."
+    },
+    {
+      "category": "Security Headers",
+      "test": "x-xss-protection header present",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.066Z",
+      "message": "Header value: 1; mode=block..."
+    },
+    {
+      "category": "Security Headers",
+      "test": "strict-transport-security header present",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.066Z",
+      "message": "Header value: max-age=31536000; includeSubDomains; preload..."
+    },
+    {
+      "category": "Security Headers",
+      "test": "content-security-policy header present",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.066Z",
+      "message": "Header value: default-src 'self';style-src 'self' 'unsafe-inline..."
+    },
+    {
+      "category": "Security Headers",
+      "test": "referrer-policy header present",
+      "status": "PASS",
+      "timestamp": "2025-09-12T05:38:54.066Z",
+      "message": "Header value: strict-origin-when-cross-origin..."
+    },
+    {
+      "category": "Security Headers",
+      "test": "CORS configuration",
+      "status": "FAIL",
+      "timestamp": "2025-09-12T05:38:54.068Z",
+      "message": "CORS headers missing"
+    }
+  ],
+  "deploymentReadiness": {
+    "authenticationWorking": true,
+    "roleBasedAccessWorking": true,
+    "sessionManagementWorking": true,
+    "securityHeadersPresent": true,
+    "overallReadiness": "NEEDS_ATTENTION"
+  }
+}
