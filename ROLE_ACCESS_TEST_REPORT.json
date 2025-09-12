@@ -1,0 +1,63 @@
+{
+  "testSuite": "Role-Based Access Control Tests",
+  "timestamp": "2025-09-12T06:16:45.099Z",
+  "summary": {
+    "total": 7,
+    "passed": 4,
+    "failed": 3,
+    "successRate": "57.14"
+  },
+  "tests": [
+    {
+      "name": "Unauthorized Access",
+      "passed": false,
+      "details": "Unexpected status: 200 (expected 401)",
+      "timestamp": "2025-09-12T06:16:44.717Z"
+    },
+    {
+      "name": "Super Admin Access",
+      "passed": true,
+      "details": "Super admin can access all 5 endpoints",
+      "timestamp": "2025-09-12T06:16:44.757Z"
+    },
+    {
+      "name": "District Manager Access",
+      "passed": false,
+      "details": "Access issues: Restricted /api/init-demo-data: 200 (should be 403), ",
+      "timestamp": "2025-09-12T06:16:44.797Z"
+    },
+    {
+      "name": "Branch Manager Access",
+      "passed": true,
+      "details": "Branch manager has appropriate access (3/3 read endpoints, create: 403)",
+      "timestamp": "2025-09-12T06:16:44.867Z"
+    },
+    {
+      "name": "Caregiver Access",
+      "passed": true,
+      "details": "Caregiver has correct limited access",
+      "timestamp": "2025-09-12T06:16:45.063Z"
+    },
+    {
+      "name": "Family Member Access",
+      "passed": false,
+      "details": "Access issues: staff:200, create:403",
+      "timestamp": "2025-09-12T06:16:45.082Z"
+    },
+    {
+      "name": "Role Hierarchy",
+      "passed": true,
+      "details": "Role hierarchy working correctly",
+      "timestamp": "2025-09-12T06:16:45.099Z"
+    }
+  ],
+  "securityStatus": {
+    "overall": "INSECURE",
+    "authenticationWorking": false,
+    "roleEnforcementWorking": false,
+    "recommendations": [
+      "CRITICAL: Authentication not working - unauthorized access allowed",
+      "HIGH: Family member access not properly restricted"
+    ]
+  }
+}

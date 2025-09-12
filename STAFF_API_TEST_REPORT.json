@@ -1,0 +1,74 @@
+{
+  "testSuite": "Staff Management API Tests",
+  "timestamp": "2025-09-12T06:15:07.738Z",
+  "summary": {
+    "total": 9,
+    "passed": 8,
+    "failed": 1,
+    "successRate": "88.89"
+  },
+  "tests": [
+    {
+      "name": "API Health Check",
+      "passed": true,
+      "details": "API responding with status 200",
+      "timestamp": "2025-09-12T06:15:07.115Z"
+    },
+    {
+      "name": "Staff Metrics Endpoint",
+      "passed": true,
+      "details": "Status: 200, Contains expected metrics",
+      "timestamp": "2025-09-12T06:15:07.126Z"
+    },
+    {
+      "name": "Staff List Endpoint",
+      "passed": true,
+      "details": "Status: 200, Returns array with 0 items",
+      "timestamp": "2025-09-12T06:15:07.130Z"
+    },
+    {
+      "name": "Advanced Staff Endpoint",
+      "passed": true,
+      "details": "Status: 200, Returns 3 advanced staff records, Contains advanced fields",
+      "timestamp": "2025-09-12T06:15:07.134Z"
+    },
+    {
+      "name": "Active Staff Endpoint",
+      "passed": true,
+      "details": "Status: 200, Returns 4 active staff, All staff are active",
+      "timestamp": "2025-09-12T06:15:07.137Z"
+    },
+    {
+      "name": "Roster Endpoints",
+      "passed": true,
+      "details": "Today's rosters: 200, 0 rosters today, Metrics: 200, Rosters: 200",
+      "timestamp": "2025-09-12T06:15:07.706Z"
+    },
+    {
+      "name": "Performance Analytics Endpoint",
+      "passed": true,
+      "details": "Status: 200, Returns analytics object",
+      "timestamp": "2025-09-12T06:15:07.715Z"
+    },
+    {
+      "name": "Dashboard Metrics",
+      "passed": true,
+      "details": "Status: 200, Contains dashboard metrics",
+      "timestamp": "2025-09-12T06:15:07.719Z"
+    },
+    {
+      "name": "Staff Creation Validation",
+      "passed": false,
+      "details": "Validation test status: 403, Failed to validate input properly",
+      "timestamp": "2025-09-12T06:15:07.738Z"
+    }
+  ],
+  "deploymentReadiness": {
+    "overall": "READY_WITH_MINOR_ISSUES",
+    "apiHealth": true,
+    "coreEndpoints": true,
+    "recommendations": [
+      "MEDIUM: Input validation not working properly"
+    ]
+  }
+}

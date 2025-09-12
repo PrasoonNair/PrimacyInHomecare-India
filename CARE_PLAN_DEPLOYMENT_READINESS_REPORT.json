@@ -1,0 +1,200 @@
+{
+  "timestamp": "2025-09-12T06:27:51.572Z",
+  "testSuite": "Care Plan Management Focused Test Suite",
+  "summary": {
+    "totalTests": 9,
+    "passed": 2,
+    "failed": 6,
+    "warnings": 0,
+    "skipped": 1
+  },
+  "categorySummary": {
+    "Authentication": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    "Schema Validation": {
+      "total": 3,
+      "passed": 0,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "fail": null
+    },
+    "API Integration": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "fail": null
+    },
+    "Workflow": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "skip": null
+    },
+    "Access Control": {
+      "total": 3,
+      "passed": 0,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "fail": null,
+      "pass": null
+    }
+  },
+  "deploymentReadiness": {
+    "ready": false,
+    "criticalIssues": [
+      {
+        "timestamp": "2025-09-12T06:27:51.544Z",
+        "category": "Schema Validation",
+        "test": "Valid Care Plan Creation",
+        "status": "FAIL",
+        "details": {
+          "error": "{\"error\":\"CSRF token missing\"}",
+          "status": 403
+        }
+      },
+      {
+        "timestamp": "2025-09-12T06:27:51.547Z",
+        "category": "Schema Validation",
+        "test": "Missing Goals Validation",
+        "status": "FAIL",
+        "details": {
+          "error": "Should have rejected care plan without goals",
+          "status": 403,
+          "response": "{\"error\":\"CSRF token missing\"}"
+        }
+      },
+      {
+        "timestamp": "2025-09-12T06:27:51.550Z",
+        "category": "Schema Validation",
+        "test": "Missing Interventions Validation",
+        "status": "FAIL",
+        "details": {
+          "error": "Should have rejected care plan without interventions",
+          "status": 403,
+          "response": "{\"error\":\"CSRF token missing\"}"
+        }
+      },
+      {
+        "timestamp": "2025-09-12T06:27:51.554Z",
+        "category": "API Integration",
+        "test": "Create Care Plan",
+        "status": "FAIL",
+        "details": {
+          "error": "{\"error\":\"CSRF token missing\"}",
+          "status": 403
+        }
+      }
+    ],
+    "warnings": [],
+    "recommendations": [
+      "Fix all failing tests before deployment"
+    ]
+  },
+  "detailedResults": [
+    {
+      "timestamp": "2025-09-12T06:27:51.536Z",
+      "category": "Authentication",
+      "test": "User Login",
+      "status": "PASS",
+      "details": {
+        "message": "Successfully authenticated as District Manager",
+        "userId": "demo-support-coordinator-user",
+        "permissions": 14
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.544Z",
+      "category": "Schema Validation",
+      "test": "Valid Care Plan Creation",
+      "status": "FAIL",
+      "details": {
+        "error": "{\"error\":\"CSRF token missing\"}",
+        "status": 403
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.547Z",
+      "category": "Schema Validation",
+      "test": "Missing Goals Validation",
+      "status": "FAIL",
+      "details": {
+        "error": "Should have rejected care plan without goals",
+        "status": 403,
+        "response": "{\"error\":\"CSRF token missing\"}"
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.550Z",
+      "category": "Schema Validation",
+      "test": "Missing Interventions Validation",
+      "status": "FAIL",
+      "details": {
+        "error": "Should have rejected care plan without interventions",
+        "status": 403,
+        "response": "{\"error\":\"CSRF token missing\"}"
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.554Z",
+      "category": "API Integration",
+      "test": "Create Care Plan",
+      "status": "FAIL",
+      "details": {
+        "error": "{\"error\":\"CSRF token missing\"}",
+        "status": 403
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.554Z",
+      "category": "Workflow",
+      "test": "Care Plan Workflow Tests",
+      "status": "SKIP",
+      "details": {
+        "message": "No care plan ID provided, skipping workflow tests"
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.561Z",
+      "category": "Access Control",
+      "test": "nurse - Create Care Plan",
+      "status": "FAIL",
+      "details": {
+        "error": "Should have allowed creation",
+        "actualResult": "denied",
+        "response": "{\"error\":\"CSRF token missing\"}"
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.568Z",
+      "category": "Access Control",
+      "test": "carer - Create Care Plan",
+      "status": "PASS",
+      "details": {
+        "message": "Properly denied creation access",
+        "error": "CSRF token missing"
+      }
+    },
+    {
+      "timestamp": "2025-09-12T06:27:51.572Z",
+      "category": "Access Control",
+      "test": "family-member - Authentication",
+      "status": "FAIL",
+      "details": {
+        "error": "\"Too many login attempts, please try again later\"",
+        "status": 429
+      }
+    }
+  ]
+}
