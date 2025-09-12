@@ -6,7 +6,7 @@ import { storage } from "./storage";
 import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema, insertStaffComplianceSchema, updateStaffComplianceSchema, insertStaffSchema, insertSurveyTemplateSchema, insertSurveyQuestionSchema, insertSurveyInstanceSchema, insertSurveyResponseSchema } from "@shared/schema";
 import { z } from "zod";
 import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret, parseQueryString, parseQueryNumber, getErrorMessage, demoModeGuard, type UserWithHierarchy } from "./middleware/auth";
-import { loginRateLimiter, strictRateLimiter, csrfProtection, authRateLimiter, formsRateLimiter, sensitiveDataRateLimiter } from "./middleware/security";
+import { loginRateLimiter, strictRateLimiter, csrfProtection, authRateLimiter, formsRateLimiter, sensitiveDataRateLimiter, analyticsRateLimiter, readOnlyRateLimiter } from "./middleware/security";
 import { registerSecurityTestEndpoint } from "./security-test-endpoint";
 import { EmailService } from "./emailService";
 import crypto from "crypto";
@@ -280,7 +280,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Enhanced Role-Specific Dashboard Routes
-  app.get("/api/dashboard/metrics", authenticateToken, scopeData, async (req, res) => {
+  app.get("/api/dashboard/metrics", authenticateToken, scopeData, readOnlyRateLimiter, auditLog("VIEW", "dashboard_metrics"), async (req, res) => {
     try {
       const user = req.user;
       let metrics = {};
@@ -12378,25 +12378,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Comprehensive Analytics API Endpoints
-  app.get("/api/analytics/revenue", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/revenue", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, analyticsRateLimiter, auditLog("VIEW", "analytics_revenue"), async (req, res) => {
     try {
       const { timeRange = '30', branchId, franchiseId } = req.query;
       const user = req.user;
       
-      // Apply data scoping based on user role
-      let scopedBranchId = branchId as string;
-      let scopedFranchiseId = franchiseId as string;
-      
-      if (user.role.code === 'branch-manager' && user.branchId) {
-        scopedBranchId = user.branchId;
-      } else if (user.role.code === 'franchise-owner' && user.franchiseId) {
-        scopedFranchiseId = user.franchiseId;
-      }
-      
+      // Note: scopeData middleware handles territorial filtering automatically
       const revenueData = await storage.getRevenueAnalytics(
         timeRange as string,
-        scopedBranchId,
-        scopedFranchiseId
+        branchId as string,
+        franchiseId as string,
+        req.filters // scopeData middleware provides proper scoping filters
       );
       
       res.json(revenueData);
@@ -12406,18 +12398,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/service-utilization", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/service-utilization", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, analyticsRateLimiter, auditLog("VIEW", "analytics_service_utilization"), async (req, res) => {
     try {
       const { branchId } = req.query;
       const user = req.user;
       
-      // Apply data scoping
-      let scopedBranchId = branchId as string;
-      if (user.role.code === 'branch-manager' && user.branchId) {
-        scopedBranchId = user.branchId;
-      }
-      
-      const utilizationData = await storage.getServiceUtilizationAnalytics(scopedBranchId);
+      // Note: scopeData middleware handles territorial filtering automatically
+      const utilizationData = await storage.getServiceUtilizationAnalytics(
+        branchId as string,
+        req.filters // scopeData middleware provides proper scoping filters
+      );
       
       res.json(utilizationData);
     } catch (error) {
@@ -12426,20 +12416,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/client-analytics", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/client-analytics", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, analyticsRateLimiter, auditLog("VIEW", "analytics_client"), async (req, res) => {
     try {
       const { analysisType = 'growth', branchId } = req.query;
       const user = req.user;
       
-      // Apply data scoping
-      let scopedBranchId = branchId as string;
-      if (user.role.code === 'branch-manager' && user.branchId) {
-        scopedBranchId = user.branchId;
-      }
-      
+      // Note: scopeData middleware handles territorial filtering automatically
       const clientData = await storage.getClientAnalytics(
         analysisType as string,
-        scopedBranchId
+        branchId as string,
+        req.filters // scopeData middleware provides proper scoping filters
       );
       
       res.json(clientData);
@@ -12449,20 +12435,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/staff-performance", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/staff-performance", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, analyticsRateLimiter, auditLog("VIEW", "analytics_staff_performance"), async (req, res) => {
     try {
       const { metric = 'overall', branchId } = req.query;
       const user = req.user;
       
-      // Apply data scoping
-      let scopedBranchId = branchId as string;
-      if (user.role.code === 'branch-manager' && user.branchId) {
-        scopedBranchId = user.branchId;
-      }
-      
+      // Note: scopeData middleware handles territorial filtering automatically
       const performanceData = await storage.getStaffPerformanceAnalytics(
         metric as string,
-        scopedBranchId
+        branchId as string,
+        req.filters // scopeData middleware provides proper scoping filters
       );
       
       res.json(performanceData);
@@ -12472,7 +12454,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/predictive-intelligence", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/predictive-intelligence", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, analyticsRateLimiter, auditLog("VIEW", "analytics_predictive"), async (req, res) => {
     try {
       const { predictionType = 'revenue', timeHorizon = '90' } = req.query;
       
@@ -12488,7 +12470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/medication-adherence", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/medication-adherence", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_medication"), async (req, res) => {
     try {
       const { timeframe = '30' } = req.query;
       
@@ -12501,7 +12483,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/care-planning", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/care-planning", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_care_planning"), async (req, res) => {
     try {
       const { planType = 'all' } = req.query;
       
@@ -12514,7 +12496,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/packages", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/packages", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_packages"), async (req, res) => {
     try {
       const packageData = await storage.getPackageAnalytics();
       
@@ -12525,7 +12507,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/operational-kpis", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/operational-kpis", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_operational_kpis"), async (req, res) => {
     try {
       const kpisData = await storage.getOperationalKpis();
       
@@ -12536,7 +12518,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/real-time-alerts", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/real-time-alerts", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_real_time_alerts"), async (req, res) => {
     try {
       const alertsData = await storage.getRealTimeAlerts();
       
@@ -12547,7 +12529,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/operational-status", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/operational-status", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_operational_status"), async (req, res) => {
     try {
       const statusData = await storage.getOperationalStatus();
       
@@ -12559,7 +12541,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Additional Analytics Endpoints for Super Admin Dashboard
-  app.get("/api/analytics/system-health", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/system-health", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_system_health"), async (req, res) => {
     try {
       const healthData = {
         status: 'healthy',
@@ -12584,7 +12566,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/analytics/real-time", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+  app.get("/api/analytics/real-time", authenticateToken, authorize(['VIEW_ANALYTICS']), scopeData, auditLog("VIEW", "analytics_real_time"), async (req, res) => {
     try {
       const realTimeData = {
         activeClients: 167,
@@ -14555,6 +14537,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/surveys/dashboard",
     authenticateToken,
     authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    scopeData,
+    analyticsRateLimiter,
+    auditLog("VIEW", "survey_dashboard"),
     async (req, res) => {
       try {
         const { timeRange = '30', branch = 'all', stakeholder = 'all' } = req.query;
@@ -14592,6 +14577,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/surveys/dashboard/export",
     authenticateToken,
     authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    scopeData,
+    auditLog("EXPORT", "survey_dashboard"),
     async (req, res) => {
       try {
         const { timeRange = '30', branch = 'all', stakeholder = 'all' } = req.query;

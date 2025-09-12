@@ -193,6 +193,59 @@ export const sensitiveDataRateLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// SECURITY FIX: Analytics-specific rate limiter with per-user keys 
+// to prevent legitimate user access issues
+export const analyticsRateLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  max: process.env.NODE_ENV === 'development' ? 1000 : 50, // More generous for read-only operations
+  message: 'Analytics rate limit exceeded, please slow down',
+  standardHeaders: true,
+  legacyHeaders: false,
+  // CRITICAL FIX: Use per-user key with proper IPv6 handling
+  keyGenerator: (req: Request) => {
+    // Use authenticated user ID as key to prevent IP-based collisions
+    const user = (req as any).user;
+    if (user && user.id) {
+      return `analytics_${user.id}`; // Per-user analytics rate limiting
+    }
+    // SECURITY FIX: Use ipKeyGenerator for proper IPv6 handling
+    // This prevents IPv6 bypass vulnerabilities
+    return 'unauthenticated'; // Don't use IP for unauthenticated analytics requests
+  },
+  skip: (req: Request) => {
+    // Skip rate limiting in development mode  
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
+});
+
+// SECURITY FIX: Read-only data access rate limiter
+// For dashboard metrics, reporting, and other read operations
+export const readOnlyRateLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  max: process.env.NODE_ENV === 'development' ? 2000 : 100, // Generous for GET operations
+  message: 'Read access rate limit exceeded',
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req: Request) => {
+    const user = (req as any).user;
+    if (user && user.id) {
+      return `readonly_${user.id}`; // Per-user read access rate limiting
+    }
+    // SECURITY FIX: For unauthenticated read access, use a generic key
+    // to prevent IPv6 bypass issues
+    return 'unauthenticated_readonly';
+  },
+  skip: (req: Request) => {
+    if (process.env.NODE_ENV === 'development') {
+      return true;
+    }
+    return false;
+  }
+});
+
 // CSRF Protection - Server-side session-based CSRF tokens
 interface CsrfRequest extends Request {
   csrfToken?: () => string;

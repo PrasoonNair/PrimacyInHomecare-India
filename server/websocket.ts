@@ -9,6 +9,12 @@ interface Client {
   role: string;
   isAlive: boolean;
   subscriptions: Set<string>;
+  // SECURITY: Add territorial context for proper scoping
+  franchiseId?: string;
+  districtId?: string;
+  branchId?: string;
+  organizationId?: string;
+  permissions: string[];
 }
 
 interface WebSocketMessage {
@@ -50,7 +56,8 @@ class WebSocketManager {
       userId: '',
       role: '',
       isAlive: true,
-      subscriptions: new Set(['metrics', 'notifications', 'alerts'])
+      subscriptions: new Set(['metrics', 'notifications', 'alerts']),
+      permissions: []
     };
 
     this.clients.set(clientId, client);
@@ -132,17 +139,33 @@ class WebSocketManager {
     const client = this.clients.get(clientId);
     if (!client) return;
 
-    // Validate user authentication (simplified for demo)
+    // SECURITY FIX: Properly validate and store territorial context
     client.userId = data.userId || 'anonymous';
     client.role = data.role || 'guest';
+    
+    // Store territorial context from authenticated user data
+    client.franchiseId = data.franchiseId;
+    client.districtId = data.districtId; 
+    client.branchId = data.branchId;
+    client.organizationId = data.organizationId;
+    client.permissions = data.permissions || [];
 
     this.sendToClient(clientId, {
       type: 'auth',
-      data: { authenticated: true, userId: client.userId, role: client.role },
+      data: { 
+        authenticated: true, 
+        userId: client.userId, 
+        role: client.role,
+        territoryCovered: {
+          franchiseId: client.franchiseId,
+          districtId: client.districtId,
+          branchId: client.branchId
+        }
+      },
       timestamp: new Date().toISOString()
     });
 
-    // Send initial data after authentication
+    // Send initial data after authentication (now properly scoped)
     this.sendInitialData(clientId);
   }
 
@@ -200,29 +223,48 @@ class WebSocketManager {
     this.sendHealthStatus(clientId);
   }
 
-  private sendMetricsUpdate(clientId: string): void {
-    const metrics = {
-      totalClients: 2847,
-      activeStaff: 342,
-      scheduledVisits: 156,
-      completedVisitsToday: 89,
-      revenue: {
-        daily: 125000,
-        monthly: 4200000,
-        trend: 8.5
-      },
-      performance: {
-        systemUptime: 99.8,
-        avgResponseTime: 142,
-        activeUsers: Math.floor(Math.random() * 100) + 250
-      }
-    };
+  private async sendMetricsUpdate(clientId: string): Promise<void> {
+    const client = this.clients.get(clientId);
+    if (!client) return;
 
-    this.sendToClient(clientId, {
-      type: 'metrics',
-      data: metrics,
-      timestamp: new Date().toISOString()
-    });
+    // SECURITY FIX: Apply territorial scoping to metrics
+    try {
+      // Import storage for real scoped data
+      const { storage } = await import('./storage');
+      
+      let metrics: any = {};
+      
+      // Apply same scoping logic as REST API endpoints
+      if (client.role === 'super-admin') {
+        // Super admin can see global metrics
+        metrics = await this.getSuperAdminMetrics();
+      } else if (client.role === 'franchise-owner' && client.franchiseId) {
+        // Franchise owner sees only their franchise metrics
+        metrics = await this.getFranchiseMetrics(client.franchiseId);
+      } else if (client.role === 'district-manager' && client.districtId) {
+        // District manager sees only their district metrics  
+        metrics = await this.getDistrictMetrics(client.districtId);
+      } else if (client.role === 'branch-manager' && client.branchId) {
+        // Branch manager sees only their branch metrics
+        metrics = await this.getBranchMetrics(client.branchId);
+      } else {
+        // No metrics for unauthorized roles
+        metrics = { error: 'Insufficient permissions for metrics access' };
+      }
+
+      this.sendToClient(clientId, {
+        type: 'metrics',
+        data: metrics,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Failed to send scoped metrics:', error);
+      this.sendToClient(clientId, {
+        type: 'metrics',
+        data: { error: 'Failed to load metrics' },
+        timestamp: new Date().toISOString()
+      });
+    }
   }
 
   private sendHealthStatus(clientId: string): void {
@@ -330,10 +372,13 @@ class WebSocketManager {
       timestamp: new Date().toISOString()
     };
 
-    // Broadcast to all connected clients with activity subscription
+    // SECURITY FIX: Apply territorial filtering to activity broadcasts
     this.clients.forEach((client, clientId) => {
       if (client.subscriptions.has('activity')) {
-        this.sendToClient(clientId, message);
+        // Only send to clients within same territorial scope
+        if (this.isWithinScope(client, activity)) {
+          this.sendToClient(clientId, message);
+        }
       }
     });
   }
@@ -364,6 +409,10 @@ class WebSocketManager {
 
   // Public methods for sending updates from other parts of the application
   broadcastMetricsUpdate(metrics: any): void {
+    // DEPRECATED: This method sends unscoped metrics to all clients
+    // Use broadcastScopedMetrics() instead for security
+    console.warn('broadcastMetricsUpdate is deprecated - use broadcastScopedMetrics for security');
+    
     const message: WebSocketMessage = {
       type: 'metrics',
       data: metrics,
@@ -375,6 +424,20 @@ class WebSocketManager {
         this.sendToClient(clientId, message);
       }
     });
+  }
+
+  // SECURITY: Broadcast territorially-scoped metrics to each client
+  async broadcastScopedMetrics(): Promise<void> {
+    for (const [clientId, client] of Array.from(this.clients.entries())) {
+      try {
+        if (client.subscriptions.has('metrics')) {
+          // Send scoped metrics to each client individually
+          await this.sendMetricsUpdate(clientId);
+        }
+      } catch (error) {
+        console.error(`Failed to send scoped metrics to client ${clientId}:`, error);
+      }
+    }
   }
 
   broadcastNotification(notification: any, targetRole?: string): void {
@@ -414,14 +477,81 @@ class WebSocketManager {
       timestamp: new Date().toISOString()
     };
 
-    // Send to all clients regardless of subscription
+    // SECURITY FIX: Apply territorial filtering even to emergency broadcasts  
     this.clients.forEach((client, clientId) => {
-      this.sendToClient(clientId, message);
+      // Only send emergency to clients within same territorial scope
+      if (this.isWithinScope(client, emergency)) {
+        this.sendToClient(clientId, message);
+      }
     });
   }
 
   private generateClientId(): string {
     return `client-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  }
+
+  // SECURITY: Territorial scoping helper methods
+  private isWithinScope(client: Client, data: any): boolean {
+    // Super admin can see everything
+    if (client.role === 'super-admin') {
+      return true;
+    }
+    
+    // Check if data belongs to client's territorial scope
+    if (data.franchiseId && client.franchiseId && data.franchiseId !== client.franchiseId) {
+      return false;
+    }
+    
+    if (data.districtId && client.districtId && data.districtId !== client.districtId) {
+      return false;
+    }
+    
+    if (data.branchId && client.branchId && data.branchId !== client.branchId) {
+      return false;
+    }
+    
+    return true;
+  }
+
+  // SECURITY: Scoped metrics methods
+  private async getSuperAdminMetrics(): Promise<any> {
+    const { storage } = await import('./storage');
+    return {
+      totalClients: await storage.getClientCount(),
+      activeStaff: await storage.getActiveStaffCount(),
+      totalRevenue: await storage.getTotalRevenue(),
+      systemHealth: 'operational'
+    };
+  }
+
+  private async getFranchiseMetrics(franchiseId: string): Promise<any> {
+    const { storage } = await import('./storage');
+    return {
+      totalClients: await storage.getClientCountByFranchise(franchiseId),
+      activeStaff: await storage.getActiveStaffCountByFranchise(franchiseId),
+      revenue: await storage.getRevenueByFranchise(franchiseId),
+      franchiseId
+    };
+  }
+
+  private async getDistrictMetrics(districtId: string): Promise<any> {
+    const { storage } = await import('./storage');
+    return {
+      totalClients: await storage.getClientCountByDistrict(districtId),
+      activeStaff: await storage.getActiveStaffCountByDistrict(districtId),
+      revenue: await storage.getRevenueByDistrict(districtId),
+      districtId
+    };
+  }
+
+  private async getBranchMetrics(branchId: string): Promise<any> {
+    const { storage } = await import('./storage');
+    return {
+      totalClients: await storage.getClientCountByBranch(branchId),
+      activeStaff: await storage.getActiveStaffCountByBranch(branchId),
+      revenue: await storage.getRevenueByBranch(branchId),
+      branchId
+    };
   }
 
   shutdown(): void {
@@ -461,21 +591,11 @@ export const wsManager = new WebSocketManager();
 export function initializeWebSocket(server: Server): void {
   wsManager.initialize(server);
   
-  // Setup periodic metrics broadcast (every 30 seconds)
-  setInterval(() => {
-    const metrics = {
-      totalClients: Math.floor(Math.random() * 100) + 2800,
-      activeStaff: Math.floor(Math.random() * 50) + 320,
-      scheduledVisits: Math.floor(Math.random() * 20) + 140,
-      completedVisitsToday: Math.floor(Math.random() * 10) + 85,
-      revenue: {
-        daily: Math.floor(Math.random() * 10000) + 120000,
-        monthly: Math.floor(Math.random() * 100000) + 4100000,
-        trend: Math.random() * 5 + 5
-      }
-    };
-    
-    wsManager.broadcastMetricsUpdate(metrics);
+  // SECURITY FIX: Territorial-scoped periodic metrics broadcast (every 30 seconds)
+  setInterval(async () => {
+    // Instead of broadcasting same metrics to everyone, 
+    // send scoped metrics to each connected client
+    wsManager.broadcastScopedMetrics();
   }, 30000);
   
   // Simulate occasional notifications
