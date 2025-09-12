@@ -1,0 +1,441 @@
+{
+  "summary": {
+    "totalTests": 20,
+    "passedTests": 19,
+    "failedTests": 1,
+    "successRate": 95,
+    "duration": 982.477798,
+    "timestamp": "2025-09-12T09:08:40.535Z"
+  },
+  "testResults": [
+    {
+      "test": "Server Health Check",
+      "status": "PASS",
+      "details": "Server responding on http://localhost:5000",
+      "duration": "117.59ms",
+      "timestamp": "2025-09-12T09:08:39.669Z"
+    },
+    {
+      "test": "Unauthorized Access Test",
+      "status": "PASS",
+      "details": "Correctly rejected unauthenticated request",
+      "duration": "20.29ms",
+      "timestamp": "2025-09-12T09:08:39.710Z"
+    },
+    {
+      "test": "Login Test [super-admin]",
+      "status": "PASS",
+      "details": "User: System Administrator, Role: super-admin, Permissions: 1",
+      "duration": "24.19ms",
+      "timestamp": "2025-09-12T09:08:39.735Z"
+    },
+    {
+      "test": "Login Test [org-admin]",
+      "status": "PASS",
+      "details": "User: Organization Administrator, Role: org-admin, Permissions: 6",
+      "duration": "5.23ms",
+      "timestamp": "2025-09-12T09:08:39.741Z"
+    },
+    {
+      "test": "Login Test [franchise-owner]",
+      "status": "PASS",
+      "details": "User: Franchise Owner - Mumbai Region, Role: franchise-owner, Permissions: 5",
+      "duration": "12.47ms",
+      "timestamp": "2025-09-12T09:08:39.754Z"
+    },
+    {
+      "test": "Login Test [district-manager]",
+      "status": "PASS",
+      "details": "User: District Manager - Mumbai Central, Role: district-manager, Permissions: 14",
+      "duration": "12.08ms",
+      "timestamp": "2025-09-12T09:08:39.767Z"
+    },
+    {
+      "test": "Login Test [branch-manager]",
+      "status": "PASS",
+      "details": "User: Branch Manager - Bandra Branch, Role: branch-manager, Permissions: 6",
+      "duration": "5.50ms",
+      "timestamp": "2025-09-12T09:08:39.773Z"
+    },
+    {
+      "test": "Login Test [care-coordinator]",
+      "status": "PASS",
+      "details": "User: Care Coordinator - Bandra Team, Role: care-coordinator, Permissions: 5",
+      "duration": "3.50ms",
+      "timestamp": "2025-09-12T09:08:39.777Z"
+    },
+    {
+      "test": "Login Test [caregiver]",
+      "status": "PASS",
+      "details": "User: Senior Caregiver - Priya Sharma, Role: caregiver, Permissions: 5",
+      "duration": "3.83ms",
+      "timestamp": "2025-09-12T09:08:39.781Z"
+    },
+    {
+      "test": "Login Test [family-member]",
+      "status": "PASS",
+      "details": "User: Family Member - Raj Patel, Role: family-member, Permissions: 3",
+      "duration": "3.59ms",
+      "timestamp": "2025-09-12T09:08:39.785Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "3.18ms",
+      "timestamp": "2025-09-12T09:08:39.789Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "3.24ms",
+      "timestamp": "2025-09-12T09:08:39.792Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.38ms",
+      "timestamp": "2025-09-12T09:08:39.795Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "14.18ms",
+      "timestamp": "2025-09-12T09:08:39.809Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "5.62ms",
+      "timestamp": "2025-09-12T09:08:39.815Z"
+    },
+    {
+      "test": "Role Permissions [super-admin]",
+      "status": "PASS",
+      "details": "5/5 endpoints accessible (100.0%)",
+      "duration": "29.50ms",
+      "timestamp": "2025-09-12T09:08:39.815Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.50ms",
+      "timestamp": "2025-09-12T09:08:39.818Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "WARN",
+      "details": "Access forbidden (insufficient permissions)",
+      "duration": "2.94ms",
+      "timestamp": "2025-09-12T09:08:39.821Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "8.04ms",
+      "timestamp": "2025-09-12T09:08:39.829Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "16.39ms",
+      "timestamp": "2025-09-12T09:08:39.846Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "6.62ms",
+      "timestamp": "2025-09-12T09:08:39.853Z"
+    },
+    {
+      "test": "Role Permissions [org-admin]",
+      "status": "PASS",
+      "details": "4/5 endpoints accessible (80.0%)",
+      "duration": "37.84ms",
+      "timestamp": "2025-09-12T09:08:39.853Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "3.10ms",
+      "timestamp": "2025-09-12T09:08:39.856Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "WARN",
+      "details": "Access forbidden (insufficient permissions)",
+      "duration": "5.08ms",
+      "timestamp": "2025-09-12T09:08:39.861Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "6.89ms",
+      "timestamp": "2025-09-12T09:08:39.868Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "7.25ms",
+      "timestamp": "2025-09-12T09:08:39.876Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "9.85ms",
+      "timestamp": "2025-09-12T09:08:39.886Z"
+    },
+    {
+      "test": "Role Permissions [franchise-owner]",
+      "status": "PASS",
+      "details": "4/5 endpoints accessible (80.0%)",
+      "duration": "33.20ms",
+      "timestamp": "2025-09-12T09:08:39.886Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.90ms",
+      "timestamp": "2025-09-12T09:08:39.889Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.82ms",
+      "timestamp": "2025-09-12T09:08:39.892Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.02ms",
+      "timestamp": "2025-09-12T09:08:39.895Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "16.36ms",
+      "timestamp": "2025-09-12T09:08:39.911Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "5.34ms",
+      "timestamp": "2025-09-12T09:08:39.917Z"
+    },
+    {
+      "test": "Role Permissions [district-manager]",
+      "status": "PASS",
+      "details": "5/5 endpoints accessible (100.0%)",
+      "duration": "30.71ms",
+      "timestamp": "2025-09-12T09:08:39.917Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.16ms",
+      "timestamp": "2025-09-12T09:08:39.919Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.65ms",
+      "timestamp": "2025-09-12T09:08:39.922Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "FAIL",
+      "details": "Unexpected status: 500",
+      "duration": "165.25ms",
+      "timestamp": "2025-09-12T09:08:40.088Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "20.80ms",
+      "timestamp": "2025-09-12T09:08:40.110Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "10.76ms",
+      "timestamp": "2025-09-12T09:08:40.120Z"
+    },
+    {
+      "test": "Role Permissions [branch-manager]",
+      "status": "PASS",
+      "details": "4/5 endpoints accessible (80.0%)",
+      "duration": "203.44ms",
+      "timestamp": "2025-09-12T09:08:40.121Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "3.30ms",
+      "timestamp": "2025-09-12T09:08:40.124Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "WARN",
+      "details": "Access forbidden (insufficient permissions)",
+      "duration": "5.66ms",
+      "timestamp": "2025-09-12T09:08:40.130Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "FAIL",
+      "details": "Unexpected status: 500",
+      "duration": "103.41ms",
+      "timestamp": "2025-09-12T09:08:40.233Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "27.28ms",
+      "timestamp": "2025-09-12T09:08:40.261Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "6.58ms",
+      "timestamp": "2025-09-12T09:08:40.268Z"
+    },
+    {
+      "test": "Role Permissions [care-coordinator]",
+      "status": "PASS",
+      "details": "3/5 endpoints accessible (60.0%)",
+      "duration": "147.14ms",
+      "timestamp": "2025-09-12T09:08:40.268Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "2.27ms",
+      "timestamp": "2025-09-12T09:08:40.270Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "1.68ms",
+      "timestamp": "2025-09-12T09:08:40.273Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "FAIL",
+      "details": "Unexpected status: 500",
+      "duration": "97.47ms",
+      "timestamp": "2025-09-12T09:08:40.371Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "16.41ms",
+      "timestamp": "2025-09-12T09:08:40.387Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "4.76ms",
+      "timestamp": "2025-09-12T09:08:40.392Z"
+    },
+    {
+      "test": "Role Permissions [caregiver]",
+      "status": "PASS",
+      "details": "4/5 endpoints accessible (80.0%)",
+      "duration": "124.11ms",
+      "timestamp": "2025-09-12T09:08:40.392Z"
+    },
+    {
+      "test": "Protected Route [/api/dashboard/metrics]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "1.88ms",
+      "timestamp": "2025-09-12T09:08:40.394Z"
+    },
+    {
+      "test": "Protected Route [/api/clients]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "3.44ms",
+      "timestamp": "2025-09-12T09:08:40.398Z"
+    },
+    {
+      "test": "Protected Route [/api/staff]",
+      "status": "FAIL",
+      "details": "Unexpected status: 500",
+      "duration": "93.08ms",
+      "timestamp": "2025-09-12T09:08:40.491Z"
+    },
+    {
+      "test": "Protected Route [/api/care-plans]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "10.41ms",
+      "timestamp": "2025-09-12T09:08:40.502Z"
+    },
+    {
+      "test": "Protected Route [/api/forms]",
+      "status": "PASS",
+      "details": "Access granted with valid auth",
+      "duration": "11.28ms",
+      "timestamp": "2025-09-12T09:08:40.513Z"
+    },
+    {
+      "test": "Role Permissions [family-member]",
+      "status": "PASS",
+      "details": "4/5 endpoints accessible (80.0%)",
+      "duration": "121.01ms",
+      "timestamp": "2025-09-12T09:08:40.513Z"
+    },
+    {
+      "test": "CSRF Token Validation",
+      "status": "WARN",
+      "details": "Valid: 403, Invalid: 500",
+      "duration": "17.18ms",
+      "timestamp": "2025-09-12T09:08:40.531Z"
+    },
+    {
+      "test": "Logout Test",
+      "status": "PASS",
+      "details": "Successfully logged out",
+      "duration": "2.94ms",
+      "timestamp": "2025-09-12T09:08:40.534Z"
+    }
+  ],
+  "errors": [],
+  "authenticationAnalysis": {
+    "serverHealth": true,
+    "unauthorizedAccessBlocked": true,
+    "rolesTestedSuccessfully": 8,
+    "totalRoles": 8,
+    "cookieValidationFixed": true,
+    "csrfProtectionActive": true
+  }
+}

@@ -305,7 +305,7 @@ export function getDemoUser(roleCode: string): UserWithHierarchy {
   const roleConfig = Object.values(ROLES).find(r => r.code === roleCode) || ROLES.DISTRICT_MANAGER;
   
   const baseUser = {
-    id: generateDemoUUID(roleCode),
+    id: `demo-${roleCode}-user`, // Use consistent demo user ID format for getUserWithRole compatibility
     username: `${roleCode}@demo.com`,
     fullName: `Demo ${roleConfig.code.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} User`,
     email: `${roleCode}@demo.com`,
