@@ -63,6 +63,8 @@ export const ROLES = {
       'manage_branches',
       'view_district_reports',
       'manage_district_staff',
+      'WRITE_STAFF',
+      'MANAGE_STAFF',
       'review_care_plans',
       'view_district_analytics',
       'manage_clients',

@@ -860,6 +860,25 @@ export const insertStaffSchema = createInsertSchema(staff).pick({
   languages: true,
   maxHoursPerWeek: true,
   isAvailable: true
+}).extend({
+  // Additional fields for staff creation from frontend
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().regex(/^[\+]?[0-9\s\-]{10,15}$/, "Invalid phone number"),
+  address: z.string().min(1, "Address is required"),
+  dateOfJoining: z.string().min(1, "Date of joining is required"),
+  role: z.string().min(1, "Role is required"),
+  department: z.string().min(1, "Department is required"),
+  specializations: z.string().optional(),
+  certifications: z.string().optional(),
+  emergencyContactName: z.string().min(1, "Emergency contact name is required"),
+  emergencyContactPhone: z.string().regex(/^[\+]?[0-9\s\-]{10,15}$/, "Invalid emergency phone"),
+  emergencyContactRelation: z.string().optional(),
+  medicalExpiryDate: z.string().optional(),
+  branchId: z.string().default('branch-1')
+}).partial({
+  employeeCode: true // Make employeeCode optional since it's auto-generated
 });
 
 // Form schemas
