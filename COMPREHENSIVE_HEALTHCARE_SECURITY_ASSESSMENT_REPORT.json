@@ -1,0 +1,251 @@
+{
+  "testSummary": {
+    "executionTime": "2025-09-12T09:45:14.426Z",
+    "baseUrl": "http://localhost:5000",
+    "environment": "development",
+    "totalTestCategories": 10
+  },
+  "results": {
+    "rbacTests": {
+      "super-admin": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 1,
+        "timestamp": "2025-09-12T09:45:06.431Z"
+      },
+      "org-admin": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 2,
+        "timestamp": "2025-09-12T09:45:06.442Z"
+      },
+      "franchise-owner": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 3,
+        "timestamp": "2025-09-12T09:45:06.448Z"
+      },
+      "district-manager": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 4,
+        "timestamp": "2025-09-12T09:45:06.458Z"
+      },
+      "branch-manager": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 5,
+        "timestamp": "2025-09-12T09:45:06.465Z"
+      },
+      "care-coordinator": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 6,
+        "timestamp": "2025-09-12T09:45:06.471Z"
+      },
+      "caregiver": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 7,
+        "timestamp": "2025-09-12T09:45:06.481Z"
+      },
+      "family-member": {
+        "login": "FAIL",
+        "authorizedAccess": [],
+        "unauthorizedAccess": [],
+        "scopingTest": [],
+        "level": 8,
+        "timestamp": "2025-09-12T09:45:06.500Z"
+      }
+    },
+    "authTests": {
+      "jwtValidation": {
+        "validToken": false,
+        "invalidToken": true,
+        "missingToken": true,
+        "expiredToken": true
+      },
+      "passwordSecurity": {
+        "weakPasswordRejected": true,
+        "sqlInjectionBlocked": false
+      },
+      "sessionManagement": {
+        "token1Valid": false,
+        "token2Valid": false,
+        "bothWork": false
+      },
+      "timestamp": "2025-09-12T09:45:06.601Z"
+    },
+    "rateLimitTests": {
+      "loginRateLimit": {
+        "totalAttempts": 12,
+        "rateLimitTriggered": false,
+        "firstRateLimitAt": null
+      },
+      "apiRateLimit": {
+        "totalAttempts": 50,
+        "rateLimitTriggered": false,
+        "firstRateLimitAt": null
+      },
+      "formRateLimit": {
+        "totalAttempts": 35,
+        "rateLimitTriggered": false,
+        "firstRateLimitAt": null
+      },
+      "timestamp": "2025-09-12T09:45:14.275Z"
+    },
+    "inputValidationTests": {
+      "xssPrevention": {
+        "totalTests": 6,
+        "blocked": 6,
+        "sanitized": 6
+      },
+      "sqlInjectionPrevention": {
+        "totalTests": 5,
+        "blocked": 5
+      },
+      "healthcareValidation": {
+        "totalTests": 3,
+        "blocked": 3
+      },
+      "timestamp": "2025-09-12T09:45:14.307Z"
+    },
+    "csrfTests": {
+      "tokenRequirement": {
+        "noCsrfBlocked": true,
+        "invalidCsrfBlocked": true
+      },
+      "bypassAttempts": {
+        "totalTests": 2,
+        "blocked": 2
+      },
+      "timestamp": "2025-09-12T09:45:14.318Z"
+    },
+    "dataSecurityTests": {
+      "phiAccessControls": {
+        "coordinatorCanAccess": false,
+        "familyBlockedFromOthers": true
+      },
+      "auditLogging": {
+        "actionLogged": false,
+        "auditLogAccessible": false
+      },
+      "dataEncryption": {
+        "httpsRequired": false,
+        "secureHeaders": true,
+        "encryptedResponse": false
+      },
+      "timestamp": "2025-09-12T09:45:14.333Z"
+    },
+    "securityHeadersTests": {
+      "headers": {
+        "x-content-type-options": true,
+        "x-frame-options": true,
+        "x-xss-protection": false,
+        "strict-transport-security": true,
+        "content-security-policy": true,
+        "referrer-policy": true
+      },
+      "allPresent": false,
+      "timestamp": "2025-09-12T09:45:14.346Z"
+    },
+    "apiSecurityTests": {
+      "parameterTampering": {
+        "totalTests": 2,
+        "blocked": 1
+      },
+      "methodTampering": {
+        "totalTests": 2,
+        "blocked": 2
+      },
+      "timestamp": "2025-09-12T09:45:14.378Z"
+    },
+    "sessionSecurityTests": {
+      "sessionFixation": {
+        "sessionChangedAfterLogin": true,
+        "secureSessionManagement": false
+      },
+      "sessionTimeout": {
+        "timeoutImplemented": false,
+        "timeoutValue": null
+      },
+      "timestamp": "2025-09-12T09:45:14.388Z"
+    },
+    "complianceTests": {
+      "auditTrail": {
+        "createLogged": false,
+        "updateLogged": false,
+        "auditAccessible": false
+      },
+      "breachPrevention": {
+        "totalTests": 2,
+        "protected": 1
+      },
+      "consentManagement": {
+        "totalTests": 1,
+        "enforced": 1
+      },
+      "timestamp": "2025-09-12T09:45:14.423Z"
+    }
+  },
+  "securityScore": {
+    "score": 101,
+    "breakdown": {
+      "rbac": 0,
+      "authentication": 11,
+      "rateLimiting": 10,
+      "inputValidation": 15,
+      "csrf": 10,
+      "dataSecurity": 10,
+      "securityHeaders": 0,
+      "apiSecurity": 5,
+      "sessionSecurity": 5,
+      "compliance": 5
+    }
+  },
+  "recommendations": [
+    {
+      "category": "RBAC",
+      "priority": "HIGH",
+      "issue": "Failed login for roles: super-admin, org-admin, franchise-owner, district-manager, branch-manager, care-coordinator, caregiver, family-member",
+      "recommendation": "Review role configuration and authentication setup"
+    },
+    {
+      "category": "Rate Limiting",
+      "priority": "MEDIUM",
+      "issue": "Login rate limiting may not be properly configured",
+      "recommendation": "Verify loginRateLimiter middleware configuration"
+    },
+    {
+      "category": "Security Headers",
+      "priority": "MEDIUM",
+      "issue": "Some security headers are missing",
+      "recommendation": "Ensure all critical security headers are implemented via Helmet.js"
+    },
+    {
+      "category": "Healthcare Compliance",
+      "priority": "CRITICAL",
+      "issue": "Audit trail may not be properly accessible",
+      "recommendation": "Ensure comprehensive audit logging for HIPAA compliance"
+    }
+  ],
+  "compliance": {
+    "hipaaCompliant": false,
+    "gdprCompliant": true,
+    "overallCompliance": "ASSESSMENT_REQUIRED"
+  }
+}
