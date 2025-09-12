@@ -182,6 +182,17 @@ class WebSocketService {
         this.handleEmergency(message.data);
         break;
       
+      case 'pong':
+        // Handle pong response - connection is alive
+        console.log('WebSocket pong received - connection healthy');
+        break;
+      
+      case 'connection':
+      case 'auth':
+        // Handle connection/auth confirmation messages
+        console.log(`WebSocket ${message.type} confirmed:`, message.data);
+        break;
+      
       default:
         console.log('Unknown message type:', message.type);
     }
