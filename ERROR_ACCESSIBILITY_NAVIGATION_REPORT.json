@@ -1,0 +1,224 @@
+{
+  "timestamp": "2025-09-12T01:29:11.951Z",
+  "summary": {
+    "totalTests": 19,
+    "passedTests": 2,
+    "failedTests": 0,
+    "attentionTests": 17,
+    "successRate": 11,
+    "totalTestTime": "218ms",
+    "accessibilityHealthRating": "NEEDS IMPROVEMENT"
+  },
+  "results": {
+    "errorHandling": {
+      "Network Timeout Handling": {
+        "status": "PASS",
+        "error": "timeout of 1ms exceeded",
+        "expectedBehavior": true,
+        "timestamp": "2025-09-12T01:29:11.938Z"
+      },
+      "Connection Error Handling": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "handledGracefully": true,
+        "timestamp": "2025-09-12T01:29:11.945Z"
+      }
+    },
+    "accessibilityNavigation": {
+      "Main Dashboard Accessibility": {
+        "status": "ATTENTION",
+        "loadTime": "6ms",
+        "accessibilityScore": "2/6",
+        "hasSemanticHTML": false,
+        "hasARIALabels": false,
+        "hasLandmarks": false,
+        "hasHeadingHierarchy": false,
+        "hasAltText": true,
+        "hasFocusManagement": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:29:11.826Z"
+      },
+      "Client Management Accessibility": {
+        "status": "ATTENTION",
+        "loadTime": "19ms",
+        "accessibilityScore": "2/6",
+        "hasSemanticHTML": false,
+        "hasARIALabels": false,
+        "hasLandmarks": false,
+        "hasHeadingHierarchy": false,
+        "hasAltText": true,
+        "hasFocusManagement": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:29:11.846Z"
+      },
+      "Staff Management Accessibility": {
+        "status": "ATTENTION",
+        "loadTime": "10ms",
+        "accessibilityScore": "2/6",
+        "hasSemanticHTML": false,
+        "hasARIALabels": false,
+        "hasLandmarks": false,
+        "hasHeadingHierarchy": false,
+        "hasAltText": true,
+        "hasFocusManagement": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:29:11.856Z"
+      },
+      "Forms Hub Accessibility": {
+        "status": "ATTENTION",
+        "loadTime": "6ms",
+        "accessibilityScore": "2/6",
+        "hasSemanticHTML": false,
+        "hasARIALabels": false,
+        "hasLandmarks": false,
+        "hasHeadingHierarchy": false,
+        "hasAltText": true,
+        "hasFocusManagement": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:29:11.863Z"
+      },
+      "Business Intelligence Accessibility": {
+        "status": "ATTENTION",
+        "loadTime": "12ms",
+        "accessibilityScore": "2/6",
+        "hasSemanticHTML": false,
+        "hasARIALabels": false,
+        "hasLandmarks": false,
+        "hasHeadingHierarchy": false,
+        "hasAltText": true,
+        "hasFocusManagement": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:29:11.876Z"
+      }
+    },
+    "keyboardNavigation": {
+      "Dashboard Keyboard Navigation": {
+        "status": "ATTENTION",
+        "loadTime": "9ms",
+        "hasFocusableElements": true,
+        "hasTabIndex": false,
+        "hasKeyboardShortcuts": true,
+        "hasFocusVisible": false,
+        "hasSkipLinks": false,
+        "timestamp": "2025-09-12T01:29:11.885Z"
+      },
+      "Client Management Keyboard Navigation": {
+        "status": "ATTENTION",
+        "loadTime": "10ms",
+        "hasFocusableElements": true,
+        "hasTabIndex": false,
+        "hasKeyboardShortcuts": true,
+        "hasFocusVisible": false,
+        "hasSkipLinks": false,
+        "timestamp": "2025-09-12T01:29:11.895Z"
+      },
+      "Forms Hub Keyboard Navigation": {
+        "status": "ATTENTION",
+        "loadTime": "18ms",
+        "hasFocusableElements": true,
+        "hasTabIndex": false,
+        "hasKeyboardShortcuts": true,
+        "hasFocusVisible": false,
+        "hasSkipLinks": false,
+        "timestamp": "2025-09-12T01:29:11.915Z"
+      }
+    },
+    "screenReaderNavigation": {
+      "Dashboard Screen Reader Support": {
+        "status": "ATTENTION",
+        "loadTime": "4ms",
+        "hasARIADescriptions": false,
+        "hasARIALabels": false,
+        "hasRoleAttributes": false,
+        "hasLiveRegions": false,
+        "hasSemanticStructure": false,
+        "hasFormLabels": false,
+        "timestamp": "2025-09-12T01:29:11.920Z"
+      },
+      "Client Management Screen Reader Support": {
+        "status": "ATTENTION",
+        "loadTime": "6ms",
+        "hasARIADescriptions": false,
+        "hasARIALabels": false,
+        "hasRoleAttributes": false,
+        "hasLiveRegions": false,
+        "hasSemanticStructure": false,
+        "hasFormLabels": false,
+        "timestamp": "2025-09-12T01:29:11.927Z"
+      },
+      "Forms Screen Reader Support": {
+        "status": "ATTENTION",
+        "loadTime": "7ms",
+        "hasARIADescriptions": false,
+        "hasARIALabels": false,
+        "hasRoleAttributes": false,
+        "hasLiveRegions": false,
+        "hasSemanticStructure": false,
+        "hasFormLabels": false,
+        "timestamp": "2025-09-12T01:29:11.934Z"
+      }
+    },
+    "errorPageNavigation": {
+      "404 - Non-existent Page": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "loadTime": "47ms",
+        "hasErrorPage": true,
+        "hasNavigationBack": false,
+        "hasUserFriendlyMessage": true,
+        "maintainsLayout": false,
+        "timestamp": "2025-09-12T01:29:11.778Z"
+      },
+      "404 - Invalid Client ID": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "loadTime": "7ms",
+        "hasErrorPage": true,
+        "hasNavigationBack": false,
+        "hasUserFriendlyMessage": true,
+        "maintainsLayout": false,
+        "timestamp": "2025-09-12T01:29:11.785Z"
+      },
+      "404 - Invalid Staff ID": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "loadTime": "9ms",
+        "hasErrorPage": true,
+        "hasNavigationBack": false,
+        "hasUserFriendlyMessage": true,
+        "maintainsLayout": false,
+        "timestamp": "2025-09-12T01:29:11.794Z"
+      },
+      "403 - Unauthorized Access": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "loadTime": "13ms",
+        "hasErrorPage": true,
+        "hasNavigationBack": false,
+        "hasUserFriendlyMessage": true,
+        "maintainsLayout": false,
+        "timestamp": "2025-09-12T01:29:11.807Z"
+      },
+      "404 - Invalid Form Type": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "loadTime": "7ms",
+        "hasErrorPage": true,
+        "hasNavigationBack": false,
+        "hasUserFriendlyMessage": true,
+        "maintainsLayout": false,
+        "timestamp": "2025-09-12T01:29:11.814Z"
+      },
+      "404 - Invalid Dashboard": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "loadTime": "5ms",
+        "hasErrorPage": true,
+        "hasNavigationBack": false,
+        "hasUserFriendlyMessage": true,
+        "maintainsLayout": false,
+        "timestamp": "2025-09-12T01:29:11.819Z"
+      }
+    }
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "timestamp": "2025-09-12T01:29:10.822Z",
+  "summary": {
+    "totalTests": 19,
+    "passedTests": 3,
+    "failedTests": 0,
+    "attentionTests": 16,
+    "successRate": 16,
+    "totalTestTime": "419ms",
+    "mobileHealthRating": "NEEDS IMPROVEMENT"
+  },
+  "results": {
+    "mobileMenu": {
+      "Main Dashboard Mobile Menu": {
+        "status": "ATTENTION",
+        "loadTime": "54ms",
+        "hasMobileMenuButton": false,
+        "hasResponsiveClasses": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "contentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.457Z"
+      },
+      "Client Management Mobile Menu": {
+        "status": "ATTENTION",
+        "loadTime": "6ms",
+        "hasMobileMenuButton": false,
+        "hasResponsiveClasses": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "contentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.465Z"
+      },
+      "Staff Management Mobile Menu": {
+        "status": "ATTENTION",
+        "loadTime": "8ms",
+        "hasMobileMenuButton": false,
+        "hasResponsiveClasses": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "contentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.473Z"
+      },
+      "Business Intelligence Mobile Menu": {
+        "status": "ATTENTION",
+        "loadTime": "9ms",
+        "hasMobileMenuButton": false,
+        "hasResponsiveClasses": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "contentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.482Z"
+      }
+    },
+    "responsiveBreakpoints": {
+      "Mobile Portrait (320px)": {
+        "status": "ATTENTION",
+        "avgLoadTime": "14ms",
+        "responsiveScore": "0/12",
+        "pageResults": [
+          {
+            "page": "/",
+            "loadTime": 12,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/client-management",
+            "loadTime": 12,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/staff-management",
+            "loadTime": 19,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          }
+        ],
+        "timestamp": "2025-09-12T01:29:10.526Z"
+      },
+      "Mobile Landscape (568px)": {
+        "status": "ATTENTION",
+        "avgLoadTime": "6ms",
+        "responsiveScore": "0/12",
+        "pageResults": [
+          {
+            "page": "/",
+            "loadTime": 6,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/client-management",
+            "loadTime": 6,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/staff-management",
+            "loadTime": 6,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          }
+        ],
+        "timestamp": "2025-09-12T01:29:10.546Z"
+      },
+      "Tablet Portrait (768px)": {
+        "status": "ATTENTION",
+        "avgLoadTime": "8ms",
+        "responsiveScore": "0/12",
+        "pageResults": [
+          {
+            "page": "/",
+            "loadTime": 10,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/client-management",
+            "loadTime": 7,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/staff-management",
+            "loadTime": 7,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          }
+        ],
+        "timestamp": "2025-09-12T01:29:10.570Z"
+      },
+      "Tablet Landscape (1024px)": {
+        "status": "ATTENTION",
+        "avgLoadTime": "17ms",
+        "responsiveScore": "0/12",
+        "pageResults": [
+          {
+            "page": "/",
+            "loadTime": 7,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/client-management",
+            "loadTime": 11,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          },
+          {
+            "page": "/staff-management",
+            "loadTime": 32,
+            "hasFlexboxLayout": false,
+            "hasResponsiveImages": false,
+            "hasAdaptiveText": false,
+            "hasTouchTargets": false
+          }
+        ],
+        "timestamp": "2025-09-12T01:29:10.620Z"
+      }
+    },
+    "touchNavigation": {
+      "Touch /": {
+        "status": "ATTENTION",
+        "loadTime": "14ms",
+        "hasTouchTargets": false,
+        "hasGestureSupport": false,
+        "hasAccessibleButtons": false,
+        "hasSpacedElements": false,
+        "timestamp": "2025-09-12T01:29:10.635Z"
+      },
+      "Touch /client-management": {
+        "status": "ATTENTION",
+        "loadTime": "14ms",
+        "hasTouchTargets": false,
+        "hasGestureSupport": false,
+        "hasAccessibleButtons": false,
+        "hasSpacedElements": false,
+        "timestamp": "2025-09-12T01:29:10.650Z"
+      },
+      "Touch /forms-hub": {
+        "status": "ATTENTION",
+        "loadTime": "19ms",
+        "hasTouchTargets": false,
+        "hasGestureSupport": false,
+        "hasAccessibleButtons": false,
+        "hasSpacedElements": false,
+        "timestamp": "2025-09-12T01:29:10.670Z"
+      }
+    },
+    "viewportAdaptation": {
+      "Small Mobile (375px)": {
+        "status": "ATTENTION",
+        "loadTime": "16ms",
+        "hasViewportMeta": true,
+        "hasFluidLayout": false,
+        "hasAdaptiveComponents": false,
+        "hasResponsiveGrid": false,
+        "timestamp": "2025-09-12T01:29:10.686Z"
+      },
+      "Large Mobile (414px)": {
+        "status": "ATTENTION",
+        "loadTime": "18ms",
+        "hasViewportMeta": true,
+        "hasFluidLayout": false,
+        "hasAdaptiveComponents": false,
+        "hasResponsiveGrid": false,
+        "timestamp": "2025-09-12T01:29:10.704Z"
+      },
+      "Tablet (768px)": {
+        "status": "ATTENTION",
+        "loadTime": "5ms",
+        "hasViewportMeta": true,
+        "hasFluidLayout": false,
+        "hasAdaptiveComponents": false,
+        "hasResponsiveGrid": false,
+        "timestamp": "2025-09-12T01:29:10.710Z"
+      },
+      "Desktop (1024px)": {
+        "status": "ATTENTION",
+        "loadTime": "8ms",
+        "hasViewportMeta": true,
+        "hasFluidLayout": false,
+        "hasAdaptiveComponents": false,
+        "hasResponsiveGrid": false,
+        "timestamp": "2025-09-12T01:29:10.719Z"
+      },
+      "Large Desktop (1440px)": {
+        "status": "ATTENTION",
+        "loadTime": "7ms",
+        "hasViewportMeta": true,
+        "hasFluidLayout": false,
+        "hasAdaptiveComponents": false,
+        "hasResponsiveGrid": false,
+        "timestamp": "2025-09-12T01:29:10.726Z"
+      }
+    },
+    "performanceOnMobile": {
+      "Dashboard Mobile Performance": {
+        "status": "PASS",
+        "avgLoadTime": "12ms",
+        "measurements": [
+          "13ms",
+          "12ms",
+          "10ms"
+        ],
+        "hasLazyLoading": true,
+        "avgContentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.764Z"
+      },
+      "Client Management Mobile Performance": {
+        "status": "PASS",
+        "avgLoadTime": "7ms",
+        "measurements": [
+          "6ms",
+          "9ms",
+          "7ms"
+        ],
+        "hasLazyLoading": true,
+        "avgContentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.787Z"
+      },
+      "Business Intelligence Mobile Performance": {
+        "status": "PASS",
+        "avgLoadTime": "10ms",
+        "measurements": [
+          "10ms",
+          "9ms",
+          "11ms"
+        ],
+        "hasLazyLoading": true,
+        "avgContentSize": 44904,
+        "timestamp": "2025-09-12T01:29:10.817Z"
+      }
+    }
+  }
+}

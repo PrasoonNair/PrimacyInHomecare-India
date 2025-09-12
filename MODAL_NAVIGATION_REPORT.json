@@ -1,0 +1,164 @@
+{
+  "timestamp": "2025-09-12T01:26:38.832Z",
+  "summary": {
+    "totalTests": 17,
+    "passedTests": 4,
+    "failedTests": 0,
+    "attentionTests": 13,
+    "successRate": 24,
+    "totalTestTime": "180ms",
+    "modalHealthRating": "NEEDS IMPROVEMENT"
+  },
+  "results": {
+    "modalState": {
+      "New Client Modal": {
+        "status": "PASS",
+        "loadTime": "37ms",
+        "hasModalTrigger": false,
+        "hasDialogContent": false,
+        "hasEscapeHandling": false,
+        "timestamp": "2025-09-12T01:26:38.685Z"
+      },
+      "Create Form Modal": {
+        "status": "PASS",
+        "loadTime": "5ms",
+        "hasModalTrigger": false,
+        "hasDialogContent": false,
+        "hasEscapeHandling": false,
+        "timestamp": "2025-09-12T01:26:38.691Z"
+      },
+      "Create KPI Modal": {
+        "status": "PASS",
+        "loadTime": "8ms",
+        "hasModalTrigger": false,
+        "hasDialogContent": false,
+        "hasEscapeHandling": false,
+        "timestamp": "2025-09-12T01:26:38.699Z"
+      },
+      "Create Requisition Modal": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "hasModalTrigger": false,
+        "hasDialogContent": false,
+        "hasEscapeHandling": false,
+        "timestamp": "2025-09-12T01:26:38.706Z"
+      }
+    },
+    "dialogFlow": {
+      "client-registration": {
+        "status": "ATTENTION",
+        "loadTime": "6ms",
+        "hasExpectedElements": false,
+        "hasDialogStructure": false,
+        "elementCount": 0,
+        "timestamp": "2025-09-12T01:26:38.713Z"
+      },
+      "form-completion": {
+        "status": "ATTENTION",
+        "loadTime": "6ms",
+        "hasExpectedElements": true,
+        "hasDialogStructure": false,
+        "elementCount": 3,
+        "timestamp": "2025-09-12T01:26:38.719Z"
+      },
+      "assessment-creation": {
+        "status": "ATTENTION",
+        "loadTime": "10ms",
+        "hasExpectedElements": true,
+        "hasDialogStructure": false,
+        "elementCount": 1,
+        "timestamp": "2025-09-12T01:26:38.731Z"
+      }
+    },
+    "responsiveModals": {
+      "Main Dashboard Modals": {
+        "status": "ATTENTION",
+        "loadTime": "10ms",
+        "hasSheet": true,
+        "hasDrawer": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "timestamp": "2025-09-12T01:26:38.742Z"
+      },
+      "Client Management Modals": {
+        "status": "ATTENTION",
+        "loadTime": "12ms",
+        "hasSheet": true,
+        "hasDrawer": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "timestamp": "2025-09-12T01:26:38.754Z"
+      },
+      "Staff Management Modals": {
+        "status": "ATTENTION",
+        "loadTime": "8ms",
+        "hasSheet": true,
+        "hasDrawer": false,
+        "hasMobileOptimization": false,
+        "hasViewportMeta": true,
+        "timestamp": "2025-09-12T01:26:38.762Z"
+      }
+    },
+    "formNavigation": {
+      "Client Registration Form": {
+        "status": "ATTENTION",
+        "loadTime": "12ms",
+        "hasFormStructure": true,
+        "hasFormValidation": false,
+        "hasNavigationButtons": false,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:26:38.776Z"
+      },
+      "Geriatric Assessment Form": {
+        "status": "ATTENTION",
+        "loadTime": "11ms",
+        "hasFormStructure": true,
+        "hasFormValidation": false,
+        "hasNavigationButtons": false,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:26:38.787Z"
+      },
+      "Care Plan Form": {
+        "status": "ATTENTION",
+        "loadTime": "11ms",
+        "hasFormStructure": true,
+        "hasFormValidation": false,
+        "hasNavigationButtons": false,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:26:38.799Z"
+      },
+      "Incident Report Form": {
+        "status": "ATTENTION",
+        "loadTime": "5ms",
+        "hasFormStructure": true,
+        "hasFormValidation": false,
+        "hasNavigationButtons": false,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:26:38.804Z"
+      }
+    },
+    "errorHandling": {
+      "Error Handling: /client-management": {
+        "status": "ATTENTION",
+        "hasErrorHandling": true,
+        "hasLoadingStates": false,
+        "hasUserFeedback": false,
+        "timestamp": "2025-09-12T01:26:38.813Z"
+      },
+      "Error Handling: /forms-management": {
+        "status": "ATTENTION",
+        "hasErrorHandling": true,
+        "hasLoadingStates": false,
+        "hasUserFeedback": false,
+        "timestamp": "2025-09-12T01:26:38.821Z"
+      },
+      "Error Handling: /kpi-management": {
+        "status": "ATTENTION",
+        "hasErrorHandling": true,
+        "hasLoadingStates": false,
+        "hasUserFeedback": false,
+        "timestamp": "2025-09-12T01:26:38.825Z"
+      }
+    }
+  }
+}

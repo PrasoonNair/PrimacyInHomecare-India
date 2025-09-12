@@ -1,0 +1,362 @@
+{
+  "timestamp": "2025-09-12T01:24:33.369Z",
+  "summary": {
+    "totalTests": 46,
+    "passedTests": 38,
+    "failedTests": 0,
+    "attentionTests": 8,
+    "successRate": 83,
+    "totalTestTime": "632ms"
+  },
+  "results": {
+    "coreNavigation": {
+      "Main Dashboard": {
+        "status": "PASS",
+        "loadTime": "48ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.781Z"
+      },
+      "Client Management": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.789Z"
+      },
+      "Staff Management": {
+        "status": "PASS",
+        "loadTime": "8ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.797Z"
+      },
+      "Business Intelligence": {
+        "status": "PASS",
+        "loadTime": "16ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.813Z"
+      },
+      "Forms Hub": {
+        "status": "PASS",
+        "loadTime": "11ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.824Z"
+      },
+      "Assessments": {
+        "status": "PASS",
+        "loadTime": "6ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.830Z"
+      },
+      "Finance Dashboard": {
+        "status": "PASS",
+        "loadTime": "8ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.840Z"
+      },
+      "Recruitment": {
+        "status": "PASS",
+        "loadTime": "11ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.851Z"
+      },
+      "Sales Dashboard": {
+        "status": "PASS",
+        "loadTime": "10ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.861Z"
+      },
+      "Marketing Dashboard": {
+        "status": "PASS",
+        "loadTime": "10ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.873Z"
+      },
+      "Productivity Dashboard": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.880Z"
+      },
+      "Workflow Automation": {
+        "status": "PASS",
+        "loadTime": "8ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.889Z"
+      },
+      "Compliance Management": {
+        "status": "PASS",
+        "loadTime": "10ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.899Z"
+      },
+      "GST Management": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.907Z"
+      },
+      "Payment Gateway": {
+        "status": "PASS",
+        "loadTime": "10ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.917Z"
+      },
+      "Healthcare Network": {
+        "status": "PASS",
+        "loadTime": "12ms",
+        "contentLength": 44904,
+        "hasTitle": true,
+        "hasReactRoot": true,
+        "timestamp": "2025-09-12T01:24:32.929Z"
+      }
+    },
+    "deepLinks": {
+      "Super Admin Dashboard": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:32.938Z"
+      },
+      "District Manager Dashboard": {
+        "status": "PASS",
+        "loadTime": "7ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:32.945Z"
+      },
+      "Nurse Dashboard": {
+        "status": "PASS",
+        "loadTime": "12ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:32.957Z"
+      },
+      "Carer Dashboard": {
+        "status": "PASS",
+        "loadTime": "14ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:32.971Z"
+      },
+      "Client Registration Form": {
+        "status": "PASS",
+        "loadTime": "22ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:32.993Z"
+      },
+      "Geriatric Assessment Form": {
+        "status": "PASS",
+        "loadTime": "6ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:33.002Z"
+      },
+      "Care Plan Form": {
+        "status": "PASS",
+        "loadTime": "8ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:33.010Z"
+      },
+      "Incident Report Form": {
+        "status": "PASS",
+        "loadTime": "17ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:33.027Z"
+      },
+      "Sales Lead Inbox": {
+        "status": "PASS",
+        "loadTime": "16ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:33.044Z"
+      },
+      "Email Management": {
+        "status": "PASS",
+        "loadTime": "10ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:33.054Z"
+      },
+      "Recruitment Requisitions": {
+        "status": "PASS",
+        "loadTime": "9ms",
+        "directAccess": true,
+        "timestamp": "2025-09-12T01:24:33.063Z"
+      }
+    },
+    "authentication": {
+      "Protected Route: /admin/emails": {
+        "status": "PASS",
+        "accessible": true,
+        "authRequired": false,
+        "timestamp": "2025-09-12T01:24:33.086Z"
+      },
+      "Protected Route: /finance": {
+        "status": "PASS",
+        "accessible": true,
+        "authRequired": false,
+        "timestamp": "2025-09-12T01:24:33.094Z"
+      },
+      "Protected Route: /compliance-management": {
+        "status": "PASS",
+        "accessible": true,
+        "authRequired": false,
+        "timestamp": "2025-09-12T01:24:33.101Z"
+      }
+    },
+    "modalNavigation": {},
+    "errorHandling": {
+      "Invalid Route: /non-existent-page": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "hasErrorPage": false,
+        "timestamp": "2025-09-12T01:24:33.114Z"
+      },
+      "Invalid Route: /invalid/route/123": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "hasErrorPage": false,
+        "timestamp": "2025-09-12T01:24:33.123Z"
+      },
+      "Invalid Route: /admin/fake-section": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "hasErrorPage": false,
+        "timestamp": "2025-09-12T01:24:33.130Z"
+      },
+      "Invalid Route: /client-management/invalid-id": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "hasErrorPage": false,
+        "timestamp": "2025-09-12T01:24:33.142Z"
+      },
+      "Invalid Route: /staff-management/999999": {
+        "status": "ATTENTION",
+        "httpStatus": 200,
+        "hasErrorPage": false,
+        "timestamp": "2025-09-12T01:24:33.157Z"
+      }
+    },
+    "performance": {
+      "Route: /": {
+        "status": "PASS",
+        "averageLoadTime": "11ms",
+        "measurements": [
+          "10ms",
+          "16ms",
+          "7ms"
+        ],
+        "timestamp": "2025-09-12T01:24:33.191Z"
+      },
+      "Route: /client-management": {
+        "status": "PASS",
+        "averageLoadTime": "8ms",
+        "measurements": [
+          "13ms",
+          "6ms",
+          "5ms"
+        ],
+        "timestamp": "2025-09-12T01:24:33.215Z"
+      },
+      "Route: /staff-management": {
+        "status": "PASS",
+        "averageLoadTime": "9ms",
+        "measurements": [
+          "6ms",
+          "12ms",
+          "10ms"
+        ],
+        "timestamp": "2025-09-12T01:24:33.243Z"
+      },
+      "Route: /business-intelligence": {
+        "status": "PASS",
+        "averageLoadTime": "14ms",
+        "measurements": [
+          "8ms",
+          "18ms",
+          "15ms"
+        ],
+        "timestamp": "2025-09-12T01:24:33.284Z"
+      },
+      "Route: /dashboards/super-admin": {
+        "status": "PASS",
+        "averageLoadTime": "7ms",
+        "measurements": [
+          "9ms",
+          "5ms",
+          "7ms"
+        ],
+        "timestamp": "2025-09-12T01:24:33.305Z"
+      }
+    },
+    "accessibility": {
+      "Main Dashboard": {
+        "status": "ATTENTION",
+        "hasLandmarks": false,
+        "hasHeadings": false,
+        "hasAltText": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:24:33.311Z"
+      },
+      "Client Management": {
+        "status": "ATTENTION",
+        "hasLandmarks": false,
+        "hasHeadings": false,
+        "hasAltText": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:24:33.336Z"
+      },
+      "Forms Hub": {
+        "status": "ATTENTION",
+        "hasLandmarks": false,
+        "hasHeadings": false,
+        "hasAltText": true,
+        "hasTestIds": false,
+        "timestamp": "2025-09-12T01:24:33.348Z"
+      }
+    },
+    "integration": {
+      "API: /api/dashboard/metrics": {
+        "status": "PASS",
+        "loadTime": "6ms",
+        "hasData": true,
+        "timestamp": "2025-09-12T01:24:33.355Z"
+      },
+      "API: /api/analytics/system-health": {
+        "status": "PASS",
+        "loadTime": "3ms",
+        "hasData": true,
+        "timestamp": "2025-09-12T01:24:33.358Z"
+      },
+      "API: /api/analytics/utilization": {
+        "status": "PASS",
+        "loadTime": "3ms",
+        "hasData": true,
+        "timestamp": "2025-09-12T01:24:33.361Z"
+      }
+    }
+  }
+}
