@@ -1334,6 +1334,174 @@ export const emailSettings = pgTable("email_settings", {
   franchiseIdx: index("email_settings_franchise_idx").on(table.franchiseId)
 }));
 
+// Report Email Delivery System
+export const reportEmailTemplates = pgTable("report_email_templates", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'executive_summary', 'departmental', 'quarterly', 'critical_alert', 'custom'
+  subject: text("subject").notNull(),
+  htmlBody: text("html_body").notNull(),
+  textBody: text("text_body"),
+  variables: jsonb("variables").$type<string[]>().default([]),
+  targetAudience: text("target_audience").notNull(), // 'executives', 'managers', 'department_heads', 'board_members'
+  reportCategory: text("report_category").notNull(), // 'satisfaction', 'performance', 'compliance', 'analytics'
+  previewImageUrl: text("preview_image_url"),
+  isActive: boolean("is_active").default(true),
+  isDefault: boolean("is_default").default(false),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  typeIdx: index("report_email_template_type_idx").on(table.type),
+  categoryIdx: index("report_email_template_category_idx").on(table.reportCategory),
+  audienceIdx: index("report_email_template_audience_idx").on(table.targetAudience),
+  orgIdx: index("report_email_template_org_idx").on(table.organizationId)
+}));
+
+export const reportDistributionLists = pgTable("report_distribution_lists", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  reportType: text("report_type").notNull(), // 'executive_summary', 'departmental', 'quarterly', 'critical_alert'
+  targetRoles: jsonb("target_roles").$type<string[]>().notNull(), // Role codes
+  geographicScope: text("geographic_scope").notNull(), // 'system_wide', 'organization', 'franchise', 'district', 'branch'
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  districtId: uuid("district_id").references(() => districts.id),
+  branchId: uuid("branch_id").references(() => branches.id),
+  emailAddresses: jsonb("email_addresses").$type<string[]>().default([]), // Additional custom emails
+  isActive: boolean("is_active").default(true),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  reportTypeIdx: index("report_distribution_type_idx").on(table.reportType),
+  scopeIdx: index("report_distribution_scope_idx").on(table.geographicScope),
+  orgIdx: index("report_distribution_org_idx").on(table.organizationId),
+  franchiseIdx: index("report_distribution_franchise_idx").on(table.franchiseId)
+}));
+
+export const reportEmailSchedules = pgTable("report_email_schedules", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  reportType: text("report_type").notNull(), // 'executive_summary', 'departmental', 'quarterly', 'custom'
+  reportTemplateId: uuid("report_template_id").references(() => reportTemplates.id),
+  emailTemplateId: uuid("email_template_id").references(() => reportEmailTemplates.id),
+  distributionListId: uuid("distribution_list_id").references(() => reportDistributionLists.id),
+  frequency: text("frequency").notNull(), // 'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'on_demand'
+  cronExpression: text("cron_expression"), // For custom scheduling
+  timezone: text("timezone").notNull().default("UTC"),
+  nextRunAt: timestamp("next_run_at"),
+  lastRunAt: timestamp("last_run_at"),
+  runCount: integer("run_count").default(0),
+  status: text("status").notNull().default("active"), // 'active', 'paused', 'completed', 'failed'
+  filterCriteria: jsonb("filter_criteria"), // Data filters for reports
+  deliveryOptions: jsonb("delivery_options").$type<{
+    sendAtBusinessHours?: boolean;
+    retryAttempts?: number;
+    attachReport?: boolean;
+    embedCharts?: boolean;
+    includeExecutiveSummary?: boolean;
+  }>(),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  isActive: boolean("is_active").default(true),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  statusIdx: index("report_email_schedule_status_idx").on(table.status),
+  nextRunIdx: index("report_email_schedule_next_run_idx").on(table.nextRunAt),
+  frequencyIdx: index("report_email_schedule_frequency_idx").on(table.frequency),
+  orgIdx: index("report_email_schedule_org_idx").on(table.organizationId)
+}));
+
+export const reportEmailDeliveries = pgTable("report_email_deliveries", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  scheduleId: uuid("schedule_id").references(() => reportEmailSchedules.id),
+  reportInstanceId: uuid("report_instance_id").references(() => reportInstances.id),
+  emailTemplateId: uuid("email_template_id").references(() => reportEmailTemplates.id),
+  recipientEmail: text("recipient_email").notNull(),
+  recipientName: text("recipient_name"),
+  recipientRole: text("recipient_role"),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  textContent: text("text_content"),
+  status: text("status").notNull().default("queued"), // 'queued', 'sending', 'sent', 'delivered', 'failed', 'bounced'
+  sendGridMessageId: text("sendgrid_message_id"),
+  errorMessage: text("error_message"),
+  retryCount: integer("retry_count").default(0),
+  metadata: jsonb("metadata").$type<{
+    reportData?: any;
+    personalization?: any;
+    attachments?: string[];
+    chartUrls?: string[];
+  }>(),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  queuedAt: timestamp("queued_at").defaultNow(),
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  failedAt: timestamp("failed_at"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  scheduleIdx: index("report_email_delivery_schedule_idx").on(table.scheduleId),
+  statusIdx: index("report_email_delivery_status_idx").on(table.status),
+  recipientIdx: index("report_email_delivery_recipient_idx").on(table.recipientEmail),
+  sentAtIdx: index("report_email_delivery_sent_at_idx").on(table.sentAt),
+  orgIdx: index("report_email_delivery_org_idx").on(table.organizationId)
+}));
+
+export const emailDeliveryTracking = pgTable("email_delivery_tracking", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  deliveryId: uuid("delivery_id").references(() => reportEmailDeliveries.id, { onDelete: "cascade" }),
+  trackingType: text("tracking_type").notNull(), // 'open', 'click', 'download', 'unsubscribe', 'bounce', 'spam'
+  trackingData: jsonb("tracking_data").$type<{
+    url?: string;
+    linkType?: string;
+    userAgent?: string;
+    ipAddress?: string;
+    location?: string;
+    deviceType?: string;
+  }>(),
+  timestamp: timestamp("timestamp").defaultNow(),
+  userAgent: text("user_agent"),
+  ipAddress: text("ip_address"),
+  createdAt: timestamp("created_at").defaultNow()
+}, (table) => ({
+  deliveryIdx: index("email_tracking_delivery_idx").on(table.deliveryId),
+  typeIdx: index("email_tracking_type_idx").on(table.trackingType),
+  timestampIdx: index("email_tracking_timestamp_idx").on(table.timestamp)
+}));
+
+export const recipientPreferences = pgTable("recipient_preferences", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  reportTypes: jsonb("report_types").$type<string[]>().default([]), // Types of reports to receive
+  frequency: text("frequency").default("weekly"), // Preferred frequency
+  format: text("format").default("html"), // 'html', 'text', 'pdf_attachment'
+  deliveryTime: text("delivery_time").default("09:00"), // Preferred delivery time
+  timezone: text("timezone").default("UTC"),
+  includeCharts: boolean("include_charts").default(true),
+  includeExecutiveSummary: boolean("include_executive_summary").default(true),
+  isSubscribed: boolean("is_subscribed").default(true),
+  unsubscribeToken: text("unsubscribe_token"),
+  organizationId: uuid("organization_id").references(() => organizations.id),
+  franchiseId: uuid("franchise_id").references(() => franchises.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  userIdx: index("recipient_preferences_user_idx").on(table.userId),
+  emailIdx: index("recipient_preferences_email_idx").on(table.email),
+  orgIdx: index("recipient_preferences_org_idx").on(table.organizationId),
+  subscribedIdx: index("recipient_preferences_subscribed_idx").on(table.isSubscribed)
+}));
+
 // HR Recruitment Tables
 export const jobPostings = pgTable("job_postings", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -4003,6 +4171,333 @@ export const analyticsSystemStatus = pgTable("analytics_system_status", {
   checkedIdx: index("analytics_status_checked_idx").on(table.lastChecked)
 }));
 
+// Satisfaction Survey System
+export const surveyTemplates = pgTable("survey_templates", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(),
+  description: text("description"),
+  surveyType: text("survey_type").notNull(), // client, family, stakeholder, staff
+  targetAudience: jsonb("target_audience").$type<{
+    roles?: string[];
+    branches?: string[];
+    clientTypes?: string[];
+    includeAnonymous?: boolean;
+  }>(),
+  configuration: jsonb("configuration").$type<{
+    allowAnonymous: boolean;
+    requireAuthentication: boolean;
+    collectMetadata: boolean;
+    enableReminders: boolean;
+    maxResponses?: number;
+    responseWindow?: number; // days
+    schedulingEnabled: boolean;
+  }>(),
+  isActive: boolean("is_active").default(true),
+  version: integer("version").default(1),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  codeIdx: index("survey_template_code_idx").on(table.code),
+  typeIdx: index("survey_template_type_idx").on(table.surveyType),
+  activeIdx: index("survey_template_active_idx").on(table.isActive)
+}));
+
+export const surveyQuestions = pgTable("survey_questions", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: uuid("template_id").notNull().references(() => surveyTemplates.id, { onDelete: "cascade" }),
+  questionText: text("question_text").notNull(),
+  questionType: text("question_type").notNull(), // rating, multiple_choice, text, yes_no, nps
+  isRequired: boolean("is_required").default(false),
+  orderIndex: integer("order_index").notNull(),
+  configuration: jsonb("configuration").$type<{
+    // For rating questions
+    ratingScale?: { min: number; max: number; labels?: string[] };
+    // For multiple choice
+    options?: Array<{ value: string; label: string }>;
+    allowMultiple?: boolean;
+    // For text questions
+    minLength?: number;
+    maxLength?: number;
+    placeholder?: string;
+    // For NPS questions
+    npsLabels?: { low: string; high: string };
+    // General
+    helpText?: string;
+    validationRules?: Array<{ type: string; value: any; message: string }>;
+  }>(),
+  tags: jsonb("tags").$type<string[]>(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  templateIdx: index("survey_question_template_idx").on(table.templateId),
+  orderIdx: index("survey_question_order_idx").on(table.templateId, table.orderIndex),
+  typeIdx: index("survey_question_type_idx").on(table.questionType)
+}));
+
+export const surveyInstances = pgTable("survey_instances", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: uuid("template_id").notNull().references(() => surveyTemplates.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  status: text("status").notNull().default("draft"), // draft, active, paused, completed, archived
+  deploymentType: text("deployment_type").notNull(), // immediate, scheduled, recurring, triggered
+  targetCriteria: jsonb("target_criteria").$type<{
+    // Specific targeting
+    userIds?: string[];
+    clientIds?: string[];
+    branchIds?: string[];
+    roles?: string[];
+    
+    // Conditional targeting
+    clientStatus?: string[];
+    serviceTypes?: string[];
+    carePlanTypes?: string[];
+    
+    // Time-based targeting
+    clientServiceDuration?: { min?: number; max?: number }; // days
+    lastSurveyDate?: { before?: string; after?: string };
+  }>(),
+  schedule: jsonb("schedule").$type<{
+    startDate: string;
+    endDate?: string;
+    frequency?: 'once' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+    dayOfWeek?: number;
+    dayOfMonth?: number;
+    reminderDays?: number[];
+  }>(),
+  distribution: jsonb("distribution").$type<{
+    channels: Array<'email' | 'sms' | 'whatsapp' | 'in_app' | 'portal'>;
+    emailTemplate?: string;
+    smsTemplate?: string;
+    customMessage?: string;
+  }>(),
+  anonymityLevel: text("anonymity_level").notNull().default("identified"), // identified, semi_anonymous, fully_anonymous
+  responseLimit: integer("response_limit"),
+  currentResponses: integer("current_responses").default(0),
+  launchedAt: timestamp("launched_at"),
+  completedAt: timestamp("completed_at"),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  templateIdx: index("survey_instance_template_idx").on(table.templateId),
+  statusIdx: index("survey_instance_status_idx").on(table.status),
+  deploymentIdx: index("survey_instance_deployment_idx").on(table.deploymentType),
+  launchedIdx: index("survey_instance_launched_idx").on(table.launchedAt),
+  createdByIdx: index("survey_instance_created_by_idx").on(table.createdBy)
+}));
+
+export const surveyResponses = pgTable("survey_responses", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  instanceId: uuid("instance_id").notNull().references(() => surveyInstances.id, { onDelete: "cascade" }),
+  respondentId: uuid("respondent_id").references(() => users.id), // null for anonymous
+  clientId: uuid("client_id").references(() => clients.id), // when survey is about a specific client
+  respondentType: text("respondent_type").notNull(), // staff, client, family, stakeholder, anonymous
+  respondentMetadata: jsonb("respondent_metadata").$type<{
+    name?: string;
+    email?: string;
+    phone?: string;
+    relationship?: string; // for family members
+    role?: string;
+    branch?: string;
+    anonymous?: boolean;
+  }>(),
+  responses: jsonb("responses").notNull().$type<Array<{
+    questionId: string;
+    questionText: string;
+    questionType: string;
+    answer: any; // flexible to handle different answer types
+    metadata?: {
+      timeSpent?: number; // seconds
+      skipped?: boolean;
+      confidence?: number;
+    };
+  }>>(),
+  overallSatisfaction: decimal("overall_satisfaction", { precision: 3, scale: 1 }), // calculated score
+  npsScore: integer("nps_score"), // Net Promoter Score if applicable
+  sentiment: text("sentiment"), // positive, neutral, negative (AI-derived)
+  completionStatus: text("completion_status").notNull().default("in_progress"), // in_progress, completed, abandoned
+  completionTime: integer("completion_time"), // seconds taken to complete
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  instanceIdx: index("survey_response_instance_idx").on(table.instanceId),
+  respondentIdx: index("survey_response_respondent_idx").on(table.respondentId),
+  clientIdx: index("survey_response_client_idx").on(table.clientId),
+  typeIdx: index("survey_response_type_idx").on(table.respondentType),
+  statusIdx: index("survey_response_status_idx").on(table.completionStatus),
+  completedIdx: index("survey_response_completed_idx").on(table.completedAt),
+  satisfactionIdx: index("survey_response_satisfaction_idx").on(table.overallSatisfaction),
+  npsIdx: index("survey_response_nps_idx").on(table.npsScore)
+}));
+
+export const surveyAnalytics = pgTable("survey_analytics", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  instanceId: uuid("instance_id").notNull().references(() => surveyInstances.id, { onDelete: "cascade" }),
+  templateId: uuid("template_id").notNull().references(() => surveyTemplates.id),
+  analysisType: text("analysis_type").notNull(), // summary, trends, segments, benchmarks
+  aggregationLevel: text("aggregation_level").notNull(), // instance, template, branch, district, franchise, organization
+  aggregationId: uuid("aggregation_id"), // ID of the aggregation entity
+  period: text("period").notNull(), // daily, weekly, monthly, quarterly, yearly
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  
+  // Response Statistics
+  totalInvited: integer("total_invited").notNull().default(0),
+  totalStarted: integer("total_started").notNull().default(0),
+  totalCompleted: integer("total_completed").notNull().default(0),
+  responseRate: decimal("response_rate", { precision: 5, scale: 2 }), // percentage
+  completionRate: decimal("completion_rate", { precision: 5, scale: 2 }), // percentage
+  averageCompletionTime: integer("average_completion_time"), // seconds
+  
+  // Satisfaction Metrics
+  overallSatisfactionAvg: decimal("overall_satisfaction_avg", { precision: 3, scale: 1 }),
+  satisfactionDistribution: jsonb("satisfaction_distribution").$type<{
+    [key: string]: number; // satisfaction score -> count
+  }>(),
+  npsScore: decimal("nps_score", { precision: 3, scale: 1 }), // Net Promoter Score
+  npsDistribution: jsonb("nps_distribution").$type<{
+    detractors: number;
+    passives: number;
+    promoters: number;
+  }>(),
+  sentimentAnalysis: jsonb("sentiment_analysis").$type<{
+    positive: number;
+    neutral: number;
+    negative: number;
+    averagePolarity: number;
+  }>(),
+  
+  // Question-Level Analytics
+  questionAnalytics: jsonb("question_analytics").$type<Array<{
+    questionId: string;
+    questionText: string;
+    questionType: string;
+    responses: number;
+    averageScore?: number;
+    distribution?: { [key: string]: number };
+    topAnswers?: Array<{ answer: string; count: number; percentage: number }>;
+    sentiment?: { positive: number; neutral: number; negative: number };
+  }>>(),
+  
+  // Segmentation Analysis
+  segmentAnalysis: jsonb("segment_analysis").$type<Array<{
+    segment: string; // respondent_type, branch, role, etc.
+    segmentValue: string;
+    responseCount: number;
+    averageSatisfaction: number;
+    npsScore: number;
+    keyInsights: string[];
+  }>>(),
+  
+  // Trend Analysis
+  trendMetrics: jsonb("trend_metrics").$type<{
+    satisfactionTrend: 'improving' | 'declining' | 'stable';
+    trendPercentage: number;
+    comparisonPeriod: string;
+    seasonality?: Array<{ period: string; score: number }>;
+  }>(),
+  
+  // Action Items and Insights
+  insights: jsonb("insights").$type<Array<{
+    type: 'positive' | 'concern' | 'opportunity' | 'alert';
+    title: string;
+    description: string;
+    impact: 'high' | 'medium' | 'low';
+    recommendation?: string;
+    dataPoints?: any[];
+  }>>(),
+  
+  // Benchmarking
+  benchmarks: jsonb("benchmarks").$type<{
+    industryAverage?: number;
+    organizationAverage?: number;
+    branchAverage?: number;
+    previousPeriod?: number;
+    bestPerforming?: { entity: string; score: number };
+    improvementOpportunity?: number;
+  }>(),
+  
+  lastCalculated: timestamp("last_calculated").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  instanceIdx: index("survey_analytics_instance_idx").on(table.instanceId),
+  templateIdx: index("survey_analytics_template_idx").on(table.templateId),
+  typeIdx: index("survey_analytics_type_idx").on(table.analysisType),
+  aggregationIdx: index("survey_analytics_aggregation_idx").on(table.aggregationLevel, table.aggregationId),
+  periodIdx: index("survey_analytics_period_idx").on(table.period, table.periodStart, table.periodEnd),
+  calculatedIdx: index("survey_analytics_calculated_idx").on(table.lastCalculated)
+}));
+
+// Survey Relations
+export const surveyTemplateRelations = relations(surveyTemplates, ({ one, many }) => ({
+  createdBy: one(users, {
+    fields: [surveyTemplates.createdBy],
+    references: [users.id]
+  }),
+  updatedBy: one(users, {
+    fields: [surveyTemplates.updatedBy],
+    references: [users.id]
+  }),
+  questions: many(surveyQuestions),
+  instances: many(surveyInstances),
+  analytics: many(surveyAnalytics)
+}));
+
+export const surveyQuestionRelations = relations(surveyQuestions, ({ one }) => ({
+  template: one(surveyTemplates, {
+    fields: [surveyQuestions.templateId],
+    references: [surveyTemplates.id]
+  })
+}));
+
+export const surveyInstanceRelations = relations(surveyInstances, ({ one, many }) => ({
+  template: one(surveyTemplates, {
+    fields: [surveyInstances.templateId],
+    references: [surveyTemplates.id]
+  }),
+  createdBy: one(users, {
+    fields: [surveyInstances.createdBy],
+    references: [users.id]
+  }),
+  responses: many(surveyResponses),
+  analytics: many(surveyAnalytics)
+}));
+
+export const surveyResponseRelations = relations(surveyResponses, ({ one }) => ({
+  instance: one(surveyInstances, {
+    fields: [surveyResponses.instanceId],
+    references: [surveyInstances.id]
+  }),
+  respondent: one(users, {
+    fields: [surveyResponses.respondentId],
+    references: [users.id]
+  }),
+  client: one(clients, {
+    fields: [surveyResponses.clientId],
+    references: [clients.id]
+  })
+}));
+
+export const surveyAnalyticsRelations = relations(surveyAnalytics, ({ one }) => ({
+  instance: one(surveyInstances, {
+    fields: [surveyAnalytics.instanceId],
+    references: [surveyInstances.id]
+  }),
+  template: one(surveyTemplates, {
+    fields: [surveyAnalytics.templateId],
+    references: [surveyTemplates.id]
+  })
+}));
+
 // Analytics Relations
 export const analyticsRevenueRelations = relations(analyticsRevenue, ({ one }) => ({
   organization: one(organizations, {
@@ -4191,3 +4686,541 @@ export type HierarchicalMetric = typeof hierarchicalMetrics.$inferSelect;
 export type InsertHierarchicalMetric = z.infer<typeof insertHierarchicalMetricSchema>;
 export type HierarchicalNotification = typeof hierarchicalNotifications.$inferSelect;
 export type InsertHierarchicalNotification = z.infer<typeof insertHierarchicalNotificationSchema>;
+
+// Survey System Types
+export type SurveyTemplate = typeof surveyTemplates.$inferSelect;
+export type InsertSurveyTemplate = z.infer<typeof insertSurveyTemplateSchema>;
+export type SurveyQuestion = typeof surveyQuestions.$inferSelect;
+export type InsertSurveyQuestion = z.infer<typeof insertSurveyQuestionSchema>;
+export type SurveyInstance = typeof surveyInstances.$inferSelect;
+export type InsertSurveyInstance = z.infer<typeof insertSurveyInstanceSchema>;
+export type SurveyResponse = typeof surveyResponses.$inferSelect;
+export type InsertSurveyResponse = z.infer<typeof insertSurveyResponseSchema>;
+export type SurveyAnalytics = typeof surveyAnalytics.$inferSelect;
+export type InsertSurveyAnalytics = z.infer<typeof insertSurveyAnalyticsSchema>;
+
+// Survey Insert Schemas
+export const insertSurveyTemplateSchema = createInsertSchema(surveyTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertSurveyQuestionSchema = createInsertSchema(surveyQuestions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertSurveyInstanceSchema = createInsertSchema(surveyInstances).omit({
+  id: true,
+  currentResponses: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertSurveyResponseSchema = createInsertSchema(surveyResponses).omit({
+  id: true,
+  overallSatisfaction: true,
+  npsScore: true,
+  sentiment: true,
+  startedAt: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertSurveyAnalyticsSchema = createInsertSchema(surveyAnalytics).omit({
+  id: true,
+  lastCalculated: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// Automated Report Generation System
+export const reportTemplates = pgTable("report_templates", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(),
+  description: text("description"),
+  reportType: text("report_type").notNull(), // executive, departmental, quarterly, alert, custom
+  category: text("category").notNull(), // satisfaction, nps, trends, comparative, action
+  targetAudience: text("target_audience").notNull(), // executives, managers, staff, franchise_owners
+  
+  // Template Configuration
+  template: jsonb("template").$type<{
+    format: 'pdf' | 'excel' | 'powerpoint' | 'html' | 'json';
+    layout: 'executive' | 'detailed' | 'dashboard' | 'presentation';
+    sections: Array<{
+      id: string;
+      title: string;
+      type: 'summary' | 'chart' | 'table' | 'insights' | 'recommendations' | 'raw_data';
+      config: any;
+      order: number;
+    }>;
+    styling: {
+      branding: boolean;
+      colorScheme: string;
+      logoUrl?: string;
+      customCSS?: string;
+    };
+  }>(),
+  
+  // Data Configuration
+  dataConfig: jsonb("data_config").$type<{
+    surveyTypes?: string[]; // client, family, staff, stakeholder
+    dateRange: {
+      type: 'fixed' | 'relative' | 'custom';
+      period?: string; // daily, weekly, monthly, quarterly, yearly
+      customDays?: number;
+      startDate?: string;
+      endDate?: string;
+    };
+    filters: {
+      branchIds?: string[];
+      districtIds?: string[];
+      franchiseIds?: string[];
+      clientTypes?: string[];
+      roles?: string[];
+      responseThreshold?: number;
+    };
+    aggregation: {
+      groupBy: Array<'branch' | 'district' | 'franchise' | 'respondent_type' | 'survey_type'>;
+      metrics: Array<'satisfaction' | 'nps' | 'response_rate' | 'completion_rate' | 'trends'>;
+      calculations: Array<'average' | 'median' | 'distribution' | 'percentiles' | 'trends'>;
+    };
+  }>(),
+  
+  // AI and Analytics Configuration
+  analyticsConfig: jsonb("analytics_config").$type<{
+    enableAIInsights: boolean;
+    insightTypes: Array<'trends' | 'anomalies' | 'predictions' | 'recommendations'>;
+    sentimentAnalysis: boolean;
+    benchmarking: {
+      enabled: boolean;
+      compareWith: Array<'industry' | 'organization' | 'historical' | 'peer_branches'>;
+    };
+    alertThresholds: {
+      satisfaction?: { min: number; max: number };
+      nps?: { min: number; max: number };
+      responseRate?: { min: number };
+      alertSeverity: 'low' | 'medium' | 'high' | 'critical';
+    };
+  }>(),
+  
+  isActive: boolean("is_active").default(true),
+  version: integer("version").default(1),
+  createdBy: uuid("created_by").references(() => users.id),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  codeIdx: index("report_template_code_idx").on(table.code),
+  typeIdx: index("report_template_type_idx").on(table.reportType),
+  categoryIdx: index("report_template_category_idx").on(table.category),
+  activeIdx: index("report_template_active_idx").on(table.isActive)
+}));
+
+export const reportSchedules = pgTable("report_schedules", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: uuid("template_id").notNull().references(() => reportTemplates.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  description: text("description"),
+  
+  // Scheduling Configuration
+  schedule: jsonb("schedule").$type<{
+    frequency: 'once' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+    startDate: string;
+    endDate?: string;
+    time?: string; // HH:MM format
+    dayOfWeek?: number; // 0-6 for weekly
+    dayOfMonth?: number; // 1-31 for monthly
+    weekOfMonth?: number; // 1-4 for quarterly
+    timezone: string;
+    enabled: boolean;
+  }>(),
+  
+  // Distribution Configuration
+  distribution: jsonb("distribution").$type<{
+    methods: Array<'email' | 'portal' | 'api_webhook' | 'file_system'>;
+    email?: {
+      recipients: string[];
+      ccRecipients?: string[];
+      bccRecipients?: string[];
+      subject: string;
+      bodyTemplate?: string;
+      attachmentName?: string;
+    };
+    portal?: {
+      publishToPortal: boolean;
+      accessRoles: string[];
+      retentionDays?: number;
+    };
+    webhook?: {
+      url: string;
+      headers?: Record<string, string>;
+      retryCount?: number;
+    };
+    fileSystem?: {
+      path: string;
+      filename: string;
+      retention: number; // days
+    };
+  }>(),
+  
+  status: text("status").notNull().default("active"), // active, paused, completed, failed
+  lastRunAt: timestamp("last_run_at"),
+  nextRunAt: timestamp("next_run_at"),
+  errorCount: integer("error_count").default(0),
+  lastError: text("last_error"),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  templateIdx: index("report_schedule_template_idx").on(table.templateId),
+  statusIdx: index("report_schedule_status_idx").on(table.status),
+  nextRunIdx: index("report_schedule_next_run_idx").on(table.nextRunAt),
+  createdByIdx: index("report_schedule_created_by_idx").on(table.createdBy)
+}));
+
+export const reportInstances = pgTable("report_instances", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateId: uuid("template_id").notNull().references(() => reportTemplates.id),
+  scheduleId: uuid("schedule_id").references(() => reportSchedules.id), // null for manual generation
+  name: text("name").notNull(),
+  description: text("description"),
+  
+  // Generation Configuration
+  generation: jsonb("generation").$type<{
+    triggerType: 'manual' | 'scheduled' | 'alert' | 'api';
+    requestedBy?: string;
+    parameters?: {
+      customDateRange?: { start: string; end: string };
+      customFilters?: any;
+      format?: string;
+      priority?: 'low' | 'normal' | 'high' | 'urgent';
+    };
+  }>(),
+  
+  // Report Metadata
+  metadata: jsonb("metadata").$type<{
+    dataSourceInfo: {
+      totalSurveys: number;
+      totalResponses: number;
+      dateRange: { start: string; end: string };
+      lastUpdated: string;
+    };
+    processingInfo: {
+      processingTime: number; // milliseconds
+      recordsProcessed: number;
+      calculationsPerformed: string[];
+      aiInsightsGenerated: boolean;
+    };
+    contentSummary: {
+      sectionsGenerated: string[];
+      chartsCount: number;
+      tablesCount: number;
+      insightsCount: number;
+      recommendationsCount: number;
+    };
+  }>(),
+  
+  // Report Content and Analytics
+  content: jsonb("content").$type<{
+    executiveSummary?: string;
+    keyFindings: string[];
+    satisfactionMetrics: {
+      overallScore: number;
+      npsScore: number;
+      responseRate: number;
+      completionRate: number;
+      trends: { metric: string; change: number; direction: 'up' | 'down' | 'stable' }[];
+    };
+    segmentAnalysis?: Array<{
+      segment: string;
+      value: string;
+      score: number;
+      count: number;
+      insights: string[];
+    }>;
+    alerts?: Array<{
+      type: 'critical' | 'warning' | 'info';
+      title: string;
+      description: string;
+      affectedArea: string;
+      recommendedAction: string;
+      priority: number;
+    }>;
+    recommendations: Array<{
+      title: string;
+      description: string;
+      category: string;
+      priority: 'low' | 'medium' | 'high' | 'critical';
+      implementation: string;
+      expectedImpact: string;
+    }>;
+  }>(),
+  
+  // AI Generated Insights
+  aiInsights: jsonb("ai_insights").$type<{
+    trendAnalysis: {
+      predictions: Array<{ metric: string; prediction: number; confidence: number }>;
+      riskFactors: Array<{ factor: string; severity: 'low' | 'medium' | 'high' }>;
+      opportunities: Array<{ area: string; potential: string; steps: string[] }>;
+    };
+    sentimentAnalysis: {
+      overallSentiment: 'positive' | 'neutral' | 'negative';
+      keyThemes: Array<{ theme: string; frequency: number; sentiment: string }>;
+      concernAreas: Array<{ area: string; mentions: number; severity: string }>;
+    };
+    benchmarking: {
+      industryComparison: { metric: string; ourScore: number; industryAverage: number }[];
+      peerComparison: { metric: string; ourScore: number; peerAverage: number }[];
+      improvement: { area: string; gap: number; recommendations: string[] }[];
+    };
+  }>(),
+  
+  // File and Access Information
+  files: jsonb("files").$type<{
+    pdf?: { url: string; size: number; pages: number };
+    excel?: { url: string; size: number; sheets: number };
+    powerpoint?: { url: string; size: number; slides: number };
+    html?: { url: string; size: number };
+    json?: { url: string; size: number };
+  }>(),
+  
+  status: text("status").notNull().default("generating"), // generating, completed, failed, expired
+  progress: integer("progress").default(0), // 0-100 percentage
+  errorMessage: text("error_message"),
+  size: integer("size"), // file size in bytes
+  expiresAt: timestamp("expires_at"),
+  generatedAt: timestamp("generated_at"),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  templateIdx: index("report_instance_template_idx").on(table.templateId),
+  scheduleIdx: index("report_instance_schedule_idx").on(table.scheduleId),
+  statusIdx: index("report_instance_status_idx").on(table.status),
+  generatedIdx: index("report_instance_generated_idx").on(table.generatedAt),
+  expiresIdx: index("report_instance_expires_idx").on(table.expiresAt),
+  createdByIdx: index("report_instance_created_by_idx").on(table.createdBy)
+}));
+
+export const reportDistribution = pgTable("report_distribution", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  reportInstanceId: uuid("report_instance_id").notNull().references(() => reportInstances.id, { onDelete: "cascade" }),
+  recipientId: uuid("recipient_id").references(() => users.id), // null for external recipients
+  recipientEmail: text("recipient_email"),
+  recipientName: text("recipient_name"),
+  recipientRole: text("recipient_role"),
+  
+  // Distribution Details
+  distributionMethod: text("distribution_method").notNull(), // email, portal, api, file_system
+  distributionData: jsonb("distribution_data").$type<{
+    email?: {
+      messageId: string;
+      subject: string;
+      attachmentName: string;
+      deliveryStatus: 'sent' | 'delivered' | 'failed' | 'bounced';
+    };
+    portal?: {
+      accessUrl: string;
+      accessExpiresAt: string;
+      accessCount: number;
+      lastAccessAt?: string;
+    };
+    api?: {
+      webhookUrl: string;
+      responseStatus: number;
+      responseBody?: string;
+      retryCount: number;
+    };
+    fileSystem?: {
+      filePath: string;
+      filename: string;
+      permissions: string;
+    };
+  }>(),
+  
+  // Access Control and Security
+  accessControl: jsonb("access_control").$type<{
+    requiresLogin: boolean;
+    allowedRoles: string[];
+    ipWhitelist?: string[];
+    accessToken?: string;
+    downloadLimit?: number;
+    viewLimit?: number;
+    sharePermission: boolean;
+    printPermission: boolean;
+  }>(),
+  
+  status: text("status").notNull().default("pending"), // pending, sent, delivered, failed, expired, accessed
+  attempts: integer("attempts").default(0),
+  lastAttemptAt: timestamp("last_attempt_at"),
+  deliveredAt: timestamp("delivered_at"),
+  firstAccessedAt: timestamp("first_accessed_at"),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  accessCount: integer("access_count").default(0),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+}, (table) => ({
+  reportIdx: index("report_distribution_report_idx").on(table.reportInstanceId),
+  recipientIdx: index("report_distribution_recipient_idx").on(table.recipientId),
+  emailIdx: index("report_distribution_email_idx").on(table.recipientEmail),
+  statusIdx: index("report_distribution_status_idx").on(table.status),
+  methodIdx: index("report_distribution_method_idx").on(table.distributionMethod),
+  deliveredIdx: index("report_distribution_delivered_idx").on(table.deliveredAt),
+  accessedIdx: index("report_distribution_accessed_idx").on(table.lastAccessedAt)
+}));
+
+// Report System Relations
+export const reportTemplateRelations = relations(reportTemplates, ({ one, many }) => ({
+  createdBy: one(users, {
+    fields: [reportTemplates.createdBy],
+    references: [users.id]
+  }),
+  updatedBy: one(users, {
+    fields: [reportTemplates.updatedBy],
+    references: [users.id]
+  }),
+  schedules: many(reportSchedules),
+  instances: many(reportInstances)
+}));
+
+export const reportScheduleRelations = relations(reportSchedules, ({ one, many }) => ({
+  template: one(reportTemplates, {
+    fields: [reportSchedules.templateId],
+    references: [reportTemplates.id]
+  }),
+  createdBy: one(users, {
+    fields: [reportSchedules.createdBy],
+    references: [users.id]
+  }),
+  instances: many(reportInstances)
+}));
+
+export const reportInstanceRelations = relations(reportInstances, ({ one, many }) => ({
+  template: one(reportTemplates, {
+    fields: [reportInstances.templateId],
+    references: [reportTemplates.id]
+  }),
+  schedule: one(reportSchedules, {
+    fields: [reportInstances.scheduleId],
+    references: [reportSchedules.id]
+  }),
+  createdBy: one(users, {
+    fields: [reportInstances.createdBy],
+    references: [users.id]
+  }),
+  distributions: many(reportDistribution)
+}));
+
+export const reportDistributionRelations = relations(reportDistribution, ({ one }) => ({
+  reportInstance: one(reportInstances, {
+    fields: [reportDistribution.reportInstanceId],
+    references: [reportInstances.id]
+  }),
+  recipient: one(users, {
+    fields: [reportDistribution.recipientId],
+    references: [users.id]
+  })
+}));
+
+// Report System Types
+export type ReportTemplate = typeof reportTemplates.$inferSelect;
+export type InsertReportTemplate = z.infer<typeof insertReportTemplateSchema>;
+export type ReportSchedule = typeof reportSchedules.$inferSelect;
+export type InsertReportSchedule = z.infer<typeof insertReportScheduleSchema>;
+export type ReportInstance = typeof reportInstances.$inferSelect;
+export type InsertReportInstance = z.infer<typeof insertReportInstanceSchema>;
+export type ReportDistribution = typeof reportDistribution.$inferSelect;
+export type InsertReportDistribution = z.infer<typeof insertReportDistributionSchema>;
+
+// Report Insert Schemas
+export const insertReportTemplateSchema = createInsertSchema(reportTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReportScheduleSchema = createInsertSchema(reportSchedules).omit({
+  id: true,
+  errorCount: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReportInstanceSchema = createInsertSchema(reportInstances).omit({
+  id: true,
+  progress: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReportDistributionSchema = createInsertSchema(reportDistribution).omit({
+  id: true,
+  attempts: true,
+  accessCount: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+// Report Email Delivery System Types
+export type ReportEmailTemplate = typeof reportEmailTemplates.$inferSelect;
+export type InsertReportEmailTemplate = z.infer<typeof insertReportEmailTemplateSchema>;
+export type ReportDistributionList = typeof reportDistributionLists.$inferSelect;
+export type InsertReportDistributionList = z.infer<typeof insertReportDistributionListSchema>;
+export type ReportEmailSchedule = typeof reportEmailSchedules.$inferSelect;
+export type InsertReportEmailSchedule = z.infer<typeof insertReportEmailScheduleSchema>;
+export type ReportEmailDelivery = typeof reportEmailDeliveries.$inferSelect;
+export type InsertReportEmailDelivery = z.infer<typeof insertReportEmailDeliverySchema>;
+export type EmailDeliveryTracking = typeof emailDeliveryTracking.$inferSelect;
+export type InsertEmailDeliveryTracking = z.infer<typeof insertEmailDeliveryTrackingSchema>;
+export type RecipientPreferences = typeof recipientPreferences.$inferSelect;
+export type InsertRecipientPreferences = z.infer<typeof insertRecipientPreferencesSchema>;
+
+// Report Email Delivery Insert Schemas
+export const insertReportEmailTemplateSchema = createInsertSchema(reportEmailTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReportDistributionListSchema = createInsertSchema(reportDistributionLists).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReportEmailScheduleSchema = createInsertSchema(reportEmailSchedules).omit({
+  id: true,
+  nextRunAt: true,
+  lastRunAt: true,
+  runCount: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertReportEmailDeliverySchema = createInsertSchema(reportEmailDeliveries).omit({
+  id: true,
+  retryCount: true,
+  queuedAt: true,
+  sentAt: true,
+  deliveredAt: true,
+  failedAt: true,
+  createdAt: true
+});
+
+export const insertEmailDeliveryTrackingSchema = createInsertSchema(emailDeliveryTracking).omit({
+  id: true,
+  timestamp: true,
+  createdAt: true
+});
+
+export const insertRecipientPreferencesSchema = createInsertSchema(recipientPreferences).omit({
+  id: true,
+  unsubscribeToken: true,
+  createdAt: true,
+  updatedAt: true
+});

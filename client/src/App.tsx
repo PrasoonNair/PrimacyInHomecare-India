@@ -71,6 +71,14 @@ const CommunicationHub = lazy(() => import("@/pages/communication-hub"));
 const InventoryManagement = lazy(() => import("@/pages/inventory-management"));
 const BusinessIntelligence = lazy(() => import("@/pages/business-intelligence"));
 
+// Survey System pages
+const SurveyManagement = lazy(() => import("@/pages/surveys/survey-management"));
+const SurveyBuilder = lazy(() => import("@/pages/surveys/survey-builder"));
+const SurveyResponses = lazy(() => import("@/pages/surveys/survey-responses"));
+const SurveyAnalytics = lazy(() => import("@/pages/surveys/survey-analytics"));
+const SurveyDashboard = lazy(() => import("@/pages/surveys/survey-dashboard"));
+const PublicSurvey = lazy(() => import("@/pages/surveys/public-survey"));
+
 // Loading component for better UX
 function PageLoader() {
   return (
@@ -409,6 +417,45 @@ function Router() {
         <ProtectedRoute>
           <BusinessIntelligence />
         </ProtectedRoute>
+      </Route>
+
+      {/* Survey System Routes */}
+      <Route path="/surveys/dashboard">
+        <ProtectedRoute>
+          <SurveyDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/surveys/analytics/:instanceId?">
+        <ProtectedRoute>
+          <SurveyAnalytics />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/surveys/responses/:instanceId?">
+        <ProtectedRoute>
+          <SurveyResponses />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/surveys/create">
+        <ProtectedRoute>
+          <SurveyBuilder />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/surveys/edit/:templateId">
+        <ProtectedRoute>
+          <SurveyBuilder />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/surveys">
+        <ProtectedRoute>
+          <SurveyManagement />
+        </ProtectedRoute>
+      </Route>
+      
+      {/* Public Survey Access - No authentication required */}
+      <Route path="/surveys/public/:token">
+        <Suspense fallback={<PageLoader />}>
+          <PublicSurvey />
+        </Suspense>
       </Route>
       
       <Route path="/">

@@ -3,15 +3,19 @@ import { createServer, type Server } from "http";
 import jwt from "jsonwebtoken";
 import { nanoid } from "nanoid";
 import { storage } from "./storage";
-import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema, insertStaffComplianceSchema, updateStaffComplianceSchema, insertStaffSchema } from "@shared/schema";
+import { insertClientSchema, insertEnquirySchema, insertCarePlanSchema, insertRosterSchema, insertCareNoteSchema, insertIncidentSchema, insertJobPostingSchema, insertCandidateSchema, insertJobApplicationSchema, insertInterviewSchema, insertReferenceCheckSchema, insertStaffComplianceSchema, updateStaffComplianceSchema, insertStaffSchema, insertSurveyTemplateSchema, insertSurveyQuestionSchema, insertSurveyInstanceSchema, insertSurveyResponseSchema } from "@shared/schema";
 import { z } from "zod";
 import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, getDemoUser, canSwitchToRole, getJwtSecret, parseQueryString, parseQueryNumber, getErrorMessage, demoModeGuard, type UserWithHierarchy } from "./middleware/auth";
 import { loginRateLimiter, strictRateLimiter, csrfProtection, authRateLimiter, formsRateLimiter, sensitiveDataRateLimiter } from "./middleware/security";
 import { registerSecurityTestEndpoint } from "./security-test-endpoint";
+import { EmailService } from "./emailService";
 
 // JWT_SECRET validation is handled by getJwtSecret() function from auth middleware
 
 export async function registerRoutes(app: Express): Promise<Server> {
+
+  // Initialize EmailService
+  const emailService = new EmailService();
 
   // Initialization endpoint to setup demo data and forms - CRITICAL SECURITY: SECURED
   // Global CSRF protection applies - no need for explicit csrfProtection
@@ -13354,6 +13358,2677 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     });
   }
+
+  // ================================
+  // COMPREHENSIVE SURVEY SYSTEM API ENDPOINTS
+  // ================================
+
+  // ===== Survey Template Management =====
+  
+  // Create survey template
+  app.post("/api/surveys/templates",
+    authenticateToken,
+    authorize(["manage_clients", "VIEW_ANALYTICS"]),
+    formsRateLimiter,
+    auditLog("CREATE", "survey_template"),
+    async (req, res) => {
+      try {
+        const validatedData = insertSurveyTemplateSchema.parse(req.body);
+        const template = await storage.createSurveyTemplate({
+          ...validatedData,
+          createdBy: req.user.id
+        });
+        
+        res.status(201).json({
+          success: true,
+          message: "Survey template created successfully",
+          data: template
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to create survey template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // List survey templates
+  app.get("/api/surveys/templates",
+    authenticateToken,
+    authorize(["manage_clients", "VIEW_ANALYTICS", "view_district_analytics"]),
+    async (req, res) => {
+      try {
+        const surveyType = parseQueryString(req.query.surveyType);
+        const isActive = req.query.isActive === 'true' ? true : req.query.isActive === 'false' ? false : undefined;
+        
+        const templates = await storage.getSurveyTemplates(surveyType, isActive);
+        
+        res.json({
+          success: true,
+          data: templates,
+          count: templates.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey templates",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get specific survey template
+  app.get("/api/surveys/templates/:id",
+    authenticateToken,
+    authorize(["manage_clients", "VIEW_ANALYTICS", "view_district_analytics"]),
+    async (req, res) => {
+      try {
+        const template = await storage.getSurveyTemplate(req.params.id);
+        
+        if (!template) {
+          return res.status(404).json({
+            error: "Survey template not found"
+          });
+        }
+        
+        // Get questions for this template
+        const questions = await storage.getSurveyQuestions(req.params.id);
+        
+        res.json({
+          success: true,
+          data: {
+            ...template,
+            questions
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Update survey template
+  app.put("/api/surveys/templates/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("UPDATE", "survey_template"),
+    async (req, res) => {
+      try {
+        const updates = insertSurveyTemplateSchema.partial().parse(req.body);
+        const template = await storage.updateSurveyTemplate(req.params.id, {
+          ...updates,
+          updatedBy: req.user.id
+        });
+        
+        res.json({
+          success: true,
+          message: "Survey template updated successfully",
+          data: template
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to update survey template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Delete/Deactivate survey template
+  app.delete("/api/surveys/templates/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner"]),
+    strictRateLimiter,
+    auditLog("DELETE", "survey_template"),
+    async (req, res) => {
+      try {
+        await storage.deactivateSurveyTemplate(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Survey template deactivated successfully"
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to deactivate survey template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // ===== Survey Question Management =====
+  
+  // Create survey question
+  app.post("/api/surveys/templates/:templateId/questions",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("CREATE", "survey_question"),
+    async (req, res) => {
+      try {
+        const questionData = insertSurveyQuestionSchema.parse({
+          ...req.body,
+          templateId: req.params.templateId
+        });
+        
+        const question = await storage.createSurveyQuestion(questionData);
+        
+        res.status(201).json({
+          success: true,
+          message: "Survey question created successfully",
+          data: question
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to create survey question",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get questions for template
+  app.get("/api/surveys/templates/:templateId/questions",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const questions = await storage.getSurveyQuestions(req.params.templateId);
+        
+        res.json({
+          success: true,
+          data: questions,
+          count: questions.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey questions",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Update survey question
+  app.put("/api/surveys/questions/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("UPDATE", "survey_question"),
+    async (req, res) => {
+      try {
+        const updates = insertSurveyQuestionSchema.partial().parse(req.body);
+        const question = await storage.updateSurveyQuestion(req.params.id, updates);
+        
+        res.json({
+          success: true,
+          message: "Survey question updated successfully",
+          data: question
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to update survey question",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Delete survey question
+  app.delete("/api/surveys/questions/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    strictRateLimiter,
+    auditLog("DELETE", "survey_question"),
+    async (req, res) => {
+      try {
+        await storage.deleteSurveyQuestion(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Survey question deleted successfully"
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to delete survey question",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Reorder survey questions
+  app.put("/api/surveys/templates/:templateId/questions/reorder",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("UPDATE", "survey_question_order"),
+    async (req, res) => {
+      try {
+        const { questionOrder } = req.body;
+        const reorderSchema = z.array(z.object({
+          id: z.string(),
+          orderIndex: z.number()
+        }));
+        
+        const validatedOrder = reorderSchema.parse(questionOrder);
+        await storage.reorderSurveyQuestions(req.params.templateId, validatedOrder);
+        
+        res.json({
+          success: true,
+          message: "Question order updated successfully"
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to reorder questions",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // ===== Survey Instance (Deployment) Management =====
+  
+  // Create survey instance
+  app.post("/api/surveys/instances",
+    authenticateToken,
+    authorize(["manage_clients", "VIEW_ANALYTICS"]),
+    formsRateLimiter,
+    auditLog("CREATE", "survey_instance"),
+    async (req, res) => {
+      try {
+        const instanceData = insertSurveyInstanceSchema.parse(req.body);
+        const instance = await storage.createSurveyInstance({
+          ...instanceData,
+          createdBy: req.user.id
+        });
+        
+        res.status(201).json({
+          success: true,
+          message: "Survey instance created successfully",
+          data: instance
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to create survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // List survey instances
+  app.get("/api/surveys/instances",
+    authenticateToken,
+    authorize(["manage_clients", "VIEW_ANALYTICS", "view_district_analytics"]),
+    async (req, res) => {
+      try {
+        const templateId = parseQueryString(req.query.templateId);
+        const status = parseQueryString(req.query.status);
+        
+        const instances = await storage.getSurveyInstances(templateId, status);
+        
+        res.json({
+          success: true,
+          data: instances,
+          count: instances.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey instances",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get specific survey instance
+  app.get("/api/surveys/instances/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const instance = await storage.getSurveyInstance(req.params.id);
+        
+        if (!instance) {
+          return res.status(404).json({
+            error: "Survey instance not found"
+          });
+        }
+        
+        // Get targeting information
+        const targets = await storage.getSurveyTargets(req.params.id);
+        
+        res.json({
+          success: true,
+          data: {
+            ...instance,
+            targets
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Update survey instance
+  app.put("/api/surveys/instances/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("UPDATE", "survey_instance"),
+    async (req, res) => {
+      try {
+        const updates = insertSurveyInstanceSchema.partial().parse(req.body);
+        const instance = await storage.updateSurveyInstance(req.params.id, updates);
+        
+        res.json({
+          success: true,
+          message: "Survey instance updated successfully",
+          data: instance
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to update survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Launch survey instance
+  app.post("/api/surveys/instances/:id/launch",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("LAUNCH", "survey_instance"),
+    async (req, res) => {
+      try {
+        const instance = await storage.launchSurveyInstance(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Survey instance launched successfully",
+          data: instance
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to launch survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Pause survey instance
+  app.post("/api/surveys/instances/:id/pause",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("PAUSE", "survey_instance"),
+    async (req, res) => {
+      try {
+        const instance = await storage.pauseSurveyInstance(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Survey instance paused successfully",
+          data: instance
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to pause survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Complete survey instance
+  app.post("/api/surveys/instances/:id/complete",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("COMPLETE", "survey_instance"),
+    async (req, res) => {
+      try {
+        const instance = await storage.completeSurveyInstance(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Survey instance completed successfully",
+          data: instance
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to complete survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // ===== Survey Response Collection =====
+  
+  // Submit survey response (authenticated users)
+  app.post("/api/surveys/responses",
+    authenticateToken,
+    formsRateLimiter,
+    auditLog("CREATE", "survey_response"),
+    async (req, res) => {
+      try {
+        const responseData = insertSurveyResponseSchema.parse({
+          ...req.body,
+          respondentId: req.user.id,
+          respondentType: req.user.role.code,
+          respondentMetadata: {
+            name: req.user.name,
+            email: req.user.email,
+            role: req.user.role.code,
+            branch: req.user.branchId
+          }
+        });
+        
+        const response = await storage.createSurveyResponse(responseData);
+        
+        res.status(201).json({
+          success: true,
+          message: "Survey response submitted successfully",
+          data: response
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to submit survey response",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get survey responses (admin view)
+  app.get("/api/surveys/responses",
+    authenticateToken,
+    authorize(["manage_clients", "VIEW_ANALYTICS", "view_district_analytics"]),
+    async (req, res) => {
+      try {
+        const instanceId = parseQueryString(req.query.instanceId);
+        const respondentType = parseQueryString(req.query.respondentType);
+        
+        if (!instanceId) {
+          return res.status(400).json({
+            error: "instanceId query parameter is required"
+          });
+        }
+        
+        const responses = await storage.getSurveyResponses(instanceId, respondentType);
+        
+        res.json({
+          success: true,
+          data: responses,
+          count: responses.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey responses",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get responses for specific survey instance
+  app.get("/api/surveys/instances/:id/responses",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const respondentType = parseQueryString(req.query.respondentType);
+        const responses = await storage.getSurveyResponses(req.params.id, respondentType);
+        
+        res.json({
+          success: true,
+          data: responses,
+          count: responses.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch responses for survey instance",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get survey response statistics
+  app.get("/api/surveys/responses/stats",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const instanceId = parseQueryString(req.query.instanceId);
+        
+        if (!instanceId) {
+          return res.status(400).json({
+            error: "instanceId query parameter is required"
+          });
+        }
+        
+        const targets = await storage.getSurveyTargets(instanceId);
+        const satisfactionMetrics = await storage.calculateSatisfactionMetrics(instanceId);
+        
+        res.json({
+          success: true,
+          data: {
+            targets,
+            metrics: satisfactionMetrics
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch response statistics",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Update survey response (for partial submissions)
+  app.put("/api/surveys/responses/:id",
+    authenticateToken,
+    formsRateLimiter,
+    auditLog("UPDATE", "survey_response"),
+    async (req, res) => {
+      try {
+        const updates = insertSurveyResponseSchema.partial().parse(req.body);
+        const response = await storage.updateSurveyResponse(req.params.id, updates);
+        
+        res.json({
+          success: true,
+          message: "Survey response updated successfully",
+          data: response
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to update survey response",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Submit/finalize survey response
+  app.post("/api/surveys/responses/:id/submit",
+    authenticateToken,
+    formsRateLimiter,
+    auditLog("SUBMIT", "survey_response"),
+    async (req, res) => {
+      try {
+        const response = await storage.submitSurveyResponse(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Survey response submitted successfully",
+          data: response
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to submit survey response",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // ===== Survey Analytics & Reporting =====
+  
+  // Get analytics for survey instance
+  app.get("/api/surveys/analytics/:instanceId",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const analysisType = parseQueryString(req.query.analysisType);
+        const analytics = await storage.getSurveyAnalytics(req.params.instanceId, undefined, analysisType);
+        
+        res.json({
+          success: true,
+          data: analytics
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey analytics",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Generate analytics for survey instance
+  app.post("/api/surveys/analytics/:instanceId/generate",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("GENERATE", "survey_analytics"),
+    async (req, res) => {
+      try {
+        const analytics = await storage.generateSurveyAnalytics(req.params.instanceId);
+        
+        res.json({
+          success: true,
+          message: "Analytics generated successfully",
+          data: analytics
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to generate analytics",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get overall satisfaction summary
+  app.get("/api/surveys/analytics/summary",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const templateId = parseQueryString(req.query.templateId);
+        const analysisType = "summary";
+        
+        const analytics = await storage.getSurveyAnalytics(undefined, templateId, analysisType);
+        
+        res.json({
+          success: true,
+          data: analytics
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch satisfaction summary",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Generate satisfaction reports
+  app.get("/api/surveys/reports/satisfaction",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const instanceId = parseQueryString(req.query.instanceId);
+        const templateId = parseQueryString(req.query.templateId);
+        
+        if (!instanceId && !templateId) {
+          return res.status(400).json({
+            error: "Either instanceId or templateId is required"
+          });
+        }
+        
+        if (instanceId) {
+          const metrics = await storage.calculateSatisfactionMetrics(instanceId);
+          const analytics = await storage.getSurveyAnalytics(instanceId);
+          
+          res.json({
+            success: true,
+            data: {
+              type: "satisfaction_report",
+              instanceId,
+              metrics,
+              analytics,
+              generatedAt: new Date().toISOString()
+            }
+          });
+        } else {
+          const analytics = await storage.getSurveyAnalytics(undefined, templateId, "summary");
+          
+          res.json({
+            success: true,
+            data: {
+              type: "satisfaction_summary",
+              templateId,
+              analytics,
+              generatedAt: new Date().toISOString()
+            }
+          });
+        }
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to generate satisfaction report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Generate NPS reports
+  app.get("/api/surveys/reports/nps",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const instanceId = parseQueryString(req.query.instanceId);
+        
+        if (!instanceId) {
+          return res.status(400).json({
+            error: "instanceId query parameter is required"
+          });
+        }
+        
+        const npsScore = await storage.calculateNPSScore(instanceId);
+        const analytics = await storage.getSurveyAnalytics(instanceId, undefined, "nps");
+        
+        res.json({
+          success: true,
+          data: {
+            type: "nps_report",
+            instanceId,
+            npsScore,
+            analytics,
+            generatedAt: new Date().toISOString()
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to generate NPS report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Generate trend reports
+  app.get("/api/surveys/reports/trends",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const templateId = parseQueryString(req.query.templateId);
+        const analysisType = "trends";
+        
+        if (!templateId) {
+          return res.status(400).json({
+            error: "templateId query parameter is required"
+          });
+        }
+        
+        const analytics = await storage.getSurveyAnalytics(undefined, templateId, analysisType);
+        
+        res.json({
+          success: true,
+          data: {
+            type: "trend_report",
+            templateId,
+            analytics,
+            generatedAt: new Date().toISOString()
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to generate trend report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // ===== Public Survey Access (Anonymous & External) =====
+  
+  // Access survey via public token (no authentication required)
+  app.get("/api/surveys/public/:token",
+    formsRateLimiter,
+    async (req, res) => {
+      try {
+        // Validate token format and extract instanceId
+        const token = req.params.token;
+        
+        // Simple token validation (in production, use proper JWT or encrypted tokens)
+        if (!token || token.length < 20) {
+          return res.status(401).json({
+            error: "Invalid survey token"
+          });
+        }
+        
+        // Extract instance ID from token (simplified for demo)
+        const instanceId = token.split('-')[0];
+        
+        const instance = await storage.getSurveyInstance(instanceId);
+        
+        if (!instance || instance.status !== 'active') {
+          return res.status(404).json({
+            error: "Survey not found or not available"
+          });
+        }
+        
+        // Get template and questions
+        const template = await storage.getSurveyTemplate(instance.templateId);
+        const questions = await storage.getSurveyQuestions(instance.templateId);
+        
+        res.json({
+          success: true,
+          data: {
+            instance: {
+              id: instance.id,
+              name: instance.name,
+              description: instance.description,
+              anonymityLevel: instance.anonymityLevel
+            },
+            template: {
+              name: template?.name,
+              surveyType: template?.surveyType
+            },
+            questions,
+            publicAccess: true
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to access public survey",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Submit public survey response (no authentication required)
+  app.post("/api/surveys/public/:token/responses",
+    formsRateLimiter,
+    async (req, res) => {
+      try {
+        const token = req.params.token;
+        
+        // Validate token and extract instanceId
+        if (!token || token.length < 20) {
+          return res.status(401).json({
+            error: "Invalid survey token"
+          });
+        }
+        
+        const instanceId = token.split('-')[0];
+        
+        const instance = await storage.getSurveyInstance(instanceId);
+        
+        if (!instance || instance.status !== 'active') {
+          return res.status(404).json({
+            error: "Survey not found or not available"
+          });
+        }
+        
+        // Validate response data for anonymous submission
+        const responseData = insertSurveyResponseSchema.parse({
+          instanceId,
+          respondentId: null, // Anonymous
+          respondentType: "anonymous",
+          respondentMetadata: {
+            anonymous: true,
+            ...req.body.metadata // Allow some metadata like relationship, etc.
+          },
+          responses: req.body.responses,
+          completionStatus: "completed",
+          ipAddress: req.ip,
+          userAgent: req.get('User-Agent') || 'Unknown'
+        });
+        
+        const response = await storage.createSurveyResponse(responseData);
+        
+        res.status(201).json({
+          success: true,
+          message: "Survey response submitted successfully",
+          data: {
+            id: response.id,
+            submittedAt: response.completedAt
+          }
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to submit public survey response",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Get survey by template code (for embedding)
+  app.get("/api/surveys/by-code/:code",
+    formsRateLimiter,
+    async (req, res) => {
+      try {
+        const template = await storage.getSurveyTemplateByCode(req.params.code);
+        
+        if (!template || !template.isActive) {
+          return res.status(404).json({
+            error: "Survey template not found or not active"
+          });
+        }
+        
+        const questions = await storage.getSurveyQuestions(template.id);
+        
+        res.json({
+          success: true,
+          data: {
+            template,
+            questions
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch survey by code",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Send survey invitations
+  app.post("/api/surveys/instances/:id/invite",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("INVITE", "survey_instance"),
+    async (req, res) => {
+      try {
+        const { recipientIds, channels } = req.body;
+        
+        const inviteSchema = z.object({
+          recipientIds: z.array(z.string()).min(1),
+          channels: z.array(z.enum(['email', 'sms', 'whatsapp', 'in_app'])).min(1)
+        });
+        
+        const validatedData = inviteSchema.parse({ recipientIds, channels });
+        
+        const results = [];
+        
+        for (const recipientId of validatedData.recipientIds) {
+          for (const channel of validatedData.channels) {
+            try {
+              await storage.sendSurveyInvitation(req.params.id, recipientId, channel);
+              results.push({ recipientId, channel, status: 'sent' });
+            } catch (error) {
+              results.push({ 
+                recipientId, 
+                channel, 
+                status: 'failed', 
+                error: getErrorMessage(error) 
+              });
+            }
+          }
+        }
+        
+        res.json({
+          success: true,
+          message: "Survey invitations processed",
+          data: results
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to send survey invitations",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Send survey reminders
+  app.post("/api/surveys/instances/:id/remind",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    auditLog("REMIND", "survey_instance"),
+    async (req, res) => {
+      try {
+        const { recipientIds } = req.body;
+        
+        const reminderSchema = z.object({
+          recipientIds: z.array(z.string()).min(1)
+        });
+        
+        const validatedData = reminderSchema.parse({ recipientIds });
+        
+        const results = [];
+        
+        for (const recipientId of validatedData.recipientIds) {
+          try {
+            await storage.sendSurveyReminder(req.params.id, recipientId);
+            results.push({ recipientId, status: 'sent' });
+          } catch (error) {
+            results.push({ 
+              recipientId, 
+              status: 'failed', 
+              error: getErrorMessage(error) 
+            });
+          }
+        }
+        
+        res.json({
+          success: true,
+          message: "Survey reminders processed",
+          data: results
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to send survey reminders",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Find eligible users for survey targeting
+  app.post("/api/surveys/targeting/find-users",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    formsRateLimiter,
+    async (req, res) => {
+      try {
+        const { targetCriteria } = req.body;
+        
+        const eligibleUsers = await storage.findSurveyEligibleUsers(targetCriteria);
+        
+        res.json({
+          success: true,
+          data: eligibleUsers,
+          count: eligibleUsers.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to find eligible users",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Survey Dashboard Analytics - CRITICAL INTEGRATION FIX
+  app.get("/api/surveys/dashboard",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager", "care-coordinator"]),
+    async (req, res) => {
+      try {
+        const { timeRange = '30', branch = 'all', stakeholder = 'all' } = req.query;
+        const currentUser = req.user;
+        
+        // Get survey analytics from storage
+        const dashboardData = await storage.getSurveyDashboardMetrics({
+          timeRange: parseInt(timeRange as string),
+          branchId: branch !== 'all' ? branch as string : undefined,
+          stakeholder: stakeholder !== 'all' ? stakeholder as string : undefined,
+          userContext: currentUser
+        });
+        
+        res.json({
+          success: true,
+          data: dashboardData,
+          metadata: {
+            timeRange,
+            branch,
+            stakeholder,
+            generatedAt: new Date().toISOString()
+          }
+        });
+      } catch (error) {
+        console.error('Survey dashboard error:', error);
+        res.status(500).json({
+          error: "Failed to fetch survey dashboard data",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Survey Dashboard Export - CRITICAL INTEGRATION FIX  
+  app.get("/api/surveys/dashboard/export",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const { timeRange = '30', branch = 'all', stakeholder = 'all' } = req.query;
+        const currentUser = req.user;
+        
+        // Get survey analytics for export
+        const dashboardData = await storage.getSurveyDashboardMetrics({
+          timeRange: parseInt(timeRange as string),
+          branchId: branch !== 'all' ? branch as string : undefined,
+          stakeholder: stakeholder !== 'all' ? stakeholder as string : undefined,
+          userContext: currentUser
+        });
+        
+        // Generate PDF report
+        const { generateSurveyDashboardReport } = await import('./reportTemplates');
+        const pdfBuffer = await generateSurveyDashboardReport(dashboardData, {
+          timeRange: timeRange as string,
+          branch: branch as string,
+          stakeholder: stakeholder as string,
+          userRole: currentUser.role.code
+        });
+        
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename=survey-dashboard-${Date.now()}.pdf`);
+        res.send(pdfBuffer);
+      } catch (error) {
+        console.error('Survey dashboard export error:', error);
+        res.status(500).json({
+          error: "Failed to export survey dashboard",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // ===== COMPREHENSIVE REPORT GENERATION API ENDPOINTS =====
+
+  // Report Templates Management
+  app.get("/api/reports/templates",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const { reportType, category, isActive } = req.query;
+        
+        const templates = await storage.getReportTemplates(
+          reportType as string,
+          category as string,
+          isActive ? JSON.parse(isActive as string) : undefined
+        );
+        
+        res.json({
+          success: true,
+          data: templates,
+          count: templates.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report templates",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.get("/api/reports/templates/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const template = await storage.getReportTemplate(req.params.id);
+        
+        if (!template) {
+          return res.status(404).json({
+            error: "Report template not found"
+          });
+        }
+        
+        res.json({
+          success: true,
+          data: template
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.post("/api/reports/templates",
+    authenticateToken,
+    authorize(["super-admin", "org-admin"]),
+    formsRateLimiter,
+    auditLog("CREATE", "report_template"),
+    async (req, res) => {
+      try {
+        const templateData = insertReportTemplateSchema.parse({
+          ...req.body,
+          createdBy: req.user.id
+        });
+        
+        const template = await storage.createReportTemplate(templateData);
+        
+        res.status(201).json({
+          success: true,
+          message: "Report template created successfully",
+          data: template
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to create report template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.put("/api/reports/templates/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin"]),
+    formsRateLimiter,
+    auditLog("UPDATE", "report_template"),
+    async (req, res) => {
+      try {
+        const updates = insertReportTemplateSchema.partial().parse({
+          ...req.body,
+          updatedBy: req.user.id
+        });
+        
+        const template = await storage.updateReportTemplate(req.params.id, updates);
+        
+        res.json({
+          success: true,
+          message: "Report template updated successfully",
+          data: template
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to update report template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.delete("/api/reports/templates/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin"]),
+    formsRateLimiter,
+    auditLog("DEACTIVATE", "report_template"),
+    async (req, res) => {
+      try {
+        const template = await storage.deactivateReportTemplate(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Report template deactivated successfully",
+          data: template
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to deactivate report template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report Generation
+  app.post("/api/reports/generate",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("GENERATE", "report"),
+    async (req, res) => {
+      try {
+        const { templateId, customDateRange, customFilters, format, priority } = req.body;
+        
+        const validationSchema = z.object({
+          templateId: z.string().uuid(),
+          customDateRange: z.object({
+            start: z.string(),
+            end: z.string()
+          }).optional(),
+          customFilters: z.any().optional(),
+          format: z.enum(['pdf', 'excel', 'powerpoint', 'html', 'json']).optional().default('pdf'),
+          priority: z.enum(['low', 'normal', 'high', 'urgent']).optional().default('normal')
+        });
+        
+        const validated = validationSchema.parse(req.body);
+        
+        const instance = await storage.generateReport(validated.templateId, {
+          customDateRange: validated.customDateRange,
+          customFilters: validated.customFilters,
+          format: validated.format,
+          priority: validated.priority,
+          requestedBy: req.user.id
+        });
+        
+        res.status(202).json({
+          success: true,
+          message: "Report generation initiated",
+          data: instance
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to generate report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report Generation Status
+  app.get("/api/reports/instances/:id/status",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const instance = await storage.getReportInstance(req.params.id);
+        
+        if (!instance) {
+          return res.status(404).json({
+            error: "Report instance not found"
+          });
+        }
+        
+        res.json({
+          success: true,
+          data: {
+            id: instance.id,
+            status: instance.status,
+            progress: instance.progress,
+            errorMessage: instance.errorMessage,
+            generatedAt: instance.generatedAt,
+            files: instance.files
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to get report status",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report Export
+  app.get("/api/reports/:id/export/:format",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const { id, format } = req.params;
+        
+        if (!['pdf', 'excel', 'powerpoint', 'html', 'json'].includes(format)) {
+          return res.status(400).json({
+            error: "Unsupported export format"
+          });
+        }
+        
+        const instance = await storage.getReportInstance(id);
+        
+        if (!instance) {
+          return res.status(404).json({
+            error: "Report not found"
+          });
+        }
+        
+        if (instance.status !== 'completed') {
+          return res.status(400).json({
+            error: "Report generation not completed",
+            status: instance.status
+          });
+        }
+        
+        const exportResult = await storage.exportReport(id, format as any);
+        
+        res.json({
+          success: true,
+          data: exportResult
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to export report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report Scheduling
+  app.get("/api/reports/schedules",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const { templateId, status } = req.query;
+        
+        const schedules = await storage.getReportSchedules(
+          templateId as string,
+          status as string
+        );
+        
+        res.json({
+          success: true,
+          data: schedules,
+          count: schedules.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report schedules",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.post("/api/reports/schedules",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("CREATE", "report_schedule"),
+    async (req, res) => {
+      try {
+        const scheduleData = insertReportScheduleSchema.parse({
+          ...req.body,
+          createdBy: req.user.id
+        });
+        
+        const schedule = await storage.createReportSchedule(scheduleData);
+        
+        res.status(201).json({
+          success: true,
+          message: "Report schedule created successfully",
+          data: schedule
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to create report schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.put("/api/reports/schedules/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("UPDATE", "report_schedule"),
+    async (req, res) => {
+      try {
+        const updates = insertReportScheduleSchema.partial().parse(req.body);
+        const schedule = await storage.updateReportSchedule(req.params.id, updates);
+        
+        res.json({
+          success: true,
+          message: "Report schedule updated successfully",
+          data: schedule
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to update report schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.post("/api/reports/schedules/:id/pause",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("PAUSE", "report_schedule"),
+    async (req, res) => {
+      try {
+        const schedule = await storage.pauseReportSchedule(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Report schedule paused successfully",
+          data: schedule
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to pause report schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.post("/api/reports/schedules/:id/resume",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("RESUME", "report_schedule"),
+    async (req, res) => {
+      try {
+        const schedule = await storage.resumeReportSchedule(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Report schedule resumed successfully",
+          data: schedule
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to resume report schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.delete("/api/reports/schedules/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin"]),
+    formsRateLimiter,
+    auditLog("DELETE", "report_schedule"),
+    async (req, res) => {
+      try {
+        await storage.deleteReportSchedule(req.params.id);
+        
+        res.json({
+          success: true,
+          message: "Report schedule deleted successfully"
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to delete report schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report History & Management
+  app.get("/api/reports/history",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const { templateId, limit } = req.query;
+        
+        // For non-admin users, only show their own reports
+        const userId = ['super-admin', 'org-admin'].includes(req.user.role.code) 
+          ? undefined 
+          : req.user.id;
+        
+        const reports = await storage.getReportHistory(
+          templateId as string,
+          userId,
+          limit ? parseInt(limit as string) : 50
+        );
+        
+        res.json({
+          success: true,
+          data: reports,
+          count: reports.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report history",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.get("/api/reports/:id",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const instance = await storage.getReportInstance(req.params.id);
+        
+        if (!instance) {
+          return res.status(404).json({
+            error: "Report not found"
+          });
+        }
+        
+        res.json({
+          success: true,
+          data: instance
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report Insights & Analytics
+  app.get("/api/reports/:id/insights",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const instance = await storage.getReportInstance(req.params.id);
+        
+        if (!instance) {
+          return res.status(404).json({
+            error: "Report not found"
+          });
+        }
+        
+        if (instance.status !== 'completed') {
+          return res.status(400).json({
+            error: "Report generation not completed",
+            status: instance.status
+          });
+        }
+        
+        res.json({
+          success: true,
+          data: {
+            aiInsights: instance.aiInsights,
+            content: instance.content,
+            metadata: instance.metadata
+          }
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report insights",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.get("/api/reports/metrics/overview",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const metrics = await storage.getReportMetrics();
+        
+        res.json({
+          success: true,
+          data: metrics
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report metrics",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Critical Alert System
+  app.get("/api/reports/alerts/critical",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const alerts = await storage.checkCriticalAlerts();
+        
+        res.json({
+          success: true,
+          data: alerts,
+          count: alerts.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to check critical alerts",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.post("/api/reports/alerts/trigger",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("TRIGGER", "critical_alert"),
+    async (req, res) => {
+      try {
+        const { alertData } = req.body;
+        
+        await storage.triggerCriticalAlert({
+          ...alertData,
+          triggeredBy: req.user.id,
+          triggeredAt: new Date()
+        });
+        
+        res.json({
+          success: true,
+          message: "Critical alert triggered successfully"
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to trigger critical alert",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Report Distribution Management  
+  app.get("/api/reports/:id/distribution",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    async (req, res) => {
+      try {
+        const distributions = await storage.getReportDistributions(req.params.id);
+        
+        res.json({
+          success: true,
+          data: distributions,
+          count: distributions.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch report distributions",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  app.post("/api/reports/:id/distribute",
+    authenticateToken,
+    authorize(["super-admin", "org-admin", "franchise-owner", "district-manager", "branch-manager"]),
+    formsRateLimiter,
+    auditLog("DISTRIBUTE", "report"),
+    async (req, res) => {
+      try {
+        const { distributionMethods } = req.body;
+        
+        const validationSchema = z.object({
+          distributionMethods: z.array(z.enum(['email', 'portal', 'api_webhook', 'file_system'])).min(1)
+        });
+        
+        const validated = validationSchema.parse({ distributionMethods });
+        
+        const distributions = await storage.distributeReport(
+          req.params.id,
+          validated.distributionMethods
+        );
+        
+        res.json({
+          success: true,
+          message: "Report distribution initiated",
+          data: distributions
+        });
+      } catch (error) {
+        res.status(400).json({
+          error: "Failed to distribute report",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // Template Recommendations
+  app.get("/api/reports/templates/recommendations",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const { context } = req.query;
+        const parsedContext = context ? JSON.parse(context as string) : {};
+        
+        const { getRecommendedTemplates } = await import('./reportTemplates');
+        const recommendations = getRecommendedTemplates(req.user.role.code, parsedContext);
+        
+        // Get full template details for recommendations
+        const templateDetails = await Promise.all(
+          recommendations.map(code => storage.getReportTemplateByCode(code))
+        );
+        
+        const validTemplates = templateDetails.filter(t => t !== undefined);
+        
+        res.json({
+          success: true,
+          data: validTemplates,
+          count: validTemplates.length
+        });
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to get template recommendations",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // =================== AUTOMATED REPORT EMAIL DELIVERY SYSTEM ===================
+
+  /**
+   * Send report via email immediately
+   */
+  app.post("/api/reports/email/send",
+    authenticateToken,
+    authorize(['send_reports', 'manage_reports']),
+    formsRateLimiter,
+    auditLog("EMAIL", "send_report"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const { reportInstanceId, recipientEmail, recipientName, recipientRole, reportType, includeAttachments } = req.body;
+
+        // Validate required fields
+        if (!reportInstanceId || !recipientEmail || !recipientName || !recipientRole) {
+          return res.status(400).json({
+            error: "Missing required fields",
+            required: ["reportInstanceId", "recipientEmail", "recipientName", "recipientRole"]
+          });
+        }
+
+        // Get report instance to extract data
+        const reportInstance = await storage.getReportInstanceById(reportInstanceId);
+        if (!reportInstance) {
+          return res.status(404).json({ error: "Report instance not found" });
+        }
+
+        // Prepare report email data
+        const reportEmailData = {
+          reportInstanceId,
+          reportType: reportType || 'executive_summary',
+          reportTitle: reportInstance.name,
+          recipientEmail,
+          recipientName,
+          recipientRole,
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          reportData: {
+            executiveSummary: reportInstance.content?.executiveSummary || '',
+            keyMetrics: reportInstance.content?.satisfactionMetrics ? [
+              { name: 'Overall Satisfaction', value: reportInstance.content.satisfactionMetrics.overallScore, trend: 'stable' },
+              { name: 'NPS Score', value: reportInstance.content.satisfactionMetrics.npsScore, trend: 'up' },
+              { name: 'Response Rate', value: `${reportInstance.content.satisfactionMetrics.responseRate}%`, trend: 'stable' }
+            ] : [],
+            insights: reportInstance.content?.keyFindings || [],
+            recommendations: reportInstance.content?.recommendations || [],
+            alerts: reportInstance.content?.alerts || []
+          }
+        };
+
+        // Send email using EmailService
+        const result = await emailService.sendReportEmail(reportEmailData);
+
+        if (result.success) {
+          res.json({
+            success: true,
+            messageId: result.messageId,
+            deliveryId: result.deliveryId,
+            message: "Report email sent successfully"
+          });
+        } else {
+          res.status(500).json({
+            error: "Failed to send report email",
+            details: result.error
+          });
+        }
+      } catch (error) {
+        console.error('Report email send error:', error);
+        res.status(500).json({
+          error: "Failed to send report email",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Send batch emails to distribution list
+   */
+  app.post("/api/reports/email/distribute",
+    authenticateToken,
+    authorize(['send_reports', 'manage_reports']),
+    formsRateLimiter,
+    auditLog("EMAIL", "distribute_report"),
+    async (req, res) => {
+      try {
+        const { reportInstanceId, distributionListId, scheduleId } = req.body;
+
+        if (!reportInstanceId || !distributionListId) {
+          return res.status(400).json({
+            error: "Missing required fields",
+            required: ["reportInstanceId", "distributionListId"]
+          });
+        }
+
+        // Send batch emails
+        const result = await emailService.sendBatchReportEmails(
+          reportInstanceId,
+          distributionListId,
+          scheduleId
+        );
+
+        res.json({
+          success: result.success,
+          totalSent: result.totalSent,
+          totalFailed: result.totalFailed,
+          deliveryIds: result.deliveryIds,
+          errors: result.errors,
+          message: `Successfully sent ${result.totalSent} emails, ${result.totalFailed} failed`
+        });
+      } catch (error) {
+        console.error('Batch email distribution error:', error);
+        res.status(500).json({
+          error: "Failed to distribute report emails",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get email templates
+   */
+  app.get("/api/reports/email/templates",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const { type, targetAudience, category } = req.query;
+        
+        const templates = await storage.getReportEmailTemplates({
+          type: parseQueryString(type),
+          targetAudience: parseQueryString(targetAudience),
+          category: parseQueryString(category)
+        });
+
+        res.json({
+          success: true,
+          data: templates,
+          count: templates.length
+        });
+      } catch (error) {
+        console.error('Email templates fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch email templates",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Create email template
+   */
+  app.post("/api/reports/email/templates",
+    authenticateToken,
+    authorize(['manage_templates', 'admin_access']),
+    formsRateLimiter,
+    auditLog("EMAIL", "create_template"),
+    async (req, res) => {
+      try {
+        const { name, type, subject, htmlBody, textBody, variables, targetAudience, reportCategory } = req.body;
+
+        if (!name || !type || !subject || !htmlBody || !targetAudience) {
+          return res.status(400).json({
+            error: "Missing required fields",
+            required: ["name", "type", "subject", "htmlBody", "targetAudience"]
+          });
+        }
+
+        const templateData = {
+          templateId: nanoid(),
+          name,
+          type,
+          subject,
+          htmlBody,
+          textBody,
+          variables: variables || [],
+          targetAudience,
+          reportCategory: reportCategory || 'general'
+        };
+
+        const result = await emailService.createReportEmailTemplate(templateData);
+
+        if (result.success) {
+          res.json({
+            success: true,
+            templateId: result.templateId,
+            message: "Email template created successfully"
+          });
+        } else {
+          res.status(500).json({
+            error: "Failed to create email template",
+            details: result.error
+          });
+        }
+      } catch (error) {
+        console.error('Email template creation error:', error);
+        res.status(500).json({
+          error: "Failed to create email template",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get email delivery history
+   */
+  app.get("/api/reports/email/history",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const { reportType, status, startDate, endDate, limit = 50, offset = 0 } = req.query;
+
+        const history = await storage.getEmailDeliveryHistory({
+          userId: user.id,
+          roleCode: user.role.code,
+          franchiseId: user.franchiseId,
+          reportType: parseQueryString(reportType),
+          status: parseQueryString(status),
+          startDate: parseQueryString(startDate),
+          endDate: parseQueryString(endDate),
+          limit: parseQueryNumber(limit) || 50,
+          offset: parseQueryNumber(offset) || 0
+        });
+
+        res.json({
+          success: true,
+          data: history.deliveries,
+          total: history.total,
+          limit: parseQueryNumber(limit) || 50,
+          offset: parseQueryNumber(offset) || 0
+        });
+      } catch (error) {
+        console.error('Email history fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch email history",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get email delivery status
+   */
+  app.get("/api/reports/email/status/:deliveryId",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const { deliveryId } = req.params;
+        
+        const delivery = await storage.getEmailDeliveryById(deliveryId);
+        if (!delivery) {
+          return res.status(404).json({ error: "Email delivery not found" });
+        }
+
+        // Get tracking information
+        const tracking = await storage.getEmailTrackingByDeliveryId(deliveryId);
+
+        res.json({
+          success: true,
+          delivery: {
+            id: delivery.id,
+            status: delivery.status,
+            sentAt: delivery.sentAt,
+            deliveredAt: delivery.deliveredAt,
+            failedAt: delivery.failedAt,
+            retryCount: delivery.retryCount,
+            errorMessage: delivery.errorMessage,
+            recipientEmail: delivery.recipientEmail,
+            subject: delivery.subject
+          },
+          tracking: tracking.map(t => ({
+            type: t.trackingType,
+            timestamp: t.timestamp,
+            data: t.trackingData
+          }))
+        });
+      } catch (error) {
+        console.error('Email status fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch email status",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Track email opens (pixel tracking)
+   */
+  app.get("/api/reports/email/track/open/:trackingId",
+    async (req, res) => {
+      try {
+        const { trackingId } = req.params;
+        
+        // Find delivery by tracking ID in metadata
+        const delivery = await storage.getEmailDeliveryByTrackingId(trackingId);
+        if (delivery) {
+          await emailService.trackEmailEngagement({
+            deliveryId: delivery.id,
+            trackingType: 'open',
+            trackingData: {
+              userAgent: req.headers['user-agent'],
+              ipAddress: req.ip || req.connection.remoteAddress,
+              timestamp: new Date().toISOString()
+            }
+          });
+        }
+
+        // Return 1x1 transparent pixel
+        const pixel = Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+          'base64'
+        );
+        
+        res.writeHead(200, {
+          'Content-Type': 'image/png',
+          'Content-Length': pixel.length,
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        });
+        res.end(pixel);
+      } catch (error) {
+        console.error('Email tracking error:', error);
+        // Still return pixel even on error
+        const pixel = Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+          'base64'
+        );
+        res.writeHead(200, {
+          'Content-Type': 'image/png',
+          'Content-Length': pixel.length
+        });
+        res.end(pixel);
+      }
+    }
+  );
+
+  // =================== DISTRIBUTION LIST MANAGEMENT ===================
+
+  /**
+   * Create distribution list
+   */
+  app.post("/api/reports/email/distribution-lists",
+    authenticateToken,
+    authorize(['manage_reports', 'admin_access']),
+    formsRateLimiter,
+    auditLog("EMAIL", "create_distribution_list"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const { 
+          name, 
+          description, 
+          reportType, 
+          targetRoles, 
+          geographicScope, 
+          organizationId, 
+          franchiseId, 
+          districtId, 
+          branchId, 
+          emailAddresses 
+        } = req.body;
+
+        if (!name || !reportType || !targetRoles || !geographicScope) {
+          return res.status(400).json({
+            error: "Missing required fields",
+            required: ["name", "reportType", "targetRoles", "geographicScope"]
+          });
+        }
+
+        const listData = {
+          name,
+          description,
+          reportType,
+          targetRoles: Array.isArray(targetRoles) ? targetRoles : [targetRoles],
+          geographicScope,
+          organizationId: organizationId || user.franchiseId,
+          franchiseId: franchiseId || user.franchiseId,
+          districtId: districtId || user.districtId,
+          branchId: branchId || user.branchId,
+          emailAddresses: emailAddresses || []
+        };
+
+        const result = await emailService.createDistributionList(listData, user.id);
+
+        if (result.success) {
+          res.json({
+            success: true,
+            listId: result.listId,
+            message: "Distribution list created successfully"
+          });
+        } else {
+          res.status(500).json({
+            error: "Failed to create distribution list",
+            details: result.error
+          });
+        }
+      } catch (error) {
+        console.error('Distribution list creation error:', error);
+        res.status(500).json({
+          error: "Failed to create distribution list",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get distribution lists
+   */
+  app.get("/api/reports/email/distribution-lists",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const { reportType, geographicScope } = req.query;
+
+        const distributionLists = await storage.getDistributionLists({
+          userId: user.id,
+          roleCode: user.role.code,
+          franchiseId: user.franchiseId,
+          reportType: parseQueryString(reportType),
+          geographicScope: parseQueryString(geographicScope)
+        });
+
+        res.json({
+          success: true,
+          data: distributionLists,
+          count: distributionLists.length
+        });
+      } catch (error) {
+        console.error('Distribution lists fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch distribution lists",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get recipients for a distribution list
+   */
+  app.get("/api/reports/email/recipients/:listId",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const { listId } = req.params;
+        
+        const recipients = await storage.getDistributionListRecipients(listId);
+
+        res.json({
+          success: true,
+          data: recipients,
+          count: recipients.length
+        });
+      } catch (error) {
+        console.error('Recipients fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch recipients",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Update recipient preferences
+   */
+  app.put("/api/reports/email/recipients/:recipientId",
+    authenticateToken,
+    formsRateLimiter,
+    auditLog("EMAIL", "update_recipient_preferences"),
+    async (req, res) => {
+      try {
+        const { recipientId } = req.params;
+        const { emailPreferences, unsubscribed, reportTypes } = req.body;
+
+        const result = await storage.updateRecipientPreferences(recipientId, {
+          emailPreferences,
+          unsubscribed: unsubscribed || false,
+          reportTypes: reportTypes || []
+        });
+
+        if (result) {
+          res.json({
+            success: true,
+            message: "Recipient preferences updated successfully"
+          });
+        } else {
+          res.status(404).json({
+            error: "Recipient not found"
+          });
+        }
+      } catch (error) {
+        console.error('Recipient update error:', error);
+        res.status(500).json({
+          error: "Failed to update recipient preferences",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get email analytics
+   */
+  app.get("/api/reports/email/analytics",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const { timeRange = '30d', reportType } = req.query;
+
+        const analytics = await storage.getEmailAnalytics({
+          userId: user.id,
+          roleCode: user.role.code,
+          franchiseId: user.franchiseId,
+          timeRange: parseQueryString(timeRange) || '30d',
+          reportType: parseQueryString(reportType)
+        });
+
+        res.json({
+          success: true,
+          data: analytics
+        });
+      } catch (error) {
+        console.error('Email analytics fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch email analytics",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  // =================== EMAIL SCHEDULING SYSTEM ===================
+
+  /**
+   * Schedule automated email reports
+   */
+  app.post("/api/reports/schedule/email",
+    authenticateToken,
+    authorize(['manage_reports', 'admin_access']),
+    formsRateLimiter,
+    auditLog("EMAIL", "create_email_schedule"),
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const {
+          name,
+          reportType,
+          reportTemplateId,
+          emailTemplateId,
+          distributionListId,
+          frequency,
+          cronExpression,
+          timezone,
+          filterCriteria,
+          deliveryOptions
+        } = req.body;
+
+        if (!name || !reportType || !reportTemplateId || !emailTemplateId || !distributionListId || !frequency) {
+          return res.status(400).json({
+            error: "Missing required fields",
+            required: ["name", "reportType", "reportTemplateId", "emailTemplateId", "distributionListId", "frequency"]
+          });
+        }
+
+        const scheduleData = {
+          name,
+          reportType,
+          reportTemplateId,
+          emailTemplateId,
+          distributionListId,
+          frequency,
+          cronExpression,
+          timezone: timezone || 'UTC',
+          filterCriteria,
+          deliveryOptions: deliveryOptions || {
+            sendAtBusinessHours: true,
+            retryAttempts: 3,
+            attachReport: true,
+            embedCharts: true,
+            includeExecutiveSummary: true
+          }
+        };
+
+        const result = await emailService.scheduleReportEmail(scheduleData, user.id);
+
+        if (result.success) {
+          res.json({
+            success: true,
+            scheduleId: result.scheduleId,
+            message: "Email schedule created successfully"
+          });
+        } else {
+          res.status(500).json({
+            error: "Failed to create email schedule",
+            details: result.error
+          });
+        }
+      } catch (error) {
+        console.error('Email schedule creation error:', error);
+        res.status(500).json({
+          error: "Failed to create email schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Get scheduled email reports
+   */
+  app.get("/api/reports/schedule/email",
+    authenticateToken,
+    async (req, res) => {
+      try {
+        const user = req.user;
+        const { status, reportType } = req.query;
+
+        const schedules = await storage.getEmailSchedules({
+          userId: user.id,
+          roleCode: user.role.code,
+          franchiseId: user.franchiseId,
+          status: parseQueryString(status),
+          reportType: parseQueryString(reportType)
+        });
+
+        res.json({
+          success: true,
+          data: schedules,
+          count: schedules.length
+        });
+      } catch (error) {
+        console.error('Email schedules fetch error:', error);
+        res.status(500).json({
+          error: "Failed to fetch email schedules",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Update email schedule
+   */
+  app.put("/api/reports/schedule/email/:scheduleId",
+    authenticateToken,
+    authorize(['manage_reports', 'admin_access']),
+    formsRateLimiter,
+    auditLog("EMAIL", "update_email_schedule"),
+    async (req, res) => {
+      try {
+        const { scheduleId } = req.params;
+        const user = req.user;
+        const updateData = req.body;
+
+        const result = await storage.updateEmailSchedule(scheduleId, {
+          ...updateData,
+          updatedBy: user.id
+        });
+
+        if (result) {
+          res.json({
+            success: true,
+            message: "Email schedule updated successfully"
+          });
+        } else {
+          res.status(404).json({
+            error: "Email schedule not found"
+          });
+        }
+      } catch (error) {
+        console.error('Email schedule update error:', error);
+        res.status(500).json({
+          error: "Failed to update email schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Delete email schedule
+   */
+  app.delete("/api/reports/schedule/email/:scheduleId",
+    authenticateToken,
+    authorize(['manage_reports', 'admin_access']),
+    auditLog("EMAIL", "delete_email_schedule"),
+    async (req, res) => {
+      try {
+        const { scheduleId } = req.params;
+
+        const result = await storage.deleteEmailSchedule(scheduleId);
+
+        if (result) {
+          res.json({
+            success: true,
+            message: "Email schedule deleted successfully"
+          });
+        } else {
+          res.status(404).json({
+            error: "Email schedule not found"
+          });
+        }
+      } catch (error) {
+        console.error('Email schedule deletion error:', error);
+        res.status(500).json({
+          error: "Failed to delete email schedule",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Unsubscribe from email reports
+   */
+  app.get("/api/reports/unsubscribe",
+    async (req, res) => {
+      try {
+        const { token, email } = req.query;
+
+        if (!token && !email) {
+          return res.status(400).json({
+            error: "Missing unsubscribe token or email"
+          });
+        }
+
+        const result = await storage.unsubscribeFromEmails({
+          token: parseQueryString(token),
+          email: parseQueryString(email)
+        });
+
+        if (result.success) {
+          res.json({
+            success: true,
+            message: "Successfully unsubscribed from email reports"
+          });
+        } else {
+          res.status(400).json({
+            error: "Invalid unsubscribe request",
+            details: result.error
+          });
+        }
+      } catch (error) {
+        console.error('Unsubscribe error:', error);
+        res.status(500).json({
+          error: "Failed to process unsubscribe request",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
+
+  /**
+   * Test email template
+   */
+  app.post("/api/reports/email/templates/:templateId/test",
+    authenticateToken,
+    authorize(['manage_templates', 'admin_access']),
+    formsRateLimiter,
+    async (req, res) => {
+      try {
+        const { templateId } = req.params;
+        const { testEmail, sampleData } = req.body;
+        const user = req.user;
+
+        if (!testEmail) {
+          return res.status(400).json({
+            error: "Test email address is required"
+          });
+        }
+
+        // Get template
+        const template = await storage.getReportEmailTemplateById(templateId);
+        if (!template) {
+          return res.status(404).json({ error: "Email template not found" });
+        }
+
+        // Prepare test report data
+        const testReportData = sampleData || {
+          reportInstanceId: 'test-instance',
+          reportType: template.type,
+          reportTitle: `Test Report - ${template.name}`,
+          recipientEmail: testEmail,
+          recipientName: user.name,
+          recipientRole: user.role.code,
+          organizationId: user.franchiseId,
+          franchiseId: user.franchiseId,
+          reportData: {
+            executiveSummary: 'This is a test executive summary for email template testing.',
+            keyMetrics: [
+              { name: 'Test Metric 1', value: '85%', trend: 'up' },
+              { name: 'Test Metric 2', value: '92', trend: 'stable' },
+              { name: 'Test Metric 3', value: '4.6', trend: 'up' }
+            ],
+            insights: [
+              'Test insight: Email template rendering correctly',
+              'Test insight: Styling and formatting working as expected'
+            ],
+            recommendations: [
+              'Review template design for final approval',
+              'Test with different email clients for compatibility'
+            ],
+            alerts: [
+              { type: 'info', message: 'This is a test email template' }
+            ]
+          }
+        };
+
+        // Send test email
+        const result = await emailService.sendReportEmail(testReportData);
+
+        if (result.success) {
+          res.json({
+            success: true,
+            messageId: result.messageId,
+            message: `Test email sent successfully to ${testEmail}`
+          });
+        } else {
+          res.status(500).json({
+            error: "Failed to send test email",
+            details: result.error
+          });
+        }
+      } catch (error) {
+        console.error('Test email error:', error);
+        res.status(500).json({
+          error: "Failed to send test email",
+          details: getErrorMessage(error)
+        });
+      }
+    }
+  );
 
   const httpServer = createServer(app);
   return httpServer;

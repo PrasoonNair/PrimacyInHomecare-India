@@ -469,6 +469,17 @@ export async function initializeDatabase() {
 
     await db.insert(enquiries).values(enquiriesData);
 
+    // Initialize Report Templates
+    console.log("Initializing predefined report templates...");
+    try {
+      const { initializeReportTemplates } = await import('./reportTemplates');
+      await initializeReportTemplates();
+      console.log("Report templates initialized successfully");
+    } catch (error) {
+      console.error("Report template initialization failed:", error);
+      // Continue with initialization even if report templates fail
+    }
+
     console.log("Database initialization completed successfully");
     return { 
       success: true, 
