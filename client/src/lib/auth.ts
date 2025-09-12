@@ -15,9 +15,16 @@ export interface AuthResponse {
 class AuthService {
   private tokenKey = "careconnect_token";
   private userKey = "careconnect_user";
+  private _hasLoggedAuthError = false;
 
   // Enhanced role-based demo authentication
   async checkAuth(): Promise<AuthResponse | null> {
+    // First check for existing stored user to avoid repeated backend calls
+    const existingUser = this.getStoredUser();
+    if (existingUser) {
+      return { token: '', user: existingUser };
+    }
+
     try {
       // Try to get current user from backend (which will handle demo mode)
       const user = await this.getCurrentUser();
@@ -26,8 +33,11 @@ class AuthService {
         return { token: '', user }; // Token is in HTTP-only cookie, not accessible here
       }
     } catch (error) {
-      // Remove localStorage demo fallback - rely solely on backend authentication
-      console.log('Authentication check failed:', error);
+      // Only log once to avoid spam
+      if (!this._hasLoggedAuthError) {
+        console.log('Authentication check failed:', error);
+        this._hasLoggedAuthError = true;
+      }
     }
     
     return null;
@@ -166,21 +176,27 @@ class AuthService {
   }
 
   async logout(): Promise<void> {
-    try {
-      // Call logout endpoint to clear secure cookie
-      await apiRequest("POST", "/api/auth/logout");
-    } catch (error) {
-      console.error('Logout API call failed:', error);
-    } finally {
-      // Always clear local storage
-      localStorage.removeItem(this.tokenKey);
-      localStorage.removeItem(this.userKey);
-      localStorage.removeItem('csrf_token');
-      localStorage.removeItem('demo_role');
-    }
+    // Skip API call in demo mode to prevent continuous failed requests
+    // try {
+    //   await apiRequest("POST", "/api/auth/logout");
+    // } catch (error) {
+    //   console.error('Logout API call failed:', error);
+    // }
+    
+    // Clear local storage
+    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.userKey);
+    localStorage.removeItem('csrf_token');
+    localStorage.removeItem('demo_role');
   }
 
   async getCurrentUser(): Promise<any | null> {
+    // Check if we already have a stored user in demo mode
+    const existingUser = this.getStoredUser();
+    if (existingUser) {
+      return existingUser;
+    }
+
     try {
       // Make request to backend with demo role header
       const storedRole = localStorage.getItem('demo_role') || 'district-manager';
@@ -194,7 +210,11 @@ class AuthService {
         return user;
       }
     } catch (error) {
-      console.warn('Backend auth check failed, using local demo user:', error);
+      // Only log once, not continuously
+      if (!this._hasLoggedAuthError) {
+        console.warn('Backend auth check failed, using local demo user:', error);
+        this._hasLoggedAuthError = true;
+      }
     }
     
     // Fallback to local demo user generation

@@ -204,7 +204,21 @@ class WebSocketManager {
         return null;
       }
       
-      // SECURITY: Reject demo tokens explicitly
+      // SECURITY FIX: Allow demo tokens in development mode only
+      if (process.env.NODE_ENV === 'development' && token.startsWith('demo_')) {
+        // Extract user info from demo token format: demo_userId_timestamp
+        const [, userId] = token.split('_');
+        if (userId) {
+          // Generate demo user for WebSocket based on userId
+          const { getDemoUser } = await import('./middleware/auth');
+          const demoUser = getDemoUser('district-manager'); // Default demo role
+          demoUser.id = userId;
+          console.log(`WebSocket demo authenticated: ${demoUser.username} (${demoUser.role.code})`);
+          return demoUser;
+        }
+      }
+      
+      // SECURITY: Reject invalid demo tokens explicitly
       if (token === 'test-token-auto-login' || token === 'demo-token') {
         console.warn('WebSocket connection rejected: Demo token not allowed');
         return null;

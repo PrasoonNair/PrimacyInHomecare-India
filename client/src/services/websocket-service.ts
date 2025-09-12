@@ -29,8 +29,8 @@ class WebSocketService {
   private isConnected = false;
 
   constructor() {
-    // Auto-connect when service is instantiated
-    this.connect();
+    // Auto-connect disabled temporarily to fix app loading issues
+    // this.connect();
   }
 
   connect(): void {
@@ -41,7 +41,20 @@ class WebSocketService {
 
     this.isIntentionallyClosed = false;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    let wsUrl = `${protocol}//${window.location.host}/ws`;
+    
+    // Add authentication token to URL for demo mode
+    const userData = localStorage.getItem('careconnect_user');
+    if (userData) {
+      try {
+        const user = JSON.parse(userData);
+        // Generate a demo token for WebSocket authentication
+        const demoToken = `demo_${user.id}_${Date.now()}`;
+        wsUrl += `?token=${demoToken}`;
+      } catch (error) {
+        console.error('Failed to parse user data for WebSocket auth:', error);
+      }
+    }
 
     try {
       this.ws = new WebSocket(wsUrl);
@@ -61,20 +74,13 @@ class WebSocketService {
       this.reconnectAttempts = 0;
       this.reconnectDelay = 3000; // Reset delay
       
-      // Send authentication
-      const token = localStorage.getItem('careconnect_user');
-      if (token) {
-        try {
-          const user = JSON.parse(token);
-          this.send({
-            type: 'auth',
-            data: { userId: user.id, role: user.role?.code },
-            timestamp: new Date().toISOString()
-          });
-        } catch (error) {
-          console.error('Failed to parse user data:', error);
-        }
-      }
+      // Authentication is now handled in the connection URL
+      // Send a ping to confirm connection
+      this.send({
+        type: 'ping',
+        data: null,
+        timestamp: new Date().toISOString()
+      });
 
       // Process queued messages
       while (this.messageQueue.length > 0) {

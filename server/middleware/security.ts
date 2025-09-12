@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import helmet from 'helmet';
 import cors from 'cors';
 import crypto from 'crypto';
@@ -145,8 +145,8 @@ export const loginRateLimiter = rateLimit({
     if (userIdentifier) {
       return `login_${userIdentifier}`; // Per-user rate limiting for login attempts
     }
-    // Fallback to IP for anonymous attempts
-    return `login_ip_${req.ip}`;
+    // Fallback to IP for anonymous attempts with proper IPv6 handling
+    return `login_ip_${ipKeyGenerator()(req)}`;
   },
   // Enhanced success criteria for healthcare workflows
   skip: (req: Request) => {
@@ -204,8 +204,8 @@ export const authRateLimiter = rateLimit({
     if (user && user.id) {
       return `auth_${user.id}`; // Per-user authentication rate limiting
     }
-    // Fallback to IP for unauthenticated requests
-    return `auth_ip_${req.ip}`;
+    // Fallback to IP for unauthenticated requests with proper IPv6 handling
+    return `auth_ip_${ipKeyGenerator()(req)}`;
   },
   skip: (req: Request) => {
     // Skip rate limiting in development mode
@@ -230,7 +230,8 @@ export const formsRateLimiter = rateLimit({
     if (user && user.id) {
       return `forms_${user.id}`; // Per-user form rate limiting
     }
-    return `forms_ip_${req.ip}`;
+    // Proper IPv6 handling
+    return `forms_ip_${ipKeyGenerator()(req)}`;
   },
   skip: (req: Request) => {
     // Skip rate limiting in development mode
@@ -255,7 +256,8 @@ export const sensitiveDataRateLimiter = rateLimit({
     if (user && user.id) {
       return `sensitive_${user.id}`; // Per-user sensitive data rate limiting
     }
-    return `sensitive_ip_${req.ip}`;
+    // Proper IPv6 handling
+    return `sensitive_ip_${ipKeyGenerator()(req)}`;
   },
   skip: (req: Request) => {
     // Skip rate limiting in development mode

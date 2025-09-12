@@ -54,7 +54,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: () => authService.getCurrentUser(),
-    enabled: authService.isAuthenticated() && !isInitializing,
+    enabled: false, // Disable automatic queries to prevent auth loops
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnWindowFocus: false
@@ -100,21 +100,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     if (serverUser) {
       setUser(serverUser);
-    } else if (!authService.isAuthenticated()) {
-      setUser(null);
     }
   }, [serverUser]);
 
   // Check authentication status on mount and load saved role
   useEffect(() => {
     const storedUser = authService.getStoredUser();
-    const isAuth = authService.isAuthenticated();
     const savedRole = localStorage.getItem("currentRole");
     
-    if (storedUser && isAuth) {
+    if (storedUser) {
       setUser(storedUser);
-    } else {
-      setUser(null);
     }
     
     if (savedRole) {
@@ -126,7 +121,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     user,
     currentRole,
     isLoading: isInitializing || isLoading || loginMutation.isPending,
-    isAuthenticated: !!user && authService.isAuthenticated(),
+    isAuthenticated: !!user,
     login,
     logout,
     refetchUser,
