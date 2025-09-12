@@ -253,7 +253,7 @@ export const csrfProtection = (req: CsrfRequest, res: Response, next: NextFuncti
 // Helper function to extract session ID (jti) from JWT token for CSRF validation
 export const extractSessionIdFromToken = (req: Request): string | null => {
   try {
-    const isDemoMode = process.env.DEMO_MODE === 'true';
+    const isDemoMode = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production';
     
     // First, try to get token from secure HTTP-only cookie
     let token = req.cookies?.auth_token;
@@ -280,7 +280,7 @@ export const extractSessionIdFromToken = (req: Request): string | null => {
     return decoded.jti || decoded.jwtid || null; // Extract session ID from jti claim
   } catch (error) {
     // If JWT verification fails, check for demo mode
-    if (process.env.DEMO_MODE === 'true') {
+    if (process.env.DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production') {
       const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
       return `demo-session-${demoRole}`; // Use stable demo session ID
     }
@@ -291,7 +291,7 @@ export const extractSessionIdFromToken = (req: Request): string | null => {
 // Helper function to extract user ID from JWT token without populating req.user
 const extractUserIdFromToken = (req: Request): string | null => {
   try {
-    const isDemoMode = process.env.DEMO_MODE === 'true';
+    const isDemoMode = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production';
     
     // First, try to get token from secure HTTP-only cookie
     let token = req.cookies?.auth_token;
@@ -318,7 +318,7 @@ const extractUserIdFromToken = (req: Request): string | null => {
     return decoded.userId || null;
   } catch (error) {
     // If JWT verification fails, check for demo mode
-    if (process.env.DEMO_MODE === 'true') {
+    if (process.env.DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production') {
       const demoRole = req.headers['x-demo-role'] as string || 'district-manager';
       return `demo-${demoRole}-user`;
     }

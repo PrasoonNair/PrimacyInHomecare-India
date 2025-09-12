@@ -13364,20 +13364,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ================================
 
   // ===== Survey Template Management =====
+  console.log('[ROUTES] Registering survey template endpoints...');
   
   // Create survey template
   app.post("/api/surveys/templates",
     authenticateToken,
     authorize(["manage_clients", "VIEW_ANALYTICS"]),
     formsRateLimiter,
+    // Note: CSRF protection is handled globally by globalCSRFProtection middleware
     auditLog("CREATE", "survey_template"),
     async (req, res) => {
       try {
+        console.log('[SURVEY] Creating survey template:', JSON.stringify(req.body, null, 2));
         const validatedData = insertSurveyTemplateSchema.parse(req.body);
+        console.log('[SURVEY] Validated data:', JSON.stringify(validatedData, null, 2));
+        
         const template = await storage.createSurveyTemplate({
           ...validatedData,
           createdBy: req.user.id
         });
+        
+        console.log('[SURVEY] Created template:', JSON.stringify(template, null, 2));
         
         res.status(201).json({
           success: true,
@@ -13385,6 +13392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           data: template
         });
       } catch (error) {
+        console.error('[SURVEY] Failed to create survey template:', error);
         res.status(400).json({
           error: "Failed to create survey template",
           details: getErrorMessage(error)

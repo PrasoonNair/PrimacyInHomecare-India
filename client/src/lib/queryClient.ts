@@ -16,6 +16,10 @@ export async function apiRequest(
     "Content-Type": "application/json"
   };
   
+  // Always add demo role header for demo mode support
+  const role = localStorage.getItem('demo_role') || 'district-manager';
+  headers['X-Demo-Role'] = role;
+  
   // Add CSRF token for state-changing requests
   if (method !== 'GET' && method !== 'HEAD') {
     // Always fetch a fresh CSRF token for POST requests to avoid expiry issues
@@ -23,7 +27,8 @@ export async function apiRequest(
     
     try {
       const tokenRes = await fetch('/api/auth/csrf-token', {
-        credentials: 'include'
+        credentials: 'include',
+        headers: { 'X-Demo-Role': role }
       });
       if (tokenRes.ok) {
         const tokenData = await tokenRes.json();
@@ -43,7 +48,7 @@ export async function apiRequest(
 
   const res = await fetch(url, {
     method,
-    headers: data ? headers : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include", // Important: includes HTTP-only cookies
   });

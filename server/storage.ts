@@ -44,6 +44,7 @@ import {
   type ReportTemplate, type InsertReportTemplate, type ReportSchedule, type InsertReportSchedule,
   type ReportInstance, type InsertReportInstance, type ReportDistribution, type InsertReportDistribution
 } from "@shared/schema";
+import { nanoid } from "nanoid";
 import { db } from "./db";
 import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "drizzle-orm";
 import bcrypt from "bcrypt";
@@ -4601,12 +4602,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createSurveyTemplate(template: InsertSurveyTemplate & { createdBy: string }): Promise<SurveyTemplate> {
-    const result = await db.insert(surveyTemplates).values({
+    console.log('[STORAGE] Creating survey template with data:', JSON.stringify(template, null, 2));
+    const templateData = {
       ...template,
-      id: nanoid(),
+      // Don't set id - let PostgreSQL generate UUID with gen_random_uuid()
       createdAt: new Date(),
       updatedAt: new Date()
-    }).returning();
+    };
+    console.log('[STORAGE] Final template data for insert:', JSON.stringify(templateData, null, 2));
+    
+    const result = await db.insert(surveyTemplates).values(templateData).returning();
+    console.log('[STORAGE] Insert result:', JSON.stringify(result, null, 2));
     return result[0];
   }
 
