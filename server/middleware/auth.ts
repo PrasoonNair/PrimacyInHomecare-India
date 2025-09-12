@@ -67,6 +67,7 @@ export const ROLES = {
       'MANAGE_STAFF',
       'review_care_plans',
       'view_district_analytics',
+      'VIEW_ANALYTICS',  // Added for business intelligence dashboard access
       'manage_clients',
       'view_assigned_clients',
       'view_family_member_data',

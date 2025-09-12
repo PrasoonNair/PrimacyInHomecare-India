@@ -12443,6 +12443,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Utilization analytics endpoint
+  app.get("/api/analytics/utilization", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
+    try {
+      const utilizationData = {
+        overallUtilization: 87.5,
+        staffUtilization: 82.3,
+        serviceUtilization: 91.2,
+        equipmentUtilization: 76.8,
+        timeBasedUtilization: {
+          morning: 95.2,
+          afternoon: 89.1,
+          evening: 78.4,
+          night: 62.7
+        },
+        departmentUtilization: [
+          { department: "Nursing", utilization: 92.5 },
+          { department: "Physiotherapy", utilization: 78.2 },
+          { department: "Home Care", utilization: 86.9 },
+          { department: "Specialized Care", utilization: 71.4 }
+        ],
+        trends: [
+          { month: "Oct", utilization: 84.2 },
+          { month: "Nov", utilization: 85.7 },
+          { month: "Dec", utilization: 87.5 }
+        ]
+      };
+      res.json(utilizationData);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch utilization analytics" });
+    }
+  });
+
   // Alias endpoints for consistency
   app.get("/api/analytics/clients", authenticateToken, authorize(['VIEW_ANALYTICS']), async (req, res) => {
     try {

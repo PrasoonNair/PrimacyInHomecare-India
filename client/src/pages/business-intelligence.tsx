@@ -307,22 +307,22 @@ export default function BusinessIntelligence() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-32">
+          <Select value={selectedPeriod} onValueChange={setSelectedPeriod} data-testid="select-time-period">
+            <SelectTrigger className="w-32" data-testid="trigger-time-period">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="week">This Week</SelectItem>
-              <SelectItem value="month">This Month</SelectItem>
-              <SelectItem value="quarter">This Quarter</SelectItem>
-              <SelectItem value="year">This Year</SelectItem>
+              <SelectItem value="week" data-testid="option-week">This Week</SelectItem>
+              <SelectItem value="month" data-testid="option-month">This Month</SelectItem>
+              <SelectItem value="quarter" data-testid="option-quarter">This Quarter</SelectItem>
+              <SelectItem value="year" data-testid="option-year">This Year</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={exportDashboard}>
+          <Button variant="outline" onClick={exportDashboard} data-testid="button-export">
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button onClick={runAnalytics}>
+          <Button onClick={runAnalytics} data-testid="button-run-analytics">
             <Brain className="h-4 w-4 mr-2" />
             Run Analytics
           </Button>
@@ -330,55 +330,55 @@ export default function BusinessIntelligence() {
       </div>
 
       {/* Key Metrics Overview */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
+      <div className="grid gap-4 md:grid-cols-4" data-testid="metrics-overview">
+        <Card data-testid="card-total-revenue">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
             <IndianRupee className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{(keyMetrics.totalRevenue / 100000).toFixed(1)}L</div>
-            <div className="flex items-center text-xs text-green-500">
+            <div className="text-2xl font-bold" data-testid="text-total-revenue">₹{(keyMetrics.totalRevenue / 100000).toFixed(1)}L</div>
+            <div className="flex items-center text-xs text-green-500" data-testid="text-revenue-growth">
               <TrendingUp className="h-3 w-3 mr-1" />
               {keyMetrics.monthlyGrowth}% vs last month
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-testid="card-ltv-cac-ratio">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">LTV:CAC Ratio</CardTitle>
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(keyMetrics.ltv / keyMetrics.avgCAC).toFixed(1)}x</div>
+            <div className="text-2xl font-bold" data-testid="text-ltv-cac-ratio">{(keyMetrics.ltv / keyMetrics.avgCAC).toFixed(1)}x</div>
             <p className="text-xs text-muted-foreground">
               Healthy ratio (Target: {'>'}3x)
             </p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-testid="card-nps">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Net Promoter Score</CardTitle>
             <Trophy className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{keyMetrics.nps}</div>
+            <div className="text-2xl font-bold" data-testid="text-nps-score">{keyMetrics.nps}</div>
             <p className="text-xs text-muted-foreground">
               Excellent ({'>'}70)
             </p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-testid="card-churn-rate">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Churn Rate</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{keyMetrics.churnRate}%</div>
-            <div className="flex items-center text-xs text-green-500">
+            <div className="text-2xl font-bold" data-testid="text-churn-rate">{keyMetrics.churnRate}%</div>
+            <div className="flex items-center text-xs text-green-500" data-testid="text-churn-improvement">
               <TrendingDown className="h-3 w-3 mr-1" />
               Improved from 6.8%
             </div>
@@ -387,10 +387,10 @@ export default function BusinessIntelligence() {
       </div>
 
       {/* AI Insights Alert */}
-      <Alert>
+      <Alert data-testid="alert-ai-insights">
         <Brain className="h-4 w-4" />
-        <AlertTitle>AI-Powered Insights Available</AlertTitle>
-        <AlertDescription>
+        <AlertTitle data-testid="title-ai-insights">AI-Powered Insights Available</AlertTitle>
+        <AlertDescription data-testid="desc-ai-insights">
           4 new insights detected: 1 expansion opportunity in Pune, 1 risk alert for Chennai staffing, 
           and 2 service optimization recommendations. Review in the Insights tab.
         </AlertDescription>
