@@ -50,6 +50,7 @@ import { eq, and, or, gte, lte, desc, asc, sql, inArray, like, count } from "dri
 import bcrypt from "bcrypt";
 import crypto from 'crypto'; // SECURITY FIX: Add crypto import for ESM compatibility
 import type { UserWithHierarchy } from "./middleware/auth"; // Import for demo user generation
+import { DEMO_UUIDS } from "./demo-constants"; // Import proper UUIDs for database compatibility
 
 export interface IStorage {
   // User Management
@@ -1001,67 +1002,67 @@ export class DatabaseStorage implements IStorage {
       case 'super-admin':
         return { 
           ...baseUser, 
-          organizationId: 'org-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1,
           fullName: 'System Administrator'
         } as UserWithHierarchy;
       case 'org-admin':
         return { 
           ...baseUser, 
-          organizationId: 'org-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1,
           fullName: 'Organization Administrator'
         } as UserWithHierarchy;
       case 'franchise-owner':
         return { 
           ...baseUser, 
-          organizationId: 'org-1', 
-          franchiseId: 'franchise-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+          franchiseId: DEMO_UUIDS.FRANCHISE_1,
           fullName: 'Franchise Owner - Mumbai Region'
         } as UserWithHierarchy;
       case 'district-manager':
         return { 
           ...baseUser, 
-          organizationId: 'org-1', 
-          franchiseId: 'franchise-1', 
-          districtId: 'district-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+          franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+          districtId: DEMO_UUIDS.DISTRICT_1,
           fullName: 'District Manager - Mumbai Central'
         } as UserWithHierarchy;
       case 'branch-manager':
         return { 
           ...baseUser, 
-          organizationId: 'org-1', 
-          franchiseId: 'franchise-1', 
-          districtId: 'district-1', 
-          branchId: 'branch-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+          franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+          districtId: DEMO_UUIDS.DISTRICT_1, 
+          branchId: DEMO_UUIDS.BRANCH_1,
           fullName: 'Branch Manager - Bandra Branch'
         } as UserWithHierarchy;
       case 'care-coordinator':
         return { 
           ...baseUser, 
-          organizationId: 'org-1', 
-          franchiseId: 'franchise-1', 
-          districtId: 'district-1', 
-          branchId: 'branch-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+          franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+          districtId: DEMO_UUIDS.DISTRICT_1, 
+          branchId: DEMO_UUIDS.BRANCH_1,
           fullName: 'Care Coordinator - Bandra Team'
         } as UserWithHierarchy;
       case 'caregiver':
         return { 
           ...baseUser, 
-          organizationId: 'org-1', 
-          franchiseId: 'franchise-1', 
-          districtId: 'district-1', 
-          branchId: 'branch-1',
-          staffId: 'staff-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+          franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+          districtId: DEMO_UUIDS.DISTRICT_1, 
+          branchId: DEMO_UUIDS.BRANCH_1,
+          staffId: DEMO_UUIDS.STAFF_CAREGIVER_1,
           fullName: 'Senior Caregiver - Priya Sharma'
         } as UserWithHierarchy;
       case 'family-member':
         return { 
           ...baseUser, 
-          organizationId: 'org-1', 
-          franchiseId: 'franchise-1', 
-          districtId: 'district-1', 
-          branchId: 'branch-1',
-          clientId: 'client-1',
-          familyMemberId: 'family-1',
+          organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+          franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+          districtId: DEMO_UUIDS.DISTRICT_1, 
+          branchId: DEMO_UUIDS.BRANCH_1,
+          clientId: DEMO_UUIDS.CLIENT_1,
+          familyMemberId: 'family-member-1',
           fullName: 'Family Member - Raj Patel'
         } as UserWithHierarchy;
       default:
@@ -6533,10 +6534,10 @@ export class DatabaseStorage implements IStorage {
         .select({ count: count() })
         .from(staff)
         .innerJoin(users, eq(staff.userId, users.id))
-        .leftJoin(branches, eq(staff.branchId, branches.id))
+        .leftJoin(branches, eq(users.branchId, branches.id)) // Fix: branchId is in users table
         .leftJoin(districts, eq(branches.districtId, districts.id))
         .where(and(
-          eq(staff.status, "active"),
+          eq(staff.isAvailable, true), // Fix: use existing is_available column
           eq(users.isActive, true),
           eq(districts.franchiseId, franchiseId)
         ));
@@ -6582,9 +6583,9 @@ export class DatabaseStorage implements IStorage {
         .select({ count: count() })
         .from(staff)
         .innerJoin(users, eq(staff.userId, users.id))
-        .leftJoin(branches, eq(staff.branchId, branches.id))
+        .leftJoin(branches, eq(users.branchId, branches.id))
         .where(and(
-          eq(staff.status, "active"),
+          eq(staff.isAvailable, true), // Fix: use existing is_available column
           eq(users.isActive, true),
           eq(branches.districtId, districtId)
         ));
@@ -6630,9 +6631,9 @@ export class DatabaseStorage implements IStorage {
         .from(staff)
         .innerJoin(users, eq(staff.userId, users.id))
         .where(and(
-          eq(staff.status, "active"),
+          eq(staff.isAvailable, true), // Fix: use existing is_available column
           eq(users.isActive, true),
-          eq(staff.branchId, branchId)
+          eq(users.branchId, branchId) // Fix: branchId is in users table, not staff table
         ));
       return result.count;
     } catch (error) {

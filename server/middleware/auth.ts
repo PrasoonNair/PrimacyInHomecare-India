@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { storage } from '../storage';
+import { DEMO_UUIDS } from '../demo-constants';
 
 // Lazy validation and caching of JWT_SECRET
 let _cachedJwtSecret: string | null = null;
@@ -281,20 +282,19 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
 };
 
 // Demo user generator - ONLY when demo mode is explicitly enabled
-// Generate consistent UUIDs for demo users based on role code
+// Uses proper UUIDs from demo-constants.ts to ensure database compatibility
 function generateDemoUUID(roleCode: string): string {
-  // Use a simple hash-like approach to generate consistent UUIDs for demo users
   const roleToUUID: { [key: string]: string } = {
-    'super-admin': '550e8400-e29b-41d4-a716-446655440001',
-    'org-admin': '550e8400-e29b-41d4-a716-446655440002',
-    'franchise-owner': '550e8400-e29b-41d4-a716-446655440003',
-    'district-manager': '550e8400-e29b-41d4-a716-446655440004',
-    'branch-manager': '550e8400-e29b-41d4-a716-446655440005',
-    'care-coordinator': '550e8400-e29b-41d4-a716-446655440006',
-    'caregiver': '550e8400-e29b-41d4-a716-446655440007',
-    'family-member': '550e8400-e29b-41d4-a716-446655440008'
+    'super-admin': DEMO_UUIDS.USER_SUPER_ADMIN,
+    'org-admin': DEMO_UUIDS.USER_ORG_ADMIN,
+    'franchise-owner': DEMO_UUIDS.USER_FRANCHISE_OWNER,
+    'district-manager': DEMO_UUIDS.USER_DISTRICT_MANAGER,
+    'branch-manager': DEMO_UUIDS.USER_BRANCH_MANAGER,
+    'care-coordinator': DEMO_UUIDS.USER_CARE_COORDINATOR,
+    'caregiver': DEMO_UUIDS.USER_CAREGIVER,
+    'family-member': DEMO_UUIDS.USER_FAMILY_MEMBER
   };
-  return roleToUUID[roleCode] || roleToUUID['district-manager'];
+  return roleToUUID[roleCode] || DEMO_UUIDS.USER_DISTRICT_MANAGER;
 }
 
 export function getDemoUser(roleCode: string): UserWithHierarchy {
@@ -305,7 +305,7 @@ export function getDemoUser(roleCode: string): UserWithHierarchy {
   const roleConfig = Object.values(ROLES).find(r => r.code === roleCode) || ROLES.DISTRICT_MANAGER;
   
   const baseUser = {
-    id: `demo-${roleCode}-user`, // Use consistent demo user ID format for getUserWithRole compatibility
+    id: generateDemoUUID(roleCode), // Use proper UUID format for database compatibility
     username: `${roleCode}@demo.com`,
     fullName: `Demo ${roleConfig.code.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} User`,
     email: `${roleCode}@demo.com`,
@@ -330,67 +330,67 @@ export function getDemoUser(roleCode: string): UserWithHierarchy {
     case 'super-admin':
       return { 
         ...baseUser, 
-        organizationId: 'org-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1,
         fullName: 'System Administrator'
       };
     case 'org-admin':
       return { 
         ...baseUser, 
-        organizationId: 'org-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1,
         fullName: 'Organization Administrator'
       };
     case 'franchise-owner':
       return { 
         ...baseUser, 
-        organizationId: 'org-1', 
-        franchiseId: 'franchise-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+        franchiseId: DEMO_UUIDS.FRANCHISE_1,
         fullName: 'Franchise Owner - Mumbai Region'
       };
     case 'district-manager':
       return { 
         ...baseUser, 
-        organizationId: 'org-1', 
-        franchiseId: 'franchise-1', 
-        districtId: 'district-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+        franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+        districtId: DEMO_UUIDS.DISTRICT_1,
         fullName: 'District Manager - Mumbai Central'
       };
     case 'branch-manager':
       return { 
         ...baseUser, 
-        organizationId: 'org-1', 
-        franchiseId: 'franchise-1', 
-        districtId: 'district-1', 
-        branchId: 'branch-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+        franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+        districtId: DEMO_UUIDS.DISTRICT_1, 
+        branchId: DEMO_UUIDS.BRANCH_1,
         fullName: 'Branch Manager - Bandra Branch'
       };
     case 'care-coordinator':
       return { 
         ...baseUser, 
-        organizationId: 'org-1', 
-        franchiseId: 'franchise-1', 
-        districtId: 'district-1', 
-        branchId: 'branch-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+        franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+        districtId: DEMO_UUIDS.DISTRICT_1, 
+        branchId: DEMO_UUIDS.BRANCH_1,
         fullName: 'Care Coordinator - Bandra Team'
       };
     case 'caregiver':
       return { 
         ...baseUser, 
-        organizationId: 'org-1', 
-        franchiseId: 'franchise-1', 
-        districtId: 'district-1', 
-        branchId: 'branch-1',
-        staffId: 'staff-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+        franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+        districtId: DEMO_UUIDS.DISTRICT_1, 
+        branchId: DEMO_UUIDS.BRANCH_1,
+        staffId: DEMO_UUIDS.STAFF_CAREGIVER_1,
         fullName: 'Senior Caregiver - Priya Sharma'
       };
     case 'family-member':
       return { 
         ...baseUser, 
-        organizationId: 'org-1', 
-        franchiseId: 'franchise-1', 
-        districtId: 'district-1', 
-        branchId: 'branch-1',
-        clientId: 'client-1',
-        familyMemberId: 'family-1',
+        organizationId: DEMO_UUIDS.ORGANIZATION_1, 
+        franchiseId: DEMO_UUIDS.FRANCHISE_1, 
+        districtId: DEMO_UUIDS.DISTRICT_1, 
+        branchId: DEMO_UUIDS.BRANCH_1,
+        clientId: DEMO_UUIDS.CLIENT_1,
+        familyMemberId: 'family-member-1',
         fullName: 'Family Member - Raj Patel'
       };
     default:
