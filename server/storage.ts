@@ -939,9 +939,26 @@ export class DatabaseStorage implements IStorage {
     // SECURITY FIX: Implement demo user generation for authentication testing
     // In production this would be: SELECT u.*, r.* FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?
     
-    // Check if this is a demo user ID and extract role from it
+    // Check if this is a demo user ID (old format) and extract role from it
     if (id.startsWith('demo-') && id.endsWith('-user')) {
       const roleCode = id.replace('demo-', '').replace('-user', '');
+      return this.generateDemoUserWithRole(roleCode);
+    }
+    
+    // CRITICAL FIX: Check if this is a demo UUID from JWT tokens
+    const demoUUIDToRole: { [key: string]: string } = {
+      [DEMO_UUIDS.USER_SUPER_ADMIN]: 'super-admin',
+      [DEMO_UUIDS.USER_ORG_ADMIN]: 'org-admin',
+      [DEMO_UUIDS.USER_FRANCHISE_OWNER]: 'franchise-owner',
+      [DEMO_UUIDS.USER_DISTRICT_MANAGER]: 'district-manager',
+      [DEMO_UUIDS.USER_BRANCH_MANAGER]: 'branch-manager',
+      [DEMO_UUIDS.USER_CARE_COORDINATOR]: 'care-coordinator',
+      [DEMO_UUIDS.USER_CAREGIVER]: 'caregiver',
+      [DEMO_UUIDS.USER_FAMILY_MEMBER]: 'family-member'
+    };
+    
+    if (demoUUIDToRole[id]) {
+      const roleCode = demoUUIDToRole[id];
       return this.generateDemoUserWithRole(roleCode);
     }
     
@@ -975,8 +992,20 @@ export class DatabaseStorage implements IStorage {
 
   // Helper function to generate demo users with role hierarchy for authentication testing
   private generateDemoUserWithRole(roleCode: string): UserWithHierarchy {
+    // Map role codes to proper UUIDs
+    const roleToUUID: { [key: string]: string } = {
+      'super-admin': DEMO_UUIDS.USER_SUPER_ADMIN,
+      'org-admin': DEMO_UUIDS.USER_ORG_ADMIN,
+      'franchise-owner': DEMO_UUIDS.USER_FRANCHISE_OWNER,
+      'district-manager': DEMO_UUIDS.USER_DISTRICT_MANAGER,
+      'branch-manager': DEMO_UUIDS.USER_BRANCH_MANAGER,
+      'care-coordinator': DEMO_UUIDS.USER_CARE_COORDINATOR,
+      'caregiver': DEMO_UUIDS.USER_CAREGIVER,
+      'family-member': DEMO_UUIDS.USER_FAMILY_MEMBER
+    };
+
     const baseUser = {
-      id: `demo-${roleCode}-user`,
+      id: roleToUUID[roleCode] || DEMO_UUIDS.USER_DISTRICT_MANAGER,
       username: `${roleCode}@demo.com`,
       fullName: `Demo ${roleCode.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} User`,
       email: `${roleCode}@demo.com`,

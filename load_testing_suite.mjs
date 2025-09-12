@@ -17,6 +17,13 @@ const LOAD_TEST_CONFIG = {
   ]
 };
 
+// Authentication session storage
+let authSession = {
+  cookie: null,
+  csrfToken: null,
+  authenticated: false
+};
+
 // Test results container
 let loadTestResults = {
   testSuite: 'Production Load Testing Suite',
@@ -48,20 +55,88 @@ function addResult(testName, status, details, metrics = null) {
   if (details) console.log(`   ${details}`);
 }
 
-async function makeRequest(method, endpoint, headers = {}) {
+// Perform authentication to get cookies and CSRF token
+async function authenticate() {
+  console.log('🔐 Authenticating for load testing...');
+  
+  const loginData = {
+    username: 'test',
+    password: 'test', 
+    role: 'district-manager'
+  };
+
+  try {
+    const response = await fetch(`${BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'LoadTest/1.0'
+      },
+      body: JSON.stringify(loginData),
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Login failed: ${response.status} ${response.statusText}`);
+    }
+
+    // Extract cookies from Set-Cookie header
+    const setCookieHeader = response.headers.get('set-cookie');
+    if (setCookieHeader) {
+      // Parse auth_token cookie
+      const authTokenMatch = setCookieHeader.match(/auth_token=([^;]+)/);
+      if (authTokenMatch) {
+        authSession.cookie = `auth_token=${authTokenMatch[1]}`;
+      }
+    }
+
+    const loginResponse = await response.json();
+    authSession.csrfToken = loginResponse.csrfToken;
+    authSession.authenticated = true;
+
+    console.log('✅ Authentication successful');
+    console.log(`   Cookie: ${authSession.cookie ? 'SET' : 'MISSING'}`);
+    console.log(`   CSRF Token: ${authSession.csrfToken ? 'SET' : 'MISSING'}`);
+    
+    return true;
+  } catch (error) {
+    console.error('❌ Authentication failed:', error.message);
+    return false;
+  }
+}
+
+async function makeRequest(method, endpoint, headers = {}, body = null) {
   const url = endpoint.startsWith('http') ? endpoint : `${BASE_URL}${endpoint}`;
   const startTime = performance.now();
   
   try {
+    // Build authenticated headers
+    const requestHeaders = {
+      'Content-Type': 'application/json',
+      'User-Agent': 'LoadTest/1.0',
+      'X-Demo-Role': 'district-manager',
+      ...headers
+    };
+
+    // Add CSRF token for state-changing requests or if available
+    if (authSession.csrfToken && (method !== 'GET' || endpoint.includes('dashboard') || endpoint.includes('forms') || endpoint.includes('clients'))) {
+      requestHeaders['X-CSRF-Token'] = authSession.csrfToken;
+    }
+
+    // Add cookie if authenticated
+    if (authSession.cookie) {
+      requestHeaders['Cookie'] = authSession.cookie;
+    }
+
     const options = {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'LoadTest/1.0',
-        'Authorization': 'Bearer test-token',
-        ...headers
-      }
+      headers: requestHeaders,
+      credentials: 'include'
     };
+
+    if (body) {
+      options.body = typeof body === 'string' ? body : JSON.stringify(body);
+    }
 
     const response = await fetch(url, options);
     const endTime = performance.now();
@@ -201,15 +276,17 @@ async function testFormWorkflowLoad() {
     const startTime = performance.now();
     
     try {
-      // Step 1: Submit form
-      const formSubmit = await makeRequest('POST', '/api/forms/enquiry/submit', {
-        'X-Demo-Role': 'district-manager'
+      // Step 1: Submit form (using authenticated request)
+      const formSubmit = await makeRequest('POST', '/api/forms/enquiry/submit', {}, {
+        name: `Test Enquiry ${i}`,
+        email: `test${i}@example.com`,
+        message: 'Load testing form submission'
       });
       
       // Step 2: Check workflow trigger (simulate)
       const workflowCheck = await makeRequest('GET', '/api/workflows');
       
-      // Step 3: Check task creation (simulate)
+      // Step 3: Check task creation (simulate) 
       const taskCheck = await makeRequest('GET', '/api/tasks');
       
       const endTime = performance.now();
@@ -273,7 +350,6 @@ async function testConcurrentUserSessions() {
       for (let action = 0; action < actionsPerUser; action++) {
         const endpoint = userActions[action % userActions.length];
         const result = await makeRequest(endpoint.method, endpoint.path, {
-          'X-Demo-Role': 'district-manager',
           'X-User-Session': `user-${user}`
         });
         userResults.push(result);
@@ -304,13 +380,31 @@ async function testConcurrentUserSessions() {
 
 async function runLoadTests() {
   try {
-    // Test individual endpoint load
+    // Step 1: Authenticate first
+    console.log('🔑 Step 1: Authentication');
+    const authSuccess = await authenticate();
+    if (!authSuccess) {
+      throw new Error('Authentication failed - cannot proceed with load testing');
+    }
+
+    // Step 2: Verify authentication works 
+    console.log('\n🧪 Step 2: Verifying Authentication');
+    const testAuth = await makeRequest('GET', '/api/auth/me');
+    if (!testAuth.ok) {
+      throw new Error(`Authentication verification failed: ${testAuth.status} - ${testAuth.error}`);
+    }
+    console.log('✅ Authentication verified successfully');
+
+    // Step 3: Test individual endpoint load
+    console.log('\n🚀 Step 3: Individual Endpoint Load Testing');
     await testEndpointLoad();
     
-    // Test complex workflow load
+    // Step 4: Test complex workflow load
+    console.log('\n🔄 Step 4: Complex Workflow Load Testing');
     await testFormWorkflowLoad();
     
-    // Test concurrent user sessions
+    // Step 5: Test concurrent user sessions
+    console.log('\n👥 Step 5: Concurrent User Sessions Testing');
     await testConcurrentUserSessions();
     
     // Calculate summary
@@ -347,10 +441,17 @@ async function runLoadTests() {
     const success = summary.passRate >= 80 && loadTestResults.metrics.errorRate < 5;
     console.log(`\n🏁 Load Testing completed. Success: ${success}`);
     
+    if (success) {
+      console.log('🎉 All performance benchmarks met with proper authentication!');
+    } else {
+      console.log('⚠️  Some performance benchmarks not met - review results for optimization opportunities');
+    }
+    
     process.exit(success ? 0 : 1);
     
   } catch (error) {
     console.error('\n💥 Load testing failed:', error.message);
+    console.error('Stack trace:', error.stack);
     process.exit(1);
   }
 }

@@ -1,0 +1,659 @@
+{
+  "timestamp": "2025-09-12T10:05:09.123Z",
+  "testSuite": "Comprehensive Healthcare CMS Performance Testing",
+  "environment": "production-ready-assessment",
+  "config": {
+    "maxConcurrentUsers": 100,
+    "sustainedLoadDurationMs": 120000,
+    "stressTestDurationMs": 60000,
+    "memoryTestDurationMs": 180000,
+    "websocketConnections": 50,
+    "healthcareDatasetSize": 1000,
+    "maxResponseTimeMs": 200,
+    "targetSuccessRate": 95,
+    "maxMemoryGrowthMB": 100
+  },
+  "tests": {
+    "authentication": {
+      "loginSuccess": true,
+      "csrfTokenReceived": true,
+      "authCookieReceived": true,
+      "loginResponseTime": "measured"
+    },
+    "apiPerformance": {
+      "endpoints": {
+        "health-check": {
+          "samples": 10,
+          "averageTime": 8,
+          "minTime": 5,
+          "maxTime": 11,
+          "p95Time": 11,
+          "p99Time": 11,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            200
+          ],
+          "averageSize": 0,
+          "target": 50,
+          "category": "health",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "auth-status": {
+          "samples": 10,
+          "averageTime": 43,
+          "minTime": 25,
+          "maxTime": 125,
+          "p95Time": 125,
+          "p99Time": 125,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 100,
+          "category": "auth",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "dashboard-metrics": {
+          "samples": 10,
+          "averageTime": 26,
+          "minTime": 24,
+          "maxTime": 27,
+          "p95Time": 27,
+          "p99Time": 27,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 200,
+          "category": "dashboard",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "client-list": {
+          "samples": 10,
+          "averageTime": 27,
+          "minTime": 25,
+          "maxTime": 30,
+          "p95Time": 30,
+          "p99Time": 30,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 150,
+          "category": "healthcare",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "staff-management": {
+          "samples": 10,
+          "averageTime": 25,
+          "minTime": 25,
+          "maxTime": 26,
+          "p95Time": 26,
+          "p99Time": 26,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 150,
+          "category": "healthcare",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "forms-hub": {
+          "samples": 10,
+          "averageTime": 28,
+          "minTime": 25,
+          "maxTime": 37,
+          "p95Time": 37,
+          "p99Time": 37,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 100,
+          "category": "forms",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "revenue-analytics": {
+          "samples": 10,
+          "averageTime": 27,
+          "minTime": 25,
+          "maxTime": 35,
+          "p95Time": 35,
+          "p99Time": 35,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 500,
+          "category": "analytics",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "care-plans": {
+          "samples": 10,
+          "averageTime": 11,
+          "minTime": 7,
+          "maxTime": 17,
+          "p95Time": 17,
+          "p99Time": 17,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            200
+          ],
+          "averageSize": 0,
+          "target": 300,
+          "category": "healthcare",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "compliance-status": {
+          "samples": 10,
+          "averageTime": 26,
+          "minTime": 24,
+          "maxTime": 31,
+          "p95Time": 31,
+          "p99Time": 31,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 200,
+          "category": "compliance",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "survey-templates": {
+          "samples": 10,
+          "averageTime": 26,
+          "minTime": 25,
+          "maxTime": 31,
+          "p95Time": 31,
+          "p99Time": 31,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 200,
+          "category": "surveys",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        },
+        "survey-responses": {
+          "samples": 10,
+          "averageTime": 26,
+          "minTime": 25,
+          "maxTime": 28,
+          "p95Time": 28,
+          "p99Time": 28,
+          "successRate": 100,
+          "errors": 0,
+          "statusCodes": [
+            401
+          ],
+          "averageSize": 55,
+          "target": 250,
+          "category": "surveys",
+          "meetsTarget": true,
+          "healthcareCompliant": true
+        }
+      },
+      "concurrent": {
+        "5Users": {
+          "concurrency": 5,
+          "totalRequests": 5,
+          "successful": 1,
+          "failed": 4,
+          "successRate": 20,
+          "totalTime": 112,
+          "averageResponseTime": 71,
+          "healthcareCompliant": false
+        },
+        "10Users": {
+          "concurrency": 10,
+          "totalRequests": 10,
+          "successful": 2,
+          "failed": 8,
+          "successRate": 20,
+          "totalTime": 134,
+          "averageResponseTime": 75,
+          "healthcareCompliant": false
+        },
+        "25Users": {
+          "concurrency": 25,
+          "totalRequests": 25,
+          "successful": 5,
+          "failed": 20,
+          "successRate": 20,
+          "totalTime": 190,
+          "averageResponseTime": 75,
+          "healthcareCompliant": false
+        },
+        "50Users": {
+          "concurrency": 50,
+          "totalRequests": 50,
+          "successful": 10,
+          "failed": 40,
+          "successRate": 20,
+          "totalTime": 169,
+          "averageResponseTime": 81,
+          "healthcareCompliant": false
+        }
+      },
+      "summary": {
+        "totalEndpoints": 11,
+        "passingEndpoints": 11,
+        "passRate": 100,
+        "healthcareReady": true
+      }
+    },
+    "memoryUsage": {
+      "testDurationMs": 180000,
+      "totalRequests": 3128,
+      "initialMemoryMB": 12,
+      "finalMemoryMB": 12,
+      "memoryGrowthMB": 0,
+      "maxMemoryUsedMB": 28,
+      "snapshots": 31,
+      "memoryEfficient": true,
+      "noMemoryLeaks": true,
+      "healthcareStable": true,
+      "averageMemoryPerRequest": 0
+    },
+    "stabilityLoad": {
+      "sustainedLoad": {
+        "durationMs": 120000,
+        "totalBatches": 117,
+        "totalRequests": 351,
+        "totalSuccessful": 117,
+        "overallSuccessRate": 33.33333333333333,
+        "averageBatchTime": 29,
+        "memoryGrowth": 7,
+        "healthcareStable": false,
+        "sustainable": false
+      },
+      "concurrentUsers": {
+        "10Users": {
+          "userCount": 10,
+          "successful": 0,
+          "failed": 10,
+          "successRate": 0,
+          "totalTime": 2143,
+          "healthcareCapable": false
+        },
+        "25Users": {
+          "userCount": 25,
+          "successful": 0,
+          "failed": 25,
+          "successRate": 0,
+          "totalTime": 2168,
+          "healthcareCapable": false
+        },
+        "50Users": {
+          "userCount": 50,
+          "successful": 0,
+          "failed": 50,
+          "successRate": 0,
+          "totalTime": 2263,
+          "healthcareCapable": false
+        },
+        "75Users": {
+          "userCount": 75,
+          "successful": 0,
+          "failed": 75,
+          "successRate": 0,
+          "totalTime": 2341,
+          "healthcareCapable": false
+        }
+      },
+      "errorRecovery": {
+        "tests": [
+          {
+            "test": "rapid_requests",
+            "total": 100,
+            "successful": 100,
+            "successRate": 100,
+            "recovers": true
+          },
+          {
+            "test": "post_cooldown_recovery",
+            "recovered": true,
+            "responseTime": 5
+          }
+        ],
+        "overallRecovery": true,
+        "healthcareReliable": true
+      },
+      "connectionResilience": {
+        "totalTests": 30,
+        "successful": 30,
+        "failed": 0,
+        "successRate": 100,
+        "resilient": true,
+        "healthcareReliable": true
+      }
+    },
+    "healthcareWorkflows": {
+      "patientDataAccess": {
+        "steps": [
+          {
+            "step": "client_list",
+            "target": 200,
+            "actual": 25,
+            "meetsTarget": true,
+            "successRate": 100,
+            "healthcareCompliant": true
+          },
+          {
+            "step": "dashboard_metrics",
+            "target": 300,
+            "actual": 25,
+            "meetsTarget": true,
+            "successRate": 100,
+            "healthcareCompliant": true
+          },
+          {
+            "step": "forms_access",
+            "target": 150,
+            "actual": 24,
+            "meetsTarget": true,
+            "successRate": 100,
+            "healthcareCompliant": true
+          }
+        ],
+        "totalWorkflowTime": 1879,
+        "healthcareCompliant": true,
+        "averageStepTime": 25,
+        "indianHealthcareReady": true
+      },
+      "careplanProcessing": {
+        "steps": [
+          {
+            "step": "forms_templates",
+            "target": 200,
+            "actual": 24,
+            "meetsTarget": true,
+            "successRate": 100
+          },
+          {
+            "step": "client_data",
+            "target": 300,
+            "actual": 24,
+            "meetsTarget": true,
+            "successRate": 100
+          }
+        ],
+        "healthcareCompliant": true,
+        "averageProcessingTime": 24
+      },
+      "formProcessing": {
+        "totalTests": 10,
+        "successful": 0,
+        "successRate": 0,
+        "averageProcessingTime": 25,
+        "healthcareCompliant": false,
+        "tests": [
+          {
+            "iteration": 1,
+            "success": false,
+            "processingTime": 25,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 2,
+            "success": false,
+            "processingTime": 24,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 3,
+            "success": false,
+            "processingTime": 24,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 4,
+            "success": false,
+            "processingTime": 28,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 5,
+            "success": false,
+            "processingTime": 24,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 6,
+            "success": false,
+            "processingTime": 24,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 7,
+            "success": false,
+            "processingTime": 25,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 8,
+            "success": false,
+            "processingTime": 26,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 9,
+            "success": false,
+            "processingTime": 25,
+            "healthcareCompliant": false
+          },
+          {
+            "iteration": 10,
+            "success": false,
+            "processingTime": 24,
+            "healthcareCompliant": false
+          }
+        ]
+      },
+      "complianceReporting": {
+        "endpoints": [
+          {
+            "endpoint": "/api/forms",
+            "averageTime": 26,
+            "successRate": 100,
+            "compliant": true
+          },
+          {
+            "endpoint": "/api/clients",
+            "averageTime": 25,
+            "successRate": 100,
+            "compliant": true
+          }
+        ],
+        "overallCompliance": true,
+        "averageComplianceTime": 26
+      }
+    },
+    "networkPerformance": {},
+    "websocketPerformance": {
+      "connectionTest": {
+        "connected": true,
+        "connectionTime": 8,
+        "healthcareReady": true
+      },
+      "messageTest": {
+        "messagesSent": 50,
+        "messagesReceived": 0,
+        "messageSuccessRate": 0,
+        "averageMessageTime": 0,
+        "healthcareReady": false
+      },
+      "concurrentTest": {
+        "5Connections": {
+          "count": 5,
+          "successful": 5,
+          "failed": 0,
+          "successRate": 100,
+          "totalTime": 24,
+          "healthcareReady": true
+        },
+        "10Connections": {
+          "count": 10,
+          "successful": 10,
+          "failed": 0,
+          "successRate": 100,
+          "totalTime": 25,
+          "healthcareReady": true
+        },
+        "25Connections": {
+          "count": 25,
+          "successful": 25,
+          "failed": 0,
+          "successRate": 100,
+          "totalTime": 55,
+          "healthcareReady": true
+        }
+      }
+    },
+    "stressTesting": {
+      "maxConcurrentUsers": {
+        "maxConcurrentUsers": 100,
+        "testLimit": 100,
+        "healthcareCapable": true,
+        "indianMarketReady": true
+      },
+      "resourceExhaustion": {
+        "tests": [
+          {
+            "test": "memory_exhaustion",
+            "requests": 200,
+            "successful": 0,
+            "successRate": 0,
+            "memoryIncreaseMB": -1,
+            "recovers": true
+          },
+          {
+            "test": "connection_exhaustion",
+            "requests": 300,
+            "successful": 300,
+            "successRate": 100,
+            "recovers": true
+          }
+        ],
+        "overallRecovery": true,
+        "healthcareResilient": false
+      },
+      "breakingPoint": {
+        "tests": [
+          {
+            "load": 100,
+            "successful": 100,
+            "failed": 0,
+            "successRate": 100,
+            "totalTime": 581,
+            "rps": 172,
+            "breaks": false
+          },
+          {
+            "load": 200,
+            "successful": 200,
+            "failed": 0,
+            "successRate": 100,
+            "totalTime": 1140,
+            "rps": 175,
+            "breaks": false
+          },
+          {
+            "load": 500,
+            "successful": 500,
+            "failed": 0,
+            "successRate": 100,
+            "totalTime": 2639,
+            "rps": 189,
+            "breaks": false
+          },
+          {
+            "load": 1000,
+            "successful": 1000,
+            "failed": 0,
+            "successRate": 100,
+            "totalTime": 5159,
+            "rps": 194,
+            "breaks": false
+          }
+        ],
+        "breakingPoint": "Not found within test range",
+        "maxStableLoad": 1000,
+        "healthcareCapable": true,
+        "productionReady": true
+      },
+      "gracefulDegradation": {
+        "tests": [
+          {
+            "test": "mixed_load_degradation",
+            "normalRequests": 80,
+            "normalSuccessful": 80,
+            "graceful": true,
+            "degradationHandled": true
+          },
+          {
+            "test": "post_stress_recovery",
+            "recovered": true,
+            "responseTime": 9,
+            "graceful": true
+          }
+        ],
+        "gracefulDegradation": true,
+        "healthcareReliable": true
+      }
+    },
+    "resourceUtilization": {}
+  },
+  "metrics": {
+    "overallScore": 81,
+    "performanceGrade": "B",
+    "productionReady": false,
+    "indianMarketReady": false,
+    "scores": {
+      "api": 25,
+      "memory": 20,
+      "stability": 10,
+      "healthcare": 12,
+      "websocket": 7,
+      "stress": 7
+    },
+    "criticalIssues": [
+      {
+        "severity": "CRITICAL",
+        "category": "System Stability",
+        "issue": "System cannot sustain load",
+        "impact": "Service interruptions in healthcare operations"
+      }
+    ],
+    "recommendations": []
+  },
+  "executionTime": 467589
+}
