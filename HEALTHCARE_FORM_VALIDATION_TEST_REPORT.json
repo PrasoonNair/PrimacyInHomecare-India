@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-09-12T09:38:28.061Z",
+  "testType": "Healthcare Form Validation",
+  "baseUrl": "http://localhost:5000",
+  "totalTests": 11,
+  "passedTests": 10,
+  "successRate": 90.9090909090909,
+  "results": {
+    "formSchemaValidation": false,
+    "clientRegistrationValidation": true,
+    "carePlanValidation": true,
+    "assessmentValidation": true,
+    "incidentReportValidation": true,
+    "staffValidation": true,
+    "medicalDataValidation": true,
+    "complianceValidation": true,
+    "hipaaValidation": true,
+    "emergencyContactValidation": true,
+    "medicationValidation": false,
+    "scheduleValidation": true
+  },
+  "validationErrors": [],
+  "recommendations": [
+    "Implement comprehensive form schema validation with clear error messages"
+  ]
+}

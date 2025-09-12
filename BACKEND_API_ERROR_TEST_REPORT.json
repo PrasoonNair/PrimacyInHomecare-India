@@ -1,0 +1,167 @@
+{
+  "timestamp": "2025-09-12T09:36:10.012Z",
+  "testType": "Backend API Error Handling",
+  "baseUrl": "http://localhost:5000",
+  "totalTests": 11,
+  "passedTests": 10,
+  "successRate": 90.9090909090909,
+  "results": {
+    "endpointDiscovery": true,
+    "authenticationErrors": true,
+    "authorizationErrors": false,
+    "validationErrors": true,
+    "malformedRequestHandling": true,
+    "httpStatusCodes": false,
+    "errorMessageConsistency": true,
+    "rateLimitingErrors": true,
+    "inputSanitization": true,
+    "healthcareValidation": true,
+    "corsErrorHandling": true,
+    "csrfProtection": true
+  },
+  "discoveredEndpoints": [
+    {
+      "path": "/api",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/auth/login",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/auth/csrf-token",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/dashboard",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/dashboard/metrics",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/clients",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/staff",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/forms",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/care-plans",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/assessments",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/incidents",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/rosters",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/compliance",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/notifications",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/surveys",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    },
+    {
+      "path": "/api/reports",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 401
+    },
+    {
+      "path": "/api/init-demo-data",
+      "method": "GET",
+      "discovered": true,
+      "initialStatus": 200
+    }
+  ],
+  "errorResponses": [
+    {
+      "endpoint": "/api/clients",
+      "type": "validation",
+      "status": 403,
+      "error": {
+        "error": "CSRF token missing"
+      }
+    },
+    {
+      "endpoint": "/api/staff",
+      "type": "validation",
+      "status": 403,
+      "error": {
+        "error": "CSRF token missing"
+      }
+    },
+    {
+      "endpoint": "/api/forms",
+      "type": "validation",
+      "status": 403,
+      "error": {
+        "error": "CSRF token missing"
+      }
+    }
+  ],
+  "recommendations": [
+    "Standardize HTTP status codes across all endpoints for consistency"
+  ]
+}
