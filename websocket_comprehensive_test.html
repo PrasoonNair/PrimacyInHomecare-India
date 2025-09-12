@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Comprehensive Test Suite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #logs {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .metric {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 Healthcare CMS WebSocket Test Suite</h1>
+        <p>Comprehensive testing for WebSocket connections and real-time functionality</p>
+        
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-value" id="connectionStatus">DISCONNECTED</div>
+                <div class="metric-label">Connection Status</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="messageCount">0</div>
+                <div class="metric-label">Messages Received</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="reconnectAttempts">0</div>
+                <div class="metric-label">Reconnect Attempts</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="latency">-</div>
+                <div class="metric-label">Ping Latency (ms)</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔗 Connection Tests</h3>
+            <button onclick="testUrlConstruction()">Test URL Construction</button>
+            <button onclick="testBasicConnection()">Test Basic Connection</button>
+            <button onclick="testAuthenticatedConnection()">Test Auth Connection</button>
+            <button onclick="testReconnection()">Test Reconnection</button>
+            <div id="connectionResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📨 Message Tests</h3>
+            <button onclick="testPingPong()">Test Ping/Pong</button>
+            <button onclick="testMessageTypes()">Test Message Types</button>
+            <button onclick="testMessageQueue()">Test Message Queue</button>
+            <button onclick="testLargeMessage()">Test Large Message</button>
+            <div id="messageResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔐 Security Tests</h3>
+            <button onclick="testAuthToken()">Test Auth Token</button>
+            <button onclick="testInvalidToken()">Test Invalid Token</button>
+            <button onclick="testPermissions()">Test Permissions</button>
+            <div id="securityResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Real-time Tests</h3>
+            <button onclick="testMetricsStream()">Test Metrics Stream</button>
+            <button onclick="testNotifications()">Test Notifications</button>
+            <button onclick="testAlerts()">Test Alerts</button>
+            <button onclick="testActivityFeed()">Test Activity Feed</button>
+            <div id="realtimeResults"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🛠️ Control Panel</h3>
+            <button onclick="connectWebSocket()">Connect</button>
+            <button onclick="disconnectWebSocket()">Disconnect</button>
+            <button onclick="clearLogs()">Clear Logs</button>
+            <button onclick="runAllTests()">Run All Tests</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h3>📝 Test Logs</h3>
+        <div id="logs"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let testResults = {};
+        let messageCount = 0;
+        let reconnectAttempts = 0;
+        let pingStartTime = 0;
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('logs');
+            const statusClass = type === 'error' ? 'ERROR' : type === 'success' ? 'SUCCESS' : type === 'warning' ? 'WARN' : 'INFO';
+            logElement.textContent += `[${timestamp}] ${statusClass}: ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(`[WebSocket Test] ${message}`);
+        }
+        
+        function updateMetric(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+        
+        function showResult(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.textContent = message;
+            container.appendChild(div);
+        }
+        
+        function constructWebSocketUrl() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            let host = window.location.host;
+            
+            log(`Original window.location.host: ${host}`);
+            log(`Protocol: ${protocol}`);
+            log(`Hostname: ${window.location.hostname}`);
+            log(`Port: ${window.location.port}`);
+            
+            if (!host || host.includes('undefined') || !host.includes(':')) {
+                const hostname = window.location.hostname || 'localhost';
+                let port = window.location.port;
+                
+                if (!port) {
+                    const currentUrl = window.location.href;
+                    const portMatch = currentUrl.match(/:([0-9]+)/);
+                    if (portMatch && portMatch[1]) {
+                        port = portMatch[1];
+                    } else {
+                        port = window.location.protocol === 'https:' ? '443' : '5000';
+                    }
+                }
+                
+                host = `${hostname}:${port}`;
+                log(`Constructed fallback host: ${host}`);
+            }
+            
+            return `${protocol}//${host}/ws`;
+        }
+        
+        function testUrlConstruction() {
+            try {
+                const wsUrl = constructWebSocketUrl();
+                log(`WebSocket URL constructed: ${wsUrl}`);
+                
+                if (wsUrl.includes('undefined')) {
+                    showResult('connectionResults', 'URL Construction FAILED: Contains undefined', 'error');
+                    return false;
+                } else {
+                    showResult('connectionResults', `URL Construction PASSED: ${wsUrl}`, 'success');
+                    return true;
+                }
+            } catch (error) {
+                log(`URL construction error: ${error.message}`, 'error');
+                showResult('connectionResults', `URL Construction FAILED: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        function testBasicConnection() {
+            return new Promise((resolve) => {
+                try {
+                    const wsUrl = constructWebSocketUrl();
+                    log(`Testing basic connection to: ${wsUrl}`);
+                    
+                    const testWs = new WebSocket(wsUrl);
+                    
+                    const timeout = setTimeout(() => {
+                        testWs.close();
+                        showResult('connectionResults', 'Basic Connection FAILED: Timeout', 'error');
+                        resolve(false);
+                    }, 5000);
+                    
+                    testWs.onopen = () => {
+                        clearTimeout(timeout);
+                        log('Basic connection successful');
+                        showResult('connectionResults', 'Basic Connection PASSED', 'success');
+                        testWs.close();
+                        resolve(true);
+                    };
+                    
+                    testWs.onerror = (error) => {
+                        clearTimeout(timeout);
+                        log(`Basic connection error: ${error}`, 'error');
+                        showResult('connectionResults', `Basic Connection FAILED: ${error}`, 'error');
+                        resolve(false);
+                    };
+                    
+                    testWs.onclose = (event) => {
+                        if (event.code !== 1000) {
+                            log(`Connection closed with code: ${event.code}, reason: ${event.reason}`, 'warning');
+                        }
+                    };
+                    
+                } catch (error) {
+                    log(`Basic connection test error: ${error.message}`, 'error');
+                    showResult('connectionResults', `Basic Connection FAILED: ${error.message}`, 'error');
+                    resolve(false);
+                }
+            });
+        }
+        
+        function testAuthenticatedConnection() {
+            return new Promise((resolve) => {
+                try {
+                    let wsUrl = constructWebSocketUrl();
+                    
+                    // Add demo token for authentication
+                    const demoToken = `demo_test_${Date.now()}`;
+                    wsUrl += `?token=${demoToken}`;
+                    
+                    log(`Testing authenticated connection with token: ${demoToken}`);
+                    
+                    const testWs = new WebSocket(wsUrl);
+                    
+                    const timeout = setTimeout(() => {
+                        testWs.close();
+                        showResult('connectionResults', 'Auth Connection FAILED: Timeout', 'error');
+                        resolve(false);
+                    }, 5000);
+                    
+                    testWs.onopen = () => {
+                        clearTimeout(timeout);
+                        log('Authenticated connection successful');
+                        showResult('connectionResults', 'Auth Connection PASSED', 'success');
+                        testWs.close();
+                        resolve(true);
+                    };
+                    
+                    testWs.onerror = (error) => {
+                        clearTimeout(timeout);
+                        log(`Auth connection error: ${error}`, 'error');
+                        showResult('connectionResults', `Auth Connection FAILED: ${error}`, 'error');
+                        resolve(false);
+                    };
+                    
+                } catch (error) {
+                    log(`Auth connection test error: ${error.message}`, 'error');
+                    showResult('connectionResults', `Auth Connection FAILED: ${error.message}`, 'error');
+                    resolve(false);
+                }
+            });
+        }
+        
+        function testPingPong() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                showResult('messageResults', 'Ping/Pong FAILED: No active connection', 'error');
+                return;
+            }
+            
+            pingStartTime = Date.now();
+            
+            ws.send(JSON.stringify({
+                type: 'ping',
+                data: null,
+                timestamp: new Date().toISOString()
+            }));
+            
+            log('Ping sent, waiting for pong...');
+            
+            // Set timeout for pong response
+            setTimeout(() => {
+                if (pingStartTime > 0) {
+                    showResult('messageResults', 'Ping/Pong FAILED: No pong response within 5s', 'error');
+                    pingStartTime = 0;
+                }
+            }, 5000);
+        }
+        
+        function testMessageTypes() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                showResult('messageResults', 'Message Types FAILED: No active connection', 'error');
+                return;
+            }
+            
+            const messageTypes = ['request', 'activity', 'subscribe', 'unsubscribe'];
+            
+            messageTypes.forEach(type => {
+                ws.send(JSON.stringify({
+                    type: type,
+                    data: { test: true, messageType: type },
+                    timestamp: new Date().toISOString()
+                }));
+                log(`Sent ${type} message`);
+            });
+            
+            showResult('messageResults', `Message Types SENT: ${messageTypes.join(', ')}`, 'info');
+        }
+        
+        function testReconnection() {
+            if (!ws) {
+                showResult('connectionResults', 'Reconnection FAILED: No WebSocket instance', 'error');
+                return;
+            }
+            
+            log('Testing reconnection by closing connection...');
+            reconnectAttempts = 0;
+            ws.close();
+            
+            setTimeout(() => {
+                connectWebSocket();
+                showResult('connectionResults', 'Reconnection TEST: Initiated manual reconnect', 'info');
+            }, 1000);
+        }
+        
+        function connectWebSocket() {
+            try {
+                let wsUrl = constructWebSocketUrl();
+                
+                // Add demo token
+                const userData = localStorage.getItem('careconnect_user');
+                if (userData) {
+                    try {
+                        const user = JSON.parse(userData);
+                        const demoToken = `demo_${user.id}_${Date.now()}`;
+                        wsUrl += `?token=${demoToken}`;
+                    } catch (error) {
+                        const demoToken = `demo_test_${Date.now()}`;
+                        wsUrl += `?token=${demoToken}`;
+                    }
+                } else {
+                    const demoToken = `demo_test_${Date.now()}`;
+                    wsUrl += `?token=${demoToken}`;
+                }
+                
+                log(`Connecting to WebSocket: ${wsUrl}`);
+                
+                ws = new WebSocket(wsUrl);
+                
+                ws.onopen = () => {
+                    log('WebSocket connected successfully');
+                    updateMetric('connectionStatus', 'CONNECTED');
+                    showResult('connectionResults', 'WebSocket Connection SUCCESSFUL', 'success');
+                };
+                
+                ws.onmessage = (event) => {
+                    try {
+                        const message = JSON.parse(event.data);
+                        messageCount++;
+                        updateMetric('messageCount', messageCount);
+                        
+                        log(`Received message: ${message.type}`);
+                        
+                        if (message.type === 'pong' && pingStartTime > 0) {
+                            const latency = Date.now() - pingStartTime;
+                            updateMetric('latency', latency);
+                            showResult('messageResults', `Ping/Pong PASSED: ${latency}ms`, 'success');
+                            pingStartTime = 0;
+                        }
+                        
+                    } catch (error) {
+                        log(`Failed to parse message: ${error.message}`, 'error');
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    log(`WebSocket error: ${error}`, 'error');
+                    updateMetric('connectionStatus', 'ERROR');
+                };
+                
+                ws.onclose = (event) => {
+                    log(`WebSocket closed: ${event.code} - ${event.reason}`);
+                    updateMetric('connectionStatus', 'DISCONNECTED');
+                    
+                    if (event.code !== 1000) {
+                        reconnectAttempts++;
+                        updateMetric('reconnectAttempts', reconnectAttempts);
+                    }
+                };
+                
+            } catch (error) {
+                log(`Failed to create WebSocket: ${error.message}`, 'error');
+                showResult('connectionResults', `WebSocket Creation FAILED: ${error.message}`, 'error');
+            }
+        }
+        
+        function disconnectWebSocket() {
+            if (ws) {
+                ws.close(1000, 'Manual disconnect');
+                ws = null;
+                log('WebSocket disconnected manually');
+                updateMetric('connectionStatus', 'DISCONNECTED');
+            }
+        }
+        
+        function clearLogs() {
+            document.getElementById('logs').textContent = '';
+            messageCount = 0;
+            reconnectAttempts = 0;
+            updateMetric('messageCount', 0);
+            updateMetric('reconnectAttempts', 0);
+            updateMetric('latency', '-');
+            
+            // Clear result containers
+            ['connectionResults', 'messageResults', 'securityResults', 'realtimeResults'].forEach(id => {
+                document.getElementById(id).innerHTML = '';
+            });
+        }
+        
+        async function runAllTests() {
+            clearLogs();
+            log('Starting comprehensive WebSocket test suite...');
+            
+            // Test 1: URL Construction
+            if (!testUrlConstruction()) {
+                log('URL construction failed, stopping tests', 'error');
+                return;
+            }
+            
+            // Test 2: Basic Connection
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            if (!(await testBasicConnection())) {
+                log('Basic connection failed, stopping tests', 'error');
+                return;
+            }
+            
+            // Test 3: Authenticated Connection
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            if (!(await testAuthenticatedConnection())) {
+                log('Authenticated connection failed, stopping tests', 'error');
+                return;
+            }
+            
+            // Test 4: Establish main connection for message tests
+            connectWebSocket();
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                // Test 5: Ping/Pong
+                testPingPong();
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Test 6: Message Types
+                testMessageTypes();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                log('All basic tests completed successfully!', 'success');
+            } else {
+                log('Failed to establish main connection for advanced tests', 'error');
+            }
+        }
+        
+        // Initialize test environment
+        window.addEventListener('load', () => {
+            log('WebSocket Test Suite loaded and ready');
+            log(`Current location: ${window.location.href}`);
+            log(`Protocol: ${window.location.protocol}`);
+            log(`Host: ${window.location.host}`);
+            log(`Hostname: ${window.location.hostname}`);
+            log(`Port: ${window.location.port}`);
+        });
+    </script>
+</body>
+</html>

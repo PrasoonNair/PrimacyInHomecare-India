@@ -29,8 +29,8 @@ class WebSocketService {
   private isConnected = false;
 
   constructor() {
-    // Auto-connect disabled temporarily to fix app loading issues
-    // this.connect();
+    // Auto-connect re-enabled after fixing URL construction issues
+    this.connect();
   }
 
   connect(): void {
@@ -41,7 +41,35 @@ class WebSocketService {
 
     this.isIntentionallyClosed = false;
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    let wsUrl = `${protocol}//${window.location.host}/ws`;
+    
+    // FIXED: Properly construct WebSocket URL with fallback port handling
+    let host = window.location.host;
+    console.log('Original window.location.host:', host);
+    
+    if (!host || host.includes('undefined') || !host.includes(':')) {
+      // Fallback: construct host from hostname and port
+      const hostname = window.location.hostname || 'localhost';
+      let port = window.location.port;
+      
+      // If no port specified, use default ports or detected port from current URL
+      if (!port) {
+        // Try to extract port from current URL or use defaults
+        const currentUrl = window.location.href;
+        const portMatch = currentUrl.match(/:([0-9]+)/);
+        if (portMatch && portMatch[1]) {
+          port = portMatch[1];
+        } else {
+          // Use environment-specific defaults
+          port = window.location.protocol === 'https:' ? '443' : '5000';
+        }
+      }
+      
+      host = `${hostname}:${port}`;
+      console.log('Constructed fallback host:', host);
+    }
+    
+    let wsUrl = `${protocol}//${host}/ws`;
+    console.log('WebSocket connecting to:', wsUrl);
     
     // Add authentication token to URL for demo mode
     const userData = localStorage.getItem('careconnect_user');
