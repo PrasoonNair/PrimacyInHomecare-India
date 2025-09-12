@@ -251,7 +251,7 @@ export const csrfProtection = (req: CsrfRequest, res: Response, next: NextFuncti
 };
 
 // Helper function to extract session ID (jti) from JWT token for CSRF validation
-const extractSessionIdFromToken = (req: Request): string | null => {
+export const extractSessionIdFromToken = (req: Request): string | null => {
   try {
     const isDemoMode = process.env.DEMO_MODE === 'true';
     

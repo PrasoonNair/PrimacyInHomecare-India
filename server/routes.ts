@@ -208,8 +208,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // CSRF token endpoint
   app.get("/api/auth/csrf-token", authenticateToken, async (req, res) => {
     try {
-      const { generateCSRFToken } = await import('./middleware/security');
-      const csrfToken = generateCSRFToken(req.user.id);
+      const { generateCSRFToken, extractSessionIdFromToken } = await import('./middleware/security');
+      
+      // Extract session ID (jti) from JWT token for proper CSRF validation
+      const sessionId = extractSessionIdFromToken(req);
+      if (!sessionId) {
+        return res.status(401).json({ error: 'Session ID required for CSRF token generation' });
+      }
+      
+      const csrfToken = generateCSRFToken(sessionId);
+      console.log(`[CSRF] Generated token for session: ${sessionId}`); // Debug logging
       res.json({ csrfToken });
     } catch (error) {
       console.error('CSRF token generation error:', error);
@@ -485,18 +493,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/clients", 
     strictRateLimiter,
     authenticateToken, 
-    authorize(["WRITE_CLIENTS"]), 
+    authorize(["manage_clients"]), 
     auditLog("CREATE", "client"),
     async (req, res) => {
       try {
         const clientData = insertClientSchema.parse(req.body);
         const user = req.user;
         
-        // Auto-assign branch based on postcode (simplified)
-        const branchId = user.branchId || "";
+        // Auto-assign branch based on postcode (simplified) - ensure no empty strings for UUIDs
+        const branchId = user.branchId || null;
+        
+        // Convert any empty string UUID fields to null to prevent database errors
+        const cleanedClientData = {
+          ...clientData,
+          carePackage: clientData.carePackage && clientData.carePackage !== '' ? clientData.carePackage : null
+        };
         
         const client = await storage.createClient({
-          ...clientData,
+          ...cleanedClientData,
           branchId,
           createdBy: user.id
         });
@@ -514,7 +528,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/clients/:id", 
     authenticateToken, 
-    authorize(["WRITE_CLIENTS"]),
+    authorize(["manage_clients"]),
     auditLog("UPDATE", "client"),
     async (req, res) => {
       try {
@@ -1194,7 +1208,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/clients/merge", 
     authenticateToken, 
-    authorize(["WRITE_CLIENTS"]),
+    authorize(["manage_clients"]),
     auditLog("MERGE", "client"), // CRITICAL SECURITY FIX: Add audit logging for client merge operations
     async (req, res) => {
       try {

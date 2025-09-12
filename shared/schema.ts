@@ -781,6 +781,9 @@ export const insertClientSchema = createInsertSchema(clients).pick({
   medicalHistory: true,
   identifiers: true,
   preferences: true
+}).extend({
+  // Override dateOfBirth to accept date strings (ISO format) for API requests
+  dateOfBirth: z.string().transform((val) => val ? new Date(val) : null).optional()
 });
 
 export const insertEnquirySchema = createInsertSchema(enquiries).pick({

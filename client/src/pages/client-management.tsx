@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { insertClientSchema } from '@shared/schema';
-import { apiRequest, queryClient } from '@lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { 
   Users, UserPlus, Search, Filter, MoreHorizontal, Phone, Mail, 
   Calendar, MapPin, Heart, FileText, Activity, TrendingUp,
@@ -86,7 +86,8 @@ interface ClientMetrics {
 const clientFormSchema = insertClientSchema.extend({
   carePackage: z.string().optional(),
   gender: z.enum(['male', 'female', 'other']).default('other'),
-  branchId: z.string().default('branch-1')
+  branchId: z.string().default('branch-1'),
+  dateOfBirth: z.string().optional() // Override to accept string input from form
 }).refine(data => {
   // Phone validation - allow Indian phone numbers
   const phoneRegex = /^[\+]?[0-9\s\-]{10,15}$/;
@@ -257,10 +258,11 @@ export default function ClientManagement() {
   // Handle form submission with validation
   const handleAddClient = async (data: ClientFormData) => {
     try {
-      // Convert dateOfBirth string to timestamp if needed
+      // Send dateOfBirth as string - backend schema will handle Date conversion
+      // Convert empty strings to null for optional fields to avoid UUID errors
       const formattedData = {
         ...data,
-        dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth as any).toISOString() : undefined,
+        carePackage: data.carePackage && data.carePackage !== '' ? data.carePackage : null,
         preferences: typeof data.preferences === 'string' 
           ? { dietary: data.preferences } 
           : data.preferences || {}
@@ -1088,7 +1090,8 @@ export default function ClientManagement() {
                         <Input 
                           type="date" 
                           {...field}
-                          value={field.value ? new Date(field.value as any).toISOString().split('T')[0] : ''}
+                          value={field.value || ''}
+                          onChange={(e) => field.onChange(e.target.value)}
                           data-testid="input-client-dob" 
                         />
                       </FormControl>

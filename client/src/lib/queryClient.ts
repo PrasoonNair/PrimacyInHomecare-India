@@ -18,13 +18,26 @@ export async function apiRequest(
   
   // Add CSRF token for state-changing requests
   if (method !== 'GET' && method !== 'HEAD') {
-    const csrfToken = localStorage.getItem('csrf_token');
-    const user = localStorage.getItem('careconnect_user');
-    const userId = user ? JSON.parse(user)?.id : 'anonymous';
+    // Always fetch a fresh CSRF token for POST requests to avoid expiry issues
+    let csrfToken: string | null = null;
     
-    if (csrfToken && userId) {
-      headers['X-CSRF-Token'] = csrfToken;
-      headers['X-Session-Id'] = userId;
+    try {
+      const tokenRes = await fetch('/api/auth/csrf-token', {
+        credentials: 'include'
+      });
+      if (tokenRes.ok) {
+        const tokenData = await tokenRes.json();
+        csrfToken = tokenData.csrfToken;
+        localStorage.setItem('csrf_token', csrfToken);
+      }
+    } catch (error) {
+      console.warn('Failed to fetch CSRF token:', error);
+      // Fall back to stored token if fetch fails
+      csrfToken = localStorage.getItem('csrf_token');
+    }
+    
+    if (csrfToken) {
+      headers['x-csrf-token'] = csrfToken;
     }
   }
 

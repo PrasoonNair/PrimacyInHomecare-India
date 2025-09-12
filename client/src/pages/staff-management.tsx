@@ -15,7 +15,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { insertStaffSchema } from '@shared/schema';
-import { apiRequest, queryClient } from '@lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { 
   Users, UserPlus, UserCheck, Search, Filter, Plus, Calendar,
   Phone, Mail, Eye, Edit, Clock, TrendingUp, Award, AlertTriangle,
