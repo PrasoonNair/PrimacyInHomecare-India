@@ -14,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { 
   MessageSquare, Phone, Mail, Bell, Send, 
   Users, Smartphone, Languages, Volume2, 
-  Clock, CheckCircle, AlertCircle, Broadcast,
+  Clock, CheckCircle, AlertCircle, Radio,
   MessageCircle, PhoneCall, Hash, Globe
 } from "lucide-react";
 import { format } from "date-fns";
@@ -267,7 +267,7 @@ export default function CommunicationHub() {
         </div>
         <div className="flex gap-2">
           <Button variant="destructive" onClick={triggerEmergencyBroadcast}>
-            <Broadcast className="h-4 w-4 mr-2" />
+            <Radio className="h-4 w-4 mr-2" />
             Emergency Broadcast
           </Button>
           <Button onClick={sendBroadcast}>
@@ -831,7 +831,7 @@ export default function CommunicationHub() {
 
               <div className="mt-4 flex gap-2">
                 <Button onClick={sendBroadcast}>
-                  <Broadcast className="h-4 w-4 mr-2" />
+                  <Radio className="h-4 w-4 mr-2" />
                   New Broadcast
                 </Button>
                 <Button variant="outline">
