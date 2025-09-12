@@ -9,16 +9,66 @@ import { authenticateToken, authorize, scopeData, checkEntityAccess, auditLog, g
 import { loginRateLimiter, strictRateLimiter, csrfProtection, authRateLimiter, formsRateLimiter, sensitiveDataRateLimiter } from "./middleware/security";
 import { registerSecurityTestEndpoint } from "./security-test-endpoint";
 import { EmailService } from "./emailService";
+import crypto from "crypto";
 
 // JWT_SECRET validation is handled by getJwtSecret() function from auth middleware
+
+// PERFORMANCE FIX: Server-side caching for /api/forms endpoint
+// This resolves the 2.2s P95 performance issue by pre-building responses
+interface FormsCache {
+  response: string;
+  etag: string;
+  lastModified: string;
+  byCode: Map<string, any>;
+}
+
+let formsCache: FormsCache | null = null;
+
+// Initialize forms cache at startup
+async function initializeFormsCache() {
+  try {
+    const forms = await storage.getForms();
+    const responseData = JSON.stringify(forms);
+    const etag = `"${crypto.createHash('md5').update(responseData).digest('hex')}"`;
+    const lastModified = new Date().toUTCString();
+    
+    // Create indexed map for O(1) access by form code
+    const byCode = new Map();
+    forms.forEach((form: any) => {
+      if (form.code) {
+        byCode.set(form.code, form);
+      }
+    });
+    
+    formsCache = {
+      response: responseData,
+      etag,
+      lastModified,
+      byCode
+    };
+    
+    console.log(`[CACHE] Forms cache initialized with ${forms.length} forms, ETag: ${etag}`);
+  } catch (error) {
+    console.error('[CACHE] Failed to initialize forms cache:', error);
+  }
+}
+
+// Invalidate forms cache when forms are modified
+function invalidateFormsCache() {
+  formsCache = null;
+  console.log('[CACHE] Forms cache invalidated');
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
 
   // Initialize EmailService
   const emailService = new EmailService();
+  
+  // Initialize forms cache at startup for performance
+  await initializeFormsCache();
 
   // Initialization endpoint to setup demo data and forms - CRITICAL SECURITY: SECURED
-  // Global CSRF protection applies - no need for explicit csrfProtection
+  // Note: This endpoint is exempt from CSRF protection in globalCSRFProtection middleware
   app.post("/api/init-demo-data",
     authenticateToken,
     authorize(["super-admin"]), // Remove dangerous "*" wildcard
@@ -571,11 +621,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Forms Management Routes
+  // Forms Management Routes - PERFORMANCE OPTIMIZED with caching
   app.get("/api/forms", authenticateToken, async (req, res) => {
     try {
-      const forms = await storage.getForms();
-      res.json(forms);
+      // Initialize cache if not present
+      if (!formsCache) {
+        await initializeFormsCache();
+      }
+      
+      if (!formsCache) {
+        // Fallback if cache initialization failed
+        const forms = await storage.getForms();
+        return res.json(forms);
+      }
+      
+      // Handle conditional requests with ETag
+      const clientETag = req.headers['if-none-match'];
+      if (clientETag === formsCache.etag) {
+        return res.status(304).end(); // Not Modified
+      }
+      
+      // Set caching headers for performance
+      res.set({
+        'ETag': formsCache.etag,
+        'Last-Modified': formsCache.lastModified,
+        'Cache-Control': 'public, max-age=300, must-revalidate', // 5 min cache
+        'Vary': 'Origin, Accept-Encoding',
+        'Content-Type': 'application/json'
+      });
+      
+      // Send pre-built JSON response (already compressed by compression middleware)
+      res.send(formsCache.response);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch forms" });
     }
@@ -587,6 +663,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         createdBy: req.user.id
       });
+      
+      // Invalidate cache when forms are modified
+      invalidateFormsCache();
+      
       res.json(form);
     } catch (error) {
       res.status(500).json({ error: "Failed to create form" });
@@ -614,6 +694,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Invalidate cache when forms are initialized
+      if (formsCreated > 0) {
+        invalidateFormsCache();
+      }
+      
       res.json({ success: true, formsCreated });
     } catch (error) {
       res.status(500).json({ error: "Failed to initialize forms" });
@@ -626,6 +711,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         updatedBy: req.user.id
       });
+      
+      // Invalidate cache when forms are modified
+      invalidateFormsCache();
+      
       res.json(form);
     } catch (error) {
       res.status(500).json({ error: "Failed to update form" });
@@ -635,6 +724,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/forms/:id", authenticateToken, authorize(["system_admin"]), async (req, res) => {
     try {
       await storage.deleteForm(req.params.id);
+      
+      // Invalidate cache when forms are modified
+      invalidateFormsCache();
+      
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete form" });
@@ -8143,7 +8236,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`🔧 Demo seeding initiated by ${req.user.username} in ${process.env.NODE_ENV} mode`);
         
         // Seed demo compliance data for existing staff
-        const staff = await storage.getStaffByBranch(req.user.branchId || 'branch-1');
+        // Fix UUID issue: Don't use string fallback for branchId UUID field
+        const staff = req.user.branchId ? await storage.getStaffByBranch(req.user.branchId) : [];
         let createdCount = 0;
         
         const complianceTypes = [

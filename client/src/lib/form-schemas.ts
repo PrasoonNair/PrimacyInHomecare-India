@@ -2,6 +2,7 @@
 
 export const enquirySchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/enquiry",
   title: "A1 Enquiry Form",
   type: "object",
   properties: {
@@ -27,6 +28,7 @@ export const enquirySchema = {
 
 export const referralSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/referral",
   title: "A2 Referral Intake",
   type: "object",
   properties: {
@@ -43,6 +45,7 @@ export const referralSchema = {
 
 export const carePlanSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/care-plan",
   title: "B2 Care Plan",
   type: "object",
   properties: {
@@ -50,7 +53,7 @@ export const carePlanSchema = {
     goals: { type: "array", items: { type: "string" }, title: "Care Goals" },
     interventions: { type: "array", items: { type: "string" }, title: "Interventions" },
     frequency: { type: "string", title: "Service Frequency" },
-    duration_weeks: { type: "integer", title: "Duration (weeks)" },
+    duration_weeks: { type: "number", title: "Duration (weeks)" },
     staff_skills: { type: "array", items: { type: "string" }, title: "Required Staff Skills" },
     equipment: { type: "array", items: { type: "string" }, title: "Required Equipment" },
     start_date: { type: "string", format: "date", title: "Start Date" },
@@ -63,6 +66,7 @@ export const carePlanSchema = {
 
 export const serviceAgreementSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/service-agreement",
   title: "C1 Service Agreement",
   type: "object",
   properties: {
@@ -93,6 +97,7 @@ export const serviceAgreementSchema = {
 
 export const incidentSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/incident",
   title: "D5 Incident Report",
   type: "object",
   properties: {
@@ -100,7 +105,7 @@ export const incidentSchema = {
     datetime: { type: "string", format: "date-time", title: "Date/Time of Incident" },
     location: { type: "string", title: "Location" },
     description: { type: "string", title: "Description" },
-    severity: { type: "integer", minimum: 1, maximum: 5, title: "Severity (1-5)" },
+    severity: { type: "number", minimum: 1, maximum: 5, title: "Severity (1-5)" },
     actions_taken: { type: "string", title: "Actions Taken" },
     escalated_to: { type: "array", items: { type: "string" }, title: "Escalated To" },
     closed: { type: "boolean", title: "Case Closed" }
@@ -111,6 +116,7 @@ export const incidentSchema = {
 
 export const timesheetSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/timesheet",
   title: "Timesheet",
   type: "object",
   properties: {
@@ -128,6 +134,7 @@ export const timesheetSchema = {
 
 export const invoiceSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/invoice",
   title: "Invoice",
   type: "object",
   properties: {
@@ -158,6 +165,7 @@ export const invoiceSchema = {
 
 export const staffComplianceSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/staff-compliance",
   title: "Staff Compliance",
   type: "object",
   properties: {
@@ -181,12 +189,13 @@ export const staffComplianceSchema = {
 // Detailed Geriatric In-Home Assessment
 export const geriatricAssessmentSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/geriatric-assessment",
   title: "Detailed Geriatric In-Home Assessment",
   type: "object",
   properties: {
     // Client Information
     client_name: { type: "string", title: "Client Name" },
-    age: { type: "integer", minimum: 0, maximum: 150, title: "Age" },
+    age: { type: "number", minimum: 0, maximum: 150, title: "Age" },
     gender: { type: "string", enum: ["Male", "Female", "Other"], title: "Gender" },
     address: { type: "string", title: "Address" },
     phone_number: { type: "string", title: "Phone Number" },
@@ -208,22 +217,23 @@ export const geriatricAssessmentSchema = {
     medical_conditions: {
       type: "object",
       title: "Medical Conditions",
+      additionalProperties: false,
       properties: {
-        hypertension: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        diabetes: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        cardiac_issues: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        stroke: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        respiratory_problems: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        kidney_disease: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        liver_disease: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        dementia_cognitive: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        mental_health: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        arthritis_joint_pain: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        hearing_loss: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        vision_loss: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        urinary_incontinence: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        falls_history: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } },
-        recent_hospitalisation: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } } }
+        hypertension: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        diabetes: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        cardiac_issues: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        stroke: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        respiratory_problems: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        kidney_disease: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        liver_disease: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        dementia_cognitive: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        mental_health: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        arthritis_joint_pain: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        hearing_loss: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        vision_loss: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        urinary_incontinence: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        falls_history: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false },
+        recent_hospitalisation: { type: "object", properties: { present: { type: "boolean" }, comments: { type: "string" } }, additionalProperties: false }
       }
     },
     
@@ -231,6 +241,7 @@ export const geriatricAssessmentSchema = {
     activities_daily_living: {
       type: "object",
       title: "Activities of Daily Living (ADLs)",
+      additionalProperties: false,
       properties: {
         bathing: { type: "string", enum: ["Independent", "Requires Assistance", "Dependent"], title: "Bathing" },
         dressing: { type: "string", enum: ["Independent", "Requires Assistance", "Dependent"], title: "Dressing" },
@@ -245,6 +256,7 @@ export const geriatricAssessmentSchema = {
     instrumental_activities: {
       type: "object",
       title: "Instrumental Activities of Daily Living (IADLs)",
+      additionalProperties: false,
       properties: {
         shopping: { type: "string", enum: ["Independent", "Requires Assistance", "Unable"], title: "Shopping" },
         cooking: { type: "string", enum: ["Independent", "Requires Assistance", "Unable"], title: "Cooking" },
@@ -261,6 +273,7 @@ export const geriatricAssessmentSchema = {
     risk_assessment: {
       type: "object",
       title: "Risk Assessment",
+      additionalProperties: false,
       properties: {
         fall_risk: { type: "string", enum: ["Low", "Medium", "High"], title: "Fall Risk" },
         cognitive_risk: { type: "string", enum: ["Low", "Medium", "High"], title: "Cognitive Risk" },
@@ -293,6 +306,7 @@ export const geriatricAssessmentSchema = {
 // Sales Lead Scoring & CRM Form
 export const salesLeadSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/sales-lead",
   title: "Sales Lead & Opportunity Management",
   type: "object",
   properties: {
@@ -346,18 +360,18 @@ export const salesLeadSchema = {
     },
     
     // Calculated Scores
-    lead_score: { type: "integer", minimum: 0, maximum: 100, title: "Lead Score" },
+    lead_score: { type: "number", minimum: 0, maximum: 100, title: "Lead Score" },
     mql_status: { type: "boolean", title: "Marketing Qualified Lead (≥30 points)" },
     sql_status: { type: "boolean", title: "Sales Qualified Lead (≥50 points)" },
     
     // SLA Tracking
-    response_time_minutes: { type: "integer", title: "Response Time (minutes)" },
+    response_time_minutes: { type: "number", title: "Response Time (minutes)" },
     sla_met: { type: "boolean", title: "SLA Met (15m B2C, 2h B2B)" },
     next_action_date: { type: "string", format: "date-time", title: "Next Action Date" },
     
     // Opportunity Details
     estimated_value: { type: "number", title: "Estimated Deal Value (₹)" },
-    close_probability: { type: "integer", minimum: 0, maximum: 100, title: "Close Probability (%)" },
+    close_probability: { type: "number", minimum: 0, maximum: 100, title: "Close Probability (%)" },
     expected_close_date: { type: "string", format: "date", title: "Expected Close Date" },
     
     // Notes and Actions
@@ -372,6 +386,7 @@ export const salesLeadSchema = {
 // Package of Care Proposal Form
 export const carePackageProposalSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/care-package-proposal",
   title: "Package of Care Proposal",
   type: "object",
   properties: {
@@ -398,7 +413,8 @@ export const carePackageProposalSchema = {
           frequency: { type: "string" },
           duration_hours: { type: "number" },
           rate_per_hour: { type: "number" }
-        }
+        },
+        additionalProperties: false
       }
     },
     
@@ -412,7 +428,8 @@ export const carePackageProposalSchema = {
           service_name: { type: "string" },
           frequency: { type: "string" },
           monthly_fee: { type: "number" }
-        }
+        },
+        additionalProperties: false
       }
     },
     
@@ -426,7 +443,8 @@ export const carePackageProposalSchema = {
           service_name: { type: "string" },
           availability: { type: "string" },
           monthly_fee: { type: "number" }
-        }
+        },
+        additionalProperties: false
       }
     },
     
@@ -478,7 +496,8 @@ export const carePackageProposalSchema = {
           name: { type: "string" },
           relationship: { type: "string" },
           phone: { type: "string" }
-        }
+        },
+        additionalProperties: false
       }
     }
   },
@@ -489,6 +508,7 @@ export const carePackageProposalSchema = {
 // Indian Compliance & Consent Form
 export const indianComplianceSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/indian-compliance",
   title: "Indian Compliance & Consent Form",
   type: "object",
   properties: {
@@ -549,6 +569,7 @@ export const indianComplianceSchema = {
 // Corporate Contract & SLA Form
 export const corporateContractSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
+  $id: "https://primacy.care/schemas/corporate-contract",
   title: "Corporate Contract & SLA Agreement",
   type: "object",
   properties: {
@@ -563,7 +584,7 @@ export const corporateContractSchema = {
     },
     
     // Coverage Details
-    covered_employees: { type: "integer", minimum: 1, title: "Number of Covered Employees" },
+    covered_employees: { type: "number", minimum: 1, title: "Number of Covered Employees" },
     family_members_included: { type: "boolean", title: "Family Members Included" },
     service_locations: {
       type: "array",
@@ -573,8 +594,9 @@ export const corporateContractSchema = {
         properties: {
           city: { type: "string" },
           postal_codes: { type: "array", items: { type: "string" } },
-          estimated_users: { type: "integer" }
-        }
+          estimated_users: { type: "number" }
+        },
+        additionalProperties: false
       }
     },
     
@@ -596,11 +618,12 @@ export const corporateContractSchema = {
       items: {
         type: "object",
         properties: {
-          level: { type: "integer" },
+          level: { type: "number" },
           contact_person: { type: "string" },
           contact_details: { type: "string" },
           escalation_time: { type: "string" }
-        }
+        },
+        additionalProperties: false
       }
     },
     
@@ -620,7 +643,8 @@ export const corporateContractSchema = {
           service_type: { type: "string" },
           rate: { type: "number" },
           unit: { type: "string" }
-        }
+        },
+        additionalProperties: false
       }
     },
     volume_discounts: {
@@ -629,9 +653,10 @@ export const corporateContractSchema = {
       items: {
         type: "object",
         properties: {
-          threshold: { type: "integer" },
+          threshold: { type: "number" },
           discount_percent: { type: "number" }
-        }
+        },
+        additionalProperties: false
       }
     },
     
@@ -670,7 +695,8 @@ export const corporateContractSchema = {
           metric_name: { type: "string" },
           target_value: { type: "string" },
           measurement_frequency: { type: "string" }
-        }
+        },
+        additionalProperties: false
       }
     },
     

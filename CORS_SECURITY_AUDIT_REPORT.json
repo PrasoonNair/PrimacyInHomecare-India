@@ -1,0 +1,150 @@
+{
+  "testSuite": "CORS Configuration & Security Audit",
+  "timestamp": "2025-09-12T07:04:34.479Z",
+  "baseUrl": "http://0.0.0.0:5000",
+  "results": [
+    {
+      "testName": "CORS Headers Present",
+      "status": "WARN",
+      "details": "No CORS headers detected in preflight response",
+      "recommendation": "Configure CORS headers for production cross-origin requests",
+      "timestamp": "2025-09-12T07:04:34.578Z"
+    },
+    {
+      "testName": "Cross-Origin Request Support",
+      "status": "WARN",
+      "details": "Cross-origin request failed: 500",
+      "recommendation": "Review CORS policy for production frontend domains",
+      "timestamp": "2025-09-12T07:04:34.588Z"
+    },
+    {
+      "testName": "Security Header: x-content-type-options",
+      "status": "PASS",
+      "details": "Present with correct value: nosniff",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.636Z"
+    },
+    {
+      "testName": "Security Header: x-frame-options",
+      "status": "PASS",
+      "details": "Present with correct value: DENY",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.636Z"
+    },
+    {
+      "testName": "Security Header: x-xss-protection",
+      "status": "PASS",
+      "details": "Present with correct value: 1; mode=block",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.636Z"
+    },
+    {
+      "testName": "Security Header: strict-transport-security",
+      "status": "PASS",
+      "details": "Present: max-age=31536000; includeSubDomains; preload",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.637Z"
+    },
+    {
+      "testName": "Security Header: content-security-policy",
+      "status": "PASS",
+      "details": "Present: default-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;script-src 'self' 'unsafe-inline' 'unsafe-eval';font-src 'self' https://fonts.gstatic.com;img-src 'self' data: https:;connect-src 'self' ws: wss:;object-src 'none';media-src 'self';frame-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'self';script-src-attr 'none';upgrade-insecure-requests",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.637Z"
+    },
+    {
+      "testName": "CSRF Protection Active",
+      "status": "PASS",
+      "details": "POST requests without CSRF token are blocked",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.641Z"
+    },
+    {
+      "testName": "CSRF Token Endpoint",
+      "status": "PASS",
+      "details": "CSRF token endpoint is accessible",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.646Z"
+    },
+    {
+      "testName": "Rate Limiting Active",
+      "status": "WARN",
+      "details": "No rate limiting detected in rapid request test",
+      "recommendation": "Consider implementing rate limiting for production API protection",
+      "timestamp": "2025-09-12T07:04:34.814Z"
+    },
+    {
+      "testName": "HTTPS Security (HSTS)",
+      "status": "PASS",
+      "details": "HSTS header present: max-age=31536000; includeSubDomains; preload",
+      "recommendation": null,
+      "timestamp": "2025-09-12T07:04:34.841Z"
+    },
+    {
+      "testName": "Secure Cookie Configuration",
+      "status": "INFO",
+      "details": "Secure cookie flag not detected (expected in development)",
+      "recommendation": "Ensure cookies use Secure flag in production HTTPS environment",
+      "timestamp": "2025-09-12T07:04:34.841Z"
+    }
+  ],
+  "recommendations": [
+    {
+      "test": "CORS Headers Present",
+      "recommendation": "Configure CORS headers for production cross-origin requests"
+    },
+    {
+      "test": "Cross-Origin Request Support",
+      "recommendation": "Review CORS policy for production frontend domains"
+    },
+    {
+      "test": "Rate Limiting Active",
+      "recommendation": "Consider implementing rate limiting for production API protection"
+    },
+    {
+      "test": "Secure Cookie Configuration",
+      "recommendation": "Ensure cookies use Secure flag in production HTTPS environment"
+    }
+  ],
+  "productionRecommendations": [
+    {
+      "category": "CORS Configuration",
+      "priority": "HIGH",
+      "recommendation": "Configure specific allowed origins instead of wildcard (*)",
+      "implementation": "Set Access-Control-Allow-Origin to specific frontend domains"
+    },
+    {
+      "category": "Security Headers",
+      "priority": "HIGH",
+      "recommendation": "Implement comprehensive security headers",
+      "implementation": "Add helmet.js middleware with production-grade security headers"
+    },
+    {
+      "category": "HTTPS Enforcement",
+      "priority": "CRITICAL",
+      "recommendation": "Enable HTTPS in production with proper certificates",
+      "implementation": "Configure SSL/TLS certificates and HSTS headers"
+    },
+    {
+      "category": "Rate Limiting",
+      "priority": "MEDIUM",
+      "recommendation": "Implement rate limiting for API endpoints",
+      "implementation": "Add express-rate-limit middleware with appropriate limits"
+    },
+    {
+      "category": "CSRF Protection",
+      "priority": "HIGH",
+      "recommendation": "Verify CSRF protection for all state-changing operations",
+      "implementation": "Ensure CSRF tokens are required for POST/PUT/DELETE requests"
+    }
+  ],
+  "summary": {
+    "totalTests": 12,
+    "passedTests": 8,
+    "failedTests": 0,
+    "warnTests": 3,
+    "infoTests": 1,
+    "passRate": "66.67",
+    "readinessScore": "79.17"
+  }
+}

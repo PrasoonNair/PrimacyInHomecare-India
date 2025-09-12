@@ -22,6 +22,21 @@ export async function apiRequest(
   
   // Add CSRF token for state-changing requests
   if (method !== 'GET' && method !== 'HEAD') {
+    // First ensure we have authentication by calling /api/auth/me
+    try {
+      const authRes = await fetch('/api/auth/me', {
+        credentials: 'include',
+        headers: { 'X-Demo-Role': role }
+      });
+      
+      if (authRes.ok) {
+        const userData = await authRes.json();
+        localStorage.setItem('careconnect_user', JSON.stringify(userData));
+      }
+    } catch (error) {
+      console.warn('Authentication check failed:', error);
+    }
+    
     // Always fetch a fresh CSRF token for POST requests to avoid expiry issues
     let csrfToken: string | null = null;
     

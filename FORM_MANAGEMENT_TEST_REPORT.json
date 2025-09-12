@@ -1,0 +1,337 @@
+{
+  "testSuite": "Form Management & Validation Comprehensive Test",
+  "timestamp": "2025-09-12T06:40:28.125Z",
+  "baseUrl": "http://0.0.0.0:5000",
+  "results": [
+    {
+      "testName": "Forms Management Page Structure",
+      "status": "PASS",
+      "details": "Page contains form management elements",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.188Z"
+    },
+    {
+      "testName": "Form Page: /forms/client-registration",
+      "status": "PASS",
+      "details": "Form page is accessible",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.201Z"
+    },
+    {
+      "testName": "Form Page: /forms/geriatric-assessment",
+      "status": "PASS",
+      "details": "Form page is accessible",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.208Z"
+    },
+    {
+      "testName": "Form Page: /forms/care-plan",
+      "status": "PASS",
+      "details": "Form page is accessible",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.221Z"
+    },
+    {
+      "testName": "Form Page: /forms/incident-report",
+      "status": "PASS",
+      "details": "Form page is accessible",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.234Z"
+    },
+    {
+      "testName": "Valid Form Data Processing",
+      "status": "INFO",
+      "details": "Response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.243Z"
+    },
+    {
+      "testName": "Form Validation: Missing Required Fields",
+      "status": "WARN",
+      "details": "Unexpected response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.247Z"
+    },
+    {
+      "testName": "Form Validation: Invalid Email Format",
+      "status": "WARN",
+      "details": "Unexpected response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.250Z"
+    },
+    {
+      "testName": "Form Validation: Invalid Phone Format",
+      "status": "WARN",
+      "details": "Unexpected response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.254Z"
+    },
+    {
+      "testName": "Form Validation: Invalid PIN Code",
+      "status": "WARN",
+      "details": "Unexpected response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:28.258Z"
+    },
+    {
+      "testName": "Forms Schema Access",
+      "status": "PASS",
+      "details": "Successfully retrieved 13 form schemas",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.735Z"
+    },
+    {
+      "testName": "Form Schema: Service Agreement",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.735Z"
+    },
+    {
+      "testName": "Schema Structure: Service Agreement",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.735Z"
+    },
+    {
+      "testName": "Form Schema: Detailed Geriatric Assessment",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.736Z"
+    },
+    {
+      "testName": "Schema Structure: Detailed Geriatric Assessment",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.736Z"
+    },
+    {
+      "testName": "Form Schema: Care Plan",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.736Z"
+    },
+    {
+      "testName": "Schema Structure: Care Plan",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.736Z"
+    },
+    {
+      "testName": "Form Schema: Incident Report",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.736Z"
+    },
+    {
+      "testName": "Schema Structure: Incident Report",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.736Z"
+    },
+    {
+      "testName": "Form Schema: Indian Compliance & Consent",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.737Z"
+    },
+    {
+      "testName": "Schema Structure: Indian Compliance & Consent",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.737Z"
+    },
+    {
+      "testName": "Form Schema: Staff Compliance",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.737Z"
+    },
+    {
+      "testName": "Schema Structure: Staff Compliance",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.737Z"
+    },
+    {
+      "testName": "Form Schema: Corporate Contract & SLA",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.737Z"
+    },
+    {
+      "testName": "Schema Structure: Corporate Contract & SLA",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.737Z"
+    },
+    {
+      "testName": "Form Schema: Invoice",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.738Z"
+    },
+    {
+      "testName": "Schema Structure: Invoice",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.738Z"
+    },
+    {
+      "testName": "Form Schema: Enquiry Form",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.738Z"
+    },
+    {
+      "testName": "Schema Structure: Enquiry Form",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.738Z"
+    },
+    {
+      "testName": "Form Schema: Referral Intake",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.738Z"
+    },
+    {
+      "testName": "Schema Structure: Referral Intake",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Form Schema: Timesheet",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Schema Structure: Timesheet",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Form Schema: Package of Care Proposal",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Schema Structure: Package of Care Proposal",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Form Schema: Sales Lead & Opportunity",
+      "status": "PASS",
+      "details": "Schema has all required properties",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Schema Structure: Sales Lead & Opportunity",
+      "status": "PASS",
+      "details": "Valid JSON schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.739Z"
+    },
+    {
+      "testName": "Form Categories Coverage",
+      "status": "PASS",
+      "details": "Found 5 expected categories: intake, assessment, care, compliance, operations",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.740Z"
+    },
+    {
+      "testName": "Aadhaar Format Validation",
+      "status": "INFO",
+      "details": "Response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.743Z"
+    },
+    {
+      "testName": "PAN Format Validation",
+      "status": "INFO",
+      "details": "Response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.746Z"
+    },
+    {
+      "testName": "Indian Language Support",
+      "status": "INFO",
+      "details": "Response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.748Z"
+    },
+    {
+      "testName": "Workflow Creation",
+      "status": "INFO",
+      "details": "Response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.751Z"
+    },
+    {
+      "testName": "Workflow Listing",
+      "status": "PASS",
+      "details": "Workflows can be retrieved",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.794Z"
+    },
+    {
+      "testName": "Workflow Trigger Test",
+      "status": "INFO",
+      "details": "Response: 403",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.797Z"
+    },
+    {
+      "testName": "Complete Form Submission",
+      "status": "INFO",
+      "details": "Response: 403 - Forbidden",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.800Z"
+    },
+    {
+      "testName": "Form Submissions Retrieval",
+      "status": "FAIL",
+      "details": "Submissions retrieval failed: 500",
+      "data": null,
+      "timestamp": "2025-09-12T06:40:30.858Z"
+    }
+  ],
+  "summary": {
+    "totalTests": 46,
+    "passedTests": 34,
+    "failedTests": 1,
+    "warnTests": 4,
+    "infoTests": 7,
+    "passRate": "73.91"
+  }
+}

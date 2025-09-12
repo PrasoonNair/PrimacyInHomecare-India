@@ -299,6 +299,22 @@ export const authenticateToken = async (req: Request, res: Response, next: NextF
 };
 
 // Demo user generator - ONLY when demo mode is explicitly enabled
+// Generate consistent UUIDs for demo users based on role code
+function generateDemoUUID(roleCode: string): string {
+  // Use a simple hash-like approach to generate consistent UUIDs for demo users
+  const roleToUUID: { [key: string]: string } = {
+    'super-admin': '550e8400-e29b-41d4-a716-446655440001',
+    'org-admin': '550e8400-e29b-41d4-a716-446655440002',
+    'franchise-owner': '550e8400-e29b-41d4-a716-446655440003',
+    'district-manager': '550e8400-e29b-41d4-a716-446655440004',
+    'branch-manager': '550e8400-e29b-41d4-a716-446655440005',
+    'care-coordinator': '550e8400-e29b-41d4-a716-446655440006',
+    'caregiver': '550e8400-e29b-41d4-a716-446655440007',
+    'family-member': '550e8400-e29b-41d4-a716-446655440008'
+  };
+  return roleToUUID[roleCode] || roleToUUID['district-manager'];
+}
+
 export function getDemoUser(roleCode: string): UserWithHierarchy {
   // SECURITY CHECK: Only allow demo users when DEMO_MODE is explicitly enabled
   if (process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== 'true') {
@@ -307,7 +323,7 @@ export function getDemoUser(roleCode: string): UserWithHierarchy {
   const roleConfig = Object.values(ROLES).find(r => r.code === roleCode) || ROLES.DISTRICT_MANAGER;
   
   const baseUser = {
-    id: `demo-${roleCode}-user`,
+    id: generateDemoUUID(roleCode),
     username: `${roleCode}@demo.com`,
     fullName: `Demo ${roleConfig.code.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} User`,
     email: `${roleCode}@demo.com`,

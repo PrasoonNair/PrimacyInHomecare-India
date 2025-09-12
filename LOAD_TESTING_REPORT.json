@@ -1,0 +1,158 @@
+{
+  "testSuite": "Production Load Testing Suite",
+  "timestamp": "2025-09-12T07:04:25.995Z",
+  "baseUrl": "http://0.0.0.0:5000",
+  "config": {
+    "concurrency": 20,
+    "requests": 100,
+    "targetRPS": 50,
+    "maxResponseTime": 200,
+    "endpoints": [
+      {
+        "path": "/api/forms",
+        "method": "GET",
+        "weight": 40
+      },
+      {
+        "path": "/api/clients",
+        "method": "GET",
+        "weight": 30
+      },
+      {
+        "path": "/api/dashboard/metrics",
+        "method": "GET",
+        "weight": 20
+      },
+      {
+        "path": "/api/auth/me",
+        "method": "GET",
+        "weight": 10
+      }
+    ]
+  },
+  "results": [
+    {
+      "testName": "Load Test: /api/forms",
+      "status": "FAIL",
+      "details": "P95: 2228.43ms, Error Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 40,
+        "successfulRequests": 40,
+        "failedRequests": 0,
+        "averageResponseTime": 693.0001583,
+        "p95ResponseTime": 2228.425763,
+        "p99ResponseTime": 2234.770642,
+        "errorRate": 0
+      },
+      "timestamp": "2025-09-12T07:04:28.496Z"
+    },
+    {
+      "testName": "Load Test: /api/clients",
+      "status": "PASS",
+      "details": "P95: 30.28ms, Error Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 30,
+        "successfulRequests": 30,
+        "failedRequests": 0,
+        "averageResponseTime": 16.787495033333364,
+        "p95ResponseTime": 30.27890800000023,
+        "p99ResponseTime": 32.08291800000006,
+        "errorRate": 0
+      },
+      "timestamp": "2025-09-12T07:04:28.652Z"
+    },
+    {
+      "testName": "Load Test: /api/dashboard/metrics",
+      "status": "PASS",
+      "details": "P95: 16.38ms, Error Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 20,
+        "successfulRequests": 20,
+        "failedRequests": 0,
+        "averageResponseTime": 10.71931525,
+        "p95ResponseTime": 16.375318999999763,
+        "p99ResponseTime": 16.375318999999763,
+        "errorRate": 0
+      },
+      "timestamp": "2025-09-12T07:04:28.673Z"
+    },
+    {
+      "testName": "Load Test: /api/auth/me",
+      "status": "PASS",
+      "details": "P95: 12.83ms, Error Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 10,
+        "successfulRequests": 10,
+        "failedRequests": 0,
+        "averageResponseTime": 8.08365259999987,
+        "p95ResponseTime": 12.832189999999628,
+        "p99ResponseTime": 12.832189999999628,
+        "errorRate": 0
+      },
+      "timestamp": "2025-09-12T07:04:28.689Z"
+    },
+    {
+      "testName": "Overall Load Test Performance",
+      "status": "FAIL",
+      "details": "P95: 2222.39ms, RPS: 7792.90, Error Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 100,
+        "successfulRequests": 100,
+        "failedRequests": 0,
+        "averageResponseTime": 285.18854014,
+        "p95ResponseTime": 2222.3893630000002,
+        "p99ResponseTime": 2234.770642,
+        "errorRate": 0,
+        "rpsAchieved": 7792.902068937797
+      },
+      "timestamp": "2025-09-12T07:04:28.690Z"
+    },
+    {
+      "testName": "Form → Workflow → Task Pipeline Load",
+      "status": "FAIL",
+      "details": "P95: 88.07ms, Success Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 20,
+        "successfulRequests": 0,
+        "failedRequests": 20,
+        "averageResponseTime": 53.6145295,
+        "p95ResponseTime": 88.06548499999963,
+        "p99ResponseTime": 88.06548499999963,
+        "errorRate": 100
+      },
+      "timestamp": "2025-09-12T07:04:33.775Z"
+    },
+    {
+      "testName": "Concurrent User Sessions Load",
+      "status": "PASS",
+      "details": "10 users, P95: 67.37ms, Error Rate: 0.00%",
+      "metrics": {
+        "totalRequests": 50,
+        "successfulRequests": 50,
+        "failedRequests": 0,
+        "averageResponseTime": 23.628910399999913,
+        "p95ResponseTime": 67.36671599999954,
+        "p99ResponseTime": 74.8623149999994,
+        "errorRate": 0
+      },
+      "timestamp": "2025-09-12T07:04:34.159Z"
+    }
+  ],
+  "metrics": {
+    "totalRequests": 100,
+    "successfulRequests": 100,
+    "failedRequests": 0,
+    "averageResponseTime": 285.18854014,
+    "p95ResponseTime": 2222.3893630000002,
+    "p99ResponseTime": 2234.770642,
+    "errorRate": 0,
+    "rpsAchieved": 7792.902068937797
+  },
+  "summary": {
+    "totalTests": 7,
+    "passedTests": 4,
+    "failedTests": 3,
+    "warnTests": 0,
+    "passRate": "57.14"
+  }
+}

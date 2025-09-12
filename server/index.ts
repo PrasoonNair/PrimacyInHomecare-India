@@ -5,6 +5,7 @@ dotenv.config();
 import express, { type Request, Response, NextFunction } from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import compression from "compression";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { 
@@ -27,6 +28,7 @@ app.set('trust proxy', 1);
 // Apply security middleware in correct order
 app.use(securityHeaders); // Security headers first
 app.use(cors(corsOptions)); // CORS configuration
+app.use(compression()); // Enable gzip/deflate compression
 app.use(cookieParser()); // Cookie parsing
 app.use(generalRateLimiter); // Rate limiting
 app.use(express.json({ limit: '10mb' })); // JSON parsing with size limit

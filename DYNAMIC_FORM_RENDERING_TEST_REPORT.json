@@ -1,0 +1,435 @@
+{
+  "testSuite": "Dynamic Form Rendering & Schema Validation Test",
+  "timestamp": "2025-09-12T07:02:28.023Z",
+  "baseUrl": "http://0.0.0.0:5000",
+  "results": [
+    {
+      "testName": "Forms Retrieved for Validation",
+      "status": "PASS",
+      "details": "Retrieved 13 forms for validation testing",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.214Z"
+    },
+    {
+      "testName": "Schema Structure: Service Agreement",
+      "status": "PASS",
+      "details": "Valid JSON Schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.214Z"
+    },
+    {
+      "testName": "Field Types: Service Agreement",
+      "status": "PASS",
+      "details": "All field types are valid JSON Schema types",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.214Z"
+    },
+    {
+      "testName": "Indian Compliance Fields: Service Agreement",
+      "status": "INFO",
+      "details": "No India-specific fields detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.214Z"
+    },
+    {
+      "testName": "Schema Structure: Detailed Geriatric Assessment",
+      "status": "PASS",
+      "details": "Valid JSON Schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.215Z"
+    },
+    {
+      "testName": "Field Types: Detailed Geriatric Assessment",
+      "status": "WARN",
+      "details": "Some field types may not be standard JSON Schema types",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.215Z"
+    },
+    {
+      "testName": "Indian Compliance Fields: Detailed Geriatric Assessment",
+      "status": "PASS",
+      "details": "Contains Phone validation",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.215Z"
+    },
+    {
+      "testName": "Schema Structure: Care Plan",
+      "status": "PASS",
+      "details": "Valid JSON Schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.215Z"
+    },
+    {
+      "testName": "Field Types: Care Plan",
+      "status": "WARN",
+      "details": "Some field types may not be standard JSON Schema types",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.216Z"
+    },
+    {
+      "testName": "Indian Compliance Fields: Care Plan",
+      "status": "INFO",
+      "details": "No India-specific fields detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.216Z"
+    },
+    {
+      "testName": "Schema Structure: Incident Report",
+      "status": "PASS",
+      "details": "Valid JSON Schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.216Z"
+    },
+    {
+      "testName": "Field Types: Incident Report",
+      "status": "WARN",
+      "details": "Some field types may not be standard JSON Schema types",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.216Z"
+    },
+    {
+      "testName": "Indian Compliance Fields: Incident Report",
+      "status": "INFO",
+      "details": "No India-specific fields detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.217Z"
+    },
+    {
+      "testName": "Schema Structure: Indian Compliance & Consent",
+      "status": "PASS",
+      "details": "Valid JSON Schema structure",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.217Z"
+    },
+    {
+      "testName": "Field Types: Indian Compliance & Consent",
+      "status": "PASS",
+      "details": "All field types are valid JSON Schema types",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.221Z"
+    },
+    {
+      "testName": "Indian Compliance Fields: Indian Compliance & Consent",
+      "status": "PASS",
+      "details": "Contains Aadhaar, PAN validation",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.221Z"
+    },
+    {
+      "testName": "Field Validation: Valid Email Format",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.231Z"
+    },
+    {
+      "testName": "Field Validation: Invalid Email Format",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.234Z"
+    },
+    {
+      "testName": "Field Validation: Valid Indian Phone",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.238Z"
+    },
+    {
+      "testName": "Field Validation: Invalid Phone Format",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.240Z"
+    },
+    {
+      "testName": "Field Validation: Valid PIN Code",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.243Z"
+    },
+    {
+      "testName": "Field Validation: Invalid PIN Code",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.245Z"
+    },
+    {
+      "testName": "Field Validation: Valid Date Format",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.247Z"
+    },
+    {
+      "testName": "Field Validation: Invalid Date Format",
+      "status": "INFO",
+      "details": "Validation endpoint requires authentication (expected)",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.251Z"
+    },
+    {
+      "testName": "Form Rendering: enquiry",
+      "status": "PASS",
+      "details": "Form page renders with form elements",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.256Z"
+    },
+    {
+      "testName": "Validation UI: enquiry",
+      "status": "INFO",
+      "details": "Validation elements not clearly detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.256Z"
+    },
+    {
+      "testName": "Form Rendering: client-registration",
+      "status": "PASS",
+      "details": "Form page renders with form elements",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.261Z"
+    },
+    {
+      "testName": "Validation UI: client-registration",
+      "status": "INFO",
+      "details": "Validation elements not clearly detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.262Z"
+    },
+    {
+      "testName": "Form Rendering: geriatric-assessment",
+      "status": "PASS",
+      "details": "Form page renders with form elements",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.272Z"
+    },
+    {
+      "testName": "Validation UI: geriatric-assessment",
+      "status": "INFO",
+      "details": "Validation elements not clearly detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.272Z"
+    },
+    {
+      "testName": "Form Rendering: care-plan",
+      "status": "PASS",
+      "details": "Form page renders with form elements",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.277Z"
+    },
+    {
+      "testName": "Validation UI: care-plan",
+      "status": "INFO",
+      "details": "Validation elements not clearly detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.281Z"
+    },
+    {
+      "testName": "Form Rendering: incident-report",
+      "status": "PASS",
+      "details": "Form page renders with form elements",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.287Z"
+    },
+    {
+      "testName": "Validation UI: incident-report",
+      "status": "INFO",
+      "details": "Validation elements not clearly detected",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.288Z"
+    },
+    {
+      "testName": "Array Fields: Service Agreement",
+      "status": "PASS",
+      "details": "Found 1 array field(s): rates",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.323Z"
+    },
+    {
+      "testName": "Array Fields: Detailed Geriatric Assessment",
+      "status": "PASS",
+      "details": "Found 1 array field(s): equipment_needed",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.324Z"
+    },
+    {
+      "testName": "Array Fields: Care Plan",
+      "status": "PASS",
+      "details": "Found 4 array field(s): goals, equipment, staff_skills, interventions",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.324Z"
+    },
+    {
+      "testName": "Array Fields: Incident Report",
+      "status": "PASS",
+      "details": "Found 1 array field(s): escalated_to",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.324Z"
+    },
+    {
+      "testName": "Array Fields: Indian Compliance & Consent",
+      "status": "PASS",
+      "details": "Found 1 array field(s): preferred_communication",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.324Z"
+    },
+    {
+      "testName": "Array Fields: Corporate Contract & SLA",
+      "status": "PASS",
+      "details": "Found 6 array field(s): kpi_metrics, volume_discounts, per_service_rates, service_locations, sla_escalation_matrix, compliance_requirements",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.325Z"
+    },
+    {
+      "testName": "Array Fields: Invoice",
+      "status": "PASS",
+      "details": "Found 1 array field(s): line_items",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.325Z"
+    },
+    {
+      "testName": "Array Fields: Referral Intake",
+      "status": "PASS",
+      "details": "Found 1 array field(s): risk_flags",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.325Z"
+    },
+    {
+      "testName": "Array Fields: Timesheet",
+      "status": "PASS",
+      "details": "Found 2 array field(s): geo_in, geo_out",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.325Z"
+    },
+    {
+      "testName": "Array Fields: Package of Care Proposal",
+      "status": "PASS",
+      "details": "Found 4 array field(s): bronze_services, emergency_contacts, gold_premium_services, silver_additional_services",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.326Z"
+    },
+    {
+      "testName": "Array Field Support",
+      "status": "PASS",
+      "details": "10 forms contain array fields",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.326Z"
+    },
+    {
+      "testName": "Required Fields: Service Agreement",
+      "status": "PASS",
+      "details": "5 required fields defined: client_id, scope, rates, deposit_amount, effective_from",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.358Z"
+    },
+    {
+      "testName": "Required Field Validation: Service Agreement",
+      "status": "INFO",
+      "details": "Authentication required for validation test",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.362Z"
+    },
+    {
+      "testName": "Required Fields: Detailed Geriatric Assessment",
+      "status": "PASS",
+      "details": "7 required fields defined: client_name, age, gender, assessment_date, assessed_by, assessment_complete, family_consent",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.363Z"
+    },
+    {
+      "testName": "Required Field Validation: Detailed Geriatric Assessment",
+      "status": "INFO",
+      "details": "Authentication required for validation test",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.367Z"
+    },
+    {
+      "testName": "Required Fields: Care Plan",
+      "status": "PASS",
+      "details": "4 required fields defined: goals, interventions, start_date, family_approved",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.367Z"
+    },
+    {
+      "testName": "Required Field Validation: Care Plan",
+      "status": "INFO",
+      "details": "Authentication required for validation test",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.371Z"
+    },
+    {
+      "testName": "Data Type Coverage",
+      "status": "PASS",
+      "details": "Found 195 typed fields across all forms",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.400Z"
+    },
+    {
+      "testName": "STRING Fields",
+      "status": "PASS",
+      "details": "123 fields of type string",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.400Z"
+    },
+    {
+      "testName": "NUMBER Fields",
+      "status": "PASS",
+      "details": "16 fields of type number",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.400Z"
+    },
+    {
+      "testName": "BOOLEAN Fields",
+      "status": "PASS",
+      "details": "30 fields of type boolean",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.400Z"
+    },
+    {
+      "testName": "ARRAY Fields",
+      "status": "PASS",
+      "details": "22 fields of type array",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.400Z"
+    },
+    {
+      "testName": "OBJECT Fields",
+      "status": "PASS",
+      "details": "4 fields of type object",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.400Z"
+    },
+    {
+      "testName": "Real-time Validation: email",
+      "status": "INFO",
+      "details": "Validation requires authentication",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.407Z"
+    },
+    {
+      "testName": "Real-time Validation: phone",
+      "status": "INFO",
+      "details": "Validation requires authentication",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.409Z"
+    },
+    {
+      "testName": "Real-time Validation: pin_code",
+      "status": "INFO",
+      "details": "Validation requires authentication",
+      "data": null,
+      "timestamp": "2025-09-12T07:02:28.411Z"
+    }
+  ],
+  "summary": {
+    "totalTests": 60,
+    "passedTests": 35,
+    "failedTests": 0,
+    "warnTests": 3,
+    "infoTests": 22,
+    "passRate": "58.33"
+  }
+}
